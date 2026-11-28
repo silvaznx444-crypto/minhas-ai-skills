@@ -4,23 +4,27 @@
 | | |
 |---|---|
 | **Produto** | Estúdio IA: a trilha das 7 missões (21 aulas curtas) + o plugin para o Claude Code, que ensina enquanto faz |
-| **Preço** | **R$ 79,90**, à vista no Pix ou parcelado no cartão |
-| ***Order bump*** | **R$ 27**: [20 modelos de roteiro que prendem](bonus/modelos-de-roteiro.md) |
+| **Preço** | **R$ 29,90**, à vista no Pix ou no cartão |
+| ***Order bump*** | **R$ 14,90**: [20 modelos de roteiro que prendem](bonus/modelos-de-roteiro.md) |
 | ***Upsell* (opcional)** | R$ 197: diagnóstico do canal com você (só se quiser atender) |
 | **Garantia** | 7 dias (o direito de arrependimento do art. 49 do CDC) |
 | **Plataforma** | Hotmart (tem a maior rede de afiliados) ou Kiwify (mais simples). Compare as taxas do dia |
-| **Afiliados** | comissão de 40 a 50% |
+| **Afiliados** | comissão de 50% (com preço baixo, a comissão alta é o que atrai afiliado) |
 | **Entrega** | área de membros com as capas de `curso/capas/saida/`. O ZIP do plugin vai na aula 1.3 |
 | **Antes de vender** | Fase 4 (teste do zero no Windows e no Mac), gravação das 21 aulas e licença revisada |
 
-## Por que R$ 79,90 funciona
-- **É uma decisão fácil.** Fica abaixo de R$ 100 e, parcelado, a parcela é pequena. Quem quer começar um canal compra
-  sem pensar muito.
+## Como fazer R$ 29,90 dar certo
+- **É compra por impulso.** Custa menos que um lanche, então quem quer começar um canal compra sem pensar.
 - **O produto ensina sozinho.** Com o modo guiado, o próprio agente explica cada passo, mostra o progresso e resolve os
-  erros (`/estudio-ia:travei`). É isso que torna o preço baixo possível sem suporte individual.
-- **Mais clientes por venda.** O *order bump* de R$ 27 e o *upsell* aumentam o valor médio de cada compra.
-- **Precisa de volume.** Com preço baixo, os afiliados e o conteúdo de bastidores fazem a diferença. Cada 100 vendas somam
-  R$ 7.990 brutos, mais os *order bumps*, antes das taxas da plataforma e das comissões.
+  erros (`/estudio-ia:travei`). Sem isso, o preço não se paga: não há como dar suporte individual por R$ 29,90.
+- **O *order bump* e o *upsell* passam a ser parte importante da receita.** O *order bump* caiu para R$ 14,90, metade do
+  preço do produto, para continuar fácil de aceitar. Com o produto barato, o *upsell* de R$ 197 vale ainda mais.
+- **Precisa de muito volume.** Cada 100 vendas somam R$ 2.990 brutos, mais os *order bumps*, antes das taxas e das
+  comissões. A taxa fixa por venda da plataforma pesa mais num produto barato: confira quanto sobra por venda antes de
+  anunciar.
+- **Anúncio pago fica difícil.** Com pouca margem, o custo por venda dos anúncios costuma passar do lucro. Conte com o
+  conteúdo de bastidores e com os afiliados.
+- **Dá para subir depois.** Com depoimentos reais, você pode passar para R$ 49,90 ou R$ 79,90 sem mudar nada no produto.
 
 ## O que entra na oferta
 1. **A trilha das 7 missões**: 21 aulas de 3 a 7 minutos, do zero ao primeiro vídeo no ar e à análise da retenção.
@@ -30,7 +34,7 @@
    glossário.
 4. **Atualizações do plugin por 12 meses** (preencha esse prazo também na `LICENCA.md`).
 
-***Order bump* (R$ 27):** os 20 modelos de roteiro, cada um com a estrutura e os tempos, um gancho de exemplo, as cenas
+***Order bump* (R$ 14,90):** os 20 modelos de roteiro, cada um com a estrutura e os tempos, um gancho de exemplo, as cenas
 para o estúdio e a fórmula de título e capa. Texto sugerido para o checkout: "Leve também os 20 modelos de roteiro que
 prendem: é só escolher um, trocar o tema e pedir ao agente."
 

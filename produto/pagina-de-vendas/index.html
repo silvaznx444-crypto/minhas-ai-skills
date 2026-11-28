@@ -7,7 +7,8 @@
 <!--
   PÁGINA DE VENDAS: ESTÚDIO IA
   Antes de publicar:
-  1. Troque o href dos botões de compra (class="comprar") pelo link do checkout.
+  1. Cole o link do checkout da Kiwify em CHECKOUT, no começo do script no fim da página. Todos os botões de compra
+     (class="comprar") passam a abrir esse link.
   2. Preencha os blocos marcados com class="preencher" (quem ensina) e confira o preço.
   3. Depoimentos: só reais, com autorização (veja oferta.md). A seção está comentada lá embaixo.
   Todas as imagens e vídeos da pasta midia/ foram feitos pelo próprio estúdio 3D.
@@ -260,7 +261,7 @@
 
 <div class="miolo topo">
   <a class="marca" href="#"><i></i>Estúdio IA</a>
-  <a class="botao cheio" href="#oferta">Quero entrar</a>
+  <a class="botao cheio comprar" href="#oferta">Entrar agora</a>
 </div>
 
 <header class="heroi">
@@ -272,7 +273,7 @@
         junto com você: monta as cenas com personagens 3D, legenda, música e efeitos, pesquisa o seu nicho e explica onde as
         pessoas param de assistir. Você não precisa saber animar nem paga nada por vídeo.</p>
       <div class="acoes">
-        <a class="botao cheio" href="#oferta">Quero o Estúdio IA</a>
+        <a class="botao cheio comprar" href="#oferta">Quero o acesso</a>
         <a class="botao vazio" href="#como">Ver como funciona</a>
       </div>
       <div class="miudo"><span>Trilha guiada de 7 missões</span><span>YouTube e Reels/Shorts</span><span>7 dias de garantia</span></div>
@@ -492,7 +493,7 @@
         <div class="valor"><small>R$</small>29<small>,90</small></div>
         <p style="color:var(--tinta-2)">no Pix ou no cartão, pagamento único</p>
         <!-- TROCAR: href pelo link do checkout (Hotmart, Kiwify...) -->
-        <a class="botao cheio comprar" href="#oferta">Quero o Estúdio IA</a>
+        <a class="botao cheio comprar" href="#oferta">Quero o acesso</a>
         <div class="garantia"><i>7</i><p><b style="color:var(--tinta)">7 dias de garantia.</b> Se não for para você, peça o reembolso dentro do prazo e recebe o valor de volta.</p></div>
       </div>
     </div>
@@ -536,7 +537,7 @@
 <section>
   <div class="miolo final">
     <h2>O próximo vídeo do seu canal pode sair da sua voz ainda esta semana</h2>
-    <a class="botao cheio comprar" href="#oferta">Quero o Estúdio IA</a>
+    <a class="botao cheio comprar" href="#oferta">Quero o acesso</a>
     <div class="miudo"><span>Acesso imediato</span><span>7 dias de garantia</span><span>Atualizações por 12 meses</span></div>
   </div>
 </section>
@@ -549,9 +550,14 @@
   </div>
 </footer>
 
-<div class="barra-compra"><b>R$ 29,90</b><a class="botao cheio" href="#oferta">Quero entrar</a></div>
+<div class="barra-compra"><b>R$ 29,90</b><a class="botao cheio comprar" href="#oferta">Entrar agora</a></div>
 
 <script>
+  // LINK DO CHECKOUT DA KIWIFY (ex.: https://pay.kiwify.com.br/AbC123x). Todos os botões de compra usam este link;
+  // enquanto estiver vazio, eles levam até a oferta, aqui na página.
+  const CHECKOUT = '';
+  if (CHECKOUT) document.querySelectorAll('a.comprar').forEach((a) => { a.href = CHECKOUT; });
+
   // Linha do tempo real do vídeo de exemplo (linha/palavras.json e historia/tomadas.json do projeto "cabecoes").
   const PALAVRAS = [["Sabia",0.4],["que",0.74],["sorriso",1.01],["é",1.42],["contagioso?",1.63],["Quando",2.45],["alguém",2.82],["sorri",3.19],["pra",3.53],["você,",3.81],["o",4.26],["seu",4.47],["rosto",4.75],["tende",5.08],["a",5.42],["imitar",5.63],["sem",6.0],["você",6.28],["perceber.",6.59],["A",7.34],["ciência",7.56],["chama",7.96],["isso",8.3],["de",8.6],["mimetismo",8.85],["facial.",9.31],["Então",10.01],["faz",10.35],["o",10.62],["teste",10.84],["hoje:",11.17],["sorria",11.63],["primeiro",12.0],["e",12.43],["veja",12.64],["o",12.95],["que",13.16],["acontece.",13.44],["Marca",14.2],["alguém",14.53],["que",14.9],["sempre",15.18],["te",15.55],["faz",15.79],["sorrir!",16.07]];
   const TOMADAS = [["S01",0,2.3,"parque · a dúvida"],["S02",2.3,4.11,"praça · o sorriso"],["S03",4.11,7.19,"palco · o espelho"],["S04",7.19,9.86,"sala · a ideia"],["S05",9.86,14.04,"parque · o teste"],["S06",14.04,17.64,"palco · marca alguém"]];

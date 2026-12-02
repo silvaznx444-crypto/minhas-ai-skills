@@ -111,7 +111,8 @@ ul, ol { list-style: none; }
   width: 100%;
   max-width: 1320px;
   margin-inline: auto;
-  padding-inline: clamp(20px, 4vw, 48px);
+  padding-left: max(clamp(20px, 4vw, 48px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(20px, 4vw, 48px), env(safe-area-inset-right, 0px));
 }
 
 section[id] { scroll-margin-top: calc(var(--hdr) + 8px); }
@@ -246,7 +247,8 @@ section[id] { scroll-margin-top: calc(var(--hdr) + 8px); }
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
-  height: var(--hdr);
+  height: calc(var(--hdr) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
   display: flex;
   align-items: center;
   transition: background-color 0.4s var(--ease), box-shadow 0.4s var(--ease),
@@ -334,7 +336,7 @@ section[id] { scroll-margin-top: calc(var(--hdr) + 8px); }
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(var(--hdr) + 32px) clamp(20px, 6vw, 48px) calc(32px + env(safe-area-inset-bottom));
+  padding: calc(var(--hdr) + 32px + env(safe-area-inset-top, 0px)) max(clamp(20px, 6vw, 48px), env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) max(clamp(20px, 6vw, 48px), env(safe-area-inset-left, 0px));
   background: var(--ivory-100);
   opacity: 0;
   visibility: hidden;
@@ -881,8 +883,8 @@ a.contact-value:hover { color: #FFFFFF; text-decoration: underline; text-underli
    ========================================================================== */
 .wa-float {
   position: fixed;
-  right: clamp(16px, 2.4vw, 28px);
-  bottom: calc(clamp(16px, 2.4vw, 28px) + env(safe-area-inset-bottom));
+  right: calc(clamp(16px, 2.4vw, 28px) + env(safe-area-inset-right, 0px));
+  bottom: calc(clamp(16px, 2.4vw, 28px) + env(safe-area-inset-bottom, 0px));
   z-index: 40;
   display: grid;
   place-items: center;

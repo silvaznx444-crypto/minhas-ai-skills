@@ -99,7 +99,9 @@
         }
       };
       wasOpen ? setTimeout(go, 60) : go();
-      if (id !== '#conteudo') history.replaceState(null, '', id === '#inicio' ? location.pathname : id);
+      if (id !== '#conteudo') {
+        try { history.replaceState(null, '', id === '#inicio' ? location.pathname + location.search : id); } catch (_) { /* ambiente restrito */ }
+      }
       if (id === '#conteudo') target.setAttribute('tabindex', '-1'), target.focus({ preventScroll: true });
     });
   });

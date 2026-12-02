@@ -246,6 +246,88 @@
     }
   });
 
+  /* ---------- Minha história em etapas ---------- */
+  const steps = $('#storySteps');
+  if (steps) {
+    const track = $('.steps-track', steps);
+    const panels = $$('.step-panel', steps);
+    const tabs = $$('[role="tab"]', steps);
+    const prevBtn = $('[data-step-prev]', steps);
+    const nextBtn = $('[data-step-next]', steps);
+    const counter = $('.step-current', steps);
+    const total = panels.length;
+    let current = -1;
+    let lockUntil = 0; // ignora eventos de rolagem enquanto a troca programada acontece
+
+    steps.style.setProperty('--steps', String(total));
+
+    const setActive = (i) => {
+      if (i === current || i < 0 || i >= total) return;
+      const hadFocus = document.activeElement;
+      current = i;
+      tabs.forEach((t, k) => {
+        const on = k === i;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        t.classList.toggle('is-done', k < i);
+      });
+      panels.forEach((panel, k) => {
+        panel.classList.toggle('is-active', k === i);
+        panel.setAttribute('aria-hidden', String(k !== i));
+      });
+      steps.style.setProperty('--step-progress', total > 1 ? (i / (total - 1)).toFixed(4) : '1');
+      if (counter) counter.textContent = String(i + 1).padStart(2, '0');
+      if (prevBtn) prevBtn.disabled = i === 0;
+      if (nextBtn) nextBtn.disabled = i === total - 1;
+      // Se o botão focado foi desativado (início/fim), passa o foco para o outro
+      if (hadFocus === nextBtn && nextBtn.disabled) prevBtn?.focus({ preventScroll: true });
+      if (hadFocus === prevBtn && prevBtn.disabled) nextBtn?.focus({ preventScroll: true });
+    };
+
+    const goTo = (i, focusTab = false) => {
+      const idx = Math.max(0, Math.min(total - 1, i));
+      lockUntil = performance.now() + 650;
+      setActive(idx);
+      track.scrollTo({ left: idx * track.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (focusTab) tabs[idx]?.focus({ preventScroll: true });
+    };
+
+    let rafId = 0;
+    track.addEventListener('scroll', () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        if (performance.now() < lockUntil) return;
+        setActive(Math.round(track.scrollLeft / Math.max(1, track.clientWidth)));
+      });
+    }, { passive: true });
+
+    tabs.forEach((tab, k) => {
+      tab.addEventListener('click', () => goTo(k));
+      tab.addEventListener('keydown', (e) => {
+        const keys = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: total - 1 };
+        if (e.key in keys) { e.preventDefault(); goTo(keys[e.key], true); }
+      });
+    });
+    prevBtn?.addEventListener('click', () => goTo(current - 1));
+    nextBtn?.addEventListener('click', () => goTo(current + 1));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    });
+
+    // Mantém a etapa atual alinhada quando a largura da tela muda
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        lockUntil = performance.now() + 100;
+        track.scrollTo({ left: current * track.clientWidth, behavior: 'auto' });
+      }, 120);
+    });
+
+    setActive(0);
+  }
+
   /* ---------- Animações ---------- */
   if (!motion) return;
 
@@ -292,27 +374,6 @@
     ease: 'none',
     scrollTrigger: { trigger: '.story', start: 'top bottom', end: 'bottom top', scrub: true },
   });
-
-  // Linha do tempo: progresso + marcos ativos
-  const timeline = $('#timeline');
-  if (timeline) {
-    timeline.style.setProperty('--tl-progress', '0');
-    ScrollTrigger.create({
-      trigger: timeline,
-      start: 'top 70%',
-      end: 'bottom 70%',
-      scrub: 0.4,
-      onUpdate: (self) => timeline.style.setProperty('--tl-progress', self.progress.toFixed(4)),
-    });
-    $$('.tl-item', timeline).forEach((item) => {
-      ScrollTrigger.create({
-        trigger: item,
-        start: 'top 70%',
-        onEnter: () => item.classList.add('is-active'),
-        onLeaveBack: () => item.classList.remove('is-active'),
-      });
-    });
-  }
 
   // Marca d'água da citação
   gsap.fromTo('.quote-watermark', { rotate: -12 }, {

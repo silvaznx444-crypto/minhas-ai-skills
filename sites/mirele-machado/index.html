@@ -185,34 +185,89 @@
           <p class="kicker" data-reveal><span class="kicker-line" aria-hidden="true"></span>Minha história</p>
           <h2 class="section-title" id="storyTitle" data-reveal>Uma história de <em>amor pela beleza</em></h2>
 
-          <ol class="timeline" id="timeline">
-            <li class="tl-item" data-reveal>
-              <span class="tl-label">08 anos</span>
-              <p>Tudo começou quando uma menina de apenas 08 anos descobriu, ao lado de sua tia, o encanto e a paixão pelo mundo da beleza. Foi ali, entre escovas, secadores e conversas com as clientes, que nasceu um sonho que ela ainda nem imaginava o quanto transformaria sua vida.</p>
-            </li>
-            <li class="tl-item" data-reveal>
-              <span class="tl-label">12 anos</span>
-              <p>Aos 12 anos, movida pela vontade de crescer e pela paixão que já sentia pela profissão, decidiu dar um grande passo: montou seu próprio negócio. Era muito jovem, mas já carregava dentro de si a coragem de quem sonha alto e acredita no próprio potencial.</p>
-            </li>
-            <li class="tl-item" data-reveal>
-              <span class="tl-label">A pausa</span>
-              <p>Porém, com o passar do tempo, percebeu que conciliar o trabalho com os estudos estava se tornando difícil. Com maturidade e responsabilidade, tomou uma decisão importante: dar uma pausa no sonho de empreender na beleza e seguir por outro caminho.</p>
-            </li>
-            <li class="tl-item" data-reveal>
-              <span class="tl-label">Até os 18</span>
-              <p>Foi então que começou a trabalhar na área administrativa, atuando como secretária. Permaneceu nessa profissão até os 18 anos, adquirindo experiência, aprendendo sobre responsabilidade, organização e atendimento ao público. Embora estivesse construindo uma trajetória profissional, algo dentro dela continuava ligado à beleza.</p>
-            </li>
-            <li class="tl-item" data-reveal>
-              <span class="tl-label">O reencontro</span>
-              <p>Foi com a ajuda e o incentivo de seu namorado que começou a enxergar novamente aquilo que sempre esteve presente em sua vida: seu verdadeiro talento, sua vocação e sua paixão pela área da beleza.</p>
-              <p>Ela percebeu que aquele sonho da infância nunca havia desaparecido. Apenas estava esperando o momento certo para florescer novamente.</p>
-              <p>E foi assim que decidiu voltar ao universo que a encantou desde tão pequena. Dessa vez, com mais experiência, mais maturidade e a certeza de que estava seguindo o caminho que realmente fazia seu coração feliz.</p>
-            </li>
-            <li class="tl-item" data-reveal>
-              <span class="tl-label">Hoje</span>
-              <p>Hoje, sua história é marcada por coragem, recomeços e determinação. Uma menina que começou cedo, precisou mudar de direção, mas nunca perdeu a essência daquilo que amava.</p>
-            </li>
-          </ol>
+          <div class="story-steps" id="storySteps" data-reveal>
+            <div class="steps-rail" role="tablist" aria-label="Etapas da história">
+              <button class="step-tab" type="button" role="tab" id="step-tab-1" aria-controls="step-1" aria-selected="true" tabindex="0">
+                <span class="step-mark" aria-hidden="true"></span>
+                <span class="step-label">08 anos</span>
+              </button>
+              <button class="step-tab" type="button" role="tab" id="step-tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1">
+                <span class="step-mark" aria-hidden="true"></span>
+                <span class="step-label">12 anos</span>
+              </button>
+              <button class="step-tab" type="button" role="tab" id="step-tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1">
+                <span class="step-mark" aria-hidden="true"></span>
+                <span class="step-label">A pausa</span>
+              </button>
+              <button class="step-tab" type="button" role="tab" id="step-tab-4" aria-controls="step-4" aria-selected="false" tabindex="-1">
+                <span class="step-mark" aria-hidden="true"></span>
+                <span class="step-label">Até os 18</span>
+              </button>
+              <button class="step-tab" type="button" role="tab" id="step-tab-5" aria-controls="step-5" aria-selected="false" tabindex="-1">
+                <span class="step-mark" aria-hidden="true"></span>
+                <span class="step-label">O reencontro</span>
+              </button>
+              <button class="step-tab" type="button" role="tab" id="step-tab-6" aria-controls="step-6" aria-selected="false" tabindex="-1">
+                <span class="step-mark" aria-hidden="true"></span>
+                <span class="step-label">A volta</span>
+              </button>
+              <button class="step-tab" type="button" role="tab" id="step-tab-7" aria-controls="step-7" aria-selected="false" tabindex="-1">
+                <span class="step-mark" aria-hidden="true"></span>
+                <span class="step-label">Hoje</span>
+              </button>
+            </div>
+
+            <div class="steps-track" tabindex="0" aria-label="Etapas da história — use as setas para navegar">
+              <article class="step-panel is-active" id="step-1" role="tabpanel" aria-labelledby="step-tab-1">
+                <p class="step-kicker">08 anos</p>
+                <h3 class="step-title">Entre escovas e secadores</h3>
+                <p>Tudo começou quando uma menina de apenas 08 anos descobriu, ao lado de sua tia, o encanto e a paixão pelo mundo da beleza. Foi ali, entre escovas, secadores e conversas com as clientes, que nasceu um sonho que ela ainda nem imaginava o quanto transformaria sua vida.</p>
+              </article>
+              <article class="step-panel" id="step-2" role="tabpanel" aria-labelledby="step-tab-2">
+                <p class="step-kicker">12 anos</p>
+                <h3 class="step-title">O próprio negócio</h3>
+                <p>Aos 12 anos, movida pela vontade de crescer e pela paixão que já sentia pela profissão, decidiu dar um grande passo: montou seu próprio negócio. Era muito jovem, mas já carregava dentro de si a coragem de quem sonha alto e acredita no próprio potencial.</p>
+              </article>
+              <article class="step-panel" id="step-3" role="tabpanel" aria-labelledby="step-tab-3">
+                <p class="step-kicker">A pausa</p>
+                <h3 class="step-title">Uma decisão importante</h3>
+                <p>Porém, com o passar do tempo, percebeu que conciliar o trabalho com os estudos estava se tornando difícil. Com maturidade e responsabilidade, tomou uma decisão importante: dar uma pausa no sonho de empreender na beleza e seguir por outro caminho.</p>
+              </article>
+              <article class="step-panel" id="step-4" role="tabpanel" aria-labelledby="step-tab-4">
+                <p class="step-kicker">Até os 18</p>
+                <h3 class="step-title">Na área administrativa</h3>
+                <p>Foi então que começou a trabalhar na área administrativa, atuando como secretária. Permaneceu nessa profissão até os 18 anos, adquirindo experiência, aprendendo sobre responsabilidade, organização e atendimento ao público. Embora estivesse construindo uma trajetória profissional, algo dentro dela continuava ligado à beleza.</p>
+              </article>
+              <article class="step-panel" id="step-5" role="tabpanel" aria-labelledby="step-tab-5">
+                <p class="step-kicker">O reencontro</p>
+                <h3 class="step-title">Seu verdadeiro talento</h3>
+                <p>Foi com a ajuda e o incentivo de seu namorado que começou a enxergar novamente aquilo que sempre esteve presente em sua vida: seu verdadeiro talento, sua vocação e sua paixão pela área da beleza.</p>
+                <p>Ela percebeu que aquele sonho da infância nunca havia desaparecido. Apenas estava esperando o momento certo para florescer novamente.</p>
+              </article>
+              <article class="step-panel" id="step-6" role="tabpanel" aria-labelledby="step-tab-6">
+                <p class="step-kicker">A volta</p>
+                <h3 class="step-title">De volta à beleza</h3>
+                <p>E foi assim que decidiu voltar ao universo que a encantou desde tão pequena. Dessa vez, com mais experiência, mais maturidade e a certeza de que estava seguindo o caminho que realmente fazia seu coração feliz.</p>
+              </article>
+              <article class="step-panel" id="step-7" role="tabpanel" aria-labelledby="step-tab-7">
+                <p class="step-kicker">Hoje</p>
+                <h3 class="step-title">Coragem, recomeços e determinação</h3>
+                <p>Hoje, sua história é marcada por coragem, recomeços e determinação. Uma menina que começou cedo, precisou mudar de direção, mas nunca perdeu a essência daquilo que amava.</p>
+              </article>
+            </div>
+
+            <div class="steps-controls">
+              <p class="step-count" aria-live="polite"><span class="sr-only">Etapa </span><strong class="step-current">01</strong> / 07</p>
+              <div class="step-buttons">
+                <button class="step-nav step-nav--prev" type="button" data-step-prev aria-label="Etapa anterior" disabled>
+                  <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+                </button>
+                <button class="step-nav step-nav--next" type="button" data-step-next aria-label="Próxima etapa">
+                  <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

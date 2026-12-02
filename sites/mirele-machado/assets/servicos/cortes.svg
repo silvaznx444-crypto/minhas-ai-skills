@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360" fill="none">
+  <rect width="320" height="360" fill="#EEE8DF"/>
+  <defs>
+    <linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D7D9DC"/>
+      <stop offset="45%" stop-color="#8F949A"/>
+      <stop offset="55%" stop-color="#ECEEEF"/>
+      <stop offset="100%" stop-color="#5C6066"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#0B2240" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)" transform="translate(160, 180)">
+    <!-- Left Blade -->
+    <path d="M-8 -20 L-4 -145 C-3 -153 2 -153 3 -145 L10 -20 Z" fill="url(#metal)" transform="rotate(-11)"/>
+    <!-- Right Blade -->
+    <path d="M-10 -20 L-3 -145 C-2 -153 3 -153 4 -145 L8 -20 Z" fill="url(#metal)" transform="rotate(11)"/>
+    <!-- Pivot Screw -->
+    <circle cx="0" cy="-28" r="6" fill="#22395C"/>
+    <circle cx="0" cy="-28" r="2.5" fill="#3D5F8A"/>
+    <!-- Left Handle -->
+    <path d="M-6 -22 L-24 55" stroke="url(#metal)" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="-30" cy="82" r="26" stroke="url(#metal)" stroke-width="11" fill="none"/>
+    <!-- Right Handle -->
+    <path d="M6 -22 L24 55" stroke="url(#metal)" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="30" cy="82" r="26" stroke="url(#metal)" stroke-width="11" fill="none"/>
+    <!-- Finger Rest -->
+    <path d="M44 104 C54 116 62 124 66 132" stroke="url(#metal)" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>

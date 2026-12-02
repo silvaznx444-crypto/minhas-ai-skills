@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360" fill="none">
+  <rect width="320" height="360" fill="#EEE8DF"/>
+  <defs>
+    <filter id="cShadow" x="-15%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#0B2240" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <g filter="url(#cShadow)" transform="translate(160, 180)">
+    <!-- Tint Bowl -->
+    <path d="M-66 28 L66 28 L52 96 C49 108 38 114 26 114 L-26 114 C-38 114 -49 108 -52 96 Z" fill="#0B2240"/>
+    <ellipse cx="0" cy="28" rx="66" ry="12" fill="#22395C"/>
+    <ellipse cx="0" cy="30" rx="56" ry="8" fill="#3D5F8A" opacity="0.85"/>
+    <!-- Applicator Brush -->
+    <g transform="rotate(24, 15, 0)">
+      <path d="M-4 -128 L6 -128 L10 -18 L-8 -18 Z" fill="#1A3152"/>
+      <rect x="-18" y="-22" width="38" height="14" rx="3" fill="#0B2240"/>
+      <path d="M-17 -8 L19 -8 L23 26 L-21 26 Z" fill="#3D5F8A"/>
+      <line x1="-10" y1="-8" x2="-12" y2="26" stroke="#0B2240" stroke-width="1.2" opacity="0.5"/>
+      <line x1="0" y1="-8" x2="0" y2="26" stroke="#0B2240" stroke-width="1.2" opacity="0.5"/>
+      <line x1="10" y1="-8" x2="12" y2="26" stroke="#0B2240" stroke-width="1.2" opacity="0.5"/>
+    </g>
+  </g>
+</svg>

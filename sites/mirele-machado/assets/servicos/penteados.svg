@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360" fill="none">
+  <rect width="320" height="360" fill="#EEE8DF"/>
+  <defs>
+    <linearGradient id="barrel" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8E9298"/>
+      <stop offset="35%" stop-color="#E2E4E7"/>
+      <stop offset="75%" stop-color="#B0B4BA"/>
+      <stop offset="100%" stop-color="#6E7278"/>
+    </linearGradient>
+    <linearGradient id="handleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0B2240"/>
+      <stop offset="40%" stop-color="#1E3658"/>
+      <stop offset="100%" stop-color="#081A33"/>
+    </linearGradient>
+    <filter id="brShadow" x="-15%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="11" flood-color="#0B2240" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <g filter="url(#brShadow)" transform="translate(160, 180)">
+    <!-- Top Cap -->
+    <rect x="-24" y="-142" width="48" height="12" rx="6" fill="#0B2240"/>
+    <!-- Bristles -->
+    <g stroke="#1A3152" stroke-width="1.6" stroke-linecap="round">
+      <line x1="-38" y1="-122" x2="38" y2="-122"/>
+      <line x1="-41" y1="-112" x2="41" y2="-112"/>
+      <line x1="-42" y1="-102" x2="42" y2="-102"/>
+      <line x1="-42" y1="-92" x2="42" y2="-92"/>
+      <line x1="-42" y1="-82" x2="42" y2="-82"/>
+      <line x1="-42" y1="-72" x2="42" y2="-72"/>
+      <line x1="-42" y1="-62" x2="42" y2="-62"/>
+      <line x1="-42" y1="-52" x2="42" y2="-52"/>
+      <line x1="-42" y1="-42" x2="42" y2="-42"/>
+      <line x1="-42" y1="-32" x2="42" y2="-32"/>
+      <line x1="-41" y1="-22" x2="41" y2="-22"/>
+      <line x1="-38" y1="-12" x2="38" y2="-12"/>
+    </g>
+    <!-- Ceramic Barrel -->
+    <rect x="-22" y="-130" width="44" height="126" rx="4" fill="url(#barrel)"/>
+    <!-- Vents -->
+    <g fill="#1A3152" opacity="0.55">
+      <circle cx="-10" cy="-110" r="2.2"/><circle cx="0" cy="-110" r="2.2"/><circle cx="10" cy="-110" r="2.2"/>
+      <circle cx="-10" cy="-90" r="2.2"/><circle cx="0" cy="-90" r="2.2"/><circle cx="10" cy="-90" r="2.2"/>
+      <circle cx="-10" cy="-70" r="2.2"/><circle cx="0" cy="-70" r="2.2"/><circle cx="10" cy="-70" r="2.2"/>
+      <circle cx="-10" cy="-50" r="2.2"/><circle cx="0" cy="-50" r="2.2"/><circle cx="10" cy="-50" r="2.2"/>
+      <circle cx="-10" cy="-30" r="2.2"/><circle cx="0" cy="-30" r="2.2"/><circle cx="10" cy="-30" r="2.2"/>
+    </g>
+    <!-- Accent Ring -->
+    <rect x="-20" y="-4" width="40" height="6" fill="#3D5F8A"/>
+    <!-- Ergonomic Handle -->
+    <path d="M-16 2 L16 2 L19 124 C19 134 11 140 0 140 C-11 140 -19 134 -19 124 Z" fill="url(#handleGrad)"/>
+    <rect x="-5" y="24" width="10" height="84" rx="5" fill="#3A5274" opacity="0.5"/>
+  </g>
+</svg>

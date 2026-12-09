@@ -163,6 +163,21 @@
     sync();
   });
 
+  /* ---------- Banner do Intense no celular ----------
+     Se existir img/intense-banner-vertical.jpg (formato vertical, ex.: 1080x1920),
+     o celular usa essa versão preenchendo a tela inteira, como os outros slides. */
+  var bSlide = $('.mc__slide--banner');
+  if (bSlide) {
+    var vtest = new Image();
+    vtest.onload = function () {
+      var img = $('.mc__banner', bSlide), pic = document.createElement('picture'), src = document.createElement('source');
+      src.media = '(max-width: 760px)'; src.srcset = vtest.src;
+      img.parentNode.insertBefore(pic, img); pic.appendChild(src); pic.appendChild(img);
+      bSlide.classList.add('has-vertical');
+    };
+    vtest.src = 'img/intense-banner-vertical.jpg';
+  }
+
   /* ---------- Carrossel de ministérios (topo) ---------- */
   var mc = $('[data-mc]');
   if (mc) {

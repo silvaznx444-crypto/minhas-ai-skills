@@ -61,6 +61,12 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   - **Just-validate 4.3.0** — mensagens de erro em português em cada pergunta.
   Se alguma não carregar, o formulário continua funcionando com a validação do navegador.
 
+## Banner vertical do Intense (celular)
+O banner do Intense é horizontal; no celular ele aparece inteiro no meio do topo. Para ele
+preencher a tela toda, como os outros slides, salve uma versão vertical do banner como
+`img/intense-banner-vertical.jpg` (ideal 1080x1920, com o "Intense" na metade de cima, porque
+os botões ficam embaixo). O site detecta o arquivo e passa a usá-lo só no celular.
+
 ## Para preencher
 - **Instagram e WhatsApp**: atributos `data-instagram="usuario"` e
   `data-whatsapp="5564999999999"` em cada slide do carrossel, no bloco `page__cta` de cada

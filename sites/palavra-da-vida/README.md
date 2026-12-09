@@ -25,9 +25,10 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    Circuito Vida e "todos"), **MPV Business** | logo | Contato, redes, **Visitas**.
    Ao rolar para baixo, ele se recolhe dos lados para o centro; quando a rolagem para, fica
    só o ícone da igreja. Tocar no ícone abre o cabeçalho de novo.
-2. Carrossel de ministérios no topo (passa sozinho)
-3. Nós cremos que… · 4. Pastores · faixa de versículos
-5. Ministérios (resumo): destaques Elas, H3 e Circuito Vida + lista simples dos outros
+2. Carrossel no topo (passa sozinho): **Intense** (com o banner), Circuito Vida, H3 e Elas
+3. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
+   pertencer." · 4. Pastores · faixa de versículos
+5. Ministérios (resumo): destaques Elas, H3, Circuito Vida e Intense + lista simples dos outros
 6. Chamada do MPV Business (fundo claro)
 7. Visitas (Thaty Oliveira) · Venha como você está · Instagram · Contato
 
@@ -45,6 +46,12 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   destaque e os vizinhos menores atrás: Pr. Sebastião Neto, Adiliaine Carneiro, Aryane,
   Carol Sales e Marcos Paulo. Para a foto da Aryane: salve `img/disc-aryane.jpg` e troque
   o bloco `ccard__ph` dela por `<img src="img/disc-aryane.jpg" alt="Aryane" loading="lazy">`.
+- `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
+  Intense (preto, roxo, creme e verde-menta do raio): título "Intense", vídeo no centro,
+  "O que é?", faixa roxa "a força e a voz do presente", Encontro Intense e Culto Voltz, e
+  "adorar / conectar / pertencer". Instagram: @intenseonline_.
+  **Vídeo:** salve como `video/intense.mp4` (vertical, até ~20 MB). Enquanto o arquivo não
+  existir, a página mostra o banner do Intense no lugar.
 - `#business` — MPV Business com a identidade da igreja, fundo claro e letras maiores:
   catálogo com busca e categorias e o **cadastro de profissionais em etapas** (uma pergunta
   por vez, barra de progresso, revisão antes de enviar). O cadastro usa três bibliotecas

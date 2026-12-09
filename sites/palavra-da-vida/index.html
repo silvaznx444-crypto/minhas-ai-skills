@@ -13,7 +13,9 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tom Select (caixa de categorias do cadastro do MPV Business) -->
+  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -438,7 +440,7 @@
     <div class="wrap biz-teaser__in">
       <div>
         <div class="biz-brand biz-brand--sm"><img src="img/logo-cor.png" alt="" class="biz-brand__logo"><p class="biz-brand__word"><b>MPV <span>BUSINESS</span></b><small>NETWORKING CRISTÃO <i>|</i> PALAVRA DA VIDA</small></p></div>
-        <h2 class="biz-title">Profissionais e negócios <span>da nossa igreja</span></h2>
+        <h2 class="biz-title">Profissionais e negócios <em>da nossa igreja</em></h2>
         <p class="biz-teaser__txt">Compre de quem você conhece. Encontre membros da Palavra da Vida que oferecem produtos e serviços, e cadastre o seu negócio.</p>
       </div>
       <div class="row-l">
@@ -707,48 +709,47 @@
 
   <!-- ================= PÁGINA: CIRCUITO VIDA DE DISCIPULADO =================
        Textos dos slides do discipulado. Para pôr a foto da Aryane, troque o bloco
-       "tcard__ph" por <img src="img/disc-aryane.jpg" alt="Aryane" loading="lazy">. -->
+       "ccard__ph" por <img src="img/disc-aryane.jpg" alt="Aryane" loading="lazy">. -->
   <section class="page page--disc" data-view="discipulado" id="discipulado" hidden aria-labelledby="disc-title">
     <div class="wrap">
       <a class="page__back" href="#ministerios"><span aria-hidden="true">←</span> Todos os ministérios</a>
-      <header class="page__head">
-        <p class="page__kicker">Palavra da Vida</p>
-        <h1 class="page__title" id="disc-title">Discipulado</h1>
-        <p class="disc-sub">Circuito Vida de Discipulado</p>
+      <header class="dhero">
+        <p class="dhero__kicker">Palavra da Vida <i>·</i> Circuito Vida de Discipulado</p>
+        <h1 class="dhero__title" id="disc-title">discipulado</h1>
+        <p class="dhero__script"><em>transferência de vida</em></p>
       </header>
 
-      <div class="disc-what">
-        <p class="disc-label">O que é?</p>
-        <p class="disc-big">É um circuito pensado no crescimento espiritual e pessoal do cristão.</p>
-        <p class="disc-strong">Não é uma escola bíblica. O discipulado é <span>transferência de vida!</span></p>
+      <div class="dwhat">
+        <p class="dlabel">O que é?</p>
+        <div>
+          <p class="dwhat__big">É um circuito pensado no <em>crescimento</em> espiritual e pessoal do cristão.</p>
+          <p class="dwhat__small">Não é uma escola bíblica. O discipulado é <b>transferência de vida!</b></p>
+        </div>
       </div>
     </div>
 
-    <section class="disc-verse">
-      <div class="wrap">
-        <p class="disc-label">Cumprir o grande mandamento</p>
-        <blockquote>
-          <p><sup>37</sup> “Ame o Senhor, o seu Deus de todo o seu coração, de toda a sua alma e de todo o seu entendimento.”
-          <sup>38</sup> Este é o primeiro e maior mandamento.
-          <sup>39</sup> E o segundo é semelhante a ele: “Ame o seu próximo como a si mesmo.”</p>
+    <section class="dverse">
+      <div class="wrap dverse__grid">
+        <h2 class="dverse__title">Cumprir o <em>grande</em> mandamento</h2>
+        <blockquote class="dverse__text">
+          <p><sup>37</sup> Ame o Senhor, o seu Deus de todo o seu coração, de toda a sua alma e de todo o seu entendimento. <sup>38</sup> Este é o primeiro e maior mandamento. <sup>39</sup> E o segundo é semelhante a ele: ame o seu próximo como a si mesmo.</p>
           <cite>Mateus 22:37-39</cite>
         </blockquote>
       </div>
     </section>
 
-    <section class="disc-how">
+    <section class="dhow">
       <div class="wrap">
-        <p class="disc-label">Como funciona</p>
-        <h2 class="disc-h2">O discipulado tem dois lados</h2>
-        <div class="disc-cols">
-          <article class="disc-col disc-col--rel">
+        <p class="dlabel">Como funciona</p>
+        <div class="dhow__grid">
+          <article class="dside dside--rel">
             <h3>Relacional</h3>
             <ul>
               <li>É pessoal.</li>
               <li>Você, com a ajuda do seu líder, escolhe um discipulador.</li>
             </ul>
           </article>
-          <article class="disc-col disc-col--edu">
+          <article class="dside dside--edu">
             <h3>Educacional</h3>
             <ul>
               <li>Você percorrerá um circuito de discipulado.</li>
@@ -762,42 +763,42 @@
       </div>
     </section>
 
-    <section class="team" id="discipuladores" data-team>
-      <div class="wrap">
-        <div class="team__head">
-          <div>
-            <p class="disc-label">Discipuladores</p>
-            <h2 class="disc-h2">Quem caminha com você</h2>
-          </div>
-          <div class="team__arrows">
-            <button class="round" type="button" data-team-prev aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-            <button class="round" type="button" data-team-next aria-label="Próximo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-          </div>
+    <section class="team" id="discipuladores">
+      <div class="wrap team__head">
+        <h2 class="team__title">Quem caminha <em>com você</em></h2>
+        <p class="team__sub">Os discipuladores do Circuito Vida</p>
+      </div>
+      <div class="cover" data-cover tabindex="0" aria-roledescription="carrossel" aria-label="Discipuladores">
+        <div class="cover__stage">
+          <article class="ccard" data-cover-card aria-roledescription="slide" aria-label="1 de 5">
+            <figure class="ccard__pic"><img src="img/pastor-sebastiao.jpg" alt="Pr. Sebastião Neto" loading="lazy"><span class="ccard__stage">Líder</span></figure>
+            <div class="ccard__txt"><h3>Pr. Sebastião Neto</h3><p>Líder da Base do Discipulado</p></div>
+          </article>
+          <article class="ccard" data-cover-card aria-roledescription="slide" aria-label="2 de 5">
+            <figure class="ccard__pic"><img src="img/disc-adiliaine.jpg" alt="Adiliaine Carneiro" loading="lazy"><span class="ccard__stage">Etapa Conexão</span></figure>
+            <div class="ccard__txt"><h3>Adiliaine Carneiro</h3><p>Discipuladora</p></div>
+          </article>
+          <article class="ccard" data-cover-card aria-roledescription="slide" aria-label="3 de 5">
+            <figure class="ccard__pic"><div class="ccard__ph" role="img" aria-label="Aryane"><span>A</span></div><span class="ccard__stage">Etapa Conexão</span></figure>
+            <div class="ccard__txt"><h3>Aryane</h3><p>Discipuladora</p></div>
+          </article>
+          <article class="ccard" data-cover-card aria-roledescription="slide" aria-label="4 de 5">
+            <figure class="ccard__pic"><img src="img/disc-carol.jpg" alt="Carol Sales" loading="lazy"><span class="ccard__stage">Maturidade Cristã</span></figure>
+            <div class="ccard__txt"><h3>Carol Sales</h3><p>Discipuladora</p></div>
+          </article>
+          <article class="ccard" data-cover-card aria-roledescription="slide" aria-label="5 de 5">
+            <figure class="ccard__pic"><img src="img/disc-marcos.jpg" alt="Marcos Paulo" loading="lazy"><span class="ccard__stage">Maturidade Cristã</span></figure>
+            <div class="ccard__txt"><h3>Marcos Paulo</h3><p>Discipulador</p></div>
+          </article>
         </div>
-        <ul class="team__track" data-team-track>
-          <li class="tcard tcard--lead">
-            <img src="img/pastor-sebastiao.jpg" alt="Pr. Sebastião Neto" loading="lazy">
-            <div class="tcard__txt"><p class="tcard__role">Líder da Base do Discipulado</p><h3>Pr. Sebastião Neto</h3></div>
-          </li>
-          <li class="tcard">
-            <img src="img/disc-adiliaine.jpg" alt="Adiliaine Carneiro" loading="lazy">
-            <div class="tcard__txt"><p class="tcard__role">Discipuladora · Etapa Conexão</p><h3>Adiliaine Carneiro</h3></div>
-          </li>
-          <li class="tcard">
-            <div class="tcard__ph" role="img" aria-label="Aryane"><span>A</span></div>
-            <div class="tcard__txt"><p class="tcard__role">Discipuladora · Etapa Conexão</p><h3>Aryane</h3></div>
-          </li>
-          <li class="tcard">
-            <img src="img/disc-carol.jpg" alt="Carol Sales" loading="lazy">
-            <div class="tcard__txt"><p class="tcard__role">Discipuladora · Maturidade Cristã</p><h3>Carol Sales</h3></div>
-          </li>
-          <li class="tcard">
-            <img src="img/disc-marcos.jpg" alt="Marcos Paulo" loading="lazy">
-            <div class="tcard__txt"><p class="tcard__role">Discipulador · Maturidade Cristã</p><h3>Marcos Paulo</h3></div>
-          </li>
-        </ul>
+        <div class="cover__nav">
+          <button class="round" type="button" data-cover-prev aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span class="cover__count" aria-live="polite"><b data-cover-current>01</b> / 05</span>
+          <button class="round" type="button" data-cover-next aria-label="Próximo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
       </div>
     </section>
+
     <div class="page__cta" data-instagram="" data-whatsapp="" data-wa-msg="Olá, Pr. Sebastião! Vim pelo site da Palavra da Vida e quero fazer o Circuito Vida de Discipulado.">
       <div class="wrap">
         <h2 class="page__cta-title">Comece o seu <em>circuito</em></h2>
@@ -819,7 +820,7 @@
     <div class="wrap">
       <div class="biz-top">
         <a class="page__back" href="#inicio"><span aria-hidden="true">←</span> Voltar ao site da igreja</a>
-        <a class="pill pill--ink" href="#participar">Participar do MPV Business</a>
+        <a class="pill pill--ink" href="#cadastro">Cadastrar meu negócio</a>
       </div>
 
       <header class="biz-head">
@@ -827,7 +828,7 @@
           <img src="img/logo-cor.png" alt="" class="biz-brand__logo">
           <p class="biz-brand__word"><b>MPV <span>BUSINESS</span></b><small>NETWORKING CRISTÃO <i>|</i> PALAVRA DA VIDA</small></p>
         </div>
-        <h1 class="biz-title" id="biz-title">Profissionais e negócios <span>da nossa igreja</span></h1>
+        <h1 class="biz-title" id="biz-title">Profissionais e negócios <em>da nossa igreja</em></h1>
         <p class="biz-head__txt">Compre de quem você conhece. Digite o que você precisa, como “bolo”, “carro” ou “contador”, e veja quem da Palavra da Vida pode ajudar.</p>
         <form class="biz-search" role="search" data-biz-search>
           <label class="sr" for="biz-q">O que você procura?</label>
@@ -853,37 +854,96 @@
       <p class="biz-note">O MPV Business reúne membros da Palavra da Vida que oferecem produtos e serviços. A igreja não intermedeia vendas: o contato e os combinados são feitos direto com cada profissional.</p>
     </div>
 
-    <section class="biz-join" id="participar">
-      <div class="wrap">
-        <p class="biz-kicker">Quero participar</p>
-        <h2 class="biz-title">Confirme sua <span>presença</span></h2>
-        <p>É simples: mande uma mensagem para a coordenação do MPV Business pelo WhatsApp e garanta sua vaga no próximo encontro.</p>
-        <a class="biz-btn biz-btn--wa biz-btn--big" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Falar no WhatsApp</a>
-        <p class="biz-join__info">Encontros na Palavra da Vida · R. 6, Brasil · Santa Helena de Goiás (GO)</p>
-      </div>
-    </section>
-
     <section class="biz-form" id="cadastro">
       <div class="wrap biz-form__grid">
-        <div>
-          <p class="biz-kicker">Cadastro</p>
-          <h2 class="biz-title">Cadastre o seu <span>negócio</span></h2>
-          <p>Preencha os dados abaixo. A coordenação do MPV Business confere e coloca o seu negócio no catálogo.</p>
+        <div class="biz-form__intro">
+          <p class="biz-kicker">Cadastro de profissionais</p>
+          <h2 class="biz-title">Cadastre o seu <em>negócio</em></h2>
+          <p>São 6 perguntas rápidas. No fim, a coordenação do MPV Business confere os dados e coloca o seu negócio no catálogo.</p>
         </div>
-        <form class="bform" data-endpoint="" data-send-whatsapp data-wa-intro="Olá! Quero cadastrar meu negócio no MPV Business." novalidate>
-          <label class="bfield" for="b-nome"><span>Seu nome *</span><input id="b-nome" name="Nome" type="text" required autocomplete="name"></label>
-          <label class="bfield" for="b-negocio"><span>Nome do negócio *</span><input id="b-negocio" name="Negócio" type="text" required></label>
-          <label class="bfield" for="b-cat"><span>Categoria</span>
-            <select id="b-cat" name="Categoria">
-              <option>Alimentação</option><option>Beleza</option><option>Carros</option><option>Casa</option>
-              <option>Moda</option><option>Saúde</option><option>Serviços</option><option>Tecnologia</option><option>Outra</option>
-            </select>
-          </label>
-          <label class="bfield" for="b-zap"><span>WhatsApp *</span><input id="b-zap" name="WhatsApp" type="tel" inputmode="tel" required placeholder="(64) 9 0000-0000"></label>
-          <label class="bfield" for="b-insta"><span>Instagram</span><input id="b-insta" name="Instagram" type="text" placeholder="@seunegocio"></label>
-          <label class="bfield bfield--wide" for="b-desc"><span>O que você oferece? *</span><textarea id="b-desc" name="Descrição" rows="3" required></textarea></label>
-          <button type="submit" class="pill pill--ink pill--big">Enviar cadastro</button>
-          <p class="form__status" role="status" aria-live="polite"></p>
+
+        <!-- Formulário em etapas: Just-validate (validação), IMask (máscara do WhatsApp)
+             e Tom Select (categorias). Para receber por e-mail, preencha data-endpoint (Formspree). -->
+        <form class="wizard" data-wizard data-endpoint="" novalidate>
+          <div class="wizard__top">
+            <img src="img/logo-cor.png" alt="" class="wizard__logo">
+            <div class="wizard__meta">
+              <b>MPV <span>Business</span></b>
+              <small data-wizard-count>Pergunta 1 de 6</small>
+            </div>
+          </div>
+          <div class="wizard__bar" aria-hidden="true"><i data-wizard-bar></i></div>
+
+          <fieldset class="wstep is-active" data-wstep>
+            <legend class="wstep__q"><span class="wstep__n">01</span>Qual é o seu nome?</legend>
+            <p class="wstep__help">Como as pessoas da igreja te conhecem.</p>
+            <label class="sr" for="w-nome">Qual é o seu nome?</label>
+            <div class="wfield">
+              <input id="w-nome" name="Nome" type="text" autocomplete="name" placeholder="Seu nome completo">
+            </div>
+          </fieldset>
+          <fieldset class="wstep" data-wstep>
+            <legend class="wstep__q"><span class="wstep__n">02</span>Qual é o nome do seu negócio?</legend>
+            <p class="wstep__help">Se você trabalha por conta própria, pode ser o seu nome profissional.</p>
+            <label class="sr" for="w-negocio">Qual é o nome do seu negócio?</label>
+            <div class="wfield">
+              <input id="w-negocio" name="Negócio" type="text" placeholder="Ex.: Bolos da Maria">
+            </div>
+          </fieldset>
+          <fieldset class="wstep" data-wstep>
+            <legend class="wstep__q"><span class="wstep__n">03</span>Em que área você trabalha?</legend>
+            <p class="wstep__help">Escolha uma categoria ou digite outra.</p>
+            <label class="sr" for="w-categoria">Em que área você trabalha?</label>
+            <div class="wfield">
+              <select id="w-categoria" name="Categoria">
+                <option value="">Escolha ou digite</option>
+                <option>Alimentação</option><option>Beleza</option><option>Carros</option><option>Casa</option>
+                <option>Moda</option><option>Saúde</option><option>Serviços</option><option>Tecnologia</option>
+              </select>
+            </div>
+          </fieldset>
+          <fieldset class="wstep" data-wstep>
+            <legend class="wstep__q"><span class="wstep__n">04</span>O que você oferece?</legend>
+            <p class="wstep__help">Conte em poucas palavras. Isso aparece no catálogo.</p>
+            <label class="sr" for="w-descricao">O que você oferece?</label>
+            <div class="wfield">
+              <textarea id="w-descricao" name="Descrição" rows="3" placeholder="Ex.: Bolos de aniversário e doces para festas, sob encomenda."></textarea>
+            </div>
+          </fieldset>
+          <fieldset class="wstep" data-wstep>
+            <legend class="wstep__q"><span class="wstep__n">05</span>Qual é o seu WhatsApp?</legend>
+            <p class="wstep__help">É por ele que as pessoas vão falar com você.</p>
+            <label class="sr" for="w-whatsapp">Qual é o seu WhatsApp?</label>
+            <div class="wfield">
+              <input id="w-whatsapp" name="WhatsApp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(64) 9 0000-0000">
+            </div>
+          </fieldset>
+          <fieldset class="wstep" data-wstep>
+            <legend class="wstep__q"><span class="wstep__n">06</span>Tem Instagram do negócio?</legend>
+            <p class="wstep__help">Opcional. Se não tiver, é só continuar.</p>
+            <label class="sr" for="w-instagram">Tem Instagram do negócio?</label>
+            <div class="wfield">
+              <input id="w-instagram" name="Instagram" type="text" placeholder="@seunegocio" autocapitalize="off">
+            </div>
+          </fieldset>
+          <fieldset class="wstep" data-wstep data-review>
+            <legend class="wstep__q"><span class="wstep__n">07</span>Confira os seus dados</legend>
+            <dl class="wreview" data-wreview></dl>
+          </fieldset>
+
+          <div class="wstep wdone" data-wdone hidden>
+            <img src="img/logo-cor.png" alt="" class="wdone__logo">
+            <h3>Cadastro <em>pronto</em></h3>
+            <p data-wdone-msg></p>
+            <button type="button" class="wlink" data-wizard-restart>Cadastrar outro negócio</button>
+          </div>
+
+          <div class="wizard__actions" data-wizard-actions>
+            <button type="button" class="wlink" data-wizard-back hidden><span aria-hidden="true">←</span> Voltar</button>
+            <button type="button" class="pill pill--ink wizard__next" data-wizard-next>Continuar <span aria-hidden="true">→</span></button>
+            <button type="submit" class="pill pill--gold wizard__next" data-wizard-send hidden>Enviar cadastro</button>
+          </div>
+          <p class="wizard__hint">Dica: aperte <kbd>Enter</kbd> para continuar.</p>
         </form>
       </div>
     </section>
@@ -928,6 +988,10 @@
   </div>
 </footer>
 
+<!-- Bibliotecas de formulário (versões fixas) -->
+<script src="https://cdn.jsdelivr.net/npm/just-validate@4.3.0/dist/just-validate.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/imask@7.6.1/dist/imask.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
 <script src="js/negocios.js"></script>
 <script src="js/main.js"></script>
 </body>

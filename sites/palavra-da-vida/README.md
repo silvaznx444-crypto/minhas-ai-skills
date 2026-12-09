@@ -4,11 +4,15 @@ Site de página única da igreja Palavra da Vida (Santa Helena de Goiás – GO)
 HTML, CSS e JS puros: abra `index.html` no navegador ou publique a pasta em qualquer
 hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 
-## Visual (v4)
+## Visual
 - **Fundo preto**, como as paredes da igreja, texto creme, e o **dourado e o roxo do logo** como acentos.
 - Logo colorido original no cabeçalho e no rodapé (`img/logo-cor.png`).
-- Fontes: Fraunces (títulos, com itálico), DM Sans (texto) e Poppins só no nome da igreja,
-  igual ao logo.
+- **Tipografia padronizada** no site inteiro:
+  - **Poppins** nos títulos (a mesma do nome da igreja e dos slides do discipulado);
+  - **Instrument Serif em itálico** só nas palavras de destaque ("da nossa *igreja*");
+  - **Inter** em todo o texto, botões e rótulos.
+  - Exceções de identidade: o Elas usa só a serifa (como o logo do ministério) e o H3 usa
+    Inter pesada em maiúsculas.
 - Detalhes: aviso roxo no topo, sublinhado feito à mão, faixa de versículos rolando,
   colagem em preto e branco com cartão creme.
 - Movimento: o cabeçalho some enquanto a página rola e volta quando para (ou ao encostar o
@@ -34,14 +38,21 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Filhas do Rei, cada um com um depoimento tirado das legendas do vídeo. Preto e dourado.
 - `#h3` — Ministério H3: título e vídeo no centro; embaixo, o que é o H3 e os pilares
   Governo, Provisão e Proteção. Preto e branco.
-- `#discipulado` — Circuito Vida de Discipulado, com os textos dos slides (O que é?, o grande
-  mandamento, Relacional e Educacional) nas cores dos slides, e o carrossel de discipuladores:
-  Pr. Sebastião Neto, Adiliaine Carneiro, Aryane, Carol Sales e Marcos Paulo.
-  Para a foto da Aryane: salve `img/disc-aryane.jpg` (vertical) e troque o bloco
-  `tcard__ph` dela por `<img src="img/disc-aryane.jpg" alt="Aryane" loading="lazy">`.
-- `#business` — MPV Business com a identidade da igreja (logo, Poppins, roxo e dourado): catálogo com busca e categorias, "Confirme sua presença",
-  cadastro de negócio e barra "Você tem um negócio na nossa igreja?". Fundo claro e letras
-  maiores.
+- `#discipulado` — Circuito Vida de Discipulado em estilo editorial, nas cores dos slides
+  (azul-marinho, verde-água, dourado e terracota): título grande "discipulado" com
+  "transferência de vida" em itálico, "O que é?", o grande mandamento (Mateus 22:37-39),
+  Relacional e Educacional, e o carrossel de discipuladores com o cartão do centro em
+  destaque e os vizinhos menores atrás: Pr. Sebastião Neto, Adiliaine Carneiro, Aryane,
+  Carol Sales e Marcos Paulo. Para a foto da Aryane: salve `img/disc-aryane.jpg` e troque
+  o bloco `ccard__ph` dela por `<img src="img/disc-aryane.jpg" alt="Aryane" loading="lazy">`.
+- `#business` — MPV Business com a identidade da igreja, fundo claro e letras maiores:
+  catálogo com busca e categorias e o **cadastro de profissionais em etapas** (uma pergunta
+  por vez, barra de progresso, revisão antes de enviar). O cadastro usa três bibliotecas
+  externas, carregadas do jsDelivr em versões fixas:
+  - **Tom Select 2.4.3** — caixa de categorias (escolher da lista ou digitar uma nova);
+  - **IMask 7.6.1** — máscara do WhatsApp `(64) 9 0000-0000`;
+  - **Just-validate 4.3.0** — mensagens de erro em português em cada pergunta.
+  Se alguma não carregar, o formulário continua funcionando com a validação do navegador.
 
 ## Para preencher
 - **Instagram e WhatsApp**: atributos `data-instagram="usuario"` e
@@ -50,8 +61,9 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Vazios, o Instagram leva ao perfil da igreja e o WhatsApp leva a um formulário do site.
 - **Negócios do catálogo**: em `js/negocios.js`. Os 8 que estão lá são **exemplos** (aparecem
   com a etiqueta "Exemplo"); troque pelos cadastros reais.
-- **Formulários**: com o WhatsApp preenchido, o de Visitas e o de cadastro abrem o WhatsApp
-  com a mensagem pronta. Para receber por e-mail, use `data-endpoint` (Formspree).
+- **Formulários**: com o WhatsApp preenchido (`data-whatsapp` da seção `#business` e da
+  `#visitas`), o cadastro e o de Visitas abrem o WhatsApp com a mensagem pronta. Para receber
+  por e-mail, preencha `data-endpoint` no `<form>` (Formspree).
 - **Facebook**: troque `https://www.facebook.com/` pelo link da página da igreja.
 
 ## Para revisar

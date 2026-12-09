@@ -247,22 +247,53 @@
     go(0);
   }
 
-  /* ---------- Carrossel de discipuladores ---------- */
-  var team = $('[data-team]');
-  if (team) {
-    var tTrack = $('[data-team-track]', team), tPrev = $('[data-team-prev]', team), tNext = $('[data-team-next]', team);
-    function step() { var c = $('.tcard', tTrack); return c ? c.getBoundingClientRect().width + 18 : 280; }
-    function syncTeam() {
-      var max = tTrack.scrollWidth - tTrack.clientWidth - 2;
-      tPrev.disabled = tTrack.scrollLeft <= 2;
-      tNext.disabled = tTrack.scrollLeft >= max;
+  /* ---------- Carrossel de discipuladores: cartão do centro em destaque, vizinhos menores atrás ---------- */
+  var cover = $('[data-cover]');
+  if (cover) {
+    var cCards = $$('[data-cover-card]', cover), cIndex = 0, cNow = $('[data-cover-current]', cover), L = cCards.length;
+    function cLayout() {
+      var narrow = window.innerWidth < 760;
+      cCards.forEach(function (c, n) {
+        var o = ((n - cIndex) % L + L) % L; if (o > L / 2) o -= L;
+        var a = Math.abs(o), dir = o < 0 ? -1 : 1;
+        var x = a === 0 ? 0 : dir * (narrow ? (a === 1 ? 60 : 108) : (a === 1 ? 72 : 132));
+        var sc = a === 0 ? 1 : a === 1 ? .82 : .66;
+        var op = a === 0 || a === 1 || !narrow ? 1 : 0;
+        var dim = a === 0 ? 1 : a === 1 ? .5 : .28;
+        var prev = c._o;
+        // quando um cartão "dá a volta", ele troca de lado sem atravessar o centro
+        if (prev !== undefined && Math.abs(o - prev) > 2) { c.style.transition = 'none'; c.offsetWidth; }
+        c.style.transform = 'translateX(' + x + '%) scale(' + sc + ')';
+        c.style.opacity = op;
+        c.style.filter = dim === 1 ? '' : 'brightness(' + dim + ') saturate(.7)';
+        c.style.zIndex = 10 - a;
+        c.style.pointerEvents = op ? '' : 'none';
+        if (c.style.transition === 'none') { c.offsetWidth; c.style.transition = ''; }
+        c._o = o;
+        c.classList.toggle('is-active', a === 0);
+        c.setAttribute('aria-hidden', a === 0 ? 'false' : 'true');
+      });
+      if (cNow) cNow.textContent = String(cIndex + 1).padStart(2, '0');
     }
-    tPrev.addEventListener('click', function () { tTrack.scrollBy({ left: -step(), behavior: reduceMotion ? 'auto' : 'smooth' }); });
-    tNext.addEventListener('click', function () { tTrack.scrollBy({ left: step(), behavior: reduceMotion ? 'auto' : 'smooth' }); });
-    tTrack.addEventListener('scroll', syncTeam, { passive: true });
-    window.addEventListener('resize', syncTeam);
-    window.addEventListener('hashchange', function () { setTimeout(syncTeam, 60); });
-    syncTeam();
+    function cGo(i) { cIndex = ((i % L) + L) % L; cLayout(); }
+    $('[data-cover-prev]', cover).addEventListener('click', function () { cGo(cIndex - 1); });
+    $('[data-cover-next]', cover).addEventListener('click', function () { cGo(cIndex + 1); });
+    cCards.forEach(function (c, n) { c.addEventListener('click', function () { if (n !== cIndex) cGo(n); }); });
+    cover.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { cGo(cIndex + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { cGo(cIndex - 1); e.preventDefault(); }
+    });
+    var cx0 = null, cy0 = null, stage = $('.cover__stage', cover);
+    stage.addEventListener('pointerdown', function (e) { cx0 = e.clientX; cy0 = e.clientY; });
+    stage.addEventListener('pointercancel', function () { cx0 = null; });
+    stage.addEventListener('pointerup', function (e) {
+      if (cx0 === null) return;
+      var dx = e.clientX - cx0, dy = e.clientY - cy0;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) cGo(cIndex + (dx < 0 ? 1 : -1));
+      cx0 = null;
+    });
+    window.addEventListener('resize', cLayout);
+    cLayout();
   }
 
   /* ---------- MPV Business: catálogo com busca e categorias ---------- */
@@ -339,6 +370,124 @@
     }
   }
 
+  /* ---------- Cadastro de profissionais (MPV Business) em etapas ----------
+     Bibliotecas externas: Tom Select (categorias), IMask (máscara do WhatsApp)
+     e Just-validate (validação). Se alguma não carregar, o formulário continua funcionando. */
+  var wiz = $('[data-wizard]');
+  if (wiz) {
+    var wsteps = $$('[data-wstep]', wiz), wi = 0, wtotal = wsteps.length - 1;
+    var wbar = $('[data-wizard-bar]', wiz), wcount = $('[data-wizard-count]', wiz);
+    var wback = $('[data-wizard-back]', wiz), wnext = $('[data-wizard-next]', wiz), wsend = $('[data-wizard-send]', wiz);
+    var wdone = $('[data-wdone]', wiz), wdoneMsg = $('[data-wdone-msg]', wiz), wreview = $('[data-wreview]', wiz);
+    var ts = null, zap = $('#w-whatsapp'), validator = null;
+    var rules = {
+      '#w-nome': [{ rule: 'required', errorMessage: 'Escreva o seu nome.' }, { rule: 'minLength', value: 3, errorMessage: 'Escreva o seu nome completo.' }],
+      '#w-negocio': [{ rule: 'required', errorMessage: 'Escreva o nome do negócio.' }],
+      '#w-categoria': [{ rule: 'required', errorMessage: 'Escolha uma categoria ou digite outra.' }],
+      '#w-descricao': [{ rule: 'required', errorMessage: 'Conte o que você oferece.' }, { rule: 'minLength', value: 10, errorMessage: 'Escreva um pouco mais.' }],
+      '#w-whatsapp': [{ rule: 'required', errorMessage: 'Informe o seu WhatsApp.' }, { validator: function (v) { return digits(v).length >= 10; }, errorMessage: 'Confira o número com o DDD.' }]
+    };
+    if (window.TomSelect) {
+      ts = new TomSelect('#w-categoria', {
+        create: true, createOnBlur: true, persist: false, maxItems: 1, openOnFocus: false, closeAfterSelect: true, placeholder: 'Escolha ou digite',
+        onItemAdd: function () { this.close(); if (validator) validator.revalidateField('#w-categoria'); },
+        render: {
+          option_create: function (d, escape) { return '<div class="create">Usar <strong>' + escape(d.input) + '</strong></div>'; },
+          no_results: function () { return '<div class="no-results">Digite para criar uma categoria</div>'; }
+        }
+      });
+    }
+    if (window.IMask) {
+      IMask(zap, { mask: '(00) 0 0000-0000' });
+      IMask($('#w-instagram'), { mask: /^@?[A-Za-z0-9._]{0,30}$/ });
+    }
+    if (window.JustValidate) {
+      validator = new JustValidate(wiz, { errorFieldCssClass: 'is-invalid', errorLabelCssClass: 'wfield__error', focusInvalidField: false, lockForm: false, validateBeforeSubmitting: false });
+      Object.keys(rules).forEach(function (sel) { validator.addField(sel, rules[sel], { errorsContainer: $(sel).closest('.wfield') }); });
+    } else {
+      Object.keys(rules).forEach(function (sel) { $(sel).required = true; });
+    }
+    function fieldOf(step) { return $('input, select, textarea', step); }
+    function valueOf(f) { return f.tagName === 'SELECT' && ts ? ts.getValue() : f.value.trim(); }
+    function validStep(k) {
+      var f = fieldOf(wsteps[k]);
+      if (!f || !rules['#' + f.id]) return Promise.resolve(true);
+      if (validator) return validator.revalidateField('#' + f.id);
+      return Promise.resolve(f.reportValidity());
+    }
+    function fillReview() {
+      wreview.innerHTML = wsteps.slice(0, wtotal).map(function (st, n) {
+        var f = fieldOf(st), v = valueOf(f);
+        return '<div><dt>' + esc(f.name) + '</dt><dd' + (v ? '' : ' class="is-empty"') + '>' + esc(v || 'Não informado') + '</dd>' +
+          '<button type="button" class="wlink" data-goto="' + n + '">Editar</button></div>';
+      }).join('');
+    }
+    function wShow(k, backward, focus) {
+      wi = k;
+      wsteps.forEach(function (st, n) { st.classList.toggle('is-active', n === k); st.classList.toggle('is-back', n === k && !!backward); });
+      var review = wsteps[k].hasAttribute('data-review');
+      wiz.classList.toggle('is-review', review);
+      wbar.style.width = ((k + 1) / wsteps.length * 100) + '%';
+      wcount.textContent = review ? 'Revise antes de enviar' : 'Pergunta ' + (k + 1) + ' de ' + wtotal;
+      wback.hidden = k === 0; wnext.hidden = review; wsend.hidden = !review;
+      if (review) fillReview();
+      if (focus !== false) {
+        var f = fieldOf(wsteps[k]);
+        if (f && f.tagName === 'SELECT' && ts) ts.focus(); else if (f) f.focus({ preventScroll: true });
+      }
+    }
+    function wNext() { validStep(wi).then(function (ok) { if (ok) wShow(wi + 1); }); }
+    wnext.addEventListener('click', wNext);
+    wback.addEventListener('click', function () { wShow(Math.max(0, wi - 1), true); });
+    wreview.addEventListener('click', function (e) { var b = e.target.closest('[data-goto]'); if (b) wShow(+b.getAttribute('data-goto'), true); });
+    wiz.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.shiftKey || wsteps[wi].hasAttribute('data-review')) return;
+      if (e.target.closest('.ts-wrapper')) return;
+      if (e.target.tagName === 'TEXTAREA' && !(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault(); wNext();
+    });
+    function wFinish(html) {
+      wiz.classList.add('is-done');
+      wsteps.forEach(function (st) { st.classList.remove('is-active'); });
+      wdone.hidden = false; wdone.classList.add('is-active');
+      wdoneMsg.innerHTML = html;
+    }
+    $('[data-wizard-restart]', wiz).addEventListener('click', function () {
+      wiz.reset(); if (ts) ts.clear(true);
+      wdone.hidden = true; wdone.classList.remove('is-active'); wiz.classList.remove('is-done');
+      wShow(0);
+    });
+    wiz.addEventListener('submit', function (e) {
+      e.preventDefault();
+      (validator ? validator.revalidate() : Promise.resolve(wiz.checkValidity())).then(function (ok) {
+        if (!ok) {
+          var bad = wsteps.findIndex(function (st) { var f = fieldOf(st); return f && f.classList.contains('is-invalid'); });
+          wShow(bad >= 0 ? bad : 0, true);
+          return;
+        }
+        var lines = ['Olá! Quero cadastrar meu negócio no MPV Business.'];
+        wsteps.slice(0, wtotal).forEach(function (st) { var f = fieldOf(st), v = valueOf(f); if (v) lines.push(f.name + ': ' + v); });
+        var endpoint = wiz.getAttribute('data-endpoint');
+        var box = wiz.closest('[data-whatsapp]'), num = box ? digits(box.getAttribute('data-whatsapp')) : '';
+        if (endpoint) {
+          wsend.disabled = true;
+          fetch(endpoint, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(wiz) })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); wFinish('Recebemos o seu cadastro. A coordenação confere os dados e coloca o seu negócio no catálogo.'); })
+            .catch(function () { wFinish('Não foi possível enviar agora. Tente de novo em instantes ou fale com a gente no <a href="https://ig.me/m/palavradavidaonline" target="_blank" rel="noopener">Direct do Instagram</a>.'); })
+            .finally(function () { wsend.disabled = false; });
+        } else if (num) {
+          var link = document.createElement('a');
+          link.href = waLink(num, lines.join('\n')); link.target = '_blank'; link.rel = 'noopener';
+          document.body.appendChild(link); link.click(); link.remove();
+          wFinish('Abrimos o WhatsApp da coordenação com os seus dados. É só tocar em enviar.');
+        } else {
+          wFinish('O envio automático ainda está sendo configurado. Por enquanto, mande os seus dados para a coordenação pelo <a href="https://ig.me/m/palavradavidaonline" target="_blank" rel="noopener">Direct do Instagram</a>.');
+        }
+      });
+    });
+    wShow(0, false, false);
+  }
+
   /* ---------- Ano ---------- */
   var ano = $('[data-ano]');
   if (ano) ano.textContent = new Date().getFullYear();
@@ -346,7 +495,7 @@
   /* ---------- Formulários ----------
      data-endpoint (ex.: https://formspree.io/f/SEU_ID) envia por e-mail.
      Com data-send-whatsapp e o número preenchido no bloco, abre o WhatsApp com a mensagem pronta. */
-  $$('form.form, form.bform').forEach(function (form) {
+  $$('form.form').forEach(function (form) {
     var status = $('.form__status', form);
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();

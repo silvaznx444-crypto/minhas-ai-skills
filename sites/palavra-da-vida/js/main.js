@@ -135,12 +135,12 @@
   /* ---------- Vídeos das páginas de ministério ---------- */
   $$('[data-vbox]').forEach(function (box) {
     var v = $('video', box), snd = $('[data-sound]', box), lab = $('span', snd);
-    // vídeo opcional (Intense): se o arquivo ainda não existir, mostra o banner no lugar
+    // vídeo opcional (Intense): se o arquivo ainda não existir, esconde o espaço do vídeo
     if (box.hasAttribute('data-optional')) {
       var useFallback = function () {
         box.hidden = true;
         var fb = box.parentNode.querySelector('[data-vfallback]');
-        if (fb) fb.hidden = false;
+        if (fb) fb.hidden = false; else box.parentNode.hidden = true;
       };
       if (v.error || v.networkState === 3) useFallback();
       v.addEventListener('error', useFallback);

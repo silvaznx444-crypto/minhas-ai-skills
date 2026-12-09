@@ -47,11 +47,11 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Carol Sales e Marcos Paulo. Para a foto da Aryane: salve `img/disc-aryane.jpg` e troque
   o bloco `ccard__ph` dela por `<img src="img/disc-aryane.jpg" alt="Aryane" loading="lazy">`.
 - `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
-  Intense (preto, roxo, creme e verde-menta do raio): título "Intense", vídeo no centro,
+  Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo no centro,
   "O que é?", faixa roxa "a força e a voz do presente", Encontro Intense e Culto Voltz, e
   "adorar / conectar / pertencer". Instagram: @intenseonline_.
   **Vídeo:** salve como `video/intense.mp4` (vertical, até ~20 MB). Enquanto o arquivo não
-  existir, a página mostra o banner do Intense no lugar.
+  existir, o espaço do vídeo fica escondido. A abertura da página é o banner do Intense.
 - `#business` — MPV Business com a identidade da igreja, fundo claro e letras maiores:
   catálogo com busca e categorias e o **cadastro de profissionais em etapas** (uma pergunta
   por vez, barra de progresso, revisão antes de enviar). O cadastro usa três bibliotecas

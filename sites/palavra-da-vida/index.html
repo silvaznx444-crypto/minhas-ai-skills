@@ -740,15 +740,14 @@
 
   <!-- ================= PÁGINA: INTENSE (adolescentes e jovens) =================
        Vídeo: salve como video/intense.mp4 (vertical). Enquanto o arquivo não existir,
-       a página mostra o banner do Intense no lugar do vídeo.
+       o espaço do vídeo fica escondido.
        Preencha data-whatsapp do líder no bloco "page__cta". -->
   <section class="page page--intense" data-view="intense" id="intense" hidden aria-labelledby="intense-title">
     <div class="wrap">
       <a class="page__back" href="#ministerios"><span aria-hidden="true">←</span> Todos os ministérios</a>
       <header class="ihero">
-        <p class="ihero__kicker"><span>Intense</span><span>Palavra da Vida</span></p>
-        <h1 class="ihero__title" id="intense-title">Intense</h1>
-        <p class="ihero__tag">É uma família<br>pra <b>pertencer!</b></p>
+        <h1 class="sr" id="intense-title">Intense</h1>
+        <img class="ihero__banner" src="img/intense-banner.jpg" alt="Intense, Palavra da Vida. Adorar, conectar, pertencer. É uma família pra pertencer!">
       </header>
 
       <div class="page__media">
@@ -756,9 +755,6 @@
           <video src="video/intense.mp4" playsinline muted loop preload="metadata" aria-label="Vídeo do Intense"></video>
           <button type="button" class="vbox__play" data-play aria-label="Reproduzir vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
           <button type="button" class="vbox__sound" data-sound><svg viewBox="0 0 24 24" aria-hidden="true" class="s-off"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="s-on"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Ativar som</span></button>
-        </figure>
-        <figure class="ibanner" data-vfallback hidden>
-          <img src="img/intense-banner.jpg" alt="Intense, Palavra da Vida. Adorar, conectar, pertencer." loading="lazy">
         </figure>
       </div>
 

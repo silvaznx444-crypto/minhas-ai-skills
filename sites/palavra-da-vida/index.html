@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Poppins:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -437,8 +437,8 @@
   <section class="biz-teaser">
     <div class="wrap biz-teaser__in">
       <div>
-        <p class="kicker kicker--deep">MPV Business · Networking cristão</p>
-        <h2 class="title">Profissionais e negócios <em>da nossa igreja</em></h2>
+        <div class="biz-brand biz-brand--sm"><img src="img/logo-cor.png" alt="" class="biz-brand__logo"><p class="biz-brand__word"><b>MPV <span>BUSINESS</span></b><small>NETWORKING CRISTÃO <i>|</i> PALAVRA DA VIDA</small></p></div>
+        <h2 class="biz-title">Profissionais e negócios <span>da nossa igreja</span></h2>
         <p class="biz-teaser__txt">Compre de quem você conhece. Encontre membros da Palavra da Vida que oferecem produtos e serviços, e cadastre o seu negócio.</p>
       </div>
       <div class="row-l">
@@ -563,43 +563,69 @@
         <h1 class="page__title" id="elas-title">Ministério <span class="gold-text">Elas</span></h1>
         <p class="page__lead">Mulheres que se encontram para orar, aprender a Palavra e caminhar juntas. No Elas, cada mulher é cuidada, fortalecida e lembrada de quem ela é em Deus: filha do Rei.</p>
       </header>
-
-      <div class="stage">
-        <div class="stage__col">
-          <article class="pcard">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c-1.6-2.2-1.6-4.6 0-6.3 1.6 1.7 1.6 4.1 0 6.3zM12 14.2c-1.6 2.2-1.6 4.6 0 6.3 1.6-1.7 1.6-4.1 0-6.3zM9.8 12c-2.2-1.6-4.6-1.6-6.3 0 1.7 1.6 4.1 1.6 6.3 0zM14.2 12c2.2 1.6 4.6 1.6 6.3 0-1.7-1.6-4.1-1.6-6.3 0z"/></svg>
-            <p class="pcard__label">Célula</p>
-            <h3>Encontro Florescer</h3>
-            <p>Um tempo para crescer em Deus, com Palavra, oração e amizade.</p>
-          </article>
-          <article class="pcard">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8l4 4 4.5-6.5L16.5 12l4-4-1.8 10H5.3z"/><path d="M5.5 20.5h13"/></svg>
-            <p class="pcard__label">Célula</p>
-            <h3>Encontro Elas</h3>
-            <p>Mulheres reunidas para se fortalecer na fé e na vida, lado a lado.</p>
-          </article>
-        </div>
+      <div class="page__media">
         <figure class="vbox" data-vbox>
           <video src="video/elas.mp4" poster="img/poster-elas.jpg" playsinline muted loop preload="metadata" aria-label="Depoimentos do Ministério Elas"></video>
           <button type="button" class="vbox__play" data-play aria-label="Reproduzir vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
           <button type="button" class="vbox__sound" data-sound><svg viewBox="0 0 24 24" aria-hidden="true" class="s-off"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="s-on"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Ativar som</span></button>
         </figure>
-        <div class="stage__col">
-          <article class="pcard">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M9 12.5h2l1-2 1.5 4 1-2h1.5"/></svg>
-            <p class="pcard__label">Célula</p>
-            <h3>Encontro Restauração</h3>
-            <p>Um lugar de cuidado para quem precisa recomeçar e ser restaurada pelo amor de Deus.</p>
-          </article>
-          <article class="pcard">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11L21 9l-9 11L3 9z"/><path d="M3 9h18M9.5 4L12 9l2.5-5M12 9v11"/></svg>
-            <p class="pcard__label">Célula</p>
-            <h3>Encontro Filhas do Rei</h3>
-            <p>Para lembrar quem somos em Cristo: filhas amadas, com identidade e propósito.</p>
-          </article>
+        <p class="page__media-note">A Pra. Luciana e mulheres do Elas contam o que Deus tem feito em cada encontro.</p>
+      </div>
+    </div>
+
+    <section class="about">
+      <div class="wrap about__grid">
+        <h2 class="about__title">Um lugar de <span class="gold-text">cuidado</span> e de recomeço</h2>
+        <div class="about__text">
+          <p>O Ministério Elas reúne as mulheres da Palavra da Vida em Santa Helena de Goiás. Liderado pela Pra. Luciana, ele acontece em encontros menores, as células, onde cada mulher é recebida pelo nome, ouve a Palavra, ora e é acompanhada de perto.</p>
+          <p>Nos encontros, as mulheres aprendem a viver a fé no dia a dia: no casamento, na criação dos filhos, nas emoções e no serviço à igreja. Ninguém precisa chegar pronta. Basta chegar.</p>
         </div>
       </div>
+    </section>
 
+    <section class="encs">
+      <div class="wrap">
+        <p class="page__kicker">Os encontros</p>
+        <h2 class="encs__title">Quatro encontros, <span class="gold-text">uma família</span></h2>
+        <p class="encs__lead">Cada encontro é uma célula do Elas, com um foco diferente. Leia o que as próprias mulheres contaram no vídeo:</p>
+        <ul class="encs__list">
+        <li class="enc">
+          <div class="enc__head">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c-1.6-2.2-1.6-4.6 0-6.3 1.6 1.7 1.6 4.1 0 6.3zM12 14.2c-1.6 2.2-1.6 4.6 0 6.3 1.6-1.7 1.6-4.1 0-6.3zM9.8 12c-2.2-1.6-4.6-1.6-6.3 0 1.7 1.6 4.1 1.6 6.3 0zM14.2 12c2.2 1.6 4.6 1.6 6.3 0-1.7-1.6-4.1-1.6-6.3 0z"/></svg>
+            <div><span class="enc__tag">Célula</span><h3>Encontro Florescer</h3></div>
+          </div>
+          <p class="enc__txt">Para crescer em Deus em cada área da vida: como mulher, esposa, mãe e serva. Um tempo de Palavra, oração e conversa sobre a vida real.</p>
+          <blockquote class="enc__quote"><p>“Através do Ministério Elas passei a ser uma boa esposa, uma boa mãe. Foi uma transformação muito grande na minha vida.”</p><cite>Participante do Encontro Florescer</cite></blockquote>
+        </li>
+        <li class="enc">
+          <div class="enc__head">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8l4 4 4.5-6.5L16.5 12l4-4-1.8 10H5.3z"/><path d="M5.5 20.5h13"/></svg>
+            <div><span class="enc__tag">Célula</span><h3>Encontro Elas</h3></div>
+          </div>
+          <p class="enc__txt">O encontro que dá nome ao ministério: mulheres reunidas para aprender juntas, fazer amizade e se sentir em casa na igreja.</p>
+          <blockquote class="enc__quote"><p>“Eu vim de outro ministério. No início foi difícil, mas agora está sendo uma bênção. Hoje eu me sinto muito bem aqui. Eu amo aqui.”</p><cite>Participante do Encontro Elas</cite></blockquote>
+        </li>
+        <li class="enc">
+          <div class="enc__head">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M9 12.5h2l1-2 1.5 4 1-2h1.5"/></svg>
+            <div><span class="enc__tag">Célula</span><h3>Encontro Restauração</h3></div>
+          </div>
+          <p class="enc__txt">Para quem precisa de cuidado e de um recomeço. Um lugar de acolhimento, escuta e oração, onde Deus trata o coração.</p>
+          <blockquote class="enc__quote"><p>“Eu tive o meu emocional transformado. Eu era uma pessoa sempre de cara fechada, muito triste pelos cantos. Através do encontro e do acolhimento das meninas, hoje sou uma pessoa mais aberta.”</p><cite>Participante do Encontro Restauração</cite></blockquote>
+        </li>
+        <li class="enc">
+          <div class="enc__head">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11L21 9l-9 11L3 9z"/><path d="M3 9h18M9.5 4L12 9l2.5-5M12 9v11"/></svg>
+            <div><span class="enc__tag">Célula</span><h3>Encontro Filhas do Rei</h3></div>
+          </div>
+          <p class="enc__txt">Para firmar a identidade em Cristo e levar a fé para dentro de casa, com santidade, sabedoria e confiança.</p>
+          <blockquote class="enc__quote"><p>“Com sabedoria pude aconselhar o meu esposo. Ele viu a transformação na minha vida e decidiu se batizar. Hoje participamos juntos da ceia do Senhor.”</p><cite>Participante do Encontro Filhas do Rei</cite></blockquote>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="wrap">
       <blockquote class="page__verse">
         <p>“Mulher virtuosa, quem a achará? O seu valor muito excede o de rubis.”</p>
         <cite>Provérbios 31:10</cite>
@@ -628,45 +654,45 @@
         <p class="h3-pillars-line">Governo <i>·</i> Provisão <i>·</i> Proteção</p>
         <p class="page__lead">Homens que assumem o seu lugar: governar a casa com a Palavra, prover com trabalho e fé, e proteger quem Deus confiou a eles.</p>
       </header>
-
-      <div class="stage">
-        <div class="stage__col">
-          <article class="pcard">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>
-            <p class="pcard__label">Pilar</p>
-            <h3>Governo</h3>
-            <p>Liderar a própria casa com a Palavra, com exemplo e responsabilidade.</p>
-          </article>
-          <article class="pcard">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V8"/><path d="M12 12c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zm0 0c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zm0 5c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zm0 0c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zm0-9c0-2 1-3.5 0-5-1 1.5 0 3 0 5z"/></svg>
-            <p class="pcard__label">Pilar</p>
-            <h3>Provisão</h3>
-            <p>Trabalhar com excelência e cuidar da família com fé e generosidade.</p>
-          </article>
-        </div>
+      <div class="page__media">
         <figure class="vbox" data-vbox>
           <video src="video/h3.mp4" poster="img/poster-h3.jpg" playsinline muted loop preload="metadata" aria-label="Vídeo do Ministério H3"></video>
           <button type="button" class="vbox__play" data-play aria-label="Reproduzir vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
           <button type="button" class="vbox__sound" data-sound><svg viewBox="0 0 24 24" aria-hidden="true" class="s-off"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="s-on"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Ativar som</span></button>
         </figure>
-        <div class="stage__col">
-          <article class="pcard">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg>
-            <p class="pcard__label">Pilar</p>
-            <h3>Proteção</h3>
-            <p>Guardar a família em oração, presença e cuidado.</p>
-          </article>
-          <article class="pcard">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14.5 14.4c2.6-.4 5.4 1 6 4.6"/></svg>
-            <p class="pcard__label">Encontros</p>
-            <h3>Be a man</h3>
-            <p>Homens reunidos para orar, aprender e se fortalecer juntos.</p>
-          </article>
+      </div>
+    </div>
+
+    <section class="about">
+      <div class="wrap about__grid">
+        <h2 class="about__title">Homens firmes, <em>lado a lado</em></h2>
+        <div class="about__text">
+          <p>O H3 reúne os homens da Palavra da Vida para orar, ouvir a Palavra e fortalecer uns aos outros. Nos encontros tem oração, louvor, conversa franca e compromisso.</p>
+          <p>O nome vem dos três pilares que guiam o ministério. A ideia é simples: cada homem volta para casa mais firme para cuidar da família, servir à igreja e viver o que acredita.</p>
         </div>
       </div>
+    </section>
 
-      <p class="h3-motto" aria-hidden="true">BE A MAN</p>
-    </div>
+    <section class="pillars-sec">
+      <div class="wrap">
+        <p class="page__kicker">Os três pilares</p>
+        <div class="pillars">
+        <article class="pillar">
+          <h3>Governo</h3>
+          <p>Governar é liderar a própria casa com a Palavra. Antes de qualquer outro lugar, o homem é chamado a dar exemplo, estar presente e assumir responsabilidade pela família.</p>
+        </article>
+        <article class="pillar">
+          <h3>Provisão</h3>
+          <p>Prover é trabalhar com excelência e honestidade, cuidar da família com o que Deus coloca nas mãos e confiar que Ele é o provedor de tudo.</p>
+        </article>
+        <article class="pillar">
+          <h3>Proteção</h3>
+          <p>Proteger é guardar a família em oração, cuidar do coração de quem Deus confiou a você e permanecer firme nos dias bons e nos difíceis.</p>
+        </article>
+        </div>
+        <p class="h3-motto" aria-hidden="true">BE A MAN</p>
+      </div>
+    </section>
     <div class="page__cta" data-instagram="" data-whatsapp="" data-wa-msg="Olá! Vim pelo site da Palavra da Vida e quero participar do Ministério H3.">
       <div class="wrap">
         <h2 class="page__cta-title">Seja <em>um de nós</em></h2>
@@ -679,56 +705,103 @@
     </div>
   </section>
 
-  <!-- ================= PÁGINA: CIRCUITO VIDA DE DISCIPULADO ================= -->
+  <!-- ================= PÁGINA: CIRCUITO VIDA DE DISCIPULADO =================
+       Textos dos slides do discipulado. Para pôr a foto da Aryane, troque o bloco
+       "tcard__ph" por <img src="img/disc-aryane.jpg" alt="Aryane" loading="lazy">. -->
   <section class="page page--disc" data-view="discipulado" id="discipulado" hidden aria-labelledby="disc-title">
     <div class="wrap">
       <a class="page__back" href="#ministerios"><span aria-hidden="true">←</span> Todos os ministérios</a>
       <header class="page__head">
-        <p class="page__kicker">Discipulado · Pr. Sebastião Neto</p>
-        <h1 class="page__title" id="disc-title">Circuito Vida de <em>Discipulado</em></h1>
-        <p class="page__lead">Um caminho para conhecer Jesus de perto e crescer na fé passo a passo, com acompanhamento, Palavra e comunhão.</p>
+        <p class="page__kicker">Palavra da Vida</p>
+        <h1 class="page__title" id="disc-title">Discipulado</h1>
+        <p class="disc-sub">Circuito Vida de Discipulado</p>
       </header>
 
-      <div class="stage">
-        <div class="stage__col">
-          <article class="pcard">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.7-4 3.3-6 6.5-6 1.6 0 3 .5 4.1 1.4M18 14v6M15 17h6"/></svg>
-            <p class="pcard__label">Para quem é</p>
-            <h3>Para quem chegou</h3>
-            <p>Para quem acabou de conhecer a igreja ou quer firmar a fé desde o começo.</p>
+      <div class="disc-what">
+        <p class="disc-label">O que é?</p>
+        <p class="disc-big">É um circuito pensado no crescimento espiritual e pessoal do cristão.</p>
+        <p class="disc-strong">Não é uma escola bíblica. O discipulado é <span>transferência de vida!</span></p>
+      </div>
+    </div>
+
+    <section class="disc-verse">
+      <div class="wrap">
+        <p class="disc-label">Cumprir o grande mandamento</p>
+        <blockquote>
+          <p><sup>37</sup> “Ame o Senhor, o seu Deus de todo o seu coração, de toda a sua alma e de todo o seu entendimento.”
+          <sup>38</sup> Este é o primeiro e maior mandamento.
+          <sup>39</sup> E o segundo é semelhante a ele: “Ame o seu próximo como a si mesmo.”</p>
+          <cite>Mateus 22:37-39</cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <section class="disc-how">
+      <div class="wrap">
+        <p class="disc-label">Como funciona</p>
+        <h2 class="disc-h2">O discipulado tem dois lados</h2>
+        <div class="disc-cols">
+          <article class="disc-col disc-col--rel">
+            <h3>Relacional</h3>
+            <ul>
+              <li>É pessoal.</li>
+              <li>Você, com a ajuda do seu líder, escolhe um discipulador.</li>
+            </ul>
           </article>
-          <article class="pcard">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5zM12 6.5v13"/></svg>
-            <p class="pcard__label">Como funciona</p>
-            <h3>Palavra e oração</h3>
-            <p>Encontros com estudo da Bíblia, oração e conversa sobre a vida com Deus.</p>
-          </article>
-        </div>
-        <figure class="vbox vbox--photo">
-          <svg class="circuit" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="194"/></svg>
-          <img src="img/pastor-sebastiao.jpg" alt="Pr. Sebastião Neto">
-          <figcaption><b>Pr. Sebastião Neto</b><span>Líder do Circuito Vida</span></figcaption>
-        </figure>
-        <div class="stage__col">
-          <article class="pcard">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14.5 14.4c2.6-.4 5.4 1 6 4.6"/></svg>
-            <p class="pcard__label">Acompanhamento</p>
-            <h3>Ninguém caminha só</h3>
-            <p>Alguém da igreja segue com você em cada etapa do circuito.</p>
-          </article>
-          <article class="pcard">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21V9a4 4 0 1 1 8 0v1"/><path d="M5.5 21h7"/></svg>
-            <p class="pcard__label">Quem lidera</p>
-            <h3>Pr. Sebastião Neto</h3>
-            <p>Pastor auxiliar da Palavra da Vida, responsável pelo discipulado.</p>
+          <article class="disc-col disc-col--edu">
+            <h3>Educacional</h3>
+            <ul>
+              <li>Você percorrerá um circuito de discipulado.</li>
+              <li>É semanal, em um grupo de irmãos.</li>
+              <li>Tirar a religiosidade.</li>
+              <li>Aprender sobre os seus dons.</li>
+              <li>Servir a Igreja do Senhor.</li>
+            </ul>
           </article>
         </div>
       </div>
-    </div>
+    </section>
+
+    <section class="team" id="discipuladores" data-team>
+      <div class="wrap">
+        <div class="team__head">
+          <div>
+            <p class="disc-label">Discipuladores</p>
+            <h2 class="disc-h2">Quem caminha com você</h2>
+          </div>
+          <div class="team__arrows">
+            <button class="round" type="button" data-team-prev aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="round" type="button" data-team-next aria-label="Próximo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <ul class="team__track" data-team-track>
+          <li class="tcard tcard--lead">
+            <img src="img/pastor-sebastiao.jpg" alt="Pr. Sebastião Neto" loading="lazy">
+            <div class="tcard__txt"><p class="tcard__role">Líder da Base do Discipulado</p><h3>Pr. Sebastião Neto</h3></div>
+          </li>
+          <li class="tcard">
+            <img src="img/disc-adiliaine.jpg" alt="Adiliaine Carneiro" loading="lazy">
+            <div class="tcard__txt"><p class="tcard__role">Discipuladora · Etapa Conexão</p><h3>Adiliaine Carneiro</h3></div>
+          </li>
+          <li class="tcard">
+            <div class="tcard__ph" role="img" aria-label="Aryane"><span>A</span></div>
+            <div class="tcard__txt"><p class="tcard__role">Discipuladora · Etapa Conexão</p><h3>Aryane</h3></div>
+          </li>
+          <li class="tcard">
+            <img src="img/disc-carol.jpg" alt="Carol Sales" loading="lazy">
+            <div class="tcard__txt"><p class="tcard__role">Discipuladora · Maturidade Cristã</p><h3>Carol Sales</h3></div>
+          </li>
+          <li class="tcard">
+            <img src="img/disc-marcos.jpg" alt="Marcos Paulo" loading="lazy">
+            <div class="tcard__txt"><p class="tcard__role">Discipulador · Maturidade Cristã</p><h3>Marcos Paulo</h3></div>
+          </li>
+        </ul>
+      </div>
+    </section>
     <div class="page__cta" data-instagram="" data-whatsapp="" data-wa-msg="Olá, Pr. Sebastião! Vim pelo site da Palavra da Vida e quero fazer o Circuito Vida de Discipulado.">
       <div class="wrap">
         <h2 class="page__cta-title">Comece o seu <em>circuito</em></h2>
-        <p>Fale com o Pr. Sebastião Neto e descubra quando começa a próxima turma do Circuito Vida.</p>
+        <p>Fale com o Pr. Sebastião Neto, líder da Base do Discipulado, e descubra quando começa a próxima turma.</p>
         <div class="row">
           <a class="pill pill--line" data-ig target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg> Instagram</a>
           <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp do Pr. Sebastião</a>
@@ -750,8 +823,11 @@
       </div>
 
       <header class="biz-head">
-        <p class="kicker kicker--deep">MPV Business · Networking cristão</p>
-        <h1 class="title" id="biz-title">Profissionais e negócios <em>da nossa igreja</em></h1>
+        <div class="biz-brand">
+          <img src="img/logo-cor.png" alt="" class="biz-brand__logo">
+          <p class="biz-brand__word"><b>MPV <span>BUSINESS</span></b><small>NETWORKING CRISTÃO <i>|</i> PALAVRA DA VIDA</small></p>
+        </div>
+        <h1 class="biz-title" id="biz-title">Profissionais e negócios <span>da nossa igreja</span></h1>
         <p class="biz-head__txt">Compre de quem você conhece. Digite o que você precisa, como “bolo”, “carro” ou “contador”, e veja quem da Palavra da Vida pode ajudar.</p>
         <form class="biz-search" role="search" data-biz-search>
           <label class="sr" for="biz-q">O que você procura?</label>
@@ -779,8 +855,8 @@
 
     <section class="biz-join" id="participar">
       <div class="wrap">
-        <p class="kicker kicker--deep">Quero participar</p>
-        <h2 class="title">Confirme sua <em>presença</em></h2>
+        <p class="biz-kicker">Quero participar</p>
+        <h2 class="biz-title">Confirme sua <span>presença</span></h2>
         <p>É simples: mande uma mensagem para a coordenação do MPV Business pelo WhatsApp e garanta sua vaga no próximo encontro.</p>
         <a class="biz-btn biz-btn--wa biz-btn--big" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Falar no WhatsApp</a>
         <p class="biz-join__info">Encontros na Palavra da Vida · R. 6, Brasil · Santa Helena de Goiás (GO)</p>
@@ -790,8 +866,8 @@
     <section class="biz-form" id="cadastro">
       <div class="wrap biz-form__grid">
         <div>
-          <p class="kicker kicker--deep">Cadastro</p>
-          <h2 class="title">Cadastre o seu <em>negócio</em></h2>
+          <p class="biz-kicker">Cadastro</p>
+          <h2 class="biz-title">Cadastre o seu <span>negócio</span></h2>
           <p>Preencha os dados abaixo. A coordenação do MPV Business confere e coloca o seu negócio no catálogo.</p>
         </div>
         <form class="bform" data-endpoint="" data-send-whatsapp data-wa-intro="Olá! Quero cadastrar meu negócio no MPV Business." novalidate>

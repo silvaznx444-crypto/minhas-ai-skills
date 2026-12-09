@@ -29,12 +29,17 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 
 ## Páginas dentro do site
 Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outros arquivos HTML:
-- `#elas` — Ministério Elas: título, vídeo no centro e os 4 encontros (células):
-  Florescer, Elas, Restauração e Filhas do Rei. Identidade preta e dourada.
-- `#h3` — Ministério H3: título, vídeo no centro e os pilares Governo, Provisão e Proteção.
-  Identidade preta e branca.
-- `#discipulado` — Circuito Vida de Discipulado, com o Pr. Sebastião Neto.
-- `#business` — MPV Business: catálogo com busca e categorias, "Confirme sua presença",
+- `#elas` — Ministério Elas: título e vídeo no centro; embaixo, a explicação do ministério
+  (liderado pela Pra. Luciana) e os 4 encontros (células) Florescer, Elas, Restauração e
+  Filhas do Rei, cada um com um depoimento tirado das legendas do vídeo. Preto e dourado.
+- `#h3` — Ministério H3: título e vídeo no centro; embaixo, o que é o H3 e os pilares
+  Governo, Provisão e Proteção. Preto e branco.
+- `#discipulado` — Circuito Vida de Discipulado, com os textos dos slides (O que é?, o grande
+  mandamento, Relacional e Educacional) nas cores dos slides, e o carrossel de discipuladores:
+  Pr. Sebastião Neto, Adiliaine Carneiro, Aryane, Carol Sales e Marcos Paulo.
+  Para a foto da Aryane: salve `img/disc-aryane.jpg` (vertical) e troque o bloco
+  `tcard__ph` dela por `<img src="img/disc-aryane.jpg" alt="Aryane" loading="lazy">`.
+- `#business` — MPV Business com a identidade da igreja (logo, Poppins, roxo e dourado): catálogo com busca e categorias, "Confirme sua presença",
   cadastro de negócio e barra "Você tem um negócio na nossa igreja?". Fundo claro e letras
   maiores.
 

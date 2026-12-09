@@ -247,6 +247,24 @@
     go(0);
   }
 
+  /* ---------- Carrossel de discipuladores ---------- */
+  var team = $('[data-team]');
+  if (team) {
+    var tTrack = $('[data-team-track]', team), tPrev = $('[data-team-prev]', team), tNext = $('[data-team-next]', team);
+    function step() { var c = $('.tcard', tTrack); return c ? c.getBoundingClientRect().width + 18 : 280; }
+    function syncTeam() {
+      var max = tTrack.scrollWidth - tTrack.clientWidth - 2;
+      tPrev.disabled = tTrack.scrollLeft <= 2;
+      tNext.disabled = tTrack.scrollLeft >= max;
+    }
+    tPrev.addEventListener('click', function () { tTrack.scrollBy({ left: -step(), behavior: reduceMotion ? 'auto' : 'smooth' }); });
+    tNext.addEventListener('click', function () { tTrack.scrollBy({ left: step(), behavior: reduceMotion ? 'auto' : 'smooth' }); });
+    tTrack.addEventListener('scroll', syncTeam, { passive: true });
+    window.addEventListener('resize', syncTeam);
+    window.addEventListener('hashchange', function () { setTimeout(syncTeam, 60); });
+    syncTeam();
+  }
+
   /* ---------- MPV Business: catálogo com busca e categorias ---------- */
   var grid = $('[data-biz-grid]');
   if (grid) {

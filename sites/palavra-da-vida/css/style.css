@@ -533,8 +533,20 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size:
 .mc__slide--banner::before { background: linear-gradient(0deg, rgba(10, 10, 11, .96) 0%, rgba(10, 10, 11, .55) 22%, rgba(10, 10, 11, 0) 40%); }
 .mc__slide--banner .mc__content { padding-bottom: 104px; }
 @media (max-width: 760px) {
-  .mc__banner { width: 140%; left: -20%; top: 16%; height: auto; object-fit: initial; -webkit-mask-image: none; mask-image: none; }
-  .mc__slide--banner::before { background: linear-gradient(0deg, rgba(10, 10, 11, .96) 0%, rgba(10, 10, 11, .4) 40%, rgba(10, 10, 11, 0) 60%); }
+  /* no celular: banner um pouco mais largo que a tela, centralizado na palavra "Intense",
+     sobre fundo preto com o brilho roxo do próprio banner */
+  .mc__banner-bg {
+    background:
+      radial-gradient(ellipse 70% 22% at 0% 34%, rgba(151, 26, 157, .55), transparent 70%),
+      radial-gradient(ellipse 60% 20% at 100% 22%, rgba(151, 26, 157, .4), transparent 70%),
+      #0a0a0b;
+  }
+  .mc__banner {
+    width: 140%; max-width: none; left: -20%; top: 13%; height: auto; object-fit: initial;
+    -webkit-mask-image: linear-gradient(transparent 0%, #000 10%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(transparent 0%, #000 10%, #000 88%, transparent 100%);
+  }
+  .mc__slide--banner::before { background: linear-gradient(0deg, rgba(10, 10, 11, .9) 0%, rgba(10, 10, 11, 0) 34%); }
 }
 .mc__seg { height: 24px; padding: 10px 0; border: 0; background: none; cursor: pointer; }
 .mc__seg i { display: block; height: 3px; border-radius: 3px; background: rgba(244, 237, 225, .25); overflow: hidden; position: relative; }

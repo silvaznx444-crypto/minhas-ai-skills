@@ -17,22 +17,41 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
   "reduzir movimento" do celular, e navegadores antigos mostram o site parado.
 
 ## Seções
-1. Aviso + cabeçalho (menu à esquerda, logo no centro, redes e botão à direita)
-2. Hero em preto e branco: "Uma família para pertencer"
+1. Aviso + cabeçalho: Início, Pastores, Ministérios, **MPV Business** | logo | Contato, redes, **Visitas**
+2. **Carrossel de ministérios** no topo (passa sozinho a cada 7 s, pausa ao passar o mouse,
+   botão de pausa, arrastar no celular): H3, Circuito Vida de Discipulado (Pr. Sebastião
+   Neto), Elas, Casais, MPV Kids e as bandas MPV Worship, Colossenses e Aviva Online.
+   Cada slide tem botão de Instagram e de WhatsApp do líder.
 3. Nós cremos que… (Palavra, Presença, Família)
-4. Pastores — carrossel com foto grande e texto (setas, miniaturas, teclado, arrastar)
-5. Ministérios — uma foto grande para cada um: Ágape, MPV Worship, Colossenses, Aviva, Elas, H3, Teens, Intense
-6. Venha como você está — horário, endereço e Google Maps
-7. Instagram — faixa de fotos do culto
-8. Contato + rodapé
+4. Pastores — carrossel com foto grande e texto
+5. Ministérios e bandas — uma foto grande para cada um
+6. **MPV Business** — fundo claro e letras maiores, pensado para leitura confortável
+7. **Visitas** — Thaty Oliveira, botões de Instagram/WhatsApp e formulário
+   (nome e número obrigatórios, "o que você está passando" opcional)
+8. Venha como você está, Instagram, Contato e rodapé
 
-## Para revisar / preencher
-- **Colossenses e Aviva**: escrevi as descrições a partir do nome. Ajuste com o foco real
-  de cada ministério.
-- **Textos dos pastores**: apresentações gerais; vale colocar a história de cada um.
-- **Formulário**: crie um formulário grátis no Formspree e cole o endereço em
-  `data-endpoint="https://formspree.io/f/SEU_ID"` no `<form>`. Sem isso, o botão orienta a
-  pessoa a chamar no Direct do Instagram.
+Fontes: Fraunces só nos títulos; **Inter** em todos os textos pequenos, botões e rótulos;
+Poppins só no nome da igreja. Todas as fotos usam o mesmo arredondamento (`--radius`).
+
+## Para preencher (links dos líderes)
+Os botões de Instagram e WhatsApp leem dois atributos no `index.html`:
+- `data-instagram="usuario"` (sem @)
+- `data-whatsapp="5564999999999"` (55 + DDD + número, só dígitos)
+
+Preencha em cada slide do carrossel (`<article class="mc__slide" …>`), na seção
+`#business` e na seção `#visitas`. Enquanto estiverem vazios, o Instagram leva ao perfil da
+igreja e o WhatsApp leva ao formulário de Visitas. Com o número da Thaty preenchido, o
+formulário de Visitas abre o WhatsApp dela com a mensagem pronta.
+
+**Foto da Thaty:** salve como `img/thaty-oliveira.jpg` (vertical, 4:5) e troque o bloco
+`<div class="photo-placeholder" …>` por
+`<img class="foto" src="img/thaty-oliveira.jpg" alt="Thaty Oliveira">`.
+
+## Para revisar
+- Textos dos ministérios, do MPV Business e da Thaty são sugestões; ajuste à vontade.
+- Fotos dos ministérios são do culto do Drive e ilustram; troque pelas fotos de cada um.
+- **Formulário de contato**: crie um formulário grátis no Formspree e cole o endereço em
+  `data-endpoint` no `<form>`.
 - **Facebook**: troque `https://www.facebook.com/` pelo link da página da igreja.
 
 ## Estrutura

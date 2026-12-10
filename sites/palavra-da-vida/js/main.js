@@ -50,12 +50,15 @@
   var header = $('[data-header]');
   var shell = header ? $('.header__shell', header) : null;
   var orb = $('[data-orb]');
-  var collapsed = false, lastY = window.scrollY, anchorY = window.scrollY, idle = null;
+  var collapsed = false, lastY = window.scrollY, anchorY = window.scrollY, idle = null, settle = null;
   function setCollapsed(c) {
     collapsed = c;
     header.classList.toggle('is-collapsed', c);
-    if (c) { shell.setAttribute('inert', ''); setDrop(false); }
-    else { shell.removeAttribute('inert'); header.classList.remove('is-tucked'); }
+    clearTimeout(settle);
+    if (c) {
+      shell.setAttribute('inert', ''); setDrop(false);
+      settle = setTimeout(function () { header.classList.add('is-settled'); }, 900);
+    } else { shell.removeAttribute('inert'); header.classList.remove('is-tucked', 'is-settled'); }
     orb.tabIndex = c ? 0 : -1;
     orb.setAttribute('aria-hidden', c ? 'false' : 'true');
   }
@@ -77,9 +80,9 @@
   if (header && shell && orb) {
     setCollapsed(window.scrollY >= 60);
     window.addEventListener('scroll', onScroll, { passive: true });
-    orb.addEventListener('click', function () {
+    orb.addEventListener('click', function (e) {
       anchorY = window.scrollY; setCollapsed(false);
-      var first = $('.header__nav a, .brand', header); if (first) first.focus({ preventScroll: true });
+      if (e.detail === 0) { var first = $('.header__nav a, .brand', header); if (first) first.focus({ preventScroll: true }); }
     });
   }
 
@@ -388,52 +391,71 @@
     $('[data-biz-search]').addEventListener('submit', function (e) { e.preventDefault(); state.q = input.value.trim(); render(); });
     render();
 
-    // barra "Você tem um negócio?" some quando o formulário de cadastro aparece
-    var bar = $('[data-biz-bar]'), cad = $('#cadastro');
-    if (bar && cad && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) { bar.classList.toggle('is-off', en[0].isIntersecting); }, { threshold: 0.05 }).observe(cad);
+    // a barra "Você tem um negócio?" só aparece enquanto a pessoa olha o catálogo
+    var bar = $('[data-biz-bar]');
+    if (bar && 'IntersectionObserver' in window) {
+      bar.classList.add('is-off');
+      new IntersectionObserver(function (en) { bar.classList.toggle('is-off', !en[0].isIntersecting); }, { threshold: 0.05 }).observe(grid);
     }
   }
 
-  /* ---------- Cadastro de profissionais (MPV Business) em etapas ----------
-     Bibliotecas externas: Tom Select (categorias), IMask (máscara do WhatsApp)
-     e Just-validate (validação). Se alguma não carregar, o formulário continua funcionando. */
-  var wiz = $('[data-wizard]');
-  if (wiz) {
+  /* ---------- Formulários em etapas (cadastro de negócio e anúncio do mural) ----------
+     Bibliotecas externas: Tom Select (listas), IMask (máscaras) e Just-validate (validação).
+     As regras ficam nos próprios campos: data-req (obrigatório, com a mensagem),
+     data-min/data-min-msg, data-mask="phone|instagram|money" e data-ts (lista; "create"
+     permite digitar uma opção nova). Se alguma biblioteca não carregar, o formulário
+     continua funcionando com a validação do navegador. */
+  function initWizard(wiz) {
     var wsteps = $$('[data-wstep]', wiz), wi = 0, wtotal = wsteps.length - 1;
     var wbar = $('[data-wizard-bar]', wiz), wcount = $('[data-wizard-count]', wiz);
     var wback = $('[data-wizard-back]', wiz), wnext = $('[data-wizard-next]', wiz), wsend = $('[data-wizard-send]', wiz);
     var wdone = $('[data-wdone]', wiz), wdoneMsg = $('[data-wdone-msg]', wiz), wreview = $('[data-wreview]', wiz);
-    var ts = null, zap = $('#w-whatsapp'), validator = null;
-    var rules = {
-      '#w-nome': [{ rule: 'required', errorMessage: 'Escreva o seu nome.' }, { rule: 'minLength', value: 3, errorMessage: 'Escreva o seu nome completo.' }],
-      '#w-negocio': [{ rule: 'required', errorMessage: 'Escreva o nome do negócio.' }],
-      '#w-categoria': [{ rule: 'required', errorMessage: 'Escolha uma categoria ou digite outra.' }],
-      '#w-descricao': [{ rule: 'required', errorMessage: 'Conte o que você oferece.' }, { rule: 'minLength', value: 10, errorMessage: 'Escreva um pouco mais.' }],
-      '#w-whatsapp': [{ rule: 'required', errorMessage: 'Informe o seu WhatsApp.' }, { validator: function (v) { return digits(v).length >= 10; }, errorMessage: 'Confira o número com o DDD.' }]
-    };
-    if (window.TomSelect) {
-      ts = new TomSelect('#w-categoria', {
-        create: true, createOnBlur: true, persist: false, maxItems: 1, openOnFocus: false, closeAfterSelect: true, placeholder: 'Escolha ou digite',
-        onItemAdd: function () { this.close(); if (validator) validator.revalidateField('#w-categoria'); },
+    var selects = {}, validator = null, rules = {};
+    var DM = 'https://ig.me/m/palavradavidaonline';
+
+    $$('[data-req], [data-mask="phone"]', wiz).forEach(function (f) {
+      var r = [];
+      if (f.hasAttribute('data-req')) r.push({ rule: 'required', errorMessage: f.getAttribute('data-req') });
+      if (f.hasAttribute('data-min')) r.push({ rule: 'minLength', value: +f.getAttribute('data-min'), errorMessage: f.getAttribute('data-min-msg') || 'Escreva um pouco mais.' });
+      if (f.getAttribute('data-mask') === 'phone') r.push({ validator: function (v) { return !v || digits(v).length >= 10; }, errorMessage: 'Confira o número com o DDD.' });
+      rules['#' + f.id] = r;
+    });
+    $$('select[data-ts]', wiz).forEach(function (sel) {
+      if (!window.TomSelect) return;
+      var create = sel.getAttribute('data-ts') === 'create';
+      selects[sel.id] = new TomSelect(sel, {
+        create: create, createOnBlur: create, persist: false, maxItems: 1, openOnFocus: false, closeAfterSelect: true, refreshThrottle: 0,
+        placeholder: sel.options[0] ? sel.options[0].text : '',
+        onItemAdd: function () {
+          var self = this;
+          setTimeout(function () { self.close(); self.blur(); }, 0);
+          if (validator && rules['#' + sel.id]) validator.revalidateField('#' + sel.id);
+        },
         render: {
           option_create: function (d, escape) { return '<div class="create">Usar <strong>' + escape(d.input) + '</strong></div>'; },
-          no_results: function () { return '<div class="no-results">Digite para criar uma categoria</div>'; }
+          no_results: function () { return '<div class="no-results">' + (create ? 'Digite para criar uma opção' : 'Nenhuma opção') + '</div>'; }
         }
       });
-    }
+      // um clique na caixa já mostra as opções (sem precisar digitar)
+      var ts = selects[sel.id];
+      ts.control.addEventListener('click', function () { if (!ts.isOpen) ts.open(); });
+    });
     if (window.IMask) {
-      IMask(zap, { mask: '(00) 0 0000-0000' });
-      IMask($('#w-instagram'), { mask: /^@?[A-Za-z0-9._]{0,30}$/ });
+      $$('[data-mask]', wiz).forEach(function (f) {
+        var m = f.getAttribute('data-mask');
+        if (m === 'phone') IMask(f, { mask: '(00) 0 0000-0000' });
+        if (m === 'instagram') IMask(f, { mask: /^@?[A-Za-z0-9._]{0,30}$/ });
+        if (m === 'money') IMask(f, { mask: 'R$ num', blocks: { num: { mask: Number, thousandsSeparator: '.', radix: ',', mapToRadix: ['.'], scale: 2, min: 0, max: 9999999 } } });
+      });
     }
     if (window.JustValidate) {
       validator = new JustValidate(wiz, { errorFieldCssClass: 'is-invalid', errorLabelCssClass: 'wfield__error', focusInvalidField: false, lockForm: false, validateBeforeSubmitting: false });
-      Object.keys(rules).forEach(function (sel) { validator.addField(sel, rules[sel], { errorsContainer: $(sel).closest('.wfield') }); });
+      Object.keys(rules).forEach(function (sel) { validator.addField(sel, rules[sel], { errorsContainer: $(sel, wiz).closest('.wfield') }); });
     } else {
-      Object.keys(rules).forEach(function (sel) { $(sel).required = true; });
+      $$('[data-req]', wiz).forEach(function (f) { f.required = true; });
     }
     function fieldOf(step) { return $('input, select, textarea', step); }
-    function valueOf(f) { return f.tagName === 'SELECT' && ts ? ts.getValue() : f.value.trim(); }
+    function valueOf(f) { return f.tagName === 'SELECT' && selects[f.id] ? String(selects[f.id].getValue()) : f.value.trim(); }
     function validStep(k) {
       var f = fieldOf(wsteps[k]);
       if (!f || !rules['#' + f.id]) return Promise.resolve(true);
@@ -458,17 +480,18 @@
       if (review) fillReview();
       if (focus !== false) {
         var f = fieldOf(wsteps[k]);
-        if (f && f.tagName === 'SELECT' && ts) ts.focus(); else if (f) f.focus({ preventScroll: true });
+        if (f && f.tagName === 'SELECT' && selects[f.id]) selects[f.id].focus(); else if (f) f.focus({ preventScroll: true });
       }
     }
     function wNext() { validStep(wi).then(function (ok) { if (ok) wShow(wi + 1); }); }
     wnext.addEventListener('click', wNext);
     wback.addEventListener('click', function () { wShow(Math.max(0, wi - 1), true); });
     wreview.addEventListener('click', function (e) { var b = e.target.closest('[data-goto]'); if (b) wShow(+b.getAttribute('data-goto'), true); });
+    // Enter avança uma pergunta (nunca envia o formulário antes da revisão)
     wiz.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' || e.shiftKey || wsteps[wi].hasAttribute('data-review')) return;
-      if (e.target.closest('.ts-wrapper')) return;
       if (e.target.tagName === 'TEXTAREA' && !(e.ctrlKey || e.metaKey)) return;
+      if (e.defaultPrevented) return; // a lista (Tom Select) já usou o Enter para escolher uma opção
       e.preventDefault(); wNext();
     });
     function wFinish(html) {
@@ -478,7 +501,7 @@
       wdoneMsg.innerHTML = html;
     }
     $('[data-wizard-restart]', wiz).addEventListener('click', function () {
-      wiz.reset(); if (ts) ts.clear(true);
+      wiz.reset(); Object.keys(selects).forEach(function (k) { selects[k].clear(true); });
       wdone.hidden = true; wdone.classList.remove('is-active'); wiz.classList.remove('is-done');
       wShow(0);
     });
@@ -490,27 +513,92 @@
           wShow(bad >= 0 ? bad : 0, true);
           return;
         }
-        var lines = ['Olá! Quero cadastrar meu negócio no MPV Business.'];
+        var lines = [wiz.getAttribute('data-wa-intro') || 'Olá! Vim pelo site da Palavra da Vida.'];
         wsteps.slice(0, wtotal).forEach(function (st) { var f = fieldOf(st), v = valueOf(f); if (v) lines.push(f.name + ': ' + v); });
         var endpoint = wiz.getAttribute('data-endpoint');
         var box = wiz.closest('[data-whatsapp]'), num = box ? digits(box.getAttribute('data-whatsapp')) : '';
         if (endpoint) {
           wsend.disabled = true;
           fetch(endpoint, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(wiz) })
-            .then(function (r) { if (!r.ok) throw new Error(r.status); wFinish('Recebemos o seu cadastro. A coordenação confere os dados e coloca o seu negócio no catálogo.'); })
-            .catch(function () { wFinish('Não foi possível enviar agora. Tente de novo em instantes ou fale com a gente no <a href="https://ig.me/m/palavradavidaonline" target="_blank" rel="noopener">Direct do Instagram</a>.'); })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); wFinish(esc(wiz.getAttribute('data-done-ok') || 'Recebemos! Logo a gente fala com você.')); })
+            .catch(function () { wFinish('Não foi possível enviar agora. Tente de novo em instantes ou fale com a gente no <a href="' + DM + '" target="_blank" rel="noopener">Direct do Instagram</a>.'); })
             .finally(function () { wsend.disabled = false; });
         } else if (num) {
           var link = document.createElement('a');
           link.href = waLink(num, lines.join('\n')); link.target = '_blank'; link.rel = 'noopener';
           document.body.appendChild(link); link.click(); link.remove();
-          wFinish('Abrimos o WhatsApp da coordenação com os seus dados. É só tocar em enviar.');
+          wFinish(esc(wiz.getAttribute('data-done-wa') || 'Abrimos o WhatsApp com a sua mensagem. É só tocar em enviar.'));
         } else {
-          wFinish('O envio automático ainda está sendo configurado. Por enquanto, mande os seus dados para a coordenação pelo <a href="https://ig.me/m/palavradavidaonline" target="_blank" rel="noopener">Direct do Instagram</a>.');
+          wFinish('O envio automático ainda está sendo configurado. Por enquanto, mande os seus dados para a coordenação pelo <a href="' + DM + '" target="_blank" rel="noopener">Direct do Instagram</a>.');
         }
       });
     });
     wShow(0, false, false);
+  }
+  $$('[data-wizard]').forEach(initWizard);
+
+  /* ---------- Mural de anúncios: 30 dias no ar, sai sozinho depois ---------- */
+  var mGrid = $('[data-mural-grid]');
+  if (mGrid) {
+    var DIA = 864e5, LIMITE = window.MPV_ANUNCIOS_DIAS || 30;
+    var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    var coordBox = mGrid.closest('[data-whatsapp]'), coord = coordBox ? digits(coordBox.getAttribute('data-whatsapp')) : '';
+    function dataDe(v) { var p = String(v || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null; }
+    var ads = (window.MPV_ANUNCIOS || []).map(function (d) {
+      var ini = d.diasAtras != null ? new Date(hoje - d.diasAtras * DIA) : dataDe(d.renovado) || dataDe(d.publicado);
+      var resta = ini ? Math.ceil((ini.getTime() + LIMITE * DIA - hoje) / DIA) : LIMITE;
+      return Object.assign({}, d, { _ini: ini, _resta: resta });
+    }).filter(function (d) { return d._resta > 0; })
+      .sort(function (a, b) { return (b._ini || 0) - (a._ini || 0); });
+    var TIPOS = ['Vendo', 'Doo', 'Troco', 'Alugo', 'Procuro'];
+    var mState = 'Todos', tiposBox = $('[data-mural-tipos]');
+    var I = {
+      wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg>',
+      Vendo: '<path d="M3.5 12.5l8-8h7v7l-8 8z"/><circle cx="15" cy="8" r="1.3"/>',
+      Doo: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+      Troco: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
+      Alugo: '<circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5L18 5m-2 2l2.5 2.5M14 9l2 2"/>',
+      Procuro: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'
+    };
+    function tipoLabel(t) { return { Vendo: 'Venda', Doo: 'Doação', Troco: 'Troca', Alugo: 'Aluguel', Procuro: 'Procura' }[t] || t; }
+    function adCard(d) {
+      var demo = !!d.exemplo, num = digits(d.whatsapp);
+      var ico = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (I[d.tipo] || I.Vendo) + '</svg>';
+      var pic = d.foto ? '<img src="' + esc(d.foto) + '" alt="" loading="lazy">' : '<span class="ad__ph">' + ico + '</span>';
+      var preco = d.preco || (d.tipo === 'Doo' ? 'Doação' : d.tipo === 'Procuro' || d.tipo === 'Troco' ? '' : 'A combinar');
+      var msgInteresse = 'Olá' + (d.anunciante ? ', ' + d.anunciante : '') + '! Vi o seu anúncio "' + d.titulo + '" (' + d.codigo + ') no mural da Palavra da Vida.';
+      var msgRemover = 'Olá! Quero tirar do mural o anúncio ' + d.codigo + ' ("' + d.titulo + '"). Já vendi ou não preciso mais.';
+      var falar = demo || !num
+        ? '<span class="biz-btn biz-btn--wa is-demo">' + I.wa + 'Tenho interesse</span>'
+        : '<a class="biz-btn biz-btn--wa" href="' + esc(waLink(num, msgInteresse)) + '" target="_blank" rel="noopener">' + I.wa + 'Tenho interesse</a>';
+      var remover = demo
+        ? '<span class="ad__remove is-demo">Já vendi · tirar do mural</span>'
+        : '<a class="ad__remove" href="' + esc(coord ? waLink(coord, msgRemover) : 'https://ig.me/m/palavradavidaonline') + '" target="_blank" rel="noopener">Já vendi · tirar do mural</a>';
+      var pct = Math.max(4, Math.min(100, d._resta / LIMITE * 100));
+      return '<li class="ad ad--' + esc(String(d.tipo).toLowerCase()) + '">' +
+        '<div class="ad__pic">' + pic + '<span class="ad__tipo">' + esc(tipoLabel(d.tipo)) + '</span>' + (demo ? '<span class="biz-card__demo">Exemplo</span>' : '') + '</div>' +
+        '<div class="ad__body">' +
+          '<h3>' + esc(d.titulo) + '</h3>' +
+          (preco ? '<p class="ad__price">' + esc(preco) + '</p>' : '') +
+          '<p class="ad__desc">' + esc(d.descricao) + '</p>' +
+          '<p class="ad__who">' + esc(d.anunciante) + ' <i>·</i> <span>' + esc(d.codigo) + '</span></p>' +
+          '<div class="ad__time"><span><i style="width:' + pct + '%"></i></span><small>' + (d._resta === 1 ? 'Sai do mural amanhã' : 'Sai do mural em ' + d._resta + ' dias') + '</small></div>' +
+          '<div class="ad__btns">' + falar + remover + '</div>' +
+        '</div></li>';
+    }
+    function mRender() {
+      var list = ads.filter(function (d) { return mState === 'Todos' || d.tipo === mState; });
+      var tipos = ['Todos'].concat(TIPOS.filter(function (t) { return ads.some(function (d) { return d.tipo === t; }); }));
+      tiposBox.innerHTML = ads.length ? tipos.map(function (t) {
+        var n = t === 'Todos' ? ads.length : ads.filter(function (d) { return d.tipo === t; }).length;
+        return '<button type="button" class="biz-cat' + (t === mState ? ' is-active' : '') + '" data-mtipo="' + esc(t) + '" aria-pressed="' + (t === mState) + '">' + esc(t === 'Todos' ? 'Todos' : tipoLabel(t)) + ' <small>' + n + '</small></button>';
+      }).join('') : '';
+      mGrid.innerHTML = list.map(adCard).join('');
+      $('[data-mural-empty]').hidden = ads.length > 0;
+      $('[data-mural-demo]').hidden = !list.some(function (d) { return d.exemplo; });
+    }
+    tiposBox.addEventListener('click', function (e) { var b = e.target.closest('[data-mtipo]'); if (b) { mState = b.getAttribute('data-mtipo'); mRender(); } });
+    mRender();
   }
 
   /* ---------- Ano ---------- */

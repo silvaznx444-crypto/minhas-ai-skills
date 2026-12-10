@@ -27,8 +27,8 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    só o ícone da igreja. Tocar no ícone abre o cabeçalho de novo.
 2. Carrossel no topo (passa sozinho): **Intense** (com o banner), Circuito Vida, H3 e Elas
 3. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
-   pertencer." · 4. Pastores · faixa de versículos
-5. Ministérios (resumo): destaques Elas, H3, Circuito Vida e Intense + lista simples dos outros
+   pertencer." · 4. Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · faixa de versículos
+5. Ministérios: destaques Elas, H3, Circuito Vida e Intense
 6. Chamada do MPV Business (fundo claro)
 7. Visitas (Thaty Oliveira) · Venha como você está · Instagram · Contato
 
@@ -43,9 +43,8 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   (azul-marinho, verde-água, dourado e terracota): título grande "discipulado" com
   "transferência de vida" em itálico, "O que é?", o grande mandamento (Mateus 22:37-39),
   Relacional e Educacional, e o carrossel de discipuladores com o cartão do centro em
-  destaque e os vizinhos menores atrás: Pr. Sebastião Neto, Adiliaine Carneiro, Aryane,
-  Carol Sales e Marcos Paulo. Para a foto da Aryane: salve `img/disc-aryane.jpg` e troque
-  o bloco `ccard__ph` dela por `<img src="img/disc-aryane.jpg" alt="Aryane" loading="lazy">`.
+  destaque e os vizinhos menores atrás: Sebastião Neto (líder da Base do Discipulado),
+  Adiliaine Carneiro, Aryane, Carol Sales e Marcos Paulo.
 - `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
   Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo no centro,
   "O que é?", faixa roxa "a força e a voz do presente", Encontro Intense e Culto Voltz, e
@@ -60,6 +59,23 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   - **IMask 7.6.1** — máscara do WhatsApp `(64) 9 0000-0000`;
   - **Just-validate 4.3.0** — mensagens de erro em português em cada pergunta.
   Se alguma não carregar, o formulário continua funcionando com a validação do navegador.
+  Logo abaixo fica o **Mural de anúncios** (`#anuncios`) e o formulário para anunciar
+  (`#anunciar`). Veja a seção "Mural de anúncios" abaixo.
+
+## Mural de anúncios
+Espaço para os membros anunciarem produtos e objetos: venda, doação, troca, aluguel ou
+"procuro". Serviços e negócios continuam no catálogo.
+- **Regras (aparecem na página):** a coordenação aprova antes de entrar; cada anúncio fica
+  **30 dias** no mural e sai sozinho; pode ser renovado por mais 30 dias uma vez; até 3
+  anúncios por pessoa; cada anúncio tem um código (A-001, A-002…).
+- **Como entra:** o membro preenche o formulário em etapas, que abre o WhatsApp da
+  coordenação com o anúncio pronto; a foto vai junto pelo WhatsApp. A coordenação copia o
+  anúncio para `js/anuncios.js` (e a foto para `img/anuncios/`) e publica o site de novo.
+- **Como sai:** sozinho depois de 30 dias (o site compara a data com o dia de hoje), ou
+  antes, quando o membro toca em **"Já vendi · tirar do mural"**: isso abre o WhatsApp da
+  coordenação com o código do anúncio, e a coordenação apaga o bloco dele.
+- O prazo fica em `window.MPV_ANUNCIOS_DIAS` no começo de `js/anuncios.js`.
+- Os 5 anúncios de lá são **exemplos** (etiqueta "Exemplo"); apague quando entrarem os reais.
 
 ## Banner vertical do Intense (celular)
 O banner do Intense é horizontal; no celular ele aparece inteiro no meio do topo. Para ele
@@ -72,6 +88,8 @@ os botões ficam embaixo). O site detecta o arquivo e passa a usá-lo só no cel
   `data-whatsapp="5564999999999"` em cada slide do carrossel, no bloco `page__cta` de cada
   página de ministério, na seção `#business` (coordenação) e na `#visitas` (Thaty).
   Vazios, o Instagram leva ao perfil da igreja e o WhatsApp leva a um formulário do site.
+- **WhatsApp da coordenação do MPV Business** (`data-whatsapp` da seção `#business`): é para
+  ele que vão os cadastros, os anúncios e os pedidos de "Já vendi".
 - **Negócios do catálogo**: em `js/negocios.js`. Os 8 que estão lá são **exemplos** (aparecem
   com a etiqueta "Exemplo"); troque pelos cadastros reais.
 - **Formulários**: com o WhatsApp preenchido (`data-whatsapp` da seção `#business` e da
@@ -82,7 +100,7 @@ os botões ficam embaixo). O site detecta o arquivo e passa a usá-lo só no cel
 ## Para revisar
 - Textos dos encontros do Elas, dos pilares do H3, do Circuito Vida e do MPV Business são
   sugestões; ajuste com a descrição real de cada um.
-- Fotos dos ministérios na lista e no carrossel são do culto (Drive) e ilustram.
+- Fotos dos ministérios no carrossel são do culto (Drive) e ilustram.
 
 ## Estrutura
 ```
@@ -90,6 +108,7 @@ index.html
 css/style.css      cores e fontes no topo (:root)
 js/main.js         cabeçalho, menu, páginas, carrosséis, vídeos, catálogo e formulários
 js/negocios.js     lista de negócios do MPV Business
-img/               fotos, logos (igreja, Elas, H3), favicon
+js/anuncios.js     anúncios do mural (30 dias cada)
+img/               fotos, logos (igreja, Elas, H3, Intense), favicon
 video/             vídeos do Elas e do H3 (fora do git por serem grandes; ficam no zip)
 ```

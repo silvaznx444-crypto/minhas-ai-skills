@@ -46,11 +46,16 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   destaque e os vizinhos menores atrás: Sebastião Neto (líder da Base do Discipulado),
   Adiliaine Carneiro, Aryane, Carol Sales e Marcos Paulo.
 - `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
-  Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo no centro,
-  "O que é?", faixa roxa "a força e a voz do presente", Encontro Intense e Culto Voltz, e
-  "adorar / conectar / pertencer". Instagram: @intenseonline_.
-  **Vídeo:** salve como `video/intense.mp4` (vertical, até ~20 MB). Enquanto o arquivo não
-  existir, o espaço do vídeo fica escondido. A abertura da página é o banner do Intense.
+  Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo
+  horizontal (16:9) logo abaixo, "O que é?", faixa roxa "a força e a voz do presente",
+  Encontro Intense e Culto Voltz, e "adorar / conectar / pertencer". Instagram: @intenseonline_.
+  **Modo cinema:** ao tocar em "Assistir", a página escurece, as bordas ganham vinheta e o
+  vídeo sai da tela pequena para o centro, já com som. Controles discretos (pausar, linha do
+  tempo, som, tela cheia) somem sozinhos depois de alguns segundos. Fecha com "Fechar", Esc,
+  toque fora do vídeo, o botão voltar do celular ou quando o vídeo termina.
+  **Vídeo:** `video/intense.mp4` (MP4 H.264, 1920x1080, ~12 MB) com a capa
+  `img/poster-intense.jpg`. Para trocar, mantenha os dois nomes. Sem a capa, o espaço do
+  vídeo fica escondido.
 - `#business` — MPV Business com a identidade da igreja, fundo claro e letras maiores:
   catálogo com busca e categorias e o **cadastro de profissionais em etapas** (uma pergunta
   por vez, barra de progresso, revisão antes de enviar). O cadastro usa três bibliotecas
@@ -110,5 +115,5 @@ js/main.js         cabeçalho, menu, páginas, carrosséis, vídeos, catálogo e
 js/negocios.js     lista de negócios do MPV Business
 js/anuncios.js     anúncios do mural (30 dias cada)
 img/               fotos, logos (igreja, Elas, H3, Intense), favicon
-video/             vídeos do Elas e do H3 (fora do git por serem grandes; ficam no zip)
+video/             vídeos do Elas, do H3 e do Intense (fora do git por serem grandes; ficam no zip)
 ```

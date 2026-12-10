@@ -685,7 +685,8 @@
   </section>
 
   <!-- ================= PÁGINA: INTENSE (adolescentes e jovens) =================
-       Vídeo: salve como video/intense.mp4 (vertical). Enquanto o arquivo não existir,
+       Vídeo: video/intense.mp4 (horizontal, 16:9) com a capa img/poster-intense.jpg.
+       Ao clicar em "Assistir", o site entra no modo cinema. Se a capa não existir,
        o espaço do vídeo fica escondido.
        Preencha data-whatsapp do líder no bloco "page__cta". -->
   <section class="page page--intense" data-view="intense" id="intense" hidden aria-labelledby="intense-title">
@@ -697,11 +698,13 @@
       </header>
 
       <div class="page__media">
-        <figure class="vbox" data-vbox data-optional>
-          <video src="video/intense.mp4" playsinline muted loop preload="metadata" aria-label="Vídeo do Intense"></video>
-          <button type="button" class="vbox__play" data-play aria-label="Reproduzir vídeo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
-          <button type="button" class="vbox__sound" data-sound><svg viewBox="0 0 24 24" aria-hidden="true" class="s-off"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="s-on"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>Ativar som</span></button>
-        </figure>
+        <div class="cine" data-cine data-src="video/intense.mp4" data-poster="img/poster-intense.jpg" data-label="Vídeo do Intense">
+          <button type="button" class="cine__screen" data-cine-open aria-label="Assistir ao vídeo do Intense em modo cinema">
+            <img class="cine__poster" src="img/poster-intense.jpg" alt="" loading="lazy" data-cine-poster>
+            <span class="cine__play" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></i>Assistir</span>
+          </button>
+          <p class="cine__meta"><span>Voltz Movement</span><span data-cine-dur>0:54</span></p>
+        </div>
       </div>
 
       <div class="iwhat">
@@ -1077,6 +1080,31 @@
     <span>Santa Helena de Goiás (GO)</span>
   </div>
 </footer>
+
+<!-- ================= MODO CINEMA =================
+     Usado pelos vídeos com data-cine (hoje, o do Intense). -->
+<div class="cinema" data-cinema hidden role="dialog" aria-modal="true" aria-label="Vídeo em modo cinema">
+  <div class="cinema__backdrop" data-cinema-close></div>
+  <span class="cinema__bar cinema__bar--t" aria-hidden="true"></span>
+  <span class="cinema__bar cinema__bar--b" aria-hidden="true"></span>
+  <div class="cinema__vignette" aria-hidden="true"></div>
+  <canvas class="cinema__glow" width="32" height="18" aria-hidden="true"></canvas>
+  <div class="cinema__stage" data-cinema-stage>
+    <video playsinline preload="none"></video>
+    <span class="cinema__big" aria-hidden="true"><svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+    <p class="cinema__msg" data-cinema-msg hidden>Não foi possível carregar o vídeo agora.</p>
+    <div class="cinema__ui">
+      <button type="button" class="cinema__btn" data-cinema-play aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-pause"><path d="M8 5.5v13M16 5.5v13"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-play"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+      <span class="cinema__time" data-cinema-time>0:00</span>
+      <div class="cinema__track" data-cinema-track role="slider" tabindex="0" aria-label="Posição do vídeo" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00"><span class="cinema__fill" data-cinema-fill></span></div>
+      <span class="cinema__time" data-cinema-dur>0:00</span>
+      <button type="button" class="cinema__btn" data-cinema-sound aria-label="Desligar som"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-on"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-off"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button type="button" class="cinema__btn" data-cinema-fs aria-label="Tela cheia" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    </div>
+  </div>
+  <button type="button" class="cinema__close" data-cinema-close aria-label="Fechar o modo cinema"><span>Fechar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <p class="cinema__hint" data-cinema-hint aria-hidden="true">Gire o celular para ver maior</p>
+</div>
 
 <!-- Bibliotecas de formulário (versões fixas) -->
 <script src="https://cdn.jsdelivr.net/npm/just-validate@4.3.0/dist/just-validate.production.min.js"></script>

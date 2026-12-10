@@ -166,6 +166,275 @@
     sync();
   });
 
+  /* ---------- Modo cinema (vídeo do Intense) ----------
+     Ao clicar em "Assistir", a página escurece, as bordas ganham vinheta e o
+     vídeo sai da tela pequena para o centro. Esc, "Fechar", o botão voltar do
+     celular ou o fim do vídeo devolvem tudo ao lugar. */
+  var cinema = $('[data-cinema]');
+  if (cinema) (function () {
+    var stage = $('[data-cinema-stage]', cinema), video = $('video', stage),
+        glow = $('.cinema__glow', cinema), glowCtx = glow.getContext ? glow.getContext('2d') : null,
+        btnPlay = $('[data-cinema-play]', cinema), btnSound = $('[data-cinema-sound]', cinema),
+        btnFs = $('[data-cinema-fs]', cinema), btnClose = $('.cinema__close', cinema),
+        track = $('[data-cinema-track]', cinema), fill = $('[data-cinema-fill]', cinema),
+        tNow = $('[data-cinema-time]', cinema), tDur = $('[data-cinema-dur]', cinema),
+        msg = $('[data-cinema-msg]', cinema), cover = document.createElement('img');
+    var state = 'closed', from = null, src = null, timer = 0, idle = 0, raf = 0, frame = 0, lastSec = -1;
+    var scrubbing = false, pushed = false, restoreMode = '', down = { idle: false, type: 'mouse' };
+    var EASE_IN = 'transform .95s cubic-bezier(.16, 1, .3, 1), border-radius .95s cubic-bezier(.16, 1, .3, 1)';
+    var EASE_OUT = 'transform .8s cubic-bezier(.65, 0, .25, 1), border-radius .8s cubic-bezier(.65, 0, .25, 1)';
+    var noop = function () {};
+    cover.className = 'cinema__cover'; cover.alt = ''; cover.setAttribute('aria-hidden', 'true');
+    stage.insertBefore(cover, video.nextSibling);
+
+    function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+    function screenOf(box) { return $('[data-cine-open]', box); }
+
+    // onde o vídeo fica no modo cinema: centralizado, o maior possível
+    function layout() {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var ratio = video.videoWidth ? video.videoWidth / video.videoHeight : 16 / 9;
+      var padX = vw < 700 ? 0 : Math.round(vw * .06);
+      var padY = vh < 520 ? 0 : Math.round(Math.min(110, Math.max(56, vh * .1)));
+      var w = Math.min(vw - padX * 2, (vh - padY * 2) * ratio), h = w / ratio;
+      var r = { x: Math.round((vw - w) / 2), y: Math.round((vh - h) / 2), w: Math.round(w), h: Math.round(h) };
+      cinema.style.setProperty('--c-x', r.x + 'px');
+      cinema.style.setProperty('--c-y', r.y + 'px');
+      cinema.style.setProperty('--c-w', r.w + 'px');
+      cinema.style.setProperty('--c-h', r.h + 'px');
+      cinema.style.setProperty('--c-bar', r.y + 'px');
+      return r;
+    }
+    // transforma o palco (já no centro) para que pareça estar sobre a tela pequena
+    function placeOver(r, el) {
+      var b = el.getBoundingClientRect(), k = b.width / r.w;
+      var radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+      stage.style.transform = 'translate(' + (b.left - r.x) + 'px,' + (b.top - r.y) + 'px) scale(' + k + ',' + (b.height / r.h) + ')';
+      stage.style.borderRadius = (radius / k) + 'px';
+    }
+
+    function sync() {
+      cinema.classList.toggle('is-paused', video.paused);
+      cinema.classList.toggle('is-muted', video.muted);
+      btnPlay.setAttribute('aria-label', video.paused ? 'Reproduzir' : 'Pausar');
+      btnSound.setAttribute('aria-label', video.muted ? 'Ativar som' : 'Desligar som');
+      if (video.paused) { clearTimeout(idle); cinema.classList.remove('is-idle'); }
+      else wake();
+    }
+    function wake() {
+      cinema.classList.remove('is-idle');
+      clearTimeout(idle);
+      if (state === 'open' && !video.paused) {
+        idle = setTimeout(function () { if (!video.paused && !scrubbing) cinema.classList.add('is-idle'); }, 2600);
+      }
+    }
+    function drawGlow() { if (glowCtx && video.readyState >= 2) { try { glowCtx.drawImage(video, 0, 0, glow.width, glow.height); } catch (e) {} } }
+    function tick() {
+      raf = requestAnimationFrame(tick);
+      var d = video.duration || 0, t = video.currentTime || 0;
+      if (!scrubbing) fill.style.transform = 'scaleX(' + (d ? Math.min(1, t / d) : 0) + ')';
+      var sec = Math.floor(t);
+      if (sec !== lastSec) {
+        lastSec = sec; tNow.textContent = fmt(t);
+        track.setAttribute('aria-valuenow', sec);
+        track.setAttribute('aria-valuetext', fmt(t) + ' de ' + fmt(d));
+      }
+      if (++frame % 5 === 0 && !video.paused) drawGlow();
+    }
+    function play(withSound) {
+      video.muted = !withSound;
+      var p = video.play();
+      if (p && p.catch) p.catch(function (e) {
+        // sem permissão para tocar com som: toca sem som e mostra o botão de som
+        if (e && e.name === 'NotAllowedError' && !video.muted) { video.muted = true; video.play().catch(noop); }
+      });
+    }
+
+    function open(box) {
+      if (state !== 'closed') return;
+      var el = screenOf(box);
+      from = box;
+      clearTimeout(timer);
+      cinema.style.setProperty('--c-accent', getComputedStyle(box).getPropertyValue('--p-accent').trim() || '#3ef7cd');
+      cinema.setAttribute('aria-label', (box.getAttribute('data-label') || 'Vídeo') + ' em modo cinema');
+      cinema.classList.remove('is-error');
+      msg.hidden = true;
+      cover.src = box.getAttribute('data-poster') || '';
+      video.poster = cover.src;
+      if (src !== box.getAttribute('data-src')) { src = box.getAttribute('data-src'); video.src = src; }
+      var d = video.duration || 0;
+      if (!d || video.currentTime < 2 || video.currentTime > d - 2) { try { video.currentTime = 0; } catch (e) {} }
+      play(true);
+
+      cinema.classList.add('is-covered');
+      cinema.classList.toggle('is-hint', window.matchMedia('(max-width: 760px) and (orientation: portrait)').matches);
+      cinema.hidden = false;
+      root.classList.add('is-cinema');
+      var r = layout();
+      stage.style.transition = 'none';
+      if (!reduceMotion) placeOver(r, el);
+      box.classList.add('is-out');
+      void stage.offsetWidth;
+      state = 'opening';
+      lastSec = -1;
+      cancelAnimationFrame(raf); tick();
+      requestAnimationFrame(function () {
+        if (state !== 'opening') return;
+        cinema.classList.add('is-open');
+        stage.style.transition = reduceMotion ? 'none' : EASE_IN;
+        stage.style.transform = '';
+        stage.style.borderRadius = '';
+      });
+      setTimeout(function () { if (state === 'opening') cinema.classList.remove('is-covered'); }, reduceMotion ? 0 : 420);
+      timer = setTimeout(function () {
+        state = 'open';
+        stage.style.transition = '';
+        cinema.classList.add('is-ready');
+        drawGlow(); wake();
+      }, reduceMotion ? 200 : 950);
+      btnClose.focus({ preventScroll: true });
+      // o botão voltar do celular fecha o cinema (sem mexer na rolagem da página)
+      try {
+        restoreMode = history.scrollRestoration;
+        if (restoreMode) history.scrollRestoration = 'manual';
+        history.pushState({ mpvCinema: 1 }, ''); pushed = true;
+      } catch (e) { pushed = false; }
+    }
+
+    function close(fromHistory) {
+      if (state === 'closed' || state === 'closing') return;
+      clearTimeout(timer); clearTimeout(idle);
+      state = 'closing';
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(noop);
+      video.pause();
+      var r = { x: stage.offsetLeft, y: stage.offsetTop, w: stage.offsetWidth, h: stage.offsetHeight };
+      cinema.classList.remove('is-ready', 'is-idle', 'is-open');
+      cinema.classList.add('is-closing', 'is-covered');
+      stage.style.transition = reduceMotion ? 'none' : EASE_OUT;
+      if (!reduceMotion) placeOver(r, screenOf(from));
+      timer = setTimeout(function () {
+        cinema.hidden = true;
+        cinema.classList.remove('is-closing', 'is-covered', 'is-hint');
+        stage.style.transition = 'none'; stage.style.transform = ''; stage.style.borderRadius = '';
+        from.classList.remove('is-out');
+        root.classList.remove('is-cinema');
+        cancelAnimationFrame(raf);
+        state = 'closed';
+        if (restoreMode) { try { history.scrollRestoration = restoreMode; } catch (e) {} }
+        screenOf(from).focus({ preventScroll: true });
+      }, reduceMotion ? 220 : 820);
+      if (!fromHistory && pushed) { pushed = false; try { history.back(); } catch (e) {} }
+    }
+    window.addEventListener('popstate', function () { if (pushed && state !== 'closed') { pushed = false; close(true); } });
+
+    $$('[data-cine]').forEach(function (box) {
+      var el = screenOf(box), poster = $('[data-cine-poster]', box);
+      // sem a capa (arquivos do vídeo ainda não enviados), o espaço do vídeo some
+      if (poster) poster.addEventListener('error', function () { box.parentNode.hidden = true; });
+      el.addEventListener('click', function () { open(box); });
+    });
+
+    // vídeo
+    ['play', 'pause', 'volumechange'].forEach(function (ev) { video.addEventListener(ev, sync); });
+    video.addEventListener('loadedmetadata', function () {
+      var d = video.duration || 0;
+      tDur.textContent = fmt(Math.round(d));
+      track.setAttribute('aria-valuemax', Math.floor(d));
+      if (from) $$('[data-cine-dur]', from).forEach(function (n) { n.textContent = fmt(Math.round(d)); });
+      if (state === 'open') layout();
+    });
+    video.addEventListener('loadeddata', drawGlow);
+    video.addEventListener('seeked', drawGlow);
+    video.addEventListener('ended', function () {
+      setTimeout(function () { if (state === 'open' && video.ended) close(); }, 700);
+    });
+    video.addEventListener('error', function () {
+      if (!video.getAttribute('src')) return;
+      cinema.classList.add('is-error');
+      msg.hidden = false;
+    });
+
+    // cliques: no filme pausa/continua; fora dele fecha.
+    // No celular, com os controles escondidos, o primeiro toque só mostra os controles.
+    cinema.addEventListener('pointerdown', function (e) {
+      down = { idle: cinema.classList.contains('is-idle'), type: e.pointerType || 'mouse' };
+      wake();
+    }, true);
+    cinema.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && state === 'open') wake(); });
+    function quietTap() { return down.idle && down.type !== 'mouse'; }
+    stage.addEventListener('click', function (e) {
+      if (state !== 'open' || e.target.closest('.cinema__ui') || quietTap()) return;
+      if (video.paused) play(!video.muted); else video.pause();
+    });
+    $$('[data-cinema-close]', cinema).forEach(function (b) {
+      b.addEventListener('click', function () { if (b === btnClose || !quietTap()) close(); });
+    });
+    btnPlay.addEventListener('click', function () { if (video.paused) play(!video.muted); else video.pause(); });
+    btnSound.addEventListener('click', function () { video.muted = !video.muted; });
+
+    // linha do tempo: arrastar ou clicar para ir a outro ponto
+    function seekAt(x) {
+      var b = track.getBoundingClientRect(), k = Math.min(1, Math.max(0, (x - b.left) / b.width));
+      fill.style.transform = 'scaleX(' + k + ')';
+      if (video.duration) video.currentTime = k * video.duration;
+    }
+    track.addEventListener('pointerdown', function (e) {
+      scrubbing = true;
+      try { track.setPointerCapture(e.pointerId); } catch (err) {}
+      seekAt(e.clientX);
+    });
+    track.addEventListener('pointermove', function (e) { if (scrubbing) seekAt(e.clientX); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+      track.addEventListener(ev, function () { if (scrubbing) { scrubbing = false; wake(); } });
+    });
+
+    // tela cheia de verdade (onde o navegador permite)
+    if (cinema.requestFullscreen && document.fullscreenEnabled) {
+      btnFs.hidden = false;
+      btnFs.addEventListener('click', function () {
+        if (document.fullscreenElement) { document.exitFullscreen().catch(noop); return; }
+        cinema.requestFullscreen().then(function () {
+          try { screen.orientation.lock('landscape').catch(noop); } catch (e) {}
+        }).catch(noop);
+      });
+      document.addEventListener('fullscreenchange', function () {
+        btnFs.setAttribute('aria-label', document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia');
+        if (!document.fullscreenElement) { try { screen.orientation.unlock(); } catch (e) {} }
+      });
+    }
+
+    window.addEventListener('resize', function () { if (state === 'open') layout(); });
+    // a página de trás não rola enquanto o cinema está aberto
+    cinema.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
+    cinema.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+
+    document.addEventListener('keydown', function (e) {
+      if (state === 'closed') return;
+      var k = e.key, onBtn = e.target.closest && e.target.closest('button');
+      if (k === 'Escape') { e.preventDefault(); close(); return; }
+      if (state !== 'open') return;
+      wake();
+      if (k === 'Tab') {
+        var f = [btnPlay, track, btnSound, btnFs, btnClose].filter(function (n) { return !n.hidden; });
+        var i = f.indexOf(document.activeElement);
+        if (i === -1 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) {
+          e.preventDefault();
+          f[e.shiftKey ? f.length - 1 : 0].focus();
+        }
+        return;
+      }
+      if ((k === ' ' || k === 'Enter') && onBtn) return;
+      if (k === ' ' || k === 'k' || k === 'K') { e.preventDefault(); if (video.paused) play(!video.muted); else video.pause(); }
+      else if (k === 'm' || k === 'M') { video.muted = !video.muted; }
+      else if (k === 'f' || k === 'F') { if (!btnFs.hidden) btnFs.click(); }
+      else if (k === 'ArrowRight' || k === 'ArrowLeft') {
+        e.preventDefault();
+        if (video.duration) video.currentTime = Math.min(video.duration, Math.max(0, video.currentTime + (k === 'ArrowRight' ? 5 : -5)));
+      }
+      else if (k === 'Home' || k === 'End' || k === 'PageUp' || k === 'PageDown' || k === 'ArrowUp' || k === 'ArrowDown') e.preventDefault();
+    });
+  })();
+
   /* ---------- Banner do Intense no celular ----------
      Se existir img/intense-banner-vertical.jpg (formato vertical, ex.: 1080x1920),
      o celular usa essa versão preenchendo a tela inteira, como os outros slides. */

@@ -39,12 +39,17 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Filhas do Rei, cada um com um depoimento tirado das legendas do vídeo. Preto e dourado.
 - `#h3` — Ministério H3: título e vídeo no centro; embaixo, o que é o H3 e os pilares
   Governo, Provisão e Proteção. Preto e branco.
-- `#discipulado` — Circuito Vida de Discipulado em estilo editorial, nas cores dos slides
-  (azul-marinho, verde-água, dourado e terracota): título grande "discipulado" com
-  "transferência de vida" em itálico, "O que é?", o grande mandamento (Mateus 22:37-39),
-  Relacional e Educacional, e o carrossel de discipuladores com o cartão do centro em
-  destaque e os vizinhos menores atrás: Sebastião Neto (líder da Base do Discipulado),
-  Adiliaine Carneiro, Aryane, Carol Sales e Marcos Paulo.
+- `#discipulado` — Circuito Vida de Discipulado em estilo editorial, nas cores da igreja
+  (preto, creme, dourado e roxo do logo). Junta os textos dos dois conjuntos de slides, sem
+  deixar nada de fora: título grande "discipulado" com "transferência de vida", "O que é?",
+  "Qual a origem do discipulado? Onde tudo começou..." (o Pastor Rodrigo orou quase 4 anos;
+  Deus mostrou a ele em oração), "Valorize o peso do discipulado em sua vida" (Pastor
+  Rodrigo escreveu o discipulado, +1000 livros lidos, 22 anos de caminhada com Deus), faixa
+  roxa com Mateus 28:19-20 e o grande mandamento (Mateus 22:37-39), Relacional e
+  Educacional, as etapas do circuito (1ª Conexão, 2ª Comunhão e Membresia com o Pastor
+  Carlos, 3ª Maturidade Cristã e Descoberta Ministerial: apóstolo, profeta, evangelista,
+  pastor e mestre) e o carrossel de discipuladores: Sebastião Neto (líder da Base do
+  Discipulado), Adiliaine Carneiro, Aryane, Carol Sales e Marcos Paulo.
 - `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
   Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo
   horizontal (16:9) logo abaixo, "O que é?", faixa roxa "a força e a voz do presente",

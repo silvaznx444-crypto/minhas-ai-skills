@@ -115,14 +115,20 @@
   if (FINE && !RM) {
     root.classList.add('has-cursor');
     const cur = $('.cursor'), dot = $('.cursor-dot'), ring = $('.cursor-ring'), lab = $('.cursor-label');
-    let mx = -100, my = -100, rx = -100, ry = -100;
+    let mx = -100, my = -100, rx = -100, ry = -100, frame = 0;
     addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; cur.style.opacity = 1; }, { passive: true });
     document.addEventListener('mouseleave', () => { cur.style.opacity = 0; });
+    /* sobre fundo bordô o cursor fica creme; a checagem roda também durante a rolagem */
+    const tone = () => {
+      const el = mx > -50 && document.elementFromPoint(mx, my);
+      cur.classList.toggle('dk', !!(el && el.closest('.dark, .menu, .loader')));
+    };
     tickers.push(dt => {
       const k = 1 - Math.pow(1 - 0.2, dt / 16.67);
       rx += (mx - rx) * k; ry += (my - ry) * k;
       dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
       ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+      if (++frame % 6 === 0) tone();
     });
     document.addEventListener('pointerover', e => {
       const t = e.target.closest('[data-cursor], a, button, .field');
@@ -342,6 +348,22 @@
   }, { rootMargin: innerWidth <= 980 ? '-76% 0px -24% 0px' : '-50% 0px -50% 0px' });
   fts.forEach(f => ftIO.observe(f));
 
+  /* ---------- como funciona: passos acendem quando o caminhante passa ---------- */
+  const jrSteps = $$('.jr-steps li');
+  const jrXs = jrSteps.map(li => parseFloat(li.style.getPropertyValue('--x')) / 100);
+  const JR0 = 0.06, JR1 = 0.91;
+  const setStep = feet => {
+    let cur = 0;
+    jrSteps.forEach((li, i) => {
+      const on = feet >= jrXs[i] - 0.004;
+      li.classList.toggle('on', on);
+      if (on) cur = i;
+    });
+    jrSteps.forEach((li, i) => li.classList.toggle('cur', i === cur));
+  };
+  setStep(ANIM ? JR0 : JR1);
+  if (!ANIM) root.classList.add('rm');
+
   /* ---------- bastidores: botões do carrossel (celular) ---------- */
   const gt = $('.gal-track');
   const galStep = dir => gt.scrollBy({ left: dir * gt.clientWidth * 0.8, behavior: RM ? 'auto' : 'smooth' });
@@ -487,11 +509,29 @@
         .from('.crowd-copy p', { y: 30, opacity: 0, duration: 0.3 }, 0.9)
         .to({}, { duration: 0.15 });
 
-      /* --- pôster: palavra gigante desliza atrás do criador --- */
-      gsap.fromTo('.poster-word', { xPercent: 9 }, { xPercent: -9, ease: 'none', scrollTrigger: { trigger: '.poster-stage', start: 'top bottom', end: 'bottom top', scrub: true } });
-      gsap.from('.poster-img', { yPercent: 10, opacity: 0, duration: 1.6, ease: E, scrollTrigger: { trigger: '.poster-stage', start: 'top 70%', once: true } });
-      gsap.from('.steps li', { y: 46, opacity: 0, duration: 1.3, ease: E, stagger: 0.12, scrollTrigger: { trigger: '.steps', start: 'top 88%', once: true } });
-      gsap.fromTo('.step-n', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% -20% 0% 0%)', duration: 1.2, ease: 'power2.inOut', stagger: 0.15, scrollTrigger: { trigger: '.steps', start: 'top 85%', once: true } });
+      /* --- como funciona: o homem caminha pelo plano branco, com a sombra atrás --- */
+      const scene = $('.jr-scene'), walker = $('.walker');
+      /* o fim do trajeto respeita a largura da tela: o corpo não pode sair pela direita */
+      const jrEnd = () => Math.min(JR1, 1 - (walker.offsetWidth * 0.2 + 14) / scene.clientWidth);
+      const walkDist = () => scene.clientWidth * (jrEnd() - JR0);
+      gsap.timeline({ scrollTrigger: { trigger: '.jr-pin', start: 'top top', end: () => '+=' + Math.round(innerHeight * (innerWidth < 761 ? 1.8 : 2.2)), scrub: 1, pin: true, anticipatePin: 1, invalidateOnRefresh: true } })
+        .fromTo('.walker', { x: 0, scale: 1 }, { x: walkDist, scale: 0.9, transformOrigin: '81.5% 91.8%', ease: 'none', duration: 1,
+          onUpdate() { setStep(JR0 + (jrEnd() - JR0) * this.progress()); } }, 0)
+        .fromTo('.jr-trail', { scaleX: JR0 }, { scaleX: jrEnd, ease: 'none', duration: 1 }, 0)
+        .to({}, { duration: 0.14 });
+      gsap.from('.walker', { opacity: 0, xPercent: -14, duration: 1.6, ease: E, scrollTrigger: { trigger: '.journey', start: 'top 60%', once: true } });
+      gsap.from('.jr-dot', { scale: 0, duration: 1, ease: 'back.out(2.4)', stagger: 0.12, scrollTrigger: { trigger: '.journey', start: 'top 55%', once: true } });
+
+      /* --- adeus, planilha: a palavra desliza, é riscada e vira manchete --- */
+      gsap.fromTo('.paper-word', { x: '16vw' }, { x: '-16vw', ease: 'none', scrollTrigger: { trigger: '.paper', start: 'top bottom', end: 'bottom top', scrub: true } });
+      gsap.fromTo('.strike', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.paper-stage', start: 'top 45%', end: 'center 30%', scrub: 1 } });
+      gsap.fromTo('.np', { yPercent: 6 }, { yPercent: -2, ease: 'none', scrollTrigger: { trigger: '.paper', start: 'top bottom', end: 'bottom top', scrub: true } });
+      const npTl = gsap.timeline({ scrollTrigger: { trigger: '.np', start: 'top 62%', once: true } });
+      if (typeof SplitText !== 'undefined') {
+        const hd = SplitText.create('.np-head span', { type: 'chars' });
+        npTl.from(hd.chars, { opacity: 0, duration: 0.5, ease: 'power1.out', stagger: { each: 0.05, from: 'random' } }, 0.2);
+      }
+      npTl.fromTo('.np-cols i', { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'power2.inOut', stagger: 0.09 }, 0.5);
 
       /* --- bastidores: trilho horizontal preso --- */
       const mm = gsap.matchMedia();
@@ -510,7 +550,7 @@
       });
 
       /* --- revelações simples --- */
-      $$('.sec-head .label, .faq-note, .gal-intro .label, .cta-inner .label, .cta-inner > p, .form, .foot-nav, .mf-top, .mf-foot').forEach(el => {
+      $$('.sec-head .label, .jr-head .label, .faq-note, .gal-intro .label, .cta-inner .label, .cta-inner > p, .form, .foot-nav, .mf-top, .mf-foot, .paper-foot h2, .paper-foot p').forEach(el => {
         gsap.from(el, { y: 26, opacity: 0, duration: 1.3, ease: E, scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
       });
       ScrollTrigger.batch('.qa', { start: 'top 92%', once: true, onEnter: b => gsap.from(b, { y: 30, opacity: 0, duration: 1.2, ease: E, stagger: 0.08 }) });
@@ -523,7 +563,7 @@
         .fromTo('.cta h2 .script', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'power2.inOut' }, 0.35);
 
       /* --- rodapé --- */
-      gsap.from('.foot-word span', { yPercent: 105, duration: 1.6, ease: E, stagger: 0.09, scrollTrigger: { trigger: '.foot-word', start: 'top 92%', once: true } });
+      gsap.fromTo('.foot-word svg', { yPercent: 72 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.foot-word', start: 'top bottom', end: 'bottom bottom', scrub: 1 } });
       gsap.fromTo('.foot-sig', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(-20% -5% -20% 0%)', duration: 1.8, ease: 'power2.inOut', scrollTrigger: { trigger: '.foot-sig', start: 'top 92%', once: true } });
 
       ScrollTrigger.refresh();

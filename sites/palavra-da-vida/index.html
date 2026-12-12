@@ -19,6 +19,17 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<script>document.documentElement.classList.add('is-loading');</script>
+
+<!-- Tela de abertura: fundo preto e o nome da igreja entrando letra por letra.
+     Some sozinha assim que a página carrega (no máximo uns 3 segundos). -->
+<div class="loader" data-loader aria-hidden="true">
+  <div class="loader__in">
+    <p class="loader__word" data-loader-word>PALAVRA DA <b>VIDA</b></p>
+    <span class="loader__line"><i data-loader-bar></i></span>
+    <p class="loader__tag">Uma família para pertencer</p>
+  </div>
+</div>
 
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 

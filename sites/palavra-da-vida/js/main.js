@@ -8,6 +8,214 @@
   function waLink(number, msg) { return 'https://wa.me/' + number + (msg ? '?text=' + encodeURIComponent(msg) : ''); }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+  /* ---------- Tela de abertura ----------
+     Fundo preto com "PALAVRA DA VIDA" entrando letra por letra. Quando a página
+     termina de carregar (ou depois de ~3 s), as letras sobem, a cortina preta sobe
+     e o topo do site entra. */
+  var readyFns = [], isReady = false;
+  function onReady(fn) { if (isReady) fn(); else readyFns.push(fn); }
+  function setReady() {
+    if (isReady) return;
+    isReady = true;
+    readyFns.forEach(function (fn) { try { fn(); } catch (e) {} });
+    readyFns = [];
+  }
+  var loader = $('[data-loader]');
+  if (loader && root.classList.contains('is-loading')) {
+    var lWord = $('[data-loader-word]', loader), lBar = $('[data-loader-bar]', loader), lCount = 0;
+    (function split(el) {
+      Array.prototype.slice.call(el.childNodes).forEach(function (nd) {
+        if (nd.nodeType === 1) { split(nd); return; }
+        if (nd.nodeType !== 3) return;
+        var frag = document.createDocumentFragment();
+        nd.textContent.split('').forEach(function (ch) {
+          if (ch === ' ') { frag.appendChild(document.createTextNode(' ')); return; }
+          var c = document.createElement('span');
+          c.className = 'loader__c'; c.style.setProperty('--i', lCount++); c.textContent = ch;
+          frag.appendChild(c);
+        });
+        el.replaceChild(frag, nd);
+      });
+    })(lWord);
+    $$('.topbar, .header').forEach(function (el) { el.classList.add('is-waiting'); });
+    // enquanto a abertura está na tela, a página de trás não rola
+    ['wheel', 'touchmove'].forEach(function (ev) { loader.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+
+    var t0 = Date.now(), goAt = 0, loaded = document.readyState === 'complete', left = false;
+    var fontReady = document.fonts && document.fonts.load ? document.fonts.load('800 64px Poppins') : Promise.resolve();
+    var go = function () {
+      if (goAt) return;
+      goAt = Date.now();
+      loader.classList.add('is-go');
+      lBar.style.transform = 'scaleX(.72)';
+      check();
+    };
+    Promise.race([fontReady, new Promise(function (r) { setTimeout(r, 900); })]).then(go, go);
+    window.addEventListener('load', function () { loaded = true; check(); });
+    setTimeout(function () { loaded = true; check(); }, 3000);
+    function check() {
+      if (left || !goAt || !loaded) return;
+      var wait = Math.max(0, (reduceMotion ? 700 : 1500) - (Date.now() - goAt));
+      left = true;
+      lBar.style.transition = 'transform .35s ease';
+      lBar.style.transform = 'scaleX(1)';
+      setTimeout(leave, wait + 250);
+    }
+    function leave() {
+      if (reduceMotion) {
+        loader.classList.add('is-lift');
+        setReady();
+        setTimeout(done, 450);
+        return;
+      }
+      loader.classList.add('is-out');
+      setTimeout(function () { loader.classList.add('is-lift'); }, 380);
+      setTimeout(setReady, 620);
+      setTimeout(done, 1500);
+    }
+    function done() {
+      root.classList.remove('is-loading');
+      if (loader.parentNode) loader.parentNode.removeChild(loader);
+    }
+  } else {
+    if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+    isReady = true;
+  }
+  onReady(function () { $$('.topbar, .header').forEach(function (el) { el.classList.remove('is-waiting'); }); });
+
+  /* ---------- Informações entrando com fluidez ----------
+     Títulos sobem palavra por palavra, textos e cartões entram em cascata e
+     fotos abrem de baixo para cima, conforme cada parte aparece na tela.
+     Ao abrir uma página (Elas, H3...), a entrada acontece de novo. */
+  var RV = {
+    words: [
+      '.cremos .manifesto', '.visite .manifesto', '.title', '.pastores__head h2', '.biz-title', '.about__title',
+      '.encs__title', '.page__cta-title', '.page--h3 .page__title',
+      '.dhero__title', '.dhero__script', '.dwhat__big', '.dorigin__title', '.dverse__title', '.dsteps__title',
+      '.dstep__name', '.dside h3', '.team__title', '.iwhat__big', '.iband__title', '.iside h3', '.ipillars__list h3'
+    ],
+    img: [
+      '.trio img', '.visitas__photo', '.dorigin__pic img', '.cine__screen', '.ihero', '.page__media .vbox'
+    ],
+    up: [
+      '.cremos .note', '.trio > article', '.pastores__head .kicker', '.pastores__lead', '.pc-arrows', '.pc',
+      '.sec-head .kicker', '.sec-head__lead', '.feat__card',
+      '.biz-teaser .biz-brand', '.biz-teaser__txt', '.biz-teaser .row-l',
+      '.visitas__text > .kicker', '.visitas__name', '.visitas__bio', '.visitas__text > .row-l', '.visitas__form .field', '.visitas__form > .pill',
+      '.visite__info', '.visite__card > p:not(.visite__info)', '.visite__card .row',
+      '.insta__head .pill', '.photo-marquee',
+      '.contato__text', '.contato .text-link', '.contato .form .field', '.contato .form > .pill',
+      '.footer__top > *',
+      '.page__back', '.page__logo', '.page__kicker', '.page--elas .page__title', '.h3-pillars-line', '.page__lead', '.page__media-note',
+      '.about__text > *', '.encs__lead', '.enc', '.page__verse p', '.page__verse cite', '.pillars > *',
+      '.page__cta p', '.page__cta .row',
+      '.dhero__kicker', '.dwhat .dlabel', '.dwhat__small', '.dorigin .dlabel', '.dorigin__lead', '.dorigin__pic figcaption',
+      '.dweight__title', '.dweight__list > li', '.dverse__kicker', '.dverse__text', '.dhow .dlabel', '.dside li',
+      '.dsteps .dlabel', '.dstep__n', '.dstep__tag', '.dstep__body > :not(ul)', '.dstep__items > li', '.dstep__gifts > li',
+      '.team__sub', '.cover',
+      '.iwhat .ilabel', '.iwhat__small', '.iband__text', '.ihow .ilabel', '.iside__tag', '.iside li', '.ipillars .ilabel', '.ipillars__list p',
+      '.biz-top', '.biz-head > *', '.biz-search', '.biz-cats', '[data-biz-grid]', '.biz-form__intro > *', '.wizard',
+      '.mural__head > *', '.mural__rules > li', '.mural__note', '.mural__filters', '[data-mural-grid]'
+    ]
+  };
+  var rvItems = new Map(), rvIO = null, rvTimers = new Map();
+  var ATOMIC = '.hand-underline, .gold-text, svg, img';
+  // separa um título em palavras, mantendo itálicos, negritos e o sublinhado à mão
+  function splitWords(el) {
+    var wi = 0;
+    function wrap(content) {
+      var w = document.createElement('span'), inner = document.createElement('span');
+      w.className = 'rv-w'; inner.className = 'rv-wi'; inner.style.setProperty('--wi', Math.min(wi++, 18));
+      inner.appendChild(content); w.appendChild(inner);
+      return w;
+    }
+    (function walk(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (nd) {
+        if (nd.nodeType === 1) {
+          if (nd.matches(ATOMIC)) { node.replaceChild(wrap(nd.cloneNode(true)), nd); return; }
+          if (nd.tagName === 'BR') return;
+          walk(nd); return;
+        }
+        if (nd.nodeType !== 3 || !nd.textContent.trim()) return;
+        var frag = document.createDocumentFragment();
+        nd.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) frag.appendChild(document.createTextNode(part));
+          else frag.appendChild(wrap(document.createTextNode(part)));
+        });
+        node.replaceChild(frag, nd);
+      });
+    })(el);
+  }
+  function rvCanSplit(el) {
+    // só títulos simples (texto, itálico, negrito); o resto entra de uma vez
+    return !el.querySelector('*:not(em):not(b):not(i):not(strong):not(span):not(br):not(svg):not(path)') &&
+      !Array.prototype.some.call(el.querySelectorAll('span'), function (sp) { return getComputedStyle(sp).display === 'block'; });
+  }
+  function rvHide(el, type) {
+    el.classList.remove('is-in');
+    el.style.removeProperty('--rv-d');
+    el.classList.add('rv', 'rv--' + type);
+  }
+  function rvCleanup(el) {
+    var type = rvItems.get(el);
+    el.classList.remove('rv', 'rv--' + type, 'is-in');
+    el.style.removeProperty('--rv-d');
+  }
+  function rvShow(el, delay) {
+    var type = rvItems.get(el);
+    el.style.setProperty('--rv-d', (delay / 1000) + 's');
+    el.classList.add('is-in');
+    var n = type === 'words' ? $$('.rv-wi', el).length : 0;
+    var dur = type === 'words' ? 1250 + Math.min(n, 18) * 48 : type === 'img' ? 1950 : 1300;
+    clearTimeout(rvTimers.get(el));
+    rvTimers.set(el, setTimeout(function () { rvCleanup(el); }, delay + dur + 80));
+  }
+  function rvRegister(el, type) {
+    if (rvItems.has(el)) return;
+    if (type === 'words' && !rvCanSplit(el)) type = 'up';
+    if (type === 'words') splitWords(el);
+    if (type === 'img') el.style.setProperty('--rv-r', getComputedStyle(el).borderTopLeftRadius || '0px');
+    rvItems.set(el, type);
+    rvHide(el, type);
+    if (rvIO) rvIO.observe(el);
+  }
+  function rvReplay(scope) {
+    rvItems.forEach(function (type, el) {
+      if (!scope.contains(el)) return;
+      clearTimeout(rvTimers.get(el));
+      rvHide(el, type);
+      if (rvIO) { rvIO.unobserve(el); rvIO.observe(el); }
+    });
+  }
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    ['words', 'img', 'up'].forEach(function (type) {
+      RV[type].forEach(function (sel) { $$(sel).forEach(function (el) { if (!el.closest('[data-loader], .cinema, .mc')) rvRegister(el, type); }); });
+    });
+    onReady(function () {
+      rvIO = new IntersectionObserver(function (entries) {
+        // o que aparece junto entra em cascata, de cima para baixo
+        var vis = entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+        vis.sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; });
+        vis.forEach(function (el, k) { rvIO.unobserve(el); rvShow(el, Math.min(k, 8) * 70); });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+      rvItems.forEach(function (type, el) { if (el.classList.contains('rv')) rvIO.observe(el); });
+      // rede de segurança: quando a rolagem para, o que já passou pela tela aparece
+      // (rolagem muito rápida, pulo por link ou elemento colado no fim da página)
+      var sweepT = 0;
+      function rvSweep() {
+        var vh = window.innerHeight, late = [];
+        rvItems.forEach(function (type, el) {
+          if (!el.classList.contains('rv') || el.classList.contains('is-in')) return;
+          var r = el.getBoundingClientRect();
+          if ((r.width || r.height) && r.top < vh) late.push(el);
+        });
+        late.forEach(function (el, k) { rvIO.unobserve(el); rvShow(el, Math.min(k, 8) * 70); });
+      }
+      window.addEventListener('scroll', function () { clearTimeout(sweepT); sweepT = setTimeout(rvSweep, 240); }, { passive: true });
+    });
+  }
+
   /* ---------- Aviso do topo ---------- */
   var topbar = $('[data-topbar]');
   var closeTop = $('[data-topbar-close]');
@@ -94,6 +302,8 @@
     views.forEach(function (v) { v.hidden = v.getAttribute('data-view') !== name; });
     current = name;
     root.setAttribute('data-page', name);
+    var shown = views.filter(function (v) { return !v.hidden; })[0];
+    if (shown) rvReplay(shown);
     $$('[data-vbox] video').forEach(function (v) {
       if (v.closest('[data-view]').hidden) { v.pause(); }
       else if (!reduceMotion) { v.muted = true; v.currentTime = 0; v.play().catch(function () {}); }
@@ -104,13 +314,21 @@
     var id = decodeURIComponent(location.hash.slice(1));
     var target = id ? document.getElementById(id) : null;
     var view = target ? target.closest('[data-view]') : null;
-    var changed = show(view ? view.getAttribute('data-view') : 'home');
+    var name = view ? view.getAttribute('data-view') : 'home';
     setMenu(false); setDrop(false);
-    if (!changed) return;
-    requestAnimationFrame(function () {
-      if (target && target !== view) target.scrollIntoView({ behavior: 'auto' });
-      else window.scrollTo({ top: 0, behavior: 'auto' });
-    });
+    if (name === current) return;
+    var first = current === null;
+    function place(how) {
+      if (target && target !== view) target.scrollIntoView({ behavior: how });
+      else window.scrollTo({ top: 0, behavior: how });
+    }
+    // troca de página com uma transição suave (navegadores que suportam)
+    if (!first && !reduceMotion && document.startViewTransition) {
+      document.startViewTransition(function () { show(name); place('instant'); });
+      return;
+    }
+    show(name);
+    requestAnimationFrame(function () { place('auto'); });
   }
   window.addEventListener('hashchange', route);
   route();
@@ -458,8 +676,9 @@
     var pauseBtn = $('[data-mc-pause]', mc);
     var mIndex = 0, userPaused = reduceMotion, hoverPaused = false, inView = true;
     mc.style.setProperty('--mc-time', '7s');
+    if (!isReady) mc.classList.add('is-waiting');
     function syncPause() {
-      mc.classList.toggle('is-paused', userPaused || hoverPaused || !inView);
+      mc.classList.toggle('is-paused', userPaused || hoverPaused || !inView || mc.classList.contains('is-waiting'));
       pauseBtn.setAttribute('aria-label', userPaused ? 'Continuar carrossel' : 'Pausar carrossel');
     }
     function mGo(i) {
@@ -504,6 +723,31 @@
       new IntersectionObserver(function (en) { inView = en[0].isIntersecting; syncPause(); }, { threshold: 0.2 }).observe(mc);
     }
     mGo(0); syncPause();
+    onReady(function () { mc.classList.remove('is-waiting'); mGo(mIndex); syncPause(); });
+
+    /* profundidade: ao rolar, o topo fica para trás devagar */
+    var mcLayer = $('.mc__slides', mc), visite = $('.visite'), collage = visite ? $('.visite__collage', visite) : null, parTick = false;
+    function parallax() {
+      parTick = false;
+      if (current !== 'home') return;
+      var y = window.scrollY, h = mc.offsetHeight, vh = window.innerHeight;
+      if (y <= h) {
+        mcLayer.style.transform = y > 0 ? 'translate3d(0,' + (y * .32).toFixed(1) + 'px,0)' : '';
+        mcLayer.style.opacity = y > 0 ? (1 - Math.min(1, y / h) * .5).toFixed(3) : '';
+      }
+      if (collage) {
+        var r = visite.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < vh) {
+          var p = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2);
+          collage.style.transform = 'translate3d(0,' + (p * 48).toFixed(1) + 'px,0)';
+        }
+      }
+    }
+    if (!reduceMotion) {
+      window.addEventListener('scroll', function () { if (!parTick) { parTick = true; requestAnimationFrame(parallax); } }, { passive: true });
+      window.addEventListener('resize', parallax);
+      parallax();
+    }
   }
 
   /* ---------- Carrossel de pastores ---------- */

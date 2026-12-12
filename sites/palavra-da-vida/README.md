@@ -15,10 +15,18 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
     Inter pesada em maiúsculas.
 - Detalhes: aviso roxo no topo, sublinhado feito à mão, faixa de versículos rolando,
   colagem em preto e branco com cartão creme.
+- **Tela de abertura**: fundo preto com **PALAVRA DA VIDA** em Poppins pesada (VIDA em
+  dourado). As letras sobem uma a uma, uma linha dourada mostra o carregamento e a tela se
+  levanta revelando o site. Fica no mínimo 1,5 s e no máximo cerca de 4 s (se a internet
+  estiver lenta, o site aparece mesmo assim). Ela aparece em toda visita à página.
 - Movimento: o cabeçalho some enquanto a página rola e volta quando para (ou ao encostar o
-  mouse no topo); seções sobem suavemente ao aparecer; fotos dos ministérios e do topo com
-  leve parallax; troca dos pastores com foto e texto deslizando. Tudo respeita a opção
-  "reduzir movimento" do celular, e navegadores antigos mostram o site parado.
+  mouse no topo). As informações entram ao aparecer na tela: **títulos palavra por
+  palavra** (cada palavra sobe de trás de uma máscara), **fotos abrindo** de dentro para
+  fora com um leve zoom, textos e cartões subindo em sequência. Ao trocar de página
+  (Elas, H3, Discipulado…) a tela faz uma transição suave e as animações recomeçam. O
+  topo do início e a colagem de Visitas têm parallax; troca dos pastores com foto e texto
+  deslizando. Tudo respeita a opção "reduzir movimento" do celular (aí o site aparece
+  parado, só com um fade curto na abertura), e navegadores antigos mostram o site parado.
 
 ## Seções da página inicial
 1. Cabeçalho: Início, Pastores, **Ministérios** (menu ao passar o mouse ou tocar: Elas, H3,

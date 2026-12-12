@@ -251,12 +251,15 @@
 
   /* ---------- marquee guiado pela rolagem ---------- */
   const mq = $('.mq-track');
-  let mqX = 0, mqDir = 1, mqSkew = 0;
+  let mqX = 0, mqDir = 1, mqSkew = 0, mqOn = false, half = mq.scrollWidth / 2;
+  addEventListener('resize', () => { half = mq.scrollWidth / 2; });
+  document.fonts && document.fonts.ready.then(() => { half = mq.scrollWidth / 2; });
+  new IntersectionObserver(([en]) => { mqOn = en.isIntersecting; }).observe(mq);
   if (!RM) {
     tickers.push(dt => {
+      if (!mqOn) return;
       const v = lenis ? lenis.velocity : 0;
       if (v > 0.5) mqDir = 1; else if (v < -0.5) mqDir = -1;
-      const half = mq.scrollWidth / 2;
       mqX -= (0.55 + Math.min(Math.abs(v) * 0.4, 14)) * mqDir * (dt / 16.67);
       if (mqX <= -half) mqX += half;
       if (mqX > 0) mqX -= half;
@@ -365,7 +368,14 @@
   if (!ANIM) root.classList.add('rm');
 
   /* ---------- bastidores: botões do carrossel (celular) ---------- */
-  const gt = $('.gal-track');
+  const gt = $('.gal-track'), galIntro = $('.gal-intro'), galPin = $('.gal-pin');
+  const mqMobile = matchMedia('(max-width: 760px)');
+  const placeIntro = () => {
+    if (mqMobile.matches) { if (galIntro.parentElement !== galPin) galPin.insertBefore(galIntro, gt); }
+    else if (galIntro.parentElement !== gt) gt.insertBefore(galIntro, gt.firstChild);
+  };
+  placeIntro();
+  mqMobile.addEventListener('change', placeIntro);
   const galStep = dir => gt.scrollBy({ left: dir * gt.clientWidth * 0.8, behavior: RM ? 'auto' : 'smooth' });
   $('.gal-next').addEventListener('click', () => galStep(1));
   $('.gal-prev').addEventListener('click', () => galStep(-1));
@@ -433,7 +443,7 @@
       .from('.hero-title .mk > *', { yPercent: 118, duration: 1.6, stagger: 0.14 }, 0)
       .fromTo('.hero .sig', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 2, ease: 'power2.inOut' }, 0.45)
       .from('.hero-sub, .hero-ctas', { y: 26, opacity: 0, duration: 1.4, stagger: 0.1 }, 0.55)
-      .from('.hero-img', { yPercent: 12, opacity: 0, scale: 0.96, filter: 'blur(16px)', duration: 2, clearProps: 'filter' }, 0.25)
+      .from('.hero-img', mqMobile.matches ? { yPercent: 10, opacity: 0, scale: 0.97, duration: 1.8 } : { yPercent: 12, opacity: 0, scale: 0.96, filter: 'blur(16px)', duration: 2, clearProps: 'filter' }, 0.25)
       .to(O, { k: 1, fade: 1, duration: 2.4, ease: 'expo.out' }, 0.7)
       .from('.float-card', { y: 50, opacity: 0, duration: 1.6, stagger: 0.15 }, 1)
       .fromTo('.hl', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut' }, 1.3)
@@ -449,6 +459,7 @@
     if (loader) {
       loader.style.animation = 'none';
       if (lenis) lenis.stop();
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       window.scrollTo(0, 0);
       const le = $('.loader-e');
       const W = innerWidth, H = innerHeight;
@@ -501,7 +512,7 @@
 
       /* --- multidão: a foto se abre até a tela cheia --- */
       const side = innerWidth < 760 ? 9 : 32, vert = innerWidth < 760 ? 20 : 14;
-      gsap.timeline({ scrollTrigger: { trigger: '.crowd-pin', start: 'top top', end: '+=150%', scrub: 1, pin: true, anticipatePin: 1 } })
+      gsap.timeline({ scrollTrigger: { trigger: '.crowd', start: 'top top', end: 'bottom bottom', scrub: 1 } })
         .fromTo('.crowd-media', { clipPath: `inset(${vert}% ${side}% ${vert}% ${side}% round 28px)` }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.inOut', duration: 1 }, 0)
         .fromTo('.crowd-media img', { scale: 1.35 }, { scale: 1, ease: 'power2.inOut', duration: 1 }, 0)
         .from('.crowd-copy .cc-1', { yPercent: 70, opacity: 0, duration: 0.35, ease: 'power3.out' }, 0.62)
@@ -514,7 +525,7 @@
       /* o fim do trajeto respeita a largura da tela: o corpo não pode sair pela direita */
       const jrEnd = () => Math.min(JR1, 1 - (walker.offsetWidth * 0.2 + 14) / scene.clientWidth);
       const walkDist = () => scene.clientWidth * (jrEnd() - JR0);
-      gsap.timeline({ scrollTrigger: { trigger: '.jr-pin', start: 'top top', end: () => '+=' + Math.round(innerHeight * (innerWidth < 761 ? 1.8 : 2.2)), scrub: 1, pin: true, anticipatePin: 1, invalidateOnRefresh: true } })
+      gsap.timeline({ scrollTrigger: { trigger: '.journey', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } })
         .fromTo('.walker', { x: 0, scale: 1 }, { x: walkDist, scale: 0.9, transformOrigin: '81.5% 91.8%', ease: 'none', duration: 1,
           onUpdate() { setStep(JR0 + (jrEnd() - JR0) * this.progress()); } }, 0)
         .fromTo('.jr-trail', { scaleX: JR0 }, { scaleX: jrEnd, ease: 'none', duration: 1 }, 0)

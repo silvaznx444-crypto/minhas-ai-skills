@@ -271,6 +271,7 @@
   /* ---------- recursos: trocar a tela do app ---------- */
   const fts = $$('.ft'), scrs = $$('.scr'), icons = $$('.app-side i'), ind = $('.app-ind'), appTitle = $('.app-title');
   const names = ['Marcas', 'Propostas', 'Contratos', 'Entregas', 'Financeiro'];
+  const ftDots = $$('.ft-dots i');
   const kc = $('.kc-move'), colNeg = $('[data-col="neg"]'), colDone = $('[data-col="fechado"]');
   const fmt = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
   let curScr = 0, resetT = null;
@@ -332,7 +333,8 @@
     if (i === curScr) return;
     const prev = curScr;
     curScr = i;
-    fts.forEach((f, j) => f.classList.toggle('on', j === i));
+    fts.forEach((f, j) => { f.classList.toggle('on', j === i); f.classList.toggle('past', j < i); });
+    ftDots.forEach((d, j) => d.classList.toggle('on', j <= i));
     scrs.forEach((s, j) => s.classList.toggle('on', j === i));
     icons.forEach((c, j) => c.classList.toggle('on', j === i));
     placeInd();
@@ -346,10 +348,27 @@
     if (prev === 1) { clearTimeout(resetT); resetT = setTimeout(() => { if (curScr !== 1) resetBoard(); }, 800); }
     playScr(i);
   };
+  /* computador: o texto que cruza o meio da tela define a tela do app */
+  const ftNarrow = matchMedia('(max-width: 980px)');
   const ftIO = new IntersectionObserver(entries => {
+    if (ftNarrow.matches) return;
     for (const en of entries) if (en.isIntersecting) setScr(fts.indexOf(en.target));
-  }, { rootMargin: innerWidth <= 980 ? '-76% 0px -24% 0px' : '-50% 0px -50% 0px' });
+  }, { rootMargin: '-50% 0px -50% 0px' });
   fts.forEach(f => ftIO.observe(f));
+  /* celular: app e texto presos juntos; o progresso no trilho escolhe o recurso */
+  const ftTrack = $('.ft-track');
+  let ftQueued = false;
+  const ftScroll = () => {
+    ftQueued = false;
+    if (!ftNarrow.matches) return;
+    const r = ftTrack.getBoundingClientRect();
+    const run = r.height - innerHeight;
+    if (run <= 0) return;
+    const p = clamp(-r.top / run, 0, 0.9999);
+    setScr(Math.floor(p * fts.length));
+  };
+  addEventListener('scroll', () => { if (!ftQueued) { ftQueued = true; requestAnimationFrame(ftScroll); } }, { passive: true });
+  ftScroll();
 
   /* ---------- como funciona: passos acendem quando o caminhante passa ---------- */
   const jrSteps = $$('.jr-steps li');
@@ -565,7 +584,7 @@
         gsap.from(el, { y: 26, opacity: 0, duration: 1.3, ease: E, scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
       });
       ScrollTrigger.batch('.qa', { start: 'top 92%', once: true, onEnter: b => gsap.from(b, { y: 30, opacity: 0, duration: 1.2, ease: E, stagger: 0.08 }) });
-      gsap.from('.app', { y: 60, opacity: 0, scale: 0.97, duration: 1.6, ease: E, scrollTrigger: { trigger: '.ft-grid', start: 'top 80%', once: true } });
+      gsap.from('.app', { y: 60, opacity: 0, scale: 0.97, duration: 1.6, ease: E, scrollTrigger: { trigger: '.ft-track', start: 'top 80%', once: true } });
 
       /* --- chamada final --- */
       gsap.fromTo('.cta-media img', { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: '.cta', start: 'top bottom', end: 'bottom top', scrub: true } });

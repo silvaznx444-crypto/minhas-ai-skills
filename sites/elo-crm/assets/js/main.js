@@ -57,7 +57,8 @@
 
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const h = a.getAttribute('href');
-    if (h.length < 2 || h === '#painel') return;
+    if (h.length < 2) return;
+    if (h === '#painel' || h === '#entrar') { closeMenu(); return; }   // abrem o painel (painel.js)
     const el = h === '#topo' ? 0 : $(h);
     if (el === null) return;
     e.preventDefault();
@@ -447,39 +448,6 @@
   addEventListener('resize', placePrHl);
   document.fonts && document.fonts.ready.then(placePrHl);
 
-  /* ---------- lista de espera ---------- */
-  const form = $('.form'), msg = $('.form-msg');
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    if (form.classList.contains('done')) return;
-    let bad = null;
-    $$('.field', form).forEach(f => {
-      const inp = $('input', f);
-      const ok = inp.value.trim() !== '' && inp.checkValidity();
-      f.classList.toggle('err', !ok);
-      if (!ok && !bad) bad = inp;
-    });
-    if (bad) { msg.textContent = 'Confere os campos destacados, por favor.'; bad.focus(); return; }
-    const data = Object.fromEntries(new FormData(form));
-    data.instagram = '@' + data.instagram.trim().replace(/^@+/, '');
-    const nome = data.nome.trim().split(/\s+/)[0];
-    const ep = form.dataset.endpoint;
-    if (ep) {
-      msg.textContent = 'Enviando…';
-      try {
-        const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-        if (!r.ok) throw new Error(r.status);
-        form.classList.add('done');
-        msg.textContent = `Pronto, ${nome}! Você está na lista. A gente te chama em breve.`;
-      } catch (err) {
-        msg.textContent = 'Não deu para enviar agora. Tenta de novo em instantes?';
-      }
-    } else {
-      form.classList.add('done');
-      msg.textContent = `Obrigado, ${nome}! Este formulário ainda está em modo de prévia — o envio será ativado no lançamento.`;
-    }
-  });
-  $$('.field input', form).forEach(i => i.addEventListener('input', () => i.closest('.field').classList.remove('err')));
 
   /* =========================================================
      Animações (só com GSAP e sem "reduzir movimento")
@@ -617,7 +585,7 @@
       });
 
       /* --- revelações simples --- */
-      $$('.sec-head .label, .jr-head .label, .faq-note, .gal-intro .label, .cta-inner .label, .cta-inner > p, .form, .foot-nav, .mf-top, .mf-foot, .paper-foot h2, .paper-foot p').forEach(el => {
+      $$('.sec-head .label, .jr-head .label, .faq-note, .gal-intro .label, .cta-inner .label, .cta-inner > p, .cta-acts, .foot-nav, .mf-top, .mf-foot, .paper-foot h2, .paper-foot p').forEach(el => {
         gsap.from(el, { y: 26, opacity: 0, duration: 1.3, ease: E, scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
       });
       ScrollTrigger.batch('.plan', { start: 'top 90%', once: true, onEnter: b => gsap.from(b, { y: 70, opacity: 0, duration: 1.4, ease: E, stagger: 0.1 }) });

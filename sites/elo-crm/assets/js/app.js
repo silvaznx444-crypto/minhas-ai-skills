@@ -1,6 +1,7 @@
-/* VOX — painel do criador (protótipo): Hoje, Publis, Agenda, Dinheiro e Mídia kit.
-   O painel.js chama ELOApp.show(view, api) depois do cadastro. Os dados são de exemplo
-   e ficam só neste navegador. */
+/* VOX — painel do criador: Hoje, Publis, Agenda, Dinheiro e Mídia kit.
+   O painel.js chama ELOApp.show(view, api) depois do cadastro. Com a conta ligada ao banco
+   (api.online()), os dados vêm do Supabase pelo VOXDB; sem ela, são dados de exemplo
+   guardados só neste navegador. */
 {
   const root = document.documentElement;
   const el = document.querySelector('#painel .pn');
@@ -38,8 +39,23 @@
       { id: 17, publi: 2, tipo: 'TikTok', quando: at(-1, 19), feito: true }
     ]
   });
-  let D = (() => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === 1 ? d : seed(); } catch (e) { return seed(); } })();
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* segue sem salvar */ } };
+  const local = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === 1 ? d : seed(); } catch (e) { return seed(); } };
+  let D = local();
+  const save = () => { if (D.remote) return; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* segue sem salvar */ } };
+
+  /* ---------- banco (conta de verdade) ---------- */
+  const DB = window.VOXDB;
+  const on = () => !!(api && api.online && api.online());
+  const blank = () => ({ v: 1, remote: true, loading: true, at: 0, publis: [], agenda: [], pedidos: [], base: [0, 0, 0, 0, 0, 0], lidas: true, kitPrecos: true });
+  const idOf = v => D.remote ? v : +v;
+  let loading = null;
+  // Lê tudo de novo do banco e redesenha a tela.
+  const load = () => loading || (loading = DB.carregar()
+    .then(d => { D = d; })
+    .catch(e => { if (D.loading) D = Object.assign(blank(), { loading: false, erro: DB.human(e) }); else if (api) api.toast(DB.human(e)); })
+    .finally(() => { loading = null; if (api && !el.hidden && el.querySelector('.pn-view')) refresh(); }));
+  // Grava no banco; a tela já mudou na hora, e depois confere com o que ficou salvo.
+  const sync = job => job.then(() => load(), e => { api.toast(DB.human(e)); return load(); });
 
   /* ---------- contas e datas ---------- */
   const P = id => D.publis.find(p => p.id === id) || { marca: '—', av: 0 };
@@ -58,13 +74,13 @@
   const semana = () => D.agenda.filter(a => !a.feito && a.quando >= day0() && a.quando < day0() + 7 * DAY).length;
   const tasks = () => {
     const out = [];
-    D.agenda.filter(a => !a.feito && dd(a.quando) === 0).forEach(a => out.push({ k: 'post', id: a.id, ic: 'i-cal', t: `Postar ${a.tipo} · ${P(a.publi).marca}`, s: `Hoje, ${hhmm(a.quando)}`, b: 'Feito' }));
+    D.agenda.filter(a => !a.feito && dd(a.quando) === 0).forEach(a => out.push({ k: 'post', id: a.id, ic: 'i-cal', t: `Postar ${tag(a)}`, s: `Hoje, ${hhmm(a.quando)}`, b: 'Feito' }));
     D.publis.filter(late).forEach(p => out.push({ k: 'cobrar', id: p.id, ic: 'i-cash', t: `Cobrar ${p.marca} · ${brl(p.valor)}`, s: `O pagamento venceu ${ago(p.vence)}`, b: 'Cobrar' }));
     D.publis.filter(p => (p.etapa === 'contato' || p.etapa === 'proposta') && dd(p.desde) <= -2).forEach(p => out.push({ k: 'ver', id: p.id, ic: 'i-wa', t: `Responder ${p.marca}`, s: p.etapa === 'contato' ? `Pediu orçamento ${ago(p.desde)}` : `Proposta enviada ${ago(p.desde)}, sem resposta`, b: 'Ver' }));
     return out;
   };
   const months = () => {
-    const base = [1800, 2600, 2100, 3400, 2900, 0], now = new Date();
+    const base = D.base || [1800, 2600, 2100, 3400, 2900, 0], now = new Date();
     return base.map((b, i) => {
       const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
       const v = b + D.publis.filter(p => p.etapa === 'pago' && p.pagoEm && new Date(p.pagoEm).getMonth() === d.getMonth() && new Date(p.pagoEm).getFullYear() === d.getFullYear()).reduce((s, p) => s + p.valor, 0);
@@ -74,12 +90,24 @@
 
   /* ---------- pedaços ---------- */
   let api = null, view = 'hoje', focusId = null, filt = 'todas';
-  const who = p => `<div class="who"><img src="${AV[p.av % 4]}" alt="" width="36" height="36" loading="lazy"><div><b>${esc(p.marca)}</b><small>${esc(p.contato || 'Sem contato')}</small></div></div>`;
+  const tag = a => a.publi ? `${a.tipo} · ${P(a.publi).marca}` : a.tipo;
+  const inis = s => String(s || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const who = p => `<div class="who">${D.remote ? `<span class="who-i" aria-hidden="true">${esc(inis(p.marca))}</span>` : `<img src="${AV[p.av % 4]}" alt="" width="36" height="36" loading="lazy">`}<div><b>${esc(p.marca)}</b><small>${esc(p.contato || 'Sem contato')}</small></div></div>`;
+  const kitN = () => D.remote ? [D.visitas || 0, (D.pedidos || []).filter(x => Date.parse(x.criado_em) > Date.now() - 7 * DAY).length] : [128, 3];
+  const planInfo = () => {
+    const c = D.remote && D.conta;
+    if (c) {
+      if (c.plano_em_uso === 'comeco') return ['Plano Começo', c.plano === 'comeco' ? 'Grátis, até 3 publis em andamento' : 'O teste acabou. Você está no Começo.', 100];
+      if (c.situacao === 'teste') { const n = c.dias_de_teste; return ['Plano Criador', `${n} ${n === 1 ? 'dia grátis restante' : 'dias grátis restantes'}`, Math.max(4, Math.min(100, Math.round(n / 14 * 100)))]; }
+      return [c.plano === 'agencia' ? 'Plano Agência' : 'Plano Criador', 'Assinatura ativa', 100];
+    }
+    return api.state().plan === 'comeco' ? ['Plano Começo', 'Grátis, até 3 publis em andamento', 100] : ['Plano Criador', '14 dias grátis restantes', 100];
+  };
   const go = (path, label = 'Abrir') => `<a class="pn-go" href="${path}" aria-label="${label}">${I('arr')}</a>`;
   const ini = () => { const n = (api.state().nome || '').trim().split(/\s+/); return ((n[0] || 'E')[0] + (n[1] ? n[1][0] : '')).toUpperCase(); };
   const first = () => (api.state().nome || '').trim().split(/\s+/)[0] || '';
   const head = (h1, sub, right = '') => `<div class="pn-head"><div><h1 id="onb-title" tabindex="-1">${h1}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div>`;
-  const agRow = a => { const p = P(a.publi); return `<li class="ag-row${a.feito ? ' done' : ''}"><span class="ag-time">${hhmm(a.quando)}<small>${shortDay(a.quando)}</small></span><div><b>${esc(a.tipo)} · ${esc(p.marca)}</b><small>${esc(p.entregas || '')}</small></div><button type="button" class="tick" data-tick="${a.id}" aria-pressed="${!!a.feito}" aria-label="Marcar ${esc(a.tipo)} de ${esc(p.marca)} como feito">${I('i-check')}</button></li>`; };
+  const agRow = a => { const p = a.publi ? P(a.publi) : {}; return `<li class="ag-row${a.feito ? ' done' : ''}"><span class="ag-time">${hhmm(a.quando)}<small>${shortDay(a.quando)}</small></span><div><b>${esc(tag(a))}</b><small>${esc(p.entregas || '')}</small></div><button type="button" class="tick" data-tick="${a.id}" aria-pressed="${!!a.feito}" aria-label="Marcar ${esc(tag(a))} como feito">${I('i-check')}</button></li>`; };
   const weekStrip = () => {
     const days = [...Array(7)].map((_, i) => day0() + i * DAY);
     return `<div class="wk">${days.map(t => { const has = D.agenda.some(a => !a.feito && day0(a.quando) === t); return `<button type="button" class="${dd(t) === 0 ? 'now ' : ''}${has ? 'has' : ''}" data-day="${t}" aria-label="${new Date(t).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric' })}${has ? ', tem entrega' : ''}"><small>${new Date(t).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</small><b>${new Date(t).getDate()}</b><i></i></button>`; }).join('')}</div>`;
@@ -129,7 +157,7 @@
         <section class="pn-card c-kit" aria-labelledby="t-kit">
           <div class="pn-ch"><div><h2 id="t-kit">Mídia kit</h2><p>Seu link para as marcas</p></div>${go('#painel-kit', 'Abrir mídia kit')}</div>
           <div class="kit-mini"><span class="pn-av">${esc(ini())}</span><div><b>${esc(api.state().nome || 'Seu nome')}</b><small>vox.app/${esc(api.handle())}</small></div></div>
-          <div class="kit-stats"><div><span>Visitas na semana</span><b>128</b></div><div><span>Pedidos de orçamento</span><b>3</b></div></div>
+          <div class="kit-stats"><div><span>Visitas na semana</span><b>${kitN()[0]}</b></div><div><span>Pedidos de orçamento</span><b>${kitN()[1]}</b></div></div>
           <button type="button" class="pn-btn" data-copy>${I('arr')}Copiar link</button>
         </section>
         <section class="pn-card c-pay" aria-labelledby="t-pay">
@@ -182,7 +210,7 @@
             <label class="sw" style="margin-top:14px"><span>Mostrar tabela de preços</span><input type="checkbox" data-kitp ${D.kitPrecos ? 'checked' : ''}></label>
             <label class="sw"><span>Botão "Pedir orçamento"</span><input type="checkbox" checked disabled></label></section>
           <section class="pn-card"><div class="pn-ch"><div><h2>Esta semana</h2></div></div>
-            <div class="kit-stats" style="margin:0"><div><span>Visitas</span><b>128</b></div><div><span>Pedidos de orçamento</span><b>3</b></div></div></section>
+            <div class="kit-stats" style="margin:0"><div><span>Visitas</span><b>${kitN()[0]}</b></div><div><span>Pedidos de orçamento</span><b>${kitN()[1]}</b></div></div></section>
         </div>
       </div>`
   };
@@ -190,13 +218,12 @@
   /* ---------- montagem ---------- */
   const links = () => VIEWS.map(([k, l, ic]) => { const n = k === 'hoje' ? tasks().length : 0; return `<li><a href="${hashOf(k)}" ${view === k ? 'aria-current="page"' : ''}>${I(ic)}<span>${l}</span>${n ? `<span class="n">${n}</span>` : ''}</a></li>`; }).join('');
   const shell = () => {
-    const S = api.state();
     el.innerHTML = `
       <aside class="pn-nav dark">
         <a class="pn-brand" href="#painel" aria-label="VOX, ir para Hoje"><span class="pn-lg"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mark"/></svg></span><svg class="pn-wm" aria-hidden="true"><use href="#wm"/></svg></a>
         <nav aria-label="Seções do painel"><ul class="pn-links"></ul></nav>
         <div class="pn-foot">
-          <div class="pn-plan"><b>${S.plan === 'comeco' ? 'Plano Começo' : 'Plano Criador'}</b><small>${S.plan === 'comeco' ? 'Grátis, até 3 publis em andamento' : '14 dias grátis restantes'}</small><div class="pn-bar"><i></i></div></div>
+          <div class="pn-plan"></div>
           <button type="button" data-menu="me">${I('i-gear')}<span>Ajustes</span></button>
           <button type="button" data-out>${I('i-out')}<span>Voltar ao site</span></button>
         </div>
@@ -223,8 +250,15 @@
     el.querySelector('.pn-links').innerHTML = links();
     el.querySelector('.pn-tabs').innerHTML = VIEWS.map(([k, l, ic]) => `<a href="${hashOf(k)}" ${view === k ? 'aria-current="page"' : ''}>${I(ic)}<span>${k === 'kit' ? 'Kit' : l}</span></a>`).join('');
     el.querySelector('.pn-title').textContent = lbl;
+    const [pb, ps, pw] = planInfo();
+    el.querySelector('.pn-plan').innerHTML = `<b>${pb}</b><small>${esc(ps)}</small><div class="pn-bar"><i style="width:${pw}%"></i></div>`;
+    const dot = el.querySelector('.pn-ic .dot'); if (dot) dot.hidden = !!D.lidas;
     const box = el.querySelector('.pn-view');
-    box.innerHTML = `<div class="pn-in">${V[view]()}<p class="pn-note">Protótipo com dados de exemplo. Nada é enviado para um servidor.</p></div>`;
+    if (D.remote && (D.loading || D.erro)) {
+      box.innerHTML = `<div class="pn-in"><div class="pn-wait" role="status">${D.erro ? `<p>${esc(D.erro)}</p><button type="button" class="pn-btn pri" data-retry>Tentar de novo</button>` : `<span class="pn-spin" aria-hidden="true"></span><p>Carregando seus dados…</p>`}</div></div>`;
+      return;
+    }
+    box.innerHTML = `<div class="pn-in">${V[view]()}${D.remote ? '' : '<p class="pn-note">Protótipo com dados de exemplo. Nada é enviado para um servidor.</p>'}</div>`;
     if (view === 'publis' && focusId) {
       const c = el.querySelector('#pc-' + focusId);
       if (c) { c.scrollIntoView({ block: 'nearest', inline: 'start', behavior: RM ? 'auto' : 'smooth' }); setTimeout(() => c.classList.remove('hl'), 2400); }
@@ -251,8 +285,18 @@
   const L = {
     busca: () => openLayer('modal', `<div class="srch">${I('i-search')}<input type="search" data-q placeholder="Buscar marca, publi ou tela" aria-label="Buscar" autocomplete="off"></div><ul class="res"></ul>`, 'Buscar', 'up'),
     avisos: () => {
+      const novos = D.remote && (D.pedidos || []).some(x => !x.lido_em);
       D.lidas = true; save(); const dot = el.querySelector('.pn-ic .dot'); if (dot) dot.hidden = true;
       const t = tasks();
+      if (D.remote) {
+        const ped = (D.pedidos || []).slice(0, 5).map(x => `<div class="ntf${x.lido_em ? '' : ' new'}"><span class="ri">${I('i-wa')}</span><div><p>${esc(x.marca)} pediu orçamento pelo seu mídia kit.</p><small>${ago(Date.parse(x.criado_em))}</small></div></div>`);
+        const tk = t.filter(x => x.k !== 'ver').map(x => `<div class="ntf"><span class="ri">${I(x.ic)}</span><div><p>${esc(x.t)}</p><small>${esc(x.s)}</small></div></div>`);
+        const pg = D.publis.filter(p => p.etapa === 'pago' && p.pagoEm > Date.now() - 14 * DAY && !p.permuta).map(p => `<div class="ntf"><span class="ri">${I('i-cash')}</span><div><p>Pagamento de ${brl(p.valor)} da ${esc(p.marca)} registrado.</p><small>${ago(p.pagoEm)}</small></div></div>`);
+        const all = [...ped, ...tk, ...pg];
+        openLayer('pop', `<div class="pop-h"><b>Avisos</b><button type="button" data-x>Fechar</button></div>${all.join('') || '<p class="col-z">Nenhum aviso por enquanto.</p>'}`, 'Avisos');
+        if (novos) sync(DB.lerPedidos());
+        return;
+      }
       openLayer('pop', `<div class="pop-h"><b>Avisos</b><button type="button" data-x>Fechar</button></div>
         <div class="ntf new"><span class="ri">${I('i-wa')}</span><div><p>Ritmo Fitness pediu orçamento pelo seu mídia kit.</p><small>${ago(P(4).desde || Date.now())}</small></div></div>
         ${t.filter(x => x.k !== 'ver').map(x => `<div class="ntf"><span class="ri">${I(x.ic)}</span><div><p>${esc(x.t)}</p><small>${esc(x.s)}</small></div></div>`).join('')}
@@ -263,12 +307,16 @@
       openLayer(t && t.closest('.pn-nav') ? 'modal' : 'pop', `<div class="menu-h"><span class="pn-av">${esc(ini())}</span><div><b>${esc(S.nome || 'Seu perfil')}</b><small>${esc(S.email || '')}</small></div></div>
         <ul class="menu-l">
           <li><a href="#painel-kit">${I('i-kit')}<span>Meu mídia kit<small>vox.app/${esc(api.handle())}</small></span></a></li>
-          <li><button type="button" data-plano>${I('star')}<span>${S.plan === 'comeco' ? 'Plano Começo' : 'Plano Criador'}<small>${S.plan === 'comeco' ? 'Conhecer o Criador' : '14 dias grátis restantes'}</small></span></button></li>
+          <li><button type="button" data-plano>${I('star')}<span>${planInfo()[0]}<small>${planInfo()[0] === 'Plano Começo' ? 'Conhecer o Criador' : esc(planInfo()[1])}</small></span></button></li>
           <li><button type="button" data-redo>${I('i-pen')}<span>Refazer o cadastro<small>Responder o passo a passo de novo</small></span></button></li>
-          <li><button type="button" data-reset>${I('i-board')}<span>Restaurar dados de exemplo</span></button></li>
+          ${D.remote ? `<li><button type="button" data-logout>${I('i-out')}<span>Sair da conta<small>${esc(S.email || '')}</small></span></button></li>
+          <li><button type="button" data-apagar>${I('i-x')}<span>Excluir minha conta<small>Apaga sua conta e todos os dados</small></span></button></li>`
+          : `<li><button type="button" data-reset>${I('i-board')}<span>Restaurar dados de exemplo</span></button></li>`}
           <li><button type="button" data-out>${I('i-out')}<span>Voltar ao site</span></button></li>
         </ul>`, 'Seu perfil');
     },
+    apagar: () => openLayer('modal', `<h2>Excluir sua conta?</h2><p>Isso apaga para sempre sua conta, suas publis, sua agenda, suas cobranças, seus preços e seu mídia kit. Não dá para desfazer.</p>
+      <div class="pn-acts"><button type="button" class="pn-btn" data-x>Cancelar</button><button type="button" class="pn-btn pri" data-apagar-sim>Excluir para sempre</button></div>`, 'Excluir conta'),
     nova: () => openLayer('modal', `<h2>Nova publi</h2><p>Só a marca é obrigatória. O resto você completa depois.</p>
       <form class="pn-form" data-form="nova" novalidate>
         <label class="pn-fld"><span>Marca</span><input name="marca" required autocomplete="off" placeholder="Ex.: Café Aurora"></label>
@@ -303,18 +351,30 @@
   const move = id => {
     const p = P(id), i = STAGES.findIndex(s => s[0] === p.etapa), nx = STAGES[i + 1];
     if (!nx) return;
+    const semPrazo = !p.vence;
     p.etapa = nx[0];
     if (nx[0] === 'fechado' && !p.vence) p.vence = at(10);
     if (nx[0] === 'entregue' && (!p.vence || p.vence < day0())) p.vence = at(5);
     if (nx[0] === 'pago') p.pagoEm = Date.now();
     focusId = id; save(); refresh();
     api.toast(`${p.marca} foi para ${nx[1]}.`);
+    if (D.remote) sync(DB.mover(p.id, nx[0], semPrazo));
   };
-  const paid = id => { const p = P(id); p.etapa = 'pago'; p.pagoEm = Date.now(); save(); closeLayer(); refresh(); api.toast(`Pagamento da ${p.marca} registrado.`); };
+  const paid = id => {
+    const p = P(id); p.etapa = 'pago'; p.pagoEm = Date.now(); save(); closeLayer(); refresh(); api.toast(`Pagamento da ${p.marca} registrado.`);
+    if (D.remote) sync(DB.receber(p.id));
+  };
   const copy = (txt, ok) => { try { navigator.clipboard.writeText(txt).then(() => api.toast(ok), () => api.toast(txt.length < 60 ? txt : 'Não deu para copiar.')); } catch (e) { api.toast(txt.length < 60 ? txt : 'Não deu para copiar.'); } };
   const criar = f => {
     const marca = f.marca.value.trim();
     if (!marca) { f.marca.focus(); api.toast('Escreva o nome da marca.'); return; }
+    if (D.remote) {
+      const btn = f.querySelector('[type="submit"]'); btn.disabled = true;
+      DB.novaPubli({ marca, entregas: f.entregas.value.trim(), valor: +(f.valor.value.replace(/\D/g, '') || 0), etapa: f.etapa.value, permuta: f.permuta.checked, data: f.data.value || null })
+        .then(id => { closeLayer(); api.toast(`Publi da ${marca} criada.`); return load().then(() => nav('publis', id)); })
+        .catch(e => { btn.disabled = false; api.toast(DB.human(e)); });
+      return;
+    }
     const id = D.next++, etapa = f.etapa.value, quando = f.data.value ? new Date(f.data.value + 'T18:00').getTime() : null;
     D.publis.push({ id, marca, contato: '', entregas: f.entregas.value.trim() || 'A definir', valor: +(f.valor.value.replace(/\D/g, '') || 0), etapa, permuta: f.permuta.checked, desde: Date.now(), vence: etapa === 'fechado' ? at(10) : undefined, av: id % 4 });
     if (quando) D.agenda.push({ id: D.next++, publi: id, tipo: (f.entregas.value.trim().split('+')[0] || 'Entrega').replace(/^\d+\s*/, '').trim() || 'Entrega', quando });
@@ -332,20 +392,32 @@
     if (t.hasAttribute('data-out')) { closeLayer(); api.close(); return; }
     if (t.hasAttribute('data-redo')) { closeLayer(); api.redo(); return; }
     if (t.hasAttribute('data-reset')) { D = seed(); save(); closeLayer(); refresh(); api.toast('Dados de exemplo restaurados.'); return; }
+    if (t.hasAttribute('data-retry')) { D = blank(); refresh(); load(); return; }
+    if (t.hasAttribute('data-logout')) { closeLayer(); api.logout(); return; }
+    if (t.hasAttribute('data-apagar')) { closeLayer(); L.apagar(); return; }
+    if (t.hasAttribute('data-apagar-sim')) { t.disabled = true; t.textContent = 'Excluindo…'; api.apagar(); return; }
     if (t.hasAttribute('data-plano')) { closeLayer(); api.close(); setTimeout(() => { const s = document.getElementById('planos'); if (s) s.scrollIntoView(); }, 450); return; }
     if (t.hasAttribute('data-copy')) { copy('vox.app/' + api.handle(), 'Link copiado.'); return; }
-    if (d.copymsg) { copy(msgFor(P(+d.copymsg)), 'Mensagem copiada.'); return; }
+    if (d.copymsg) { copy(msgFor(P(idOf(d.copymsg))), 'Mensagem copiada.'); return; }
     if (d.act === 'post') {
-      const a = D.agenda.find(x => x.id === +d.id); a.feito = true; save();
+      const a = D.agenda.find(x => x.id === idOf(d.id)); if (!a) return;
+      a.feito = true; save();
       const li = t.closest('.task'); if (li) li.classList.add('out');
-      api.toast(`${a.tipo} da ${P(a.publi).marca} marcado como feito.`);
-      setTimeout(refresh, RM ? 0 : 420); return;
+      api.toast(`${a.publi ? `${a.tipo} da ${P(a.publi).marca}` : a.tipo} marcado como feito.`);
+      setTimeout(refresh, RM ? 0 : 420);
+      if (D.remote) sync(DB.feito(a.id, true));
+      return;
     }
-    if (d.act === 'cobrar') { L.cobrar(+d.id); return; }
-    if (d.act === 'ver') { nav('publis', +d.id); return; }
-    if (d.tick) { const a = D.agenda.find(x => x.id === +d.tick); a.feito = !a.feito; save(); refresh(); return; }
-    if (d.move) { move(+d.move); return; }
-    if (d.paid) { paid(+d.paid); return; }
+    if (d.act === 'cobrar') { L.cobrar(idOf(d.id)); return; }
+    if (d.act === 'ver') { nav('publis', idOf(d.id)); return; }
+    if (d.tick) {
+      const a = D.agenda.find(x => x.id === idOf(d.tick)); if (!a) return;
+      a.feito = !a.feito; save(); refresh();
+      if (D.remote) sync(DB.feito(a.id, a.feito));
+      return;
+    }
+    if (d.move) { move(idOf(d.move)); return; }
+    if (d.paid) { paid(idOf(d.paid)); return; }
     if (d.filt) { filt = d.filt; refresh(); return; }
     if (d.col) { const c = el.querySelector('#col-' + d.col); if (c) c.scrollIntoView({ block: 'nearest', inline: 'start', behavior: RM ? 'auto' : 'smooth' }); return; }
     if (d.day) {
@@ -354,7 +426,7 @@
       return;
     }
     if (d.nav) { closeLayer(); nav(d.nav); return; }
-    if (d.find) { closeLayer(); nav('publis', +d.find); return; }
+    if (d.find) { closeLayer(); nav('publis', idOf(d.find)); return; }
     if (d.qAdd) { const i = el.querySelector('#pn-ent'); i.value = i.value.trim() ? i.value.trim() + ' + ' + d.qAdd : d.qAdd; i.focus(); return; }
   });
   el.addEventListener('submit', e => { e.preventDefault(); if (e.target.dataset.form === 'nova') criar(e.target); });
@@ -366,7 +438,10 @@
   });
   el.addEventListener('change', e => {
     const t = e.target;
-    if (t.matches('[data-kitp]')) { D.kitPrecos = t.checked; save(); const k = el.querySelector('.kit-stage'); if (k) k.innerHTML = api.kitHTML(D.kitPrecos); }
+    if (t.matches('[data-kitp]')) {
+      D.kitPrecos = t.checked; save(); const k = el.querySelector('.kit-stage'); if (k) k.innerHTML = api.kitHTML(D.kitPrecos);
+      if (D.remote) sync(DB.criador({ kit_mostra_precos: t.checked }));
+    }
     if (t.matches('[data-wpp]')) { api.set({ wppDone: t.checked }); api.toast(t.checked ? 'Lembretes no WhatsApp ligados.' : 'Lembretes no WhatsApp desligados.'); }
   });
   el.addEventListener('keydown', e => {
@@ -389,6 +464,8 @@
     show(v, a) {
       api = a;
       view = VIEWS.some(x => x[0] === v) ? v : 'hoje';
+      if (on()) { if (!D.remote) D = blank(); if (D.loading || Date.now() - D.at > 60000) load(); }
+      else if (D.remote) D = local();
       shell();
       el.hidden = false;
       closeLayer();
@@ -397,6 +474,7 @@
       const h = el.querySelector('#onb-title'); if (h) h.focus({ preventScroll: true });
     },
     hide() { el.hidden = true; closeLayer(); },
+    forget() { D = local(); },
     reshell() { if (api) shell(); }
   };
 }

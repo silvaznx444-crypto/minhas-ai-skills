@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VOX — o CRM para criadores de conteúdo</title>
-<meta name="claude:search" content="Site de apresentação do VOX, um CRM para criadores de conteúdo e influenciadores organizarem marcas, propostas, contratos, entregas e pagamentos, com seção de planos e preços. Landing page minimalista em bordô e bege off-white, com fotos de estúdio em preto e branco, logotipo próprio, tipografia que mistura sans moderna, itálico de moda e assinatura manuscrita, e animações fluidas de rolagem. Parecido com sites de produto premium e portfólios de estúdio. Inclui um protótipo do painel do criador: cadastro, questionário inicial com sugestões do assistente e um painel com Hoje, Publis em quadro de etapas, Agenda, Dinheiro e Mídia kit.">
+<meta name="claude:search" content="Site do VOX, um CRM para criadores de conteúdo organizarem marcas, propostas, contratos, entregas e pagamentos, com planos e preços. Landing page minimalista em bordô e bege, fotos de estúdio em preto e branco, tipografia que mistura sans, itálico de moda e assinatura manuscrita, e animações fluidas de rolagem, como sites de produto premium. Inclui o painel do criador com cadastro, questionário com sugestões do assistente e telas Hoje, Publis em quadro de etapas, Agenda, Dinheiro e Mídia kit, aqui com dados de exemplo.">
 <meta name="description" content="O VOX é o CRM feito para criadores de conteúdo: marcas, propostas, contratos, entregas e pagamentos num só lugar.">
 <meta name="theme-color" content="#3c0012">
 <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
@@ -54,7 +54,8 @@
     <a href="#duvidas">Dúvidas</a>
   </nav>
   <div class="nav-end">
-    <a href="#lista" class="btn btn-bordo btn-sm" data-magnetic><span class="roll"><span data-t="Entrar na lista">Entrar na lista</span></span><svg class="ico"><use href="#arr"/></svg></a>
+    <a href="#entrar" class="nav-in">Entrar</a>
+    <a href="#painel" data-plan="criador" class="btn btn-bordo btn-sm" data-magnetic><span class="roll"><span data-t="Começar grátis">Começar grátis</span></span><svg class="ico"><use href="#arr"/></svg></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span></button>
   </div>
 </header>
@@ -66,7 +67,8 @@
     <a href="#como-funciona">Como funciona</a>
     <a href="#bastidores">Bastidores</a>
     <a href="#duvidas">Dúvidas</a>
-    <a href="#lista" class="menu-cta">Entrar na lista</a>
+    <a href="#painel" data-plan="criador" class="menu-cta">Começar grátis</a>
+    <a href="#entrar">Entrar</a>
   </nav>
   <p class="menu-sig">sua voz vale.</p>
 </div>
@@ -82,7 +84,7 @@
       </h1>
       <p class="hero-sub">O VOX é o CRM feito para criadores de conteúdo: marcas, propostas, contratos, entregas e pagamentos — num só lugar, simples como deve ser.</p>
       <div class="hero-ctas">
-        <a class="btn btn-bordo" href="#lista" data-magnetic><span class="roll"><span data-t="Quero acesso antecipado">Quero acesso antecipado</span></span><svg class="ico"><use href="#arr-r"/></svg></a>
+        <a class="btn btn-bordo" href="#painel" data-plan="criador" data-magnetic><span class="roll"><span data-t="Começar grátis">Começar grátis</span></span><svg class="ico"><use href="#arr-r"/></svg></a>
         <a class="btn btn-ghost" href="#recursos" data-magnetic><span class="play" aria-hidden="true"></span><span class="roll"><span data-t="Ver como funciona">Ver como funciona</span></span></a>
       </div>
     </div>
@@ -205,10 +207,9 @@
             <li><svg class="ico"><use href="#i-check"/></svg>Painel com todos os criadores</li>
             <li><svg class="ico"><use href="#i-check"/></svg>Criador extra por R$ 19,90/mês</li>
           </ul>
-          <a class="btn btn-line" href="#lista"><span class="roll"><span data-t="Avisar quando abrir">Avisar quando abrir</span></span><svg class="ico"><use href="#arr-r"/></svg></a>
+          <a class="btn btn-line" href="#painel" data-plan="criador"><span class="roll"><span data-t="Começar pelo Criador">Começar pelo Criador</span></span><svg class="ico"><use href="#arr-r"/></svg></a>
         </article>
       </div>
-      <p class="pr-note"><b>Preço de fundador:</b> as 200 primeiras pessoas da lista levam o Criador por R$ 19,90/mês enquanto mantiverem a assinatura.</p>
     </div>
   </section>
 
@@ -442,31 +443,28 @@
         </div>
         <div class="qa">
           <h3><button type="button" aria-expanded="false" aria-controls="qa3" id="qb3">Quanto vai custar?<span class="plus" aria-hidden="true"></span></button></h3>
-          <div class="ans" id="qa3" role="region" aria-labelledby="qb3"><div><p>O plano Começo é grátis para sempre. O Criador custa R$ 29,90 por mês, ou R$ 24,90 no plano anual. Todo mundo começa com 14 dias do Criador sem cartão, e as 200 primeiras pessoas da lista pagam R$ 19,90 por mês enquanto mantiverem a assinatura.</p></div></div>
+          <div class="ans" id="qa3" role="region" aria-labelledby="qb3"><div><p>O plano Começo é grátis para sempre. O Criador custa R$ 29,90 por mês, ou R$ 24,90 no plano anual. Todo mundo começa com 14 dias do Criador sem cartão.</p></div></div>
         </div>
         <div class="qa">
           <h3><button type="button" aria-expanded="false" aria-controls="qa4" id="qb4">Quando eu consigo usar?<span class="plus" aria-hidden="true"></span></button></h3>
-          <div class="ans" id="qa4" role="region" aria-labelledby="qb4"><div><p>As vagas abrem aos poucos, na ordem da lista. Deixe seu contato e a gente te chama assim que for a sua vez.</p></div></div>
+          <div class="ans" id="qa4" role="region" aria-labelledby="qb4"><div><p>Agora. Crie sua conta, responda o passo a passo rápido e seu painel e seu mídia kit ficam prontos na hora.</p></div></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- LISTA -->
-  <section class="cta dark" id="lista" aria-labelledby="cta-title">
+  <!-- COMEÇAR -->
+  <section class="cta dark" id="comecar" aria-labelledby="cta-title">
     <div class="cta-media"><img src="assets/img/estudio.webp" width="1376" height="768" loading="lazy" alt=""></div>
     <div class="wrap">
       <div class="cta-inner">
-        <span class="label">Acesso antecipado</span>
+        <span class="label">14 dias grátis</span>
         <h2 id="cta-title"><span class="ct-1">Seu próximo contrato</span> <span class="script">começa aqui.</span></h2>
-        <p>Entre na lista e seja um dos primeiros criadores da cidade a usar o VOX.</p>
-        <form class="form" data-endpoint="" novalidate>
-          <label class="field"><input id="f-nome" name="nome" autocomplete="given-name" required placeholder=" "><span>Seu nome</span></label>
-          <label class="field"><input id="f-insta" name="instagram" autocomplete="off" required placeholder=" "><span>@ do Instagram</span></label>
-          <label class="field"><input id="f-email" name="email" type="email" autocomplete="email" required placeholder=" "><span>E-mail</span></label>
-          <button class="btn btn-cream" type="submit" data-magnetic><span class="roll"><span data-t="Quero entrar na lista">Quero entrar na lista</span></span><svg class="ico"><use href="#arr-r"/></svg></button>
-          <p class="form-msg" role="status" aria-live="polite"></p>
-        </form>
+        <p>Crie sua conta em um minuto e use o Criador por 14 dias, sem cartão. Depois, se quiser, siga no Começo, que é grátis para sempre.</p>
+        <div class="cta-acts">
+          <a class="btn btn-cream" href="#painel" data-plan="criador" data-magnetic><span class="roll"><span data-t="Criar minha conta">Criar minha conta</span></span><svg class="ico"><use href="#arr-r"/></svg></a>
+          <a class="cta-in" href="#entrar">Já tenho conta</a>
+        </div>
       </div>
     </div>
   </section>
@@ -482,7 +480,7 @@
         <a href="#como-funciona">Como funciona</a>
         <a href="#bastidores">Bastidores</a>
         <a href="#duvidas">Dúvidas</a>
-        <a href="#lista">Lista de espera</a>
+        <a href="#entrar">Entrar</a>
       </nav>
     </div>
     <div class="foot-word" aria-hidden="true"><svg><use href="#wm"/></svg></div>
@@ -534,6 +532,9 @@
 <script src="assets/vendor/SplitText.min.js"></script>
 <script src="assets/vendor/lenis.min.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/vendor/supabase.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/vox-db.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/painel.js"></script>
 </body>

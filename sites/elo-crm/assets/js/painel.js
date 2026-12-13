@@ -1,6 +1,8 @@
-/* VOX — painel do criador (protótipo)
+/* VOX — painel do criador
    Cadastro → como começar (Instagram ou questionário) → sugestões do assistente → WhatsApp → painel "Hoje".
-   Nada vai para servidor: as respostas ficam só neste navegador (exceto a senha, que nunca é guardada). */
+   Com o banco ligado (VOXDB.online), conta, login e respostas vão para o Supabase.
+   Sem ele (link do Claude, ?demo), é o protótipo: as respostas ficam só neste navegador.
+   A senha nunca é guardada no navegador. */
 {
   const root = document.documentElement;
   const box = document.getElementById('painel');
@@ -9,6 +11,9 @@
     const body = box.querySelector('.onb-body'), prog = box.querySelector('.onb-prog');
     const scroller = box.querySelector('.onb-main'), slot = box.querySelector('.kit-slot');
     const KEY = 'elo-painel-v1';
+    const DB = window.VOXDB;
+    const AUTH = ['conta', 'entrar', 'confirme', 'novasenha'];
+    let online = false, logged = false, booted = !DB, busy = false;
 
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
@@ -58,14 +63,19 @@
     const load = () => {
       try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === 1 ? Object.assign(fresh(), d, { senha: '' }) : null; } catch (e) { return null; }
     };
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, { senha: '' }))); } catch (e) { /* sem armazenamento: segue sem salvar */ } };
+    let pushT = null;
+    const save = () => {
+      try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, { senha: '' }))); } catch (e) { /* sem armazenamento: segue sem salvar */ }
+      if (online && logged && !AUTH.includes(S.step)) { clearTimeout(pushT); pushT = setTimeout(push, 700); }
+    };
     let S = load() || fresh();
     if (S.step === 'analise') S.step = 'sugestoes';
-    if (S.step !== 'conta' && !S.nome) S.step = 'conta';
+    if (!AUTH.includes(S.step) && !S.nome) S.step = 'conta';
 
     const seq = () => SEQ[S.path || 'quiz'];
     const first = () => (S.nome.trim().split(/\s+/)[0] || 'tudo bem');
     const handle = () => {
+      if (online && DB.slug()) return DB.slug();
       const raw = (S.ig || S.nome || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^@/, '').replace(/[^a-z0-9._]/g, '');
       return raw || 'seunome';
     };
@@ -86,6 +96,8 @@
       ];
     };
     const bioNow = () => S.bioTxt || bios()[S.bio] || '';
+    const posNow = () => { const { n, t, c } = ctx(); return `${cap(t)} para falar de ${n} em ${c}.`; };
+    const emailOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email.trim());
     const brands = () => [...new Set(S.nichos.flatMap(x => MARCAS[x] || []))].slice(0, 7);
     const planLabel = () => S.plan === 'comeco' ? 'Plano Começo · grátis para sempre' : 'Plano Criador · 14 dias grátis, sem cartão';
 
@@ -127,8 +139,56 @@
             ${field('email', 'E-mail', 'email', 'email', 'voce@email.com', 'inputmode="email" autocapitalize="none"')}
             <label class="fld"><span class="lb">Senha</span><span class="pw"><input name="senha" type="password" autocomplete="new-password" placeholder="Pelo menos 8 caracteres" value="${esc(S.senha)}"><button type="button" data-pw aria-label="Mostrar senha">Mostrar</button></span></label>
           </div>
+          ${online ? '<p class="onb-alt">Já tem conta? <button type="button" class="linkish" data-go="entrar">Entrar</button></p>' : ''}
           ${actions('Criar conta', false)}`,
-        valid: () => S.nome.trim().length > 1 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email.trim()) && S.senha.length >= 8
+        valid: () => S.nome.trim().length > 1 && emailOk() && S.senha.length >= 8,
+        remote: async () => {
+          const r = await DB.signUp({ nome: S.nome.trim(), email: S.email.trim(), senha: S.senha, plano: S.plan });
+          S.senha = '';
+          if (r.needsConfirm) return 'confirme';
+          await syncSession();
+          return S.step;
+        }
+      },
+      entrar: {
+        html: () => `<h1 id="onb-title" tabindex="-1">Que bom te ver. <em>Entre na sua conta.</em></h1>
+          <div class="onb-fields">
+            ${field('email', 'E-mail', 'email', 'email', 'voce@email.com', 'inputmode="email" autocapitalize="none"')}
+            <label class="fld"><span class="lb">Senha</span><span class="pw"><input name="senha" type="password" autocomplete="current-password" placeholder="Sua senha" value="${esc(S.senha)}"><button type="button" data-pw aria-label="Mostrar senha">Mostrar</button></span></label>
+          </div>
+          <p class="onb-alt"><button type="button" class="linkish" data-forgot>Esqueci minha senha</button></p>
+          <p class="onb-alt">Ainda não tem conta? <button type="button" class="linkish" data-go="conta">Criar conta</button></p>
+          ${actions('Entrar', false)}`,
+        valid: () => emailOk() && S.senha.length > 0,
+        remote: async () => {
+          await DB.signIn(S.email.trim(), S.senha);
+          S.senha = '';
+          await syncSession();
+          return S.step;
+        }
+      },
+      confirme: {
+        html: () => `<span class="scan-e">${ICO.e}</span>
+          <h1 id="onb-title" tabindex="-1">Falta só <em>confirmar seu e-mail.</em></h1>
+          <p class="onb-sub">Mandamos um link para <b>${esc(S.email.trim())}</b>. Abra o e-mail e toque no link: sua conta abre direto aqui.</p>
+          <p class="note">Não chegou em alguns minutos? Olhe a caixa de spam ou de promoções.</p>
+          ${actions('Já confirmei, quero entrar')}`,
+        valid: () => true,
+        remote: async () => 'entrar'
+      },
+      novasenha: {
+        html: () => `<h1 id="onb-title" tabindex="-1">Crie uma <em>senha nova.</em></h1>
+          <p class="onb-sub">Depois disso, você entra com ela em qualquer aparelho.</p>
+          <div class="onb-fields"><label class="fld"><span class="lb">Senha nova</span><span class="pw"><input name="senha" type="password" autocomplete="new-password" placeholder="Pelo menos 8 caracteres" value="${esc(S.senha)}"><button type="button" data-pw aria-label="Mostrar senha">Mostrar</button></span></label></div>
+          ${actions('Salvar senha', false)}`,
+        valid: () => S.senha.length >= 8,
+        remote: async () => {
+          await DB.novaSenha(S.senha);
+          S.senha = '';
+          await syncSession();
+          toast('Senha nova salva.');
+          return S.step;
+        }
       },
       inicio: {
         html: () => `<h1 id="onb-title" tabindex="-1">Oi, ${esc(first())}. <em>Vamos montar seu VOX?</em></h1>
@@ -305,7 +365,7 @@
     };
     const progress = () => {
       const s = seq().filter(x => x !== 'hoje'), i = s.indexOf(S.step);
-      prog.style.visibility = S.step === 'hoje' ? 'hidden' : '';
+      prog.style.visibility = S.step === 'hoje' || (AUTH.includes(S.step) && S.step !== 'conta') ? 'hidden' : '';
       if (prog.children.length !== s.length) prog.innerHTML = s.map(() => '<i></i>').join('');
       [...prog.children].forEach((el, k) => el.classList.toggle('on', k <= i));
     };
@@ -322,10 +382,18 @@
     const API = {
       state: () => S, kitHTML: x => kitHTML(x), handle: () => handle(), bioNow: () => bioNow(), prices: () => prices(),
       toast: m => toast(m), set: o => { Object.assign(S, o); save(); }, close: () => close(),
-      redo: () => { S.step = 'inicio'; save(); render(); }
+      redo: () => { S.step = 'inicio'; save(); render(); },
+      online: () => online && logged,
+      logout: () => leave(DB.signOut(), 'entrar', 'Você saiu da sua conta.'),
+      apagar: () => leave(DB.excluirConta(), 'conta', 'Sua conta e seus dados foram apagados.')
     };
     const render = () => {
       clearTimers();
+      if (!booted) {
+        box.classList.remove('is-app');
+        body.innerHTML = `<div class="onb-wait" role="status"><span class="scan-e">${ICO.e}</span><p>Abrindo sua conta…</p></div>`;
+        return;
+      }
       if (S.step === 'hoje' && window.ELOApp) {
         body.innerHTML = '';
         box.classList.add('is-app');
@@ -344,18 +412,89 @@
       if (h) h.focus({ preventScroll: true });
     };
     const go = step => { S.step = step; save(); render(); };
-    const next = () => {
+    const next = async () => {
       const st = STEPS[S.step];
-      if (st.valid && !st.valid()) return;
+      if (busy || (st.valid && !st.valid())) return;
+      if (online && st.remote) {
+        const btn = body.querySelector('[data-next]'), label = btn ? btn.innerHTML : '';
+        busy = true; oops('');
+        if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Um instante…'; }
+        try { const to = await st.remote(); busy = false; go(to); }
+        catch (err) {
+          busy = false;
+          if (btn && btn.isConnected) { btn.innerHTML = label; btn.removeAttribute('aria-busy'); validate(); }
+          oops(DB.human(err));
+        }
+        return;
+      }
       if (st.done) st.done();
       const s = seq(), i = s.indexOf(S.step);
       go(s[Math.min(i + 1, s.length - 1)]);
     };
     const back = () => {
+      if (AUTH.includes(S.step)) { go('conta'); return; }
       const s = seq(), i = s.indexOf(S.step);
       let j = i - 1;
       if (s[j] === 'analise') j--;
       if (j >= 0) go(s[j]);
+    };
+
+    /* ---------- banco ---------- */
+    // Mensagem de erro no próprio passo, logo acima dos botões.
+    const oops = msg => {
+      let p = body.querySelector('.onb-err');
+      if (!msg) { if (p) p.remove(); return; }
+      if (!p) {
+        p = document.createElement('p'); p.className = 'onb-err'; p.setAttribute('role', 'alert');
+        const a = body.querySelector('.onb-actions'); if (a) a.before(p); else body.querySelector('form').append(p);
+      }
+      p.textContent = msg;
+    };
+    // Respostas do banco viram o estado do passo a passo (assim a conta abre igual em qualquer aparelho).
+    const fromDB = pf => {
+      const cr = pf.criador || {}, r = cr.respostas || {};
+      const st = r.v === 1 ? Object.assign(fresh(), r) : fresh();
+      st.senha = '';
+      st.nome = st.nome || cr.nome || '';
+      st.email = cr.email || st.email;
+      st.plan = pf.conta && pf.conta.plano === 'comeco' ? 'comeco' : 'criador';
+      if (st.step === 'analise') st.step = 'sugestoes';
+      if (r.v !== 1 || AUTH.includes(st.step) || !STEPS[st.step]) st.step = 'inicio';
+      return st;
+    };
+    const syncSession = async () => {
+      const u = await DB.user();
+      logged = !!u;
+      if (!u) {
+        if (!AUTH.includes(S.step)) { const plan = S.plan; S = fresh(); S.plan = plan; }
+        return;
+      }
+      S = fromDB(await DB.perfil());
+      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* segue */ }
+    };
+    let pushing = null;
+    const push = () => {
+      clearTimeout(pushT); pushT = null;
+      if (!online || !logged || AUTH.includes(S.step)) return Promise.resolve();
+      const chosen = !!S.precos;
+      const x = { handle: handle(), pronto: chosen };
+      if (chosen) { x.bio = bioNow(); x.posicionamento = posNow(); x.precos = prices().map((v, i) => ({ item: ROWS[i], valor: v })); }
+      pushing = (pushing || Promise.resolve()).then(() => DB.salvarPerfil(S, x)).catch(err => toast(DB.human(err)));
+      return pushing;
+    };
+    const leave = async (job, step, msg) => {
+      try { clearTimeout(pushT); pushT = null; await job; }
+      catch (err) { toast(DB.human(err)); return; }
+      logged = false;
+      const plan = S.plan; S = fresh(); S.plan = plan; S.step = step;
+      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* segue */ }
+      if (window.ELOApp && window.ELOApp.forget) window.ELOApp.forget();
+      render(); toast(msg);
+    };
+    const forgot = async () => {
+      if (!emailOk()) { oops('Escreva seu e-mail acima e toque de novo em "Esqueci minha senha".'); return; }
+      try { await DB.esqueci(S.email.trim()); oops(''); toast('Pronto. Mandamos um link para criar uma senha nova.'); }
+      catch (err) { oops(DB.human(err)); }
     };
 
     /* ---------- eventos ---------- */
@@ -364,7 +503,7 @@
       return msg => {
         if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); box.append(el); }
         el.textContent = msg; el.classList.add('on');
-        clearTimeout(t); t = setTimeout(() => el.classList.remove('on'), 2200);
+        clearTimeout(t); t = setTimeout(() => el.classList.remove('on'), Math.max(2200, msg.length * 55));
       };
     })();
     const maskPhone = v => {
@@ -378,6 +517,7 @@
     body.addEventListener('submit', e => { e.preventDefault(); next(); });
     body.addEventListener('input', e => {
       const t = e.target;
+      if (t.name === 'email' || t.name === 'senha' || t.name === 'nome') oops('');
       if (t.dataset.price !== undefined) {
         const p = prices(); p[+t.dataset.price] = +(t.value.replace(/\D/g, '') || 0); S.precos = p;
         t.value = t.value.replace(/\D/g, '');
@@ -440,7 +580,8 @@
         try { navigator.clipboard.writeText(link).then(ok, fail); } catch (err) { fail(); }
         return;
       }
-      if (t.hasAttribute('data-reset')) { const plan = S.plan; S = fresh(); S.plan = plan; save(); render(); return; }
+      if (t.hasAttribute('data-reset')) { if (online) { API.redo(); return; } const plan = S.plan; S = fresh(); S.plan = plan; save(); render(); return; }
+      if (t.hasAttribute('data-forgot')) { forgot(); return; }
     });
 
     /* ---------- abrir e fechar ---------- */
@@ -471,10 +612,40 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) close(); });
     document.querySelectorAll('a[href="#painel"]').forEach(a => a.addEventListener('click', e => {
       e.preventDefault();
-      if (a.dataset.plan) { S.plan = a.dataset.plan; save(); }
+      if (a.dataset.plan && !logged) { S.plan = a.dataset.plan; save(); }
       if (location.hash !== '#painel') location.hash = 'painel'; else open();
     }));
-    addEventListener('hashchange', () => { if (location.hash.startsWith('#painel')) open(); else close(); });
-    if (location.hash.startsWith('#painel')) open();
+    // #entrar abre direto no login (ou no painel, para quem já entrou).
+    const wantLogin = () => {
+      if (online && !logged && S.step === 'conta') S.step = 'entrar';
+      history.replaceState(null, '', location.pathname + location.search + '#painel');
+      open();
+    };
+    addEventListener('hashchange', () => {
+      if (location.hash === '#entrar') wantLogin();
+      else if (location.hash.startsWith('#painel')) open(); else close();
+    });
+    addEventListener('pagehide', () => { if (pushT) push(); });
+
+    const boot = async () => {
+      if (DB) {
+        try { online = await DB.ready; } catch (e) { online = false; }
+        if (online) { try { await syncSession(); } catch (e) { /* sem conexão: tenta de novo ao entrar */ } }
+      }
+      if (!online && AUTH.includes(S.step) && S.step !== 'conta') S.step = 'conta';
+      booted = true;
+      const proto = box.querySelector('.onb-proto');
+      if (proto && online) proto.textContent = 'Sua conta e suas respostas ficam salvas com segurança. A análise do Instagram ainda usa dados de exemplo.';
+      // Volta de um link do e-mail (confirmação, senha nova ou link vencido).
+      const via = online && DB.landing;
+      if (via === 'recovery' && logged) { S.step = 'novasenha'; history.replaceState(null, '', location.pathname + '#painel'); }
+      else if (via === 'erro') { if (!logged) S.step = 'entrar'; history.replaceState(null, '', location.pathname + '#painel'); }
+      else if (via && logged) history.replaceState(null, '', location.pathname + '#painel');
+      if (location.hash === '#entrar') { wantLogin(); return; }
+      if (location.hash.startsWith('#painel')) { if (box.hidden) open(); else render(); }
+      if (via === 'erro') toast(DB.landingError);
+    };
+    if (location.hash.startsWith('#painel') || location.hash === '#entrar') open();
+    boot();
   }
 }

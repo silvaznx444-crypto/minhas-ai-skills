@@ -1,0 +1,402 @@
+/* ELO — painel do criador (protótipo): Hoje, Publis, Agenda, Dinheiro e Mídia kit.
+   O painel.js chama ELOApp.show(view, api) depois do cadastro. Os dados são de exemplo
+   e ficam só neste navegador. */
+{
+  const root = document.documentElement;
+  const el = document.querySelector('#painel .pn');
+  const RM = root.classList.contains('rm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const KEY = 'elo-app-v1', DAY = 864e5;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const brl = n => 'R$ ' + Math.round(n || 0).toLocaleString('pt-BR');
+  const I = id => `<svg class="pi" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const STAGES = [['contato', 'Contato'], ['proposta', 'Proposta'], ['fechado', 'Fechado'], ['entregue', 'Entregue'], ['pago', 'Pago']];
+  const VIEWS = [['hoje', 'Hoje', 'i-sun'], ['publis', 'Publis', 'i-board'], ['agenda', 'Agenda', 'i-cal'], ['dinheiro', 'Dinheiro', 'i-cash'], ['kit', 'Mídia kit', 'i-kit']];
+  const AV = ['a1', 'a2', 'a3', 'a4'].map(a => `assets/img/${a}.webp`);
+  const hashOf = v => v === 'hoje' ? '#painel' : '#painel-' + v;
+
+  /* ---------- dados de exemplo (datas relativas a hoje) ---------- */
+  const at = (d, h = 12, m = 0) => { const x = new Date(); x.setHours(h, m, 0, 0); x.setDate(x.getDate() + d); return x.getTime(); };
+  const seed = () => ({
+    v: 1, next: 30, lidas: false, kitPrecos: true,
+    publis: [
+      { id: 1, marca: 'Café Aurora', contato: 'Júlia', entregas: '3 Reels + 5 stories', valor: 2400, etapa: 'fechado', desde: at(-6), vence: at(5), av: 0 },
+      { id: 2, marca: 'Studio Bloom', contato: 'Marina', entregas: 'Campanha de verão', valor: 3200, etapa: 'entregue', desde: at(-14), vence: at(-1), av: 1 },
+      { id: 3, marca: 'Ótica Vista', contato: 'Carlos', entregas: '1 Reels + 3 stories', valor: 1500, etapa: 'proposta', desde: at(-3), av: 2 },
+      { id: 4, marca: 'Ritmo Fitness', contato: 'Bruno', entregas: '2 stories', valor: 900, etapa: 'contato', desde: at(-2), av: 3 },
+      { id: 5, marca: 'Bistrô Lume', contato: 'Paula', entregas: '1 Reels + 2 stories', valor: 1200, etapa: 'fechado', desde: at(-4), vence: at(9), av: 1 },
+      { id: 6, marca: 'Pet Amigo', contato: 'Rafa', entregas: '3 stories', valor: 450, permuta: true, etapa: 'entregue', desde: at(-9), av: 2 },
+      { id: 7, marca: 'Forno da Vila', contato: 'Seu Zé', entregas: '1 Reels', valor: 800, etapa: 'pago', desde: at(-20), vence: at(-8), pagoEm: at(-6), av: 3 },
+      { id: 8, marca: 'Livraria Prosa', contato: 'Lia', entregas: '1 Reels', valor: 700, etapa: 'pago', desde: at(-30), vence: at(-19), pagoEm: at(-18), av: 0 }
+    ],
+    agenda: [
+      { id: 11, publi: 1, tipo: 'Reels', quando: at(0, 18) },
+      { id: 12, publi: 1, tipo: 'Stories', quando: at(1, 12) },
+      { id: 13, publi: 5, tipo: 'Reels', quando: at(2, 19, 30) },
+      { id: 14, publi: 1, tipo: 'Reels', quando: at(4, 18) },
+      { id: 15, publi: 5, tipo: 'Stories', quando: at(6, 12) },
+      { id: 16, publi: 1, tipo: 'Reels', quando: at(9, 18) },
+      { id: 17, publi: 2, tipo: 'TikTok', quando: at(-1, 19), feito: true }
+    ]
+  });
+  let D = (() => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === 1 ? d : seed(); } catch (e) { return seed(); } })();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* segue sem salvar */ } };
+
+  /* ---------- contas e datas ---------- */
+  const P = id => D.publis.find(p => p.id === id) || { marca: '—', av: 0 };
+  const day0 = (t = Date.now()) => new Date(t).setHours(0, 0, 0, 0);
+  const dd = t => Math.round((day0(t) - day0()) / DAY);
+  const hhmm = t => { const d = new Date(t), m = d.getMinutes(); return d.getHours() + 'h' + (m ? String(m).padStart(2, '0') : ''); };
+  const dayName = t => { const n = dd(t); return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : n === -1 ? 'ontem' : new Date(t).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''); };
+  const shortDay = t => { const n = dd(t); return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : n === -1 ? 'ontem' : new Date(t).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '') + ' ' + new Date(t).getDate(); };
+  const ago = t => { const n = -dd(t); return n <= 0 ? 'hoje' : n === 1 ? 'ontem' : `há ${n} dias`; };
+  const late = p => p.etapa === 'entregue' && !p.permuta && p.vence && p.vence < day0();
+  const status = p => p.etapa === 'pago' ? ['ok', 'Pago'] : p.permuta ? ['swap', 'Permuta'] : late(p) ? ['late', 'Atrasado'] : ['open', 'A receber'];
+  const aReceber = () => D.publis.filter(p => (p.etapa === 'fechado' || p.etapa === 'entregue') && !p.permuta).reduce((s, p) => s + p.valor, 0);
+  const atrasado = () => D.publis.filter(late).reduce((s, p) => s + p.valor, 0);
+  const recebido = () => D.publis.filter(p => p.etapa === 'pago' && p.pagoEm > Date.now() - 30 * DAY).reduce((s, p) => s + p.valor, 0);
+  const ativas = () => D.publis.filter(p => p.etapa !== 'pago').length;
+  const semana = () => D.agenda.filter(a => !a.feito && a.quando >= day0() && a.quando < day0() + 7 * DAY).length;
+  const tasks = () => {
+    const out = [];
+    D.agenda.filter(a => !a.feito && dd(a.quando) === 0).forEach(a => out.push({ k: 'post', id: a.id, ic: 'i-cal', t: `Postar ${a.tipo} · ${P(a.publi).marca}`, s: `Hoje, ${hhmm(a.quando)}`, b: 'Feito' }));
+    D.publis.filter(late).forEach(p => out.push({ k: 'cobrar', id: p.id, ic: 'i-cash', t: `Cobrar ${p.marca} · ${brl(p.valor)}`, s: `O pagamento venceu ${ago(p.vence)}`, b: 'Cobrar' }));
+    D.publis.filter(p => (p.etapa === 'contato' || p.etapa === 'proposta') && dd(p.desde) <= -2).forEach(p => out.push({ k: 'ver', id: p.id, ic: 'i-wa', t: `Responder ${p.marca}`, s: p.etapa === 'contato' ? `Pediu orçamento ${ago(p.desde)}` : `Proposta enviada ${ago(p.desde)}, sem resposta`, b: 'Ver' }));
+    return out;
+  };
+  const months = () => {
+    const base = [1800, 2600, 2100, 3400, 2900, 0], now = new Date();
+    return base.map((b, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+      const v = b + D.publis.filter(p => p.etapa === 'pago' && p.pagoEm && new Date(p.pagoEm).getMonth() === d.getMonth() && new Date(p.pagoEm).getFullYear() === d.getFullYear()).reduce((s, p) => s + p.valor, 0);
+      return { l: d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''), v, cur: i === 5 };
+    });
+  };
+
+  /* ---------- pedaços ---------- */
+  let api = null, view = 'hoje', focusId = null, filt = 'todas';
+  const who = p => `<div class="who"><img src="${AV[p.av % 4]}" alt="" width="36" height="36" loading="lazy"><div><b>${esc(p.marca)}</b><small>${esc(p.contato || 'Sem contato')}</small></div></div>`;
+  const go = (path, label = 'Abrir') => `<a class="pn-go" href="${path}" aria-label="${label}">${I('arr')}</a>`;
+  const ini = () => { const n = (api.state().nome || '').trim().split(/\s+/); return ((n[0] || 'E')[0] + (n[1] ? n[1][0] : '')).toUpperCase(); };
+  const first = () => (api.state().nome || '').trim().split(/\s+/)[0] || '';
+  const head = (h1, sub, right = '') => `<div class="pn-head"><div><h1 id="onb-title" tabindex="-1">${h1}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div>`;
+  const agRow = a => { const p = P(a.publi); return `<li class="ag-row${a.feito ? ' done' : ''}"><span class="ag-time">${hhmm(a.quando)}<small>${shortDay(a.quando)}</small></span><div><b>${esc(a.tipo)} · ${esc(p.marca)}</b><small>${esc(p.entregas || '')}</small></div><button type="button" class="tick" data-tick="${a.id}" aria-pressed="${!!a.feito}" aria-label="Marcar ${esc(a.tipo)} de ${esc(p.marca)} como feito">${I('i-check')}</button></li>`; };
+  const weekStrip = () => {
+    const days = [...Array(7)].map((_, i) => day0() + i * DAY);
+    return `<div class="wk">${days.map(t => { const has = D.agenda.some(a => !a.feito && day0(a.quando) === t); return `<button type="button" class="${dd(t) === 0 ? 'now ' : ''}${has ? 'has' : ''}" data-day="${t}" aria-label="${new Date(t).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric' })}${has ? ', tem entrega' : ''}"><small>${new Date(t).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</small><b>${new Date(t).getDate()}</b><i></i></button>`; }).join('')}</div>`;
+  };
+  const upcoming = n => D.agenda.filter(a => !a.feito && a.quando >= day0()).sort((a, b) => a.quando - b.quando).slice(0, n);
+  const bars = () => { const m = months(), max = Math.max(...m.map(x => x.v), 1); return `<div class="mbar">${m.map(x => `<div class="${x.cur ? 'cur' : ''}" title="${x.l}: ${brl(x.v)}"><i style="--h:${Math.round(x.v / max * 100)}%"></i><small>${x.l}</small></div>`).join('')}</div>`; };
+  const payRows = list => list.map(p => { const [c, l] = status(p), dt = p.etapa === 'pago' ? p.pagoEm : p.vence; return `<tr><td>${who(p)}</td><td>${esc(p.entregas)}</td><td>${dt ? dayName(dt) : '—'}</td><td class="r">${brl(p.valor)}</td><td><span class="st ${c}">${l}</span></td></tr>`; }).join('');
+
+  /* ---------- telas ---------- */
+  const V = {
+    hoje: () => {
+      const t = tasks(), n = t.length, h = new Date().getHours();
+      const oi = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+      const fun = STAGES.map(([k, l]) => { const ps = D.publis.filter(p => p.etapa === k); return { k, l, c: ps.length, v: ps.reduce((s, p) => s + p.valor, 0) }; });
+      const fmax = Math.max(...fun.map(f => f.v), 1);
+      const pays = D.publis.filter(p => p.etapa !== 'contato' && p.etapa !== 'proposta').sort((a, b) => (b.pagoEm || b.vence || 0) - (a.pagoEm || a.vence || 0)).slice(0, 5);
+      return `${head(`${oi}${first() ? ', ' + esc(first()) : ''}.`, '', `<span class="pn-date">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>`)}
+      <div class="pn-grid">
+        <section class="pn-card c-hero" aria-labelledby="t-hoje">
+          <div class="tx">
+            <h2 id="t-hoje">${n ? `Hoje você tem ${n} ${n === 1 ? 'coisa' : 'coisas'} <em>para resolver.</em>` : 'Tudo em dia. <em>Bora criar.</em>'}</h2>
+            ${n ? `<ul class="tasks">${t.map(x => `<li class="task" data-task="${x.k}-${x.id}"><span class="ti">${I(x.ic)}</span><div><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div><button type="button" data-act="${x.k}" data-id="${x.id}">${x.b}</button></li>`).join('')}</ul>` : '<p class="zero">Nenhuma entrega, cobrança ou resposta pendente para hoje.</p>'}
+          </div>
+          <div class="ph"><img src="assets/img/celular.webp" alt="" width="928" height="1152"></div>
+          <div class="pk-row">
+              <div class="kpi"><span>A receber</span><b>${brl(aReceber())}</b></div>
+              <div class="kpi"><span>Recebido em 30 dias</span><b>${brl(recebido())}</b></div>
+              <div class="kpi"><span>Publis ativas</span><b>${ativas()}</b></div>
+              <div class="kpi"><span>Entregas na semana</span><b>${semana()}</b></div>
+            </div>
+
+        </section>
+        <section class="pn-card c-ag" aria-labelledby="t-ag">
+          <div class="pn-ch"><div><h2 id="t-ag">Agenda</h2><p>Próximas entregas</p></div>${go('#painel-agenda', 'Abrir agenda')}</div>
+          ${weekStrip()}
+          <ul class="ag-list">${upcoming(4).map(agRow).join('') || '<li class="ag-row"><div><small>Nada marcado nos próximos dias.</small></div></li>'}</ul>
+        </section>
+        <section class="pn-card c-fun" aria-labelledby="t-fun">
+          <div class="pn-ch"><div><h2 id="t-fun">Suas publis</h2><p>Onde cada uma está agora</p></div>${go('#painel-publis', 'Abrir publis')}</div>
+          <ul class="fun">${fun.map((f, i) => `<li><a href="#painel-publis" data-stage="${f.k}"><span>${f.l}<b>${f.c}</b></span><em>${brl(f.v)}</em><i style="--w:${Math.max(4, Math.round(f.v / fmax * 100))}%;--o:${(0.35 + i * 0.16).toFixed(2)}"></i></a></li>`).join('')}</ul>
+        </section>
+        <section class="pn-card c-mon" aria-labelledby="t-mon">
+          <div class="pn-ch"><div><h2 id="t-mon">Dinheiro</h2><p>Recebido por mês</p></div>${go('#painel-dinheiro', 'Abrir dinheiro')}</div>
+          <div class="mon-top"><b>${brl(aReceber())}</b><span>a receber${atrasado() ? ` · ${brl(atrasado())} atrasado` : ''}</span></div>
+          ${bars()}
+        </section>
+        <section class="pn-card c-kit" aria-labelledby="t-kit">
+          <div class="pn-ch"><div><h2 id="t-kit">Mídia kit</h2><p>Seu link para as marcas</p></div>${go('#painel-kit', 'Abrir mídia kit')}</div>
+          <div class="kit-mini"><span class="pn-av">${esc(ini())}</span><div><b>${esc(api.state().nome || 'Seu nome')}</b><small>elo.app/${esc(api.handle())}</small></div></div>
+          <div class="kit-stats"><div><span>Visitas na semana</span><b>128</b></div><div><span>Pedidos de orçamento</span><b>3</b></div></div>
+          <button type="button" class="pn-btn" data-copy>${I('arr')}Copiar link</button>
+        </section>
+        <section class="pn-card c-pay" aria-labelledby="t-pay">
+          <div class="pn-ch"><div><h2 id="t-pay">Pagamentos</h2><p>Últimas cobranças e recebimentos</p></div>${go('#painel-dinheiro', 'Abrir dinheiro')}</div>
+          <table class="ptab"><thead><tr><th>Marca</th><th>Publi</th><th>Data</th><th>Valor</th><th>Situação</th></tr></thead><tbody>${payRows(pays)}</tbody></table>
+        </section>
+      </div>`;
+    },
+    publis: () => {
+      const cols = STAGES.map(([k, l], i) => {
+        const ps = D.publis.filter(p => p.etapa === k).sort((a, b) => b.desde - a.desde), nx = STAGES[i + 1];
+        return `<section class="bcol" id="col-${k}" aria-label="${l}"><div class="col-h"><b>${l}<span>${ps.length}</span></b><small>${brl(ps.reduce((s, p) => s + p.valor, 0))}</small></div><div class="col-b">${ps.map(p => `<article class="pc${focusId === p.id ? ' hl' : ''}" id="pc-${p.id}">${who(p)}<p class="pc-e">${esc(p.entregas)}</p><div class="pc-f"><b>${p.permuta ? 'Permuta · ' : ''}${brl(p.valor)}</b><span>${p.etapa === 'pago' ? 'Pago ' + dayName(p.pagoEm) : p.vence ? 'Vence ' + dayName(p.vence) : 'Desde ' + dayName(p.desde)}</span></div>${nx ? `<button type="button" class="pc-mv" data-move="${p.id}">Mover para ${nx[1]}${I('arr-r')}</button>` : ''}</article>`).join('') || '<p class="col-z">Nenhuma publi aqui.</p>'}</div></section>`;
+      }).join('');
+      return `${head('Publis', 'Cada publi anda por cinco etapas, do primeiro contato ao Pix.', '<button type="button" class="pn-btn pri" data-new>' + I('i-plus') + 'Nova publi</button>')}
+        <div class="stages" role="group" aria-label="Ir para a etapa">${STAGES.map(([k, l]) => `<button type="button" class="chip" data-col="${k}" aria-pressed="false">${l}<b>${D.publis.filter(p => p.etapa === k).length}</b></button>`).join('')}</div>
+        <div class="board" tabindex="0" aria-label="Quadro de publis">${cols}</div>`;
+    },
+    agenda: () => {
+      const items = D.agenda.filter(a => a.quando >= day0() - DAY).sort((a, b) => a.quando - b.quando);
+      const groups = [];
+      items.forEach(a => { const k = day0(a.quando); let g = groups.find(x => x.k === k); if (!g) groups.push(g = { k, a: [] }); g.a.push(a); });
+      return `${head('Agenda', 'Tudo que você combinou de postar, com lembrete antes.', '<button type="button" class="pn-btn pri" data-new>' + I('i-plus') + 'Nova publi</button>')}
+        <div class="pn-two">
+          <section class="pn-card"><div class="pn-ch"><div><h2>Esta semana</h2><p>Toque num dia para ir até ele</p></div></div>${weekStrip()}
+            <label class="sw"><span>Lembrete no WhatsApp antes de cada entrega</span><input type="checkbox" ${api.state().wppDone ? 'checked' : ''} data-wpp></label></section>
+          <section class="pn-card">${groups.map(g => `<h2 class="day-h" id="day-${g.k}">${dayName(g.k)}${Math.abs(dd(g.k)) <= 1 ? ', ' + new Date(g.k).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }) : ''}</h2><ul class="ag-list">${g.a.map(agRow).join('')}</ul>`).join('') || '<p class="col-z">Nada marcado. Feche uma publi para aparecer aqui.</p>'}</section>
+        </div>`;
+    },
+    dinheiro: () => {
+      const F = { todas: () => true, receber: p => status(p)[0] === 'open', atrasadas: late, pagas: p => p.etapa === 'pago' };
+      const list = D.publis.filter(p => p.etapa !== 'contato' && p.etapa !== 'proposta').filter(F[filt]).sort((a, b) => (late(b) - late(a)) || ((a.etapa === 'pago') - (b.etapa === 'pago')) || ((a.vence || 0) - (b.vence || 0)));
+      return `${head('Dinheiro', 'Quanto entra, quando entra e quem está atrasado.')}
+        <div class="kpi3"><div class="pn-card"><span>A receber</span><b>${brl(aReceber())}</b></div><div class="pn-card"><span>Recebido em 30 dias</span><b>${brl(recebido())}</b></div><div class="pn-card late"><span>Atrasado</span><b>${brl(atrasado())}</b></div></div>
+        <div class="pn-two">
+          <section class="pn-card"><div class="pn-ch"><div><h2>Recebido por mês</h2><p>Últimos seis meses</p></div></div>${bars()}</section>
+          <section class="pn-card"><div class="pn-ch"><div><h2>Cobranças</h2><p>Cobre pelo WhatsApp com a mensagem pronta</p></div></div>
+            <div class="filters" role="group" aria-label="Filtrar cobranças">${[['todas', 'Todas'], ['receber', 'A receber'], ['atrasadas', 'Atrasadas'], ['pagas', 'Pagas']].map(([k, l]) => `<button type="button" class="chip" data-filt="${k}" aria-pressed="${filt === k}">${l}</button>`).join('')}</div>
+            <ul class="bills">${list.map(p => { const [c, l] = status(p); return `<li class="bill-r">${who(p)}<div class="bill-m"><span class="v">${brl(p.valor)}</span><span class="st ${c}">${l}</span>${p.etapa !== 'pago' && !p.permuta ? `<button type="button" class="pn-btn" data-act="cobrar" data-id="${p.id}">Cobrar</button><button type="button" class="pn-btn" data-paid="${p.id}">Recebi</button>` : ''}</div></li>`; }).join('') || '<li class="col-z">Nada por aqui.</li>'}</ul>
+          </section>
+        </div>`;
+    },
+    kit: () => `${head('Mídia kit', 'A página que as marcas veem quando você manda seu link.')}
+      <div class="kitpage">
+        <div class="kit-stage">${api.kitHTML(D.kitPrecos)}</div>
+        <div class="pn-stack">
+          <section class="pn-card"><div class="pn-ch"><div><h2>Seu link</h2><p>Coloque na bio do Instagram</p></div></div>
+            <div class="linkrow"><b>elo.app/${esc(api.handle())}</b><button type="button" class="pn-btn pri" data-copy>Copiar</button></div></section>
+          <section class="pn-card"><div class="pn-ch"><div><h2>O que aparece</h2></div></div>
+            <label class="pn-fld"><span>Bio</span><textarea data-bio maxlength="200">${esc(api.bioNow())}</textarea></label>
+            <label class="sw" style="margin-top:14px"><span>Mostrar tabela de preços</span><input type="checkbox" data-kitp ${D.kitPrecos ? 'checked' : ''}></label>
+            <label class="sw"><span>Botão "Pedir orçamento"</span><input type="checkbox" checked disabled></label></section>
+          <section class="pn-card"><div class="pn-ch"><div><h2>Esta semana</h2></div></div>
+            <div class="kit-stats" style="margin:0"><div><span>Visitas</span><b>128</b></div><div><span>Pedidos de orçamento</span><b>3</b></div></div></section>
+        </div>
+      </div>`
+  };
+
+  /* ---------- montagem ---------- */
+  const links = () => VIEWS.map(([k, l, ic]) => { const n = k === 'hoje' ? tasks().length : 0; return `<li><a href="${hashOf(k)}" ${view === k ? 'aria-current="page"' : ''}>${I(ic)}<span>${l}</span>${n ? `<span class="n">${n}</span>` : ''}</a></li>`; }).join('');
+  const shell = () => {
+    const S = api.state();
+    el.innerHTML = `
+      <aside class="pn-nav dark">
+        <a class="pn-brand" href="#painel" aria-label="ELO, ir para Hoje"><span class="pn-lg"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#e"/></svg></span><svg class="pn-wm" aria-hidden="true"><use href="#wm"/></svg></a>
+        <nav aria-label="Seções do painel"><ul class="pn-links"></ul></nav>
+        <div class="pn-foot">
+          <div class="pn-plan"><b>${S.plan === 'comeco' ? 'Plano Começo' : 'Plano Criador'}</b><small>${S.plan === 'comeco' ? 'Grátis, até 3 publis em andamento' : '14 dias grátis restantes'}</small><div class="pn-bar"><i></i></div></div>
+          <button type="button" data-menu="me">${I('i-gear')}<span>Ajustes</span></button>
+          <button type="button" data-out>${I('i-out')}<span>Voltar ao site</span></button>
+        </div>
+      </aside>
+      <div class="pn-col">
+        <header class="pn-top">
+          <a class="pn-mob" href="#painel" aria-label="Ir para Hoje"><span class="pn-lg" style="background:var(--bordo);color:var(--cream)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#e"/></svg></span><b class="pn-title"></b></a>
+          <button type="button" class="pn-search" data-menu="busca" aria-label="Buscar">${I('i-search')}<span>Buscar marca, publi ou tela</span><kbd>Ctrl K</kbd></button>
+          <span class="pn-sp"></span>
+          <button type="button" class="pn-ic" data-menu="avisos" aria-label="Avisos">${I('i-bell')}<span class="dot"${D.lidas ? ' hidden' : ''}></span></button>
+          <button type="button" class="pn-new" data-new>${I('i-plus')}Nova publi</button>
+          <button type="button" class="pn-me" data-menu="me" aria-label="Seu perfil"><span class="pn-av">${esc(ini())}</span>${I('i-chev')}</button>
+        </header>
+        <section class="pn-view" aria-label="Conteúdo"></section>
+      </div>
+      <nav class="pn-tabs" aria-label="Seções do painel"></nav>
+      <button type="button" class="pn-fab" data-new aria-label="Nova publi">${I('i-plus')}</button>
+      <div class="pn-layer" role="dialog" aria-modal="true" aria-label="Janela"><div class="pn-bd" data-x></div><div class="pn-sheet"></div></div>`;
+    const kb = el.querySelector('.pn-search kbd');
+    if (kb && /Mac|iPhone|iPad/.test(navigator.platform)) kb.textContent = '⌘ K';
+  };
+  const paint = () => {
+    const lbl = VIEWS.find(v => v[0] === view)[1];
+    el.querySelector('.pn-links').innerHTML = links();
+    el.querySelector('.pn-tabs').innerHTML = VIEWS.map(([k, l, ic]) => `<a href="${hashOf(k)}" ${view === k ? 'aria-current="page"' : ''}>${I(ic)}<span>${k === 'kit' ? 'Kit' : l}</span></a>`).join('');
+    el.querySelector('.pn-title').textContent = lbl;
+    const box = el.querySelector('.pn-view');
+    box.innerHTML = `<div class="pn-in">${V[view]()}<p class="pn-note">Protótipo com dados de exemplo. Nada é enviado para um servidor.</p></div>`;
+    if (view === 'publis' && focusId) {
+      const c = el.querySelector('#pc-' + focusId);
+      if (c) { c.scrollIntoView({ block: 'nearest', inline: 'start', behavior: RM ? 'auto' : 'smooth' }); setTimeout(() => c.classList.remove('hl'), 2400); }
+      focusId = null;
+    }
+  };
+  const refresh = () => { const sc = el.querySelector('.pn-view').scrollTop; paint(); el.querySelector('.pn-view').scrollTop = sc; };
+
+  /* ---------- camadas ---------- */
+  let opener = null;
+  const layer = () => el.querySelector('.pn-layer');
+  const openLayer = (kind, html, label, cls = '') => {
+    opener = document.activeElement;
+    const L = layer();
+    L.dataset.kind = kind; L.setAttribute('aria-label', label);
+    L.querySelector('.pn-sheet').className = 'pn-sheet ' + cls;
+    L.querySelector('.pn-sheet').innerHTML = html;
+    L.classList.add('on');
+    const f = L.querySelector('input,textarea,select,button:not([data-x])');
+    if (f) f.focus();
+  };
+  const closeLayer = () => { const L = layer(); if (!L || !L.classList.contains('on')) return false; L.classList.remove('on'); if (opener && opener.focus) opener.focus(); return true; };
+  const msgFor = p => `Oi, ${p.contato || 'tudo bem'}! Tudo certo por aí?\n\nPassando para lembrar do pagamento da publi da ${p.marca} (${p.entregas}), no valor de ${brl(p.valor)}${p.vence ? `, que venceu ${ago(p.vence)}` : ''}.\n\nMinha chave Pix: ${api.state().email || 'seu e-mail'}\n\nQualquer coisa, me chama. Valeu!`;
+  const L = {
+    busca: () => openLayer('modal', `<div class="srch">${I('i-search')}<input type="search" data-q placeholder="Buscar marca, publi ou tela" aria-label="Buscar" autocomplete="off"></div><ul class="res"></ul>`, 'Buscar', 'up'),
+    avisos: () => {
+      D.lidas = true; save(); const dot = el.querySelector('.pn-ic .dot'); if (dot) dot.hidden = true;
+      const t = tasks();
+      openLayer('pop', `<div class="pop-h"><b>Avisos</b><button type="button" data-x>Fechar</button></div>
+        <div class="ntf new"><span class="ri">${I('i-wa')}</span><div><p>Ritmo Fitness pediu orçamento pelo seu mídia kit.</p><small>${ago(P(4).desde || Date.now())}</small></div></div>
+        ${t.filter(x => x.k !== 'ver').map(x => `<div class="ntf"><span class="ri">${I(x.ic)}</span><div><p>${esc(x.t)}</p><small>${esc(x.s)}</small></div></div>`).join('')}
+        <div class="ntf"><span class="ri">${I('i-cash')}</span><div><p>Pix de ${brl(800)} recebido da Forno da Vila.</p><small>${ago(P(7).pagoEm || Date.now())}</small></div></div>`, 'Avisos');
+    },
+    me: t => {
+      const S = api.state();
+      openLayer(t && t.closest('.pn-nav') ? 'modal' : 'pop', `<div class="menu-h"><span class="pn-av">${esc(ini())}</span><div><b>${esc(S.nome || 'Seu perfil')}</b><small>${esc(S.email || '')}</small></div></div>
+        <ul class="menu-l">
+          <li><a href="#painel-kit">${I('i-kit')}<span>Meu mídia kit<small>elo.app/${esc(api.handle())}</small></span></a></li>
+          <li><button type="button" data-plano>${I('star')}<span>${S.plan === 'comeco' ? 'Plano Começo' : 'Plano Criador'}<small>${S.plan === 'comeco' ? 'Conhecer o Criador' : '14 dias grátis restantes'}</small></span></button></li>
+          <li><button type="button" data-redo>${I('i-pen')}<span>Refazer o cadastro<small>Responder o passo a passo de novo</small></span></button></li>
+          <li><button type="button" data-reset>${I('i-board')}<span>Restaurar dados de exemplo</span></button></li>
+          <li><button type="button" data-out>${I('i-out')}<span>Voltar ao site</span></button></li>
+        </ul>`, 'Seu perfil');
+    },
+    nova: () => openLayer('modal', `<h2>Nova publi</h2><p>Só a marca é obrigatória. O resto você completa depois.</p>
+      <form class="pn-form" data-form="nova" novalidate>
+        <label class="pn-fld"><span>Marca</span><input name="marca" required autocomplete="off" placeholder="Ex.: Café Aurora"></label>
+        <div class="pn-fld"><label for="pn-ent"><span>O que vai entregar</span></label><input id="pn-ent" name="entregas" autocomplete="off" placeholder="Ex.: 1 Reels + 3 stories">
+          <div class="quick">${['1 Reels', '3 stories', '1 TikTok', 'Fotos no feed'].map(q => `<button type="button" data-q-add="${q}">+ ${q}</button>`).join('')}</div></div>
+        <div class="pn-row2">
+          <label class="pn-fld"><span>Valor (R$)</span><input name="valor" inputmode="numeric" placeholder="${(api.prices()[1] || 250)}"></label>
+          <label class="pn-fld"><span>Data da entrega</span><input name="data" type="date"></label>
+        </div>
+        <label class="pn-fld"><span>Etapa</span><select name="etapa">${STAGES.slice(0, 3).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+        <label class="sw"><span>É permuta</span><input type="checkbox" name="permuta"></label>
+        <div class="pn-acts"><button type="button" class="pn-btn" data-x>Cancelar</button><button type="submit" class="pn-btn pri">Criar publi</button></div>
+      </form>`, 'Nova publi'),
+    cobrar: id => {
+      const p = P(id), m = msgFor(p);
+      openLayer('modal', `<h2>Cobrar ${esc(p.marca)}</h2><p>Mensagem pronta para mandar no WhatsApp de ${esc(p.contato || 'quem cuida da marca')}.</p>
+        <div class="msgbox">${esc(m)}</div>
+        <div class="pn-acts"><button type="button" class="pn-btn" data-paid="${p.id}">Já recebi</button><button type="button" class="pn-btn" data-copymsg="${p.id}">Copiar mensagem</button><a class="pn-btn pri" href="https://wa.me/?text=${encodeURIComponent(m)}" target="_blank" rel="noopener">Abrir no WhatsApp</a></div>`, 'Cobrar');
+    }
+  };
+  const results = q => {
+    q = q.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const vs = VIEWS.filter(([, l]) => !q || norm(l).includes(q)).map(([k, l, ic]) => `<li><button type="button" data-nav="${k}"><span class="ri">${I(ic)}</span><span>${l}<small>Ir para a tela</small></span></button></li>`);
+    const ps = D.publis.filter(p => q && (norm(p.marca).includes(q) || norm(p.contato || '').includes(q) || norm(p.entregas || '').includes(q))).map(p => `<li><button type="button" data-find="${p.id}"><span class="ri">${I('i-board')}</span><span>${esc(p.marca)}<small>${STAGES.find(s => s[0] === p.etapa)[1]} · ${brl(p.valor)}</small></span></button></li>`);
+    const ac = !q || 'nova publi criar'.includes(q) ? [`<li><button type="button" data-new><span class="ri">${I('i-plus')}</span><span>Nova publi<small>Criar</small></span></button></li>`] : [];
+    return (ps.length ? `<li class="res-h">Publis</li>${ps.join('')}` : '') + (vs.length ? `<li class="res-h">Telas</li>${vs.join('')}` : '') + (ac.length ? `<li class="res-h">Ações</li>${ac.join('')}` : '') || '<li class="res-h">Nada encontrado.</li>';
+  };
+
+  /* ---------- ações ---------- */
+  const nav = (v, id) => { focusId = id || null; const h = hashOf(v); if (location.hash !== h) location.hash = h.slice(1); else { view = v; paint(); } };
+  const move = id => {
+    const p = P(id), i = STAGES.findIndex(s => s[0] === p.etapa), nx = STAGES[i + 1];
+    if (!nx) return;
+    p.etapa = nx[0];
+    if (nx[0] === 'fechado' && !p.vence) p.vence = at(10);
+    if (nx[0] === 'entregue' && (!p.vence || p.vence < day0())) p.vence = at(5);
+    if (nx[0] === 'pago') p.pagoEm = Date.now();
+    focusId = id; save(); refresh();
+    api.toast(`${p.marca} foi para ${nx[1]}.`);
+  };
+  const paid = id => { const p = P(id); p.etapa = 'pago'; p.pagoEm = Date.now(); save(); closeLayer(); refresh(); api.toast(`Pagamento da ${p.marca} registrado.`); };
+  const copy = (txt, ok) => { try { navigator.clipboard.writeText(txt).then(() => api.toast(ok), () => api.toast(txt.length < 60 ? txt : 'Não deu para copiar.')); } catch (e) { api.toast(txt.length < 60 ? txt : 'Não deu para copiar.'); } };
+  const criar = f => {
+    const marca = f.marca.value.trim();
+    if (!marca) { f.marca.focus(); api.toast('Escreva o nome da marca.'); return; }
+    const id = D.next++, etapa = f.etapa.value, quando = f.data.value ? new Date(f.data.value + 'T18:00').getTime() : null;
+    D.publis.push({ id, marca, contato: '', entregas: f.entregas.value.trim() || 'A definir', valor: +(f.valor.value.replace(/\D/g, '') || 0), etapa, permuta: f.permuta.checked, desde: Date.now(), vence: etapa === 'fechado' ? at(10) : undefined, av: id % 4 });
+    if (quando) D.agenda.push({ id: D.next++, publi: id, tipo: (f.entregas.value.trim().split('+')[0] || 'Entrega').replace(/^\d+\s*/, '').trim() || 'Entrega', quando });
+    save(); closeLayer(); api.toast(`Publi da ${marca} criada.`); nav('publis', id);
+  };
+
+  el.addEventListener('click', e => {
+    const t = e.target.closest('button, a');
+    if (!t || !el.contains(t)) return;
+    const d = t.dataset;
+    if (t.hasAttribute('data-x')) { closeLayer(); return; }
+    if (t.tagName === 'A' && t.getAttribute('href') && t.getAttribute('href').startsWith('#painel')) { closeLayer(); return; }
+    if (d.menu) { if (layer().classList.contains('on')) closeLayer(); L[d.menu](t); return; }
+    if (t.hasAttribute('data-new')) { closeLayer(); L.nova(); return; }
+    if (t.hasAttribute('data-out')) { closeLayer(); api.close(); return; }
+    if (t.hasAttribute('data-redo')) { closeLayer(); api.redo(); return; }
+    if (t.hasAttribute('data-reset')) { D = seed(); save(); closeLayer(); refresh(); api.toast('Dados de exemplo restaurados.'); return; }
+    if (t.hasAttribute('data-plano')) { closeLayer(); api.close(); setTimeout(() => { const s = document.getElementById('planos'); if (s) s.scrollIntoView(); }, 450); return; }
+    if (t.hasAttribute('data-copy')) { copy('elo.app/' + api.handle(), 'Link copiado.'); return; }
+    if (d.copymsg) { copy(msgFor(P(+d.copymsg)), 'Mensagem copiada.'); return; }
+    if (d.act === 'post') {
+      const a = D.agenda.find(x => x.id === +d.id); a.feito = true; save();
+      const li = t.closest('.task'); if (li) li.classList.add('out');
+      api.toast(`${a.tipo} da ${P(a.publi).marca} marcado como feito.`);
+      setTimeout(refresh, RM ? 0 : 420); return;
+    }
+    if (d.act === 'cobrar') { L.cobrar(+d.id); return; }
+    if (d.act === 'ver') { nav('publis', +d.id); return; }
+    if (d.tick) { const a = D.agenda.find(x => x.id === +d.tick); a.feito = !a.feito; save(); refresh(); return; }
+    if (d.move) { move(+d.move); return; }
+    if (d.paid) { paid(+d.paid); return; }
+    if (d.filt) { filt = d.filt; refresh(); return; }
+    if (d.col) { const c = el.querySelector('#col-' + d.col); if (c) c.scrollIntoView({ block: 'nearest', inline: 'start', behavior: RM ? 'auto' : 'smooth' }); return; }
+    if (d.day) {
+      if (view !== 'agenda') { nav('agenda'); return; }
+      const g = el.querySelector('#day-' + d.day); if (g) g.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); else api.toast('Nada marcado nesse dia.');
+      return;
+    }
+    if (d.nav) { closeLayer(); nav(d.nav); return; }
+    if (d.find) { closeLayer(); nav('publis', +d.find); return; }
+    if (d.qAdd) { const i = el.querySelector('#pn-ent'); i.value = i.value.trim() ? i.value.trim() + ' + ' + d.qAdd : d.qAdd; i.focus(); return; }
+  });
+  el.addEventListener('submit', e => { e.preventDefault(); if (e.target.dataset.form === 'nova') criar(e.target); });
+  el.addEventListener('input', e => {
+    const t = e.target;
+    if (t.matches('[data-q]')) { el.querySelector('.res').innerHTML = results(t.value); return; }
+    if (t.matches('[data-bio]')) { api.set({ bioTxt: t.value }); const k = el.querySelector('.kit-stage'); if (k) k.innerHTML = api.kitHTML(D.kitPrecos); return; }
+    if (t.name === 'valor') t.value = t.value.replace(/\D/g, '');
+  });
+  el.addEventListener('change', e => {
+    const t = e.target;
+    if (t.matches('[data-kitp]')) { D.kitPrecos = t.checked; save(); const k = el.querySelector('.kit-stage'); if (k) k.innerHTML = api.kitHTML(D.kitPrecos); }
+    if (t.matches('[data-wpp]')) { api.set({ wppDone: t.checked }); api.toast(t.checked ? 'Lembretes no WhatsApp ligados.' : 'Lembretes no WhatsApp desligados.'); }
+  });
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && closeLayer()) { e.stopPropagation(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const r = [...el.querySelectorAll('.pn-layer.on .res button')]; if (!r.length) return;
+      const i = r.indexOf(document.activeElement);
+      e.preventDefault(); r[(i + (e.key === 'ArrowDown' ? 1 : -1) + r.length) % r.length].focus();
+    }
+    if (e.key === 'Enter' && e.target.matches('[data-q]')) { const b = el.querySelector('.res button'); if (b) { e.preventDefault(); b.click(); } }
+  });
+  addEventListener('keydown', e => {
+    if (el.hidden || el.closest('.onb').hidden || !(e.key === 'k' || e.key === 'K') || !(e.metaKey || e.ctrlKey)) return;
+    e.preventDefault(); closeLayer(); L.busca();
+  });
+  const origBusca = L.busca;
+  L.busca = () => { origBusca(); el.querySelector('.res').innerHTML = results(''); };
+
+  window.ELOApp = {
+    show(v, a) {
+      api = a;
+      view = VIEWS.some(x => x[0] === v) ? v : 'hoje';
+      shell();
+      el.hidden = false;
+      closeLayer();
+      paint();
+      const sc = el.querySelector('.pn-view'); sc.scrollTop = 0;
+      const h = el.querySelector('#onb-title'); if (h) h.focus({ preventScroll: true });
+    },
+    hide() { el.hidden = true; closeLayer(); },
+    reshell() { if (api) shell(); }
+  };
+}

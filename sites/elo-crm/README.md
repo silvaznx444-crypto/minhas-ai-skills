@@ -19,6 +19,13 @@ Os botões "Começar grátis" e "Quero o Criador" abrem o painel por cima do sit
 ou responder 5 perguntas) → sugestões do assistente (bio, posicionamento, tabela de preços, marcas) → lembretes no
 WhatsApp → tela "Hoje" do painel. O mídia kit se monta ao vivo na coluna bordô.
 
+Depois do cadastro entra o painel em si (`assets/js/app.js` e `assets/css/app.css`), montado nos lugares onde o olho
+já procura: menu à esquerda (no celular, abas embaixo e um botão + ao alcance do polegar), busca no topo (Ctrl/⌘K),
+avisos, "Nova publi" e perfil no canto superior direito, ajustes e saída no canto inferior esquerdo, e a tela "Hoje"
+primeiro, com o que precisa ser resolvido. Telas: Hoje, Publis (quadro de etapas), Agenda, Dinheiro e Mídia kit,
+também pelos endereços `#painel-publis`, `#painel-agenda`, `#painel-dinheiro` e `#painel-kit`. Os dados de exemplo
+ficam em `localStorage` (`elo-app-v1`) e podem ser restaurados pelo menu do perfil.
+
 É só a interface: nada vai para servidor, as respostas ficam no `localStorage` do navegador (a senha nunca é guardada),
 a análise do Instagram usa dados de exemplo e as sugestões vêm de modelos de texto, não de uma IA de verdade.
 

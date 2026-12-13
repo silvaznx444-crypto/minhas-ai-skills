@@ -100,12 +100,12 @@
     const QUIZ = ['nicho', 'cidade', 'ideia', 'numeros', 'marcas'];
     const stepNo = () => { const i = QUIZ.indexOf(S.step); return i < 0 ? '' : `Pergunta ${i + 1} de ${QUIZ.length}`; };
 
-    const kitHTML = () => {
+    const kitHTML = (showPrices = true) => {
       const name = S.nome.trim();
       const ini = name ? name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() : '';
       const tags = [...S.nichos, ...S.formatos.slice(0, 2)];
       const ready = S.nichos.length && S.cidade.trim();
-      const pr = S.seg ? prices() : null;
+      const pr = S.seg && showPrices ? prices() : null;
       return `<div class="kit">
         <div class="kit-top"><span class="kit-av">${ini ? esc(ini) : ICO.e}</span><div><p class="kit-name">${name ? esc(name) : '<i class="sk"></i>'}</p><p class="kit-meta">@${esc(handle())}${S.cidade.trim() ? ' · ' + esc(S.cidade.trim()) : ''}</p></div></div>
         <p class="kit-bio">${ready ? esc(bioNow()) : '<i class="sk"></i><i class="sk" style="width:72%"></i>'}</p>
@@ -318,8 +318,22 @@
       if (slot) slot.innerHTML = kitHTML();
       body.querySelectorAll('.kit-inline').forEach(k => { k.innerHTML = kitHTML(); });
     };
+    const viewFromHash = () => location.hash.replace(/^#painel-?/, '') || 'hoje';
+    const API = {
+      state: () => S, kitHTML: x => kitHTML(x), handle: () => handle(), bioNow: () => bioNow(), prices: () => prices(),
+      toast: m => toast(m), set: o => { Object.assign(S, o); save(); }, close: () => close(),
+      redo: () => { S.step = 'inicio'; save(); render(); }
+    };
     const render = () => {
       clearTimers();
+      if (S.step === 'hoje' && window.ELOApp) {
+        body.innerHTML = '';
+        box.classList.add('is-app');
+        window.ELOApp.show(viewFromHash(), API);
+        return;
+      }
+      box.classList.remove('is-app');
+      if (window.ELOApp) window.ELOApp.hide();
       const st = STEPS[S.step] || STEPS.conta;
       body.innerHTML = `<form class="onb-step" novalidate>${st.html()}</form>`;
       if (side) side.innerHTML = SIDE[S.step === 'hoje' ? 'pronto' : 'monta'];
@@ -448,7 +462,7 @@
       root.classList.remove('onb-open');
       others().forEach(el => { el.inert = false; });
       dispatchEvent(new CustomEvent('elo:lock', { detail: false }));
-      if (location.hash === '#painel') history.replaceState(null, '', location.pathname + location.search);
+      if (location.hash.startsWith('#painel')) history.replaceState(null, '', location.pathname + location.search);
       const done = () => { box.hidden = true; box.classList.remove('out'); };
       if (RM) done(); else { box.classList.add('out'); setTimeout(done, 400); }
       if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
@@ -460,7 +474,7 @@
       if (a.dataset.plan) { S.plan = a.dataset.plan; save(); }
       if (location.hash !== '#painel') location.hash = 'painel'; else open();
     }));
-    addEventListener('hashchange', () => { if (location.hash === '#painel') open(); else close(); });
-    if (location.hash === '#painel') open();
+    addEventListener('hashchange', () => { if (location.hash.startsWith('#painel')) open(); else close(); });
+    if (location.hash.startsWith('#painel')) open();
   }
 }

@@ -19,8 +19,7 @@ Postgres (o banco mais usado para sistemas assim) com login de usuários, API e 
 3. Quando o projeto abrir, vá em **SQL Editor**, cole todo o arquivo
    `migrations/20261213000000_elo_inicial.sql` e clique em **Run**. Depois, numa consulta nova, faça o mesmo
    com `migrations/20261213120000_permissoes_api.sql` (libera as tabelas para quem entrou na conta: projetos
-   novos do Supabase não fazem isso sozinhos). Para a análise do Instagram, rode também
-   `migrations/20261214000000_instagram.sql`.
+   novos do Supabase não fazem isso sozinhos).
 4. (Opcional) Para ver dados de teste: crie um usuário em **Authentication > Users**, rode o arquivo
    `dados_de_exemplo.sql` e depois `select public.preencher_exemplo('email-do-usuario');`.
 5. Em **Project Settings > API** ficam a **Project URL** e duas chaves:
@@ -43,9 +42,6 @@ Postgres (o banco mais usado para sistemas assim) com login de usuários, API e 
 | `cobrancas` | O dinheiro de cada publi: valor, vencimento, se já foi pago e quando. |
 | `pedidos` | Pedidos de orçamento que as marcas mandam pelo mídia kit. |
 | `kit_visitas` | Visitas ao mídia kit por dia. |
-| `instagram_conexoes` | A chave de acesso do Instagram de cada criador. Só o servidor lê; o site nunca vê. |
-| `instagram_estados` | Logins no Instagram em andamento (valem 30 minutos). |
-| `instagram_analises` | Cada análise feita: números, público, temas e preços sugeridos. |
 
 Resumos prontos para as telas: `painel_resumo` (números do topo da tela Hoje), `tarefas_hoje`
 ("Hoje você tem N coisas para resolver"), `funil` (publis por etapa), `recebido_por_mes` (gráfico e
@@ -78,45 +74,8 @@ Dinheiro fica em **centavos** (R$ 29,90 = 2990), para nunca dar erro de arredond
 - Toda função nova criada depois precisa de `revoke execute ... from public, anon` e de um `grant` só para
   quem deve chamá-la, porque o Supabase libera funções novas para todo mundo por padrão.
 
-## Análise do Instagram
-Usa a **API do Instagram com login pelo Instagram** (da Meta). A pessoa entra pelo próprio Instagram e autoriza o
-VOX a ler o perfil e os números; o VOX nunca posta nem manda mensagem. Precisa ser conta profissional
-(Criador ou Comercial).
-
-Como funciona:
-1. O site pede ao programa `instagram` (Edge Function, em `functions/instagram/`) o endereço de login.
-2. A pessoa autoriza no Instagram, que devolve para o programa. Ele troca o código por uma chave de 60 dias,
-   guarda em `instagram_conexoes` e faz a primeira análise.
-3. A pessoa volta ao site (`/?ig=ok#painel`), que lê a análise e mostra as sugestões com os números de verdade.
-4. No mídia kit dá para atualizar os números ou desconectar. A chave é renovada sozinha antes de vencer.
-
-A análise (`functions/instagram/analise.ts`) olha os posts dos últimos 90 dias: alcance médio, engajamento,
-melhor formato e melhor dia, de onde é o público (a partir de 100 seguidores), temas das legendas e uma
-tabela de preços de partida (R$ 50 a cada mil pessoas alcançadas, dentro de uma faixa sensata para o tamanho
-do perfil).
-
-### Ligar (depois de criar o app na Meta)
-1. Rode `migrations/20261214000000_instagram.sql` no SQL Editor.
-2. Publique o programa `instagram` (a pasta `functions/instagram/`), com a verificação de JWT **desligada**: a
-   volta do Instagram chega sem login do Supabase, e o próprio programa confere quem está chamando.
-   Pela linha de comando: `npx supabase functions deploy instagram --no-verify-jwt --project-ref <ref do projeto>`.
-3. Em **Edge Functions > Secrets**, crie:
-   - `IG_APP_ID` e `IG_APP_SECRET`: o ID e a chave secreta do app do Instagram (no painel da Meta). Coloque só
-     aqui, nunca no site nem em mensagem;
-   - `SITE_URL`: o endereço do site, sem barra no fim (ex.: `https://vox.vercel.app`).
-4. No app da Meta, em *Instagram > API setup with Instagram login > Business login settings*, coloque em
-   **OAuth redirect URIs**: `https://<ref do projeto>.supabase.co/functions/v1/instagram`.
-5. Enquanto o app estiver em desenvolvimento, só quem estiver em *App roles > Roles > Instagram testers* (e
-   aceitar o convite no Instagram) consegue conectar. Para abrir para todo mundo: verificação da empresa e
-   App Review das permissões `instagram_business_basic` e `instagram_business_manage_insights`, com página de
-   política de privacidade e instruções de exclusão de dados.
-6. No site, mude `instagram: false` para `instagram: true` em `assets/js/config.js`.
-
-Os nomes dos menus da Meta mudam de vez em quando; o caminho geral continua o mesmo.
-
 ## Testes
-`testes/` tem uma imitação mínima do Supabase e 10 blocos de testes (cadastro, limites dos planos, isolamento
+`testes/` tem uma imitação mínima do Supabase e 9 blocos de testes (cadastro, limites dos planos, isolamento
 entre contas, mídia kit, proposta e contrato por link, tarefas do dia, fim do teste grátis, exclusão de conta
-dados de exemplo e Instagram). Com um Postgres 15+ local: `sh supabase/testes/rodar.sh`. A análise do Instagram
-tem testes próprios: `deno test functions/instagram/analise.test.ts`. Roda duas vezes: como os
+e dados de exemplo). Com um Postgres 15+ local: `sh supabase/testes/rodar.sh`. Roda duas vezes: como os
 projetos antigos do Supabase (tabelas novas já liberadas) e como os novos (só vale o que as migrações liberam).

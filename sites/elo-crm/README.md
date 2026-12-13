@@ -39,10 +39,6 @@ criar está em `supabase/README.md`.
   agenda, cobranças, avisos e excluir a conta. As mensagens de erro saem em português.
 - `painel.js` faz o cadastro e o login e grava as respostas do passo a passo (assim a conta abre igual em qualquer
   aparelho); `app.js` lê e grava as telas do painel.
-- **Instagram:** `instagram: false` em `config.js` deixa a opção "Analisar meu Instagram" como "Em breve" para quem
-  tem conta. Com `true` (depois de publicar o programa `instagram` no Supabase e criar o app na Meta), a pessoa
-  conecta pelo próprio Instagram e as sugestões saem dos números de verdade. Passo a passo em `supabase/README.md`.
-  No modo de exemplo, a análise continua com dados de exemplo.
 
 O site escolhe o modo sozinho:
 - **Conta de verdade** quando é aberto direto pelo endereço do site (por exemplo, na Vercel).

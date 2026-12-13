@@ -17,7 +17,9 @@ Postgres (o banco mais usado para sistemas assim) com login de usuários, API e 
 2. Nome `vox-crm`, uma senha forte para o banco (guarde num gerenciador de senhas) e a região
    **South America (São Paulo)**.
 3. Quando o projeto abrir, vá em **SQL Editor**, cole todo o arquivo
-   `migrations/20261213000000_elo_inicial.sql` e clique em **Run**.
+   `migrations/20261213000000_elo_inicial.sql` e clique em **Run**. Depois, numa consulta nova, faça o mesmo
+   com `migrations/20261213120000_permissoes_api.sql` (libera as tabelas para quem entrou na conta: projetos
+   novos do Supabase não fazem isso sozinhos).
 4. (Opcional) Para ver dados de teste: crie um usuário em **Authentication > Users**, rode o arquivo
    `dados_de_exemplo.sql` e depois `select public.preencher_exemplo('email-do-usuario');`.
 5. Em **Project Settings > API** ficam a **Project URL** e duas chaves:
@@ -67,10 +69,13 @@ Dinheiro fica em **centavos** (R$ 29,90 = 2990), para nunca dar erro de arredond
   ou do Mercado Pago.
 - Quem não está logado não lê tabela nenhuma. As páginas públicas usam só estas funções:
   `abrir_kit`, `pedir_orcamento`, `ver_proposta`, `responder_proposta`, `ver_contrato` e `assinar_contrato`.
+- Toda tabela nova precisa de `grant` explícito para `authenticated` (como em `permissoes_api.sql`):
+  projetos novos do Supabase não liberam tabelas novas para a API.
 - Toda função nova criada depois precisa de `revoke execute ... from public, anon` e de um `grant` só para
   quem deve chamá-la, porque o Supabase libera funções novas para todo mundo por padrão.
 
 ## Testes
 `testes/` tem uma imitação mínima do Supabase e 9 blocos de testes (cadastro, limites dos planos, isolamento
 entre contas, mídia kit, proposta e contrato por link, tarefas do dia, fim do teste grátis, exclusão de conta
-e dados de exemplo). Com um Postgres 15+ local: `sh supabase/testes/rodar.sh`.
+e dados de exemplo). Com um Postgres 15+ local: `sh supabase/testes/rodar.sh`. Roda duas vezes: como os
+projetos antigos do Supabase (tabelas novas já liberadas) e como os novos (só vale o que as migrações liberam).

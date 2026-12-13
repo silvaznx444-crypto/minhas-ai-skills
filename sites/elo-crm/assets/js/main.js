@@ -52,10 +52,12 @@
   const closeMenu = () => { if (root.classList.contains('menu-open')) setMenu(false); };
   menuBtn.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
   addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  /* o painel do criador (painel.js) pede para travar a rolagem do site enquanto está aberto */
+  addEventListener('elo:lock', e => { if (lenis) e.detail ? lenis.stop() : lenis.start(); });
 
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const h = a.getAttribute('href');
-    if (h.length < 2) return;
+    if (h.length < 2 || h === '#painel') return;
     const el = h === '#topo' ? 0 : $(h);
     if (el === null) return;
     e.preventDefault();
@@ -515,7 +517,7 @@
       const le = $('.loader-e');
       const W = innerWidth, H = innerHeight;
       gsap.set(loader, { clipPath: `circle(${Math.hypot(W, H)}px at ${W / 2}px ${H / 2}px)` });
-      const tl = gsap.timeline({ delay: 0.15, onComplete: () => { loader.remove(); if (lenis) lenis.start(); } });
+      const tl = gsap.timeline({ delay: 0.15, onComplete: () => { loader.remove(); if (lenis && !root.classList.contains('onb-open')) lenis.start(); } });
       tl.to('.le-stroke', { strokeDashoffset: 0, duration: 1.15, ease: 'power2.inOut' })
         .to('.le-fill', { opacity: 1, duration: 0.45, ease: 'power1.out' }, '-=.3')
         .to('.le-stroke', { opacity: 0, duration: 0.3 }, '<')

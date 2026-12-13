@@ -13,6 +13,15 @@ python3 -m http.server 8000 --directory sites/elo-crm
 - `assets/vendor/` — GSAP 3.13 e Lenis 1.3 (locais, sem CDN). `assets/fonts/` — Geist (títulos e texto), Bodoni Moda itálico (acentos), Mrs Saint Delafield (assinatura). O logotipo "elo" é um SVG próprio (símbolo `#wm` no topo do `index.html`).
 - `assets/img/` — logo vetorizada (`logo.svg`) e fotos de estúdio geradas com IA (Gemini, via Vertex).
 
+## Painel do criador (protótipo)
+Os botões "Começar grátis" e "Quero o Criador" abrem o painel por cima do site (também abre pelo endereço `#painel`).
+`assets/js/painel.js` e `assets/css/painel.css` fazem o fluxo: criar conta → escolher como começar (analisar o Instagram
+ou responder 5 perguntas) → sugestões do assistente (bio, posicionamento, tabela de preços, marcas) → lembretes no
+WhatsApp → tela "Hoje" do painel. O mídia kit se monta ao vivo na coluna bordô.
+
+É só a interface: nada vai para servidor, as respostas ficam no `localStorage` do navegador (a senha nunca é guardada),
+a análise do Instagram usa dados de exemplo e as sugestões vêm de modelos de texto, não de uma IA de verdade.
+
 ## Lista de espera
 O formulário está em modo de prévia. Para gravar os cadastros, coloque a URL de um endpoint que aceite
 `POST` com JSON (`nome`, `instagram`, `email`) no atributo `data-endpoint` do `<form class="form">`.

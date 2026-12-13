@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ELO CRM — o CRM para criadores de conteúdo</title>
-<meta name="claude:search" content="Site de apresentação do ELO CRM, um CRM para criadores de conteúdo e influenciadores organizarem marcas, propostas, contratos, entregas e pagamentos, com seção de planos e preços. Landing page minimalista em bordô e bege off-white, com fotos de estúdio em preto e branco, logotipo próprio, tipografia que mistura sans moderna, itálico de moda e assinatura manuscrita, e animações fluidas de rolagem. Parecido com sites de produto premium e portfólios de estúdio.">
+<meta name="claude:search" content="Site de apresentação do ELO CRM, um CRM para criadores de conteúdo e influenciadores organizarem marcas, propostas, contratos, entregas e pagamentos, com seção de planos e preços. Landing page minimalista em bordô e bege off-white, com fotos de estúdio em preto e branco, logotipo próprio, tipografia que mistura sans moderna, itálico de moda e assinatura manuscrita, e animações fluidas de rolagem. Parecido com sites de produto premium e portfólios de estúdio. Inclui um protótipo do painel do criador, com cadastro, questionário inicial, sugestões do assistente e lembretes pelo WhatsApp.">
 <meta name="description" content="O ELO é o CRM feito para criadores de conteúdo: marcas, propostas, contratos, entregas e pagamentos num só lugar.">
 <meta name="theme-color" content="#3c0012">
 <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
@@ -13,6 +13,7 @@
 <link rel="preload" href="assets/fonts/mrs-saint-delafield-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/img/hero.webp" as="image">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/painel.css">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rm')</script>
 </head>
 <body>
@@ -174,7 +175,7 @@
             <li><svg class="ico"><use href="#i-check"/></svg>Controle do que tem a receber</li>
             <li><svg class="ico"><use href="#i-check"/></svg>Mídia kit com link e pedido de orçamento</li>
           </ul>
-          <a class="btn btn-line" href="#lista"><span class="roll"><span data-t="Começar grátis">Começar grátis</span></span><svg class="ico"><use href="#arr-r"/></svg></a>
+          <a class="btn btn-line" href="#painel" data-plan="comeco"><span class="roll"><span data-t="Começar grátis">Começar grátis</span></span><svg class="ico"><use href="#arr-r"/></svg></a>
         </article>
         <article class="plan plan-pop">
           <span class="pop">Mais escolhido</span>
@@ -189,7 +190,7 @@
             <li><svg class="ico"><use href="#i-check"/></svg>Mídia kit sem o selo do ELO</li>
             <li><svg class="ico"><use href="#i-check"/></svg>Resumo do mês para o contador</li>
           </ul>
-          <a class="btn btn-bordo" href="#lista"><span class="roll"><span data-t="Quero o Criador">Quero o Criador</span></span><svg class="ico"><use href="#arr-r"/></svg></a>
+          <a class="btn btn-bordo" href="#painel" data-plan="criador"><span class="roll"><span data-t="Quero o Criador">Quero o Criador</span></span><svg class="ico"><use href="#arr-r"/></svg></a>
         </article>
         <article class="plan">
           <span class="pop soon">Em breve</span>
@@ -492,10 +493,36 @@
   </div>
 </footer>
 
+<!-- PAINEL DO CRIADOR (protótipo): abre pelos botões dos planos ou pelo endereço #painel -->
+<div class="onb" id="painel" role="dialog" aria-modal="true" aria-labelledby="onb-title" hidden data-lenis-prevent>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </svg>
+  <aside class="onb-side dark">
+    <svg class="onb-wm" role="img" aria-label="elo"><use href="#wm"/></svg>
+    <div class="kit-slot" aria-hidden="true"></div>
+    <div class="onb-side-txt">
+      <h2>Seu mídia kit se monta <em>enquanto você responde.</em></h2>
+      <p>No fim, ele ganha um link próprio para colocar na bio e mandar para as marcas.</p>
+    </div>
+  </aside>
+  <div class="onb-main">
+    <header class="onb-top">
+      <span class="onb-logo" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#e"/></svg></span>
+      <div class="onb-prog" aria-hidden="true"></div>
+      <button type="button" class="onb-x" data-close aria-label="Fechar e voltar ao site"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="onb-body"></div>
+    <p class="onb-proto">Protótipo: nada é enviado para um servidor, e a análise do Instagram usa dados de exemplo.</p>
+  </div>
+</div>
+
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/SplitText.min.js"></script>
 <script src="assets/vendor/lenis.min.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/painel.js"></script>
 </body>
 </html>

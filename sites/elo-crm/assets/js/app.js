@@ -209,10 +209,23 @@
             <label class="pn-fld"><span>Bio</span><textarea data-bio maxlength="200">${esc(api.bioNow())}</textarea></label>
             <label class="sw" style="margin-top:14px"><span>Mostrar tabela de preços</span><input type="checkbox" data-kitp ${D.kitPrecos ? 'checked' : ''}></label>
             <label class="sw"><span>Botão "Pedir orçamento"</span><input type="checkbox" checked disabled></label></section>
+          ${igCard()}
           <section class="pn-card"><div class="pn-ch"><div><h2>Esta semana</h2></div></div>
             <div class="kit-stats" style="margin:0"><div><span>Visitas</span><b>${kitN()[0]}</b></div><div><span>Pedidos de orçamento</span><b>${kitN()[1]}</b></div></div></section>
         </div>
       </div>`
+  };
+
+  // Instagram (conta de verdade, com a conexão ligada): números no kit, atualizar e desconectar.
+  const igCard = () => {
+    if (!api.ig || !api.ig()) return '';
+    const a = api.state().igA, dia = t => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    if (!a || a.off) {
+      return `<section class="pn-card"><div class="pn-ch"><div><h2>Instagram</h2><p>${a ? `Desconectado. Os números do kit são de ${dia(a.em)}.` : 'Mostre seus números de verdade para as marcas'}</p></div></div>
+        <div class="pn-acts" style="margin-top:4px"><button type="button" class="pn-btn pri" data-ig-con>${a ? 'Conectar de novo' : 'Conectar Instagram'}</button></div></section>`;
+    }
+    return `<section class="pn-card"><div class="pn-ch"><div><h2>Instagram</h2><p>${a.u ? `@${esc(a.u)} · ` : ''}números de ${dia(a.em)}</p></div></div>
+      <div class="pn-acts" style="margin-top:4px"><button type="button" class="pn-btn" data-ig-off>Desconectar</button><button type="button" class="pn-btn pri" data-ig-up>Atualizar números</button></div></section>`;
   };
 
   /* ---------- montagem ---------- */
@@ -403,6 +416,13 @@
     if (t.hasAttribute('data-logout')) { closeLayer(); api.logout(); return; }
     if (t.hasAttribute('data-apagar')) { closeLayer(); L.apagar(); return; }
     if (t.hasAttribute('data-apagar-sim')) { t.disabled = true; t.textContent = 'Excluindo…'; api.apagar(); return; }
+    if (t.hasAttribute('data-ig-con')) { t.disabled = true; t.textContent = 'Abrindo o Instagram…'; api.igConectar().then(() => { if (t.isConnected) refresh(); }); return; }
+    if (t.hasAttribute('data-ig-up') || t.hasAttribute('data-ig-off')) {
+      const up = t.hasAttribute('data-ig-up');
+      t.disabled = true; t.textContent = up ? 'Lendo seu perfil…' : 'Desconectando…';
+      (up ? api.igAtualizar() : api.igDesligar()).then(ok => { if (ok && up) api.toast('Números atualizados.'); refresh(); });
+      return;
+    }
     if (t.hasAttribute('data-plano')) { closeLayer(); api.close(); setTimeout(() => { const s = document.getElementById('planos'); if (s) s.scrollIntoView(); }, 450); return; }
     if (t.hasAttribute('data-copy')) { copy('vox.app/' + api.handle(), 'Link copiado.'); return; }
     if (d.copymsg) { copy(msgFor(P(idOf(d.copymsg))), 'Mensagem copiada.'); return; }
@@ -482,6 +502,7 @@
     },
     hide() { el.hidden = true; closeLayer(); },
     forget() { D = local(); },
-    reshell() { if (api) shell(); }
+    reshell() { if (api) shell(); },
+    repaint() { if (api && !el.hidden && el.querySelector('.pn-view')) refresh(); }
   };
 }

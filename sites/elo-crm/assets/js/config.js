@@ -4,5 +4,8 @@
    o painel funciona em modo de exemplo, com os dados guardados só no navegador. */
 window.VOX_CONFIG = {
   url: 'https://ebwumtxdftccvzmejlrf.supabase.co',
-  key: 'sb_publishable_7HF8J_T-DN3sgblGUBjzkQ_cnr42ijr'
+  key: 'sb_publishable_7HF8J_T-DN3sgblGUBjzkQ_cnr42ijr',
+  // Liga a análise do Instagram de verdade. Fica false até o app da Meta e o programa "instagram"
+  // do Supabase estarem prontos; enquanto isso, quem tem conta começa pelas perguntas.
+  instagram: false
 };

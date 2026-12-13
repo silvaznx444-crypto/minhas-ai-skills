@@ -35,6 +35,10 @@ html.onb-open{overflow:hidden}
 .kit-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .kit-tags span{padding:6px 10px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;line-height:1.2}
 .kit-tags .ph{border-style:dashed;color:var(--mute)}
+.kit-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:16px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}
+.kit-nums b{display:block;font:500 18px/1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.kit-nums span{display:block;margin-top:5px;font-size:11.5px;line-height:1.25;color:var(--mute)}
+.kit-nums+.kit-rows{border-top:0;margin-top:4px}
 .kit-rows{margin-top:16px;border-top:1px solid var(--line)}
 .kit-rows div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .kit-rows b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -163,7 +167,16 @@ html.onb-open{overflow:hidden}
 .seen{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
 .seen li{display:flex;gap:10px;font-size:15px;line-height:1.45}
 .seen .ico{flex:none;margin-top:4px;color:var(--bordo)}
-.badge{padding:4px 9px;border-radius:999px;border:1px dashed rgba(60,0,18,.35);font:500 12px/1.2 var(--sans);letter-spacing:0;color:var(--mute)}
+.sg-badge{padding:4px 9px;border-radius:999px;border:1px dashed rgba(60,0,18,.35);font:500 12px/1.2 var(--sans);letter-spacing:0;color:var(--mute)}
+.sg-badge.real{border:0;background:var(--bordo);color:var(--cream)}
+.lb2{margin:18px 0 0;font-size:14.5px;color:var(--mute)}
+.card .chips{margin-top:12px}
+.ig-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.ig-nums div{padding:12px;border-radius:14px;background:var(--bg)}
+.ig-nums b{display:block;font:500 22px/1 var(--sans);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.ig-nums span{display:block;margin-top:6px;font-size:12.5px;line-height:1.3;color:var(--mute)}
+.opt:disabled{cursor:default;opacity:.6}
+.opt:disabled:hover{transform:none}
 
 /* WhatsApp */
 .chat{display:grid;gap:8px;margin-top:26px;padding:18px;border-radius:22px;background:var(--bg2)}

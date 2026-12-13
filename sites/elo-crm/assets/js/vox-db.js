@@ -55,9 +55,19 @@
     [/failed to fetch|networkerror|load failed|network/i, 'Sem conexão com o servidor. Confira sua internet e tente de novo.'],
     [/jwt|not authenticated|refresh token/i, 'Sua sessão terminou. Entre de novo.']
   ];
+  const IG = {
+    ig_nao_configurado: 'A conexão com o Instagram ainda está sendo preparada. Por enquanto, comece pelas perguntas.',
+    ig_reconectar: 'A conexão com o Instagram expirou. Conecte de novo.',
+    ig_sem_conexao: 'Conecte seu Instagram primeiro.',
+    ig_instagram: 'O Instagram não respondeu agora. Tente de novo em instantes.',
+    ig_entrar: 'Sua sessão terminou. Entre de novo.',
+    ig_rede: 'Sem conexão com o servidor. Confira sua internet e tente de novo.',
+    ig_http: 'A análise do Instagram não está disponível agora. Tente de novo mais tarde.'
+  };
   DB.human = err => {
     if (!err) return 'Algo deu errado. Tente de novo.';
     console.warn('[VOX]', err.code || '', err.message || err);   // detalhe para quem for investigar
+    if (/^ig_/.test(err.code || '')) return IG[err.code] || (err.pt ? err.message : IG.ig_http);
     if (err.code === 'P0001' && err.message) return err.message;   // regras do banco já vêm em português
     if (CODES[err.code]) return CODES[err.code];
     const m = err.message || String(err), hit = TEXT.find(([re]) => re.test(m));
@@ -205,5 +215,28 @@
   };
   DB.receber = async id => must(await sb.from('publis').update({ etapa: 'pago' }).eq('id', id));
   DB.feito = async (id, on) => must(await sb.from('agenda').update({ feito_em: on ? new Date().toISOString() : null }).eq('id', id));
+  /* ---------- Instagram ----------
+     A conexão e a leitura dos números ficam no programa "instagram" do Supabase (Edge Function):
+     a chave do Instagram nunca chega ao navegador. Aqui só pedimos para ele agir e lemos o resultado. */
+  DB.igLigado = () => DB.online && !!CFG.instagram;
+  const funcao = async corpo => {
+    const { data, error } = await sb.functions.invoke('instagram', { body: corpo });
+    if (!error) return data || {};
+    let info = {};
+    try { info = await error.context.json(); } catch (e) { /* resposta sem corpo */ }
+    const e = new Error(info.mensagem || error.message);
+    e.code = 'ig_' + (info.erro || (error.name === 'FunctionsHttpError' ? 'http' : 'rede'));
+    e.pt = !!info.mensagem;
+    throw e;
+  };
+  DB.igInicio = async () => (await funcao({ acao: 'inicio' })).url;           // endereço do login no Instagram
+  DB.igReanalisar = async () => {                                            // lê os números de agora
+    const r = (await funcao({ acao: 'analisar' })).resumo;
+    if (me && me.criador && r) Object.assign(me.criador, { seguidores: r.seguidores, alcance_medio: r.alcance_medio, engajamento: r.engajamento });
+    return r ? { resumo: r, feita_em: new Date().toISOString() } : null;
+  };
+  DB.igAnalise = async () => must(await sb.from('instagram_analises').select('feita_em,resumo').order('feita_em', { ascending: false }).limit(1).maybeSingle());
+  DB.igSituacao = async () => must(await sb.rpc('instagram_situacao')) || { conectado: false };
+  DB.igDesconectar = async () => must(await sb.rpc('instagram_desconectar'));
   DB.lerPedidos = async () => must(await sb.from('pedidos').update({ lido_em: new Date().toISOString() }).is('lido_em', null));
 }

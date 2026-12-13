@@ -1,6 +1,7 @@
 /* VOX — painel do criador
    Cadastro → como começar (Instagram ou questionário) → sugestões do assistente → WhatsApp → painel "Hoje".
-   Com o banco ligado (VOXDB.online), conta, login e respostas vão para o Supabase.
+   Com o banco ligado (VOXDB.online), conta, login e respostas vão para o Supabase, e a análise
+   do Instagram é de verdade (quando VOX_CONFIG.instagram estiver ligado).
    Sem ele (link do Claude, ?demo), é o protótipo: as respostas ficam só neste navegador.
    A senha nunca é guardada no navegador. */
 {
@@ -19,6 +20,11 @@
     const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
     const list = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
     const brl = n => 'R$ ' + Number(n || 0).toLocaleString('pt-BR');
+    const gente = n => n >= 1e6 ? (n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi'
+      : n >= 1e4 ? Math.round(n / 1e3).toLocaleString('pt-BR') + ' mil'
+      : n >= 1e3 ? (n / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : Math.round(n || 0).toLocaleString('pt-BR');
+    const pct = n => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+    const dia = t => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
     const ICO = {
       arr: '<svg class="ico" aria-hidden="true"><use href="#arr-r"/></svg>',
       back: '<svg class="ico flip" aria-hidden="true"><use href="#arr-r"/></svg>',
@@ -59,7 +65,7 @@
     };
 
     /* ---------- estado ---------- */
-    const fresh = () => ({ v: 1, plan: 'criador', step: 'conta', path: '', nome: '', email: '', senha: '', ig: '', cidade: '', alcance: 'cidade', nichos: [], tons: [], frase: '', seg: '', formatos: [], fase: '', recebe: '', bio: 0, bioTxt: '', precos: null, wpp: '', wppOn: true, wppDone: false });
+    const fresh = () => ({ v: 1, plan: 'criador', step: 'conta', path: '', nome: '', email: '', senha: '', ig: '', cidade: '', alcance: 'cidade', nichos: [], tons: [], frase: '', seg: '', formatos: [], fase: '', recebe: '', bio: 0, bioTxt: '', precos: null, igA: null, igPrecos: null, igVolta: '', wpp: '', wppOn: true, wppDone: false });
     const load = () => {
       try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === 1 ? Object.assign(fresh(), d, { senha: '' }) : null; } catch (e) { return null; }
     };
@@ -80,7 +86,11 @@
       return raw || 'seunome';
     };
     const segIdx = () => Math.max(0, SEGS.indexOf(S.seg));
-    const prices = () => S.precos || PRICE[segIdx()].slice();
+    const prices = () => S.precos || (S.igPrecos || PRICE[segIdx()]).slice();
+    // Instagram de verdade: só com o banco ligado e o app da Meta pronto (VOX_CONFIG.instagram).
+    const igOn = () => online && !!DB.igLigado();
+    const igOff = () => online && !DB.igLigado();
+    const igReal = () => online && S.path === 'ig';
     const words = a => list(a.map(x => x.toLowerCase()));
     const ctx = () => {
       const n = words(S.nichos) || 'conteúdo', t = words(S.tons) || 'verdade', c = S.cidade.trim() || 'sua cidade';
@@ -112,6 +122,13 @@
     const QUIZ = ['nicho', 'cidade', 'ideia', 'numeros', 'marcas'];
     const stepNo = () => { const i = QUIZ.indexOf(S.step); return i < 0 ? '' : `Pergunta ${i + 1} de ${QUIZ.length}`; };
 
+    // Números do Instagram no mídia kit (só depois de uma análise de verdade).
+    const numsHTML = () => {
+      const a = S.igA;
+      if (!a) return '';
+      const n = [[gente(a.seg), 'seguidores'], a.alc != null && [gente(a.alc), 'alcance por post'], a.eng != null && [pct(a.eng), 'engajamento']].filter(Boolean);
+      return `<div class="kit-nums">${n.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+    };
     const kitHTML = (showPrices = true) => {
       const name = S.nome.trim();
       const ini = name ? name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() : '';
@@ -122,6 +139,7 @@
         <div class="kit-top"><span class="kit-av">${ini ? esc(ini) : ICO.e}</span><div><p class="kit-name">${name ? esc(name) : '<i class="sk"></i>'}</p><p class="kit-meta">@${esc(handle())}${S.cidade.trim() ? ' · ' + esc(S.cidade.trim()) : ''}</p></div></div>
         <p class="kit-bio">${ready ? esc(bioNow()) : '<i class="sk"></i><i class="sk" style="width:72%"></i>'}</p>
         <div class="kit-tags">${tags.length ? tags.map(t => `<span>${esc(t)}</span>`).join('') : '<span class="ph">Seus temas aparecem aqui</span>'}</div>
+        ${numsHTML()}
         ${pr ? `<div class="kit-rows">${ROWS.slice(0, 3).map((r, i) => `<div><span>${r}</span><b>${brl(pr[i])}</b></div>`).join('')}</div>` : ''}
         <p class="kit-cta">Pedir orçamento</p>
         <p class="kit-link">vox.app/${esc(handle())}</p>
@@ -194,14 +212,25 @@
         html: () => `<h1 id="onb-title" tabindex="-1">Oi, ${esc(first())}. <em>Vamos montar seu VOX?</em></h1>
           <p class="onb-sub">Escolha como prefere começar. Tudo pode ser ajustado depois.</p>
           <div class="opts">
-            <button type="button" class="opt" data-path="ig" aria-pressed="${S.path === 'ig'}"><span class="oi">${ICO.spark}</span><b>Analisar meu Instagram <span class="tag">Mais rápido</span></b><span>O assistente lê seu perfil e sugere bio, temas, tabela de preços e marcas que combinam com você.</span></button>
+            ${igOff()
+              ? `<button type="button" class="opt" disabled aria-disabled="true"><span class="oi">${ICO.spark}</span><b>Analisar meu Instagram <span class="tag">Em breve</span></b><span>Logo o assistente vai ler seu perfil e seus números. Por enquanto, comece pelas perguntas: dá para conectar depois.</span></button>`
+              : `<button type="button" class="opt" data-path="ig" aria-pressed="${S.path === 'ig'}"><span class="oi">${ICO.spark}</span><b>Analisar meu Instagram <span class="tag">Mais rápido</span></b><span>O assistente lê seu perfil e sugere bio, temas, tabela de preços e marcas que combinam com você.</span></button>`}
             <button type="button" class="opt" data-path="quiz" aria-pressed="${S.path === 'quiz'}"><span class="oi">${ICO.pen}</span><b>Contar do meu jeito</b><span>Cinco perguntas rápidas sobre o que você cria e a ideia que quer transmitir.</span></button>
           </div>
           ${actions()}`,
-        valid: () => !!S.path
+        valid: () => !!S.path && !(S.path === 'ig' && igOff())
       },
       instagram: {
-        html: () => `<h1 id="onb-title" tabindex="-1">Conecte seu <em>Instagram.</em></h1>
+        html: () => online ? `<h1 id="onb-title" tabindex="-1">Conecte seu <em>Instagram.</em></h1>
+          <p class="onb-sub">Você entra pelo próprio Instagram e autoriza o VOX a ler seus números. O assistente olha seus posts dos últimos 90 dias e de onde é o seu público.</p>
+          <div class="onb-fields">${cityField()}</div>
+          <p class="onb-alt ig-sit" hidden></p>
+          <ul class="safe">
+            <li>${ICO.check}O VOX só lê. Nunca posta nem manda mensagem por você.</li>
+            <li>${ICO.check}Precisa ser conta profissional (Criador ou Comercial), que você ativa em um minuto no próprio Instagram.</li>
+            <li>${ICO.check}Dá para desconectar quando quiser, no seu mídia kit.</li>
+          </ul>
+          ${actions('Conectar com o Instagram')}` : `<h1 id="onb-title" tabindex="-1">Conecte seu <em>Instagram.</em></h1>
           <p class="onb-sub">O assistente olha seu perfil, seus posts e seus números para sugerir o melhor ponto de partida.</p>
           <div class="onb-fields">${igField()}${cityField()}</div>
           <ul class="safe">
@@ -210,7 +239,25 @@
             <li>${ICO.check}Dá para desconectar quando quiser.</li>
           </ul>
           ${actions('Conectar e analisar')}`,
-        valid: () => S.ig.replace(/^@/, '').trim().length > 1 && S.cidade.trim().length > 1,
+        valid: () => (online || S.ig.replace(/^@/, '').trim().length > 1) && S.cidade.trim().length > 1,
+        // Já conectado (voltou para cá ou entrou de outro aparelho): o botão só refaz a análise.
+        bind: () => {
+          if (!igOn()) return;
+          const my = ++igRun;
+          igSit = null;
+          DB.igSituacao().then(sit => {
+            igSit = sit;
+            if (my !== igRun || S.step !== 'instagram' || !sit.conectado) return;
+            const p = body.querySelector('.ig-sit'), btn = body.querySelector('[data-next]');
+            if (p) { p.hidden = false; p.innerHTML = `Seu Instagram${sit.username ? ` <b>@${esc(sit.username)}</b>` : ''} já está conectado.`; }
+            if (btn && !busy) btn.innerHTML = 'Analisar meu perfil' + ICO.arr;
+          }, () => { /* sem resposta: segue para conectar */ });
+        },
+        remote: async () => {
+          if (!igOn()) throw Object.assign(new Error('nao_configurado'), { code: 'ig_nao_configurado' });
+          if (igSit && igSit.conectado) { igModo = 'novo'; return 'analise'; }
+          return igConectar('');
+        },
         done: () => { /* protótipo: o perfil "lido" vira dados de exemplo */
           if (!S.nichos.length) S.nichos = ['Gastronomia', 'Lifestyle'];
           if (!S.tons.length) S.tons = ['Humor', 'Leveza'];
@@ -270,20 +317,52 @@
         },
         bind: () => {
           const lis = [...body.querySelectorAll('.scan li')], d = RM ? 260 : 950;
+          if (!igReal()) {
+            lis.forEach((li, i) => {
+              timers.push(setTimeout(() => { li.classList.add('run'); }, i * d));
+              timers.push(setTimeout(() => { li.classList.remove('run'); li.classList.add('ok'); }, i * d + d * 0.85));
+            });
+            timers.push(setTimeout(() => go('sugestoes'), lis.length * d + 300));
+            return;
+          }
+          // Instagram de verdade: a lista anda enquanto o servidor lê o perfil; a última linha espera a resposta.
+          const my = ++igRun;
           lis.forEach((li, i) => {
             timers.push(setTimeout(() => { li.classList.add('run'); }, i * d));
-            timers.push(setTimeout(() => { li.classList.remove('run'); li.classList.add('ok'); }, i * d + d * 0.85));
+            if (i < lis.length - 1) timers.push(setTimeout(() => { li.classList.remove('run'); li.classList.add('ok'); }, i * d + d * 0.85));
           });
-          timers.push(setTimeout(() => go('sugestoes'), lis.length * d + 300));
+          const anim = new Promise(res => timers.push(setTimeout(res, lis.length * d)));
+          const job = (igModo === 'novo' ? DB.igReanalisar() : DB.igAnalise().then(a => a || DB.igReanalisar()));
+          Promise.all([job, anim]).then(([a]) => {
+            if (my !== igRun || S.step !== 'analise') return;
+            if (!a || !a.resumo) throw Object.assign(new Error('sem análise'), { code: 'ig_sem_conexao' });
+            igModo = '';
+            aplicarIG(a.resumo, a.feita_em, true);
+            const last = lis[lis.length - 1]; if (last) { last.classList.remove('run'); last.classList.add('ok'); }
+            timers.push(setTimeout(() => go('sugestoes'), RM ? 0 : 350));
+          }).catch(err => { if (my === igRun && S.step === 'analise') igFalhou(err); });
         }
       },
       sugestoes: {
         html: () => {
-          const { n, t, c } = ctx(), b = bios(), pr = prices(), ig = S.path === 'ig';
+          const { n, t, c } = ctx(), b = bios(), pr = prices(), ig = S.path === 'ig', a = online ? S.igA : null;
           return `<h1 id="onb-title" tabindex="-1">Suas sugestões <em>estão prontas.</em></h1>
             <p class="onb-sub">Escolha, edite o que quiser e siga. Tudo continua editável no painel.</p>
             <div class="sg">
-              ${ig ? `<section class="card"><h2>O que o assistente viu <span class="badge">Exemplo</span></h2>
+              ${ig && a ? `<section class="card"><h2>O que o assistente viu <span class="sg-badge real">Do seu perfil</span></h2>
+                <div class="ig-nums">
+                  <div><b>${gente(a.seg)}</b><span>seguidores</span></div>
+                  <div><b>${a.alc != null ? gente(a.alc) : '—'}</b><span>alcance médio por post</span></div>
+                  <div><b>${a.eng != null ? pct(a.eng) : '—'}</b><span>engajamento</span></div>
+                </div>
+                ${a.vistos.length ? `<ul class="seen">${a.vistos.map(v => `<li>${ICO.check}<span>${esc(v)}</span></li>`).join('')}</ul>` : ''}
+                <p class="note">${a.n ? `Com base nos seus últimos ${a.n} posts${a.u ? ` em @${esc(a.u)}` : ''}.` : 'Ainda não há posts para analisar.'} Dá para atualizar quando quiser, no seu mídia kit.</p></section>
+              <section class="card"><h2>Sobre o que você fala</h2><p>${a.achou ? 'O assistente achou estes temas nas suas legendas. Ajuste se quiser (até três).' : 'Escolha até três temas. É assim que o VOX entende com quais marcas você combina.'}</p>
+                <div class="chips" data-multi="nichos" data-max="3" data-live>${NICHOS.map(x => chip(x, S.nichos.includes(x))).join('')}</div>
+                <p class="lb2">E o seu jeito? Até três palavras para a sua bio.</p>
+                <div class="chips" data-multi="tons" data-max="3" data-live>${TONS.map(x => chip(x, S.tons.includes(x))).join('')}</div>
+              </section>` : ''}
+              ${ig && !online ? `<section class="card"><h2>O que o assistente viu <span class="sg-badge">Exemplo</span></h2>
                 <ul class="seen">
                   <li>${ICO.check}<span>Seus Reels sobre lugares da cidade alcançam mais gente que o resto dos seus posts.</span></li>
                   <li>${ICO.check}<span>A maior parte do seu público é de ${esc(c)} e tem entre 18 e 34 anos.</span></li>
@@ -298,9 +377,9 @@
                 <p class="pos">${esc(cap(t))} para falar de ${esc(n)} em ${esc(c)}.</p>
                 ${S.frase.trim() ? `<p class="quote">A ideia que você quer passar: “${esc(S.frase.trim())}”</p>` : ''}
               </section>
-              <section class="card"><h2>Tabela de preços inicial</h2><p>Ponto de partida pela sua faixa de seguidores (${esc(S.seg || SEGS[0])}).</p>
+              <section class="card"><h2>Tabela de preços inicial</h2><p>${a && a.alc ? `Calculada pelo alcance dos seus posts (cerca de ${gente(a.alc)} pessoas por post), a R$ 50 por mil pessoas alcançadas.` : `Ponto de partida pela sua faixa de seguidores (${esc(S.seg || SEGS[0])}).`}</p>
                 <div class="prices">${ROWS.map((r, i) => `<label><span>${r}</span><span class="money">R$ <input type="text" inputmode="numeric" data-price="${i}" value="${pr[i]}" aria-label="Preço de ${esc(r)}"></span></label>`).join('')}</div>
-                <p class="note">Valores de partida do protótipo. Você muda quando quiser.</p>
+                <p class="note">${online ? 'É um ponto de partida. Você muda quando quiser.' : 'Valores de partida do protótipo. Você muda quando quiser.'}</p>
               </section>
               <section class="card"><h2>Marcas que combinam com você</h2><p>${S.alcance === 'brasil' ? 'Tipos de marca para procurar.' : `Tipos de marca para procurar em ${esc(c)}.`}</p>
                 <div class="brands">${brands().map(x => `<span>${esc(x)}</span>`).join('')}</div>
@@ -384,6 +463,8 @@
       toast: m => toast(m), set: o => { Object.assign(S, o); save(); }, close: () => close(),
       redo: () => { S.step = 'inicio'; save(); render(); },
       online: () => online && logged,
+      ig: () => igOn() && logged, igConectar: () => igConectar('kit').catch(err => toast(DB.human(err))),
+      igAtualizar: () => igAtualizar(), igDesligar: () => igDesligar(),
       logout: () => leave(DB.signOut(), 'entrar', 'Você saiu da sua conta.'),
       apagar: () => leave(DB.excluirConta(), 'conta', 'Sua conta e seus dados foram apagados.')
     };
@@ -458,8 +539,9 @@
       st.nome = st.nome || cr.nome || '';
       st.email = cr.email || st.email;
       st.plan = pf.conta && pf.conta.plano === 'comeco' ? 'comeco' : 'criador';
-      if (st.step === 'analise') st.step = 'sugestoes';
+      if (st.step === 'analise') st.step = st.path === 'ig' && !st.igA ? 'instagram' : 'sugestoes';
       if (r.v !== 1 || AUTH.includes(st.step) || !STEPS[st.step]) st.step = 'inicio';
+      if (!DB.igLigado() && st.path === 'ig' && st.step === 'instagram') { st.path = ''; st.step = 'inicio'; }
       return st;
     };
     const syncSession = async () => {
@@ -482,6 +564,84 @@
       pushing = (pushing || Promise.resolve()).then(() => DB.salvarPerfil(S, x)).catch(err => toast(DB.human(err)));
       return pushing;
     };
+    /* ---------- Instagram de verdade ---------- */
+    let igRun = 0, igModo = '', igSit = null;
+    const IGMSG = {
+      negado: 'Você não autorizou o VOX no Instagram. Quando quiser, é só tentar de novo.',
+      expirou: 'A conexão demorou demais e expirou. Tente de novo.',
+      erro: 'Não deu para conectar com o Instagram. Confira se a sua conta é profissional (Criador ou Comercial) e tente de novo.'
+    };
+    // Resumo da análise → estado. Na primeira vez (passo a passo), também sugere temas, formatos e preços.
+    const aplicarIG = (r, em, sugerir) => {
+      S.igA = {
+        u: r.username || '', seg: r.seguidores || 0, alc: r.alcance_medio, eng: r.engajamento,
+        n: r.posts_analisados || 0, vistos: (r.vistos || []).slice(0, 4), em: em || new Date().toISOString(),
+        achou: (r.temas || []).length > 0
+      };
+      if (r.username) S.ig = r.username;
+      if (!sugerir) return;
+      if (SEGS.includes(r.faixa)) S.seg = r.faixa;
+      const f = (r.usa || []).filter(x => FORMATOS.includes(x)); if (f.length) S.formatos = f;
+      const t = (r.temas || []).filter(x => NICHOS.includes(x)).slice(0, 3); if (t.length) S.nichos = t;
+      if (Array.isArray(r.precos) && r.precos.length === ROWS.length) S.igPrecos = r.precos.map(Number);
+      S.precos = null; S.bioTxt = '';
+    };
+    // Sai para o login do Instagram. A volta cai em ?ig=… (veja boot).
+    const igConectar = async volta => {
+      S.igVolta = volta; save();
+      await push();
+      const url = await DB.igInicio();
+      location.assign(url);
+      return new Promise(() => { /* a página vai trocar */ });
+    };
+    // Erro na análise: explica e oferece o caminho.
+    const igFalhou = err => {
+      const reconn = err && (err.code === 'ig_reconectar' || err.code === 'ig_sem_conexao');
+      const form = body.querySelector('.onb-step');
+      if (!form) return;
+      form.innerHTML = `<h1 id="onb-title" tabindex="-1">Não deu para <em>ler seu Instagram.</em></h1>
+        <p class="onb-sub">${esc(DB.human(err))}</p>
+        <div class="onb-actions"><button type="button" class="obtn obtn-g" data-ig-quiz>Responder as perguntas</button><button type="button" class="obtn obtn-p" ${reconn ? 'data-go="instagram"' : 'data-ig-retry'}>${reconn ? 'Conectar de novo' : 'Tentar de novo'}${ICO.arr}</button></div>`;
+      const h = form.querySelector('h1'); if (h) h.focus({ preventScroll: true });
+    };
+    // Painel (mídia kit): atualizar, conectar e desconectar.
+    const igAtualizar = async () => {
+      try { const a = await DB.igReanalisar(); aplicarIG(a.resumo, a.feita_em, false); save(); return true; }
+      catch (err) {
+        if (err.code === 'ig_reconectar' || err.code === 'ig_sem_conexao') { if (S.igA) S.igA.off = true; save(); }
+        toast(DB.human(err)); return false;
+      }
+    };
+    const igDesligar = async () => {
+      try { await DB.igDesconectar(); if (S.igA) S.igA.off = true; save(); toast('Instagram desconectado. O VOX não lê mais seus números.'); return true; }
+      catch (err) { toast(DB.human(err)); return false; }
+    };
+    // Volta do Instagram: ?ig=ok|conectado|negado|expirou|erro
+    const igChegou = code => {
+      const kit = S.igVolta === 'kit';
+      if (logged) { S.igVolta = ''; }
+      if (!logged) {
+        S.step = 'entrar';
+        if (code === 'ok' || code === 'conectado') toast('Instagram conectado. Entre na sua conta para ver a análise.');
+        return;
+      }
+      if (code === 'ok' || code === 'conectado') {
+        if (kit) {
+          S.step = 'hoje'; history.replaceState(null, '', location.pathname + '#painel-kit');
+          const job = code === 'ok' ? DB.igAnalise() : DB.igReanalisar();
+          job.then(a => { if (a) { aplicarIG(a.resumo, a.feita_em, false); save(); toast('Instagram conectado. Os números do seu mídia kit foram atualizados.'); if (window.ELOApp && window.ELOApp.repaint) window.ELOApp.repaint(); } })
+            .catch(err => toast(DB.human(err)));
+          return;
+        }
+        S.path = 'ig'; S.step = 'analise'; igModo = code === 'ok' ? 'ultima' : 'novo';
+        return;
+      }
+      const msg = IGMSG[code] || IGMSG.erro;
+      if (kit) { S.step = 'hoje'; history.replaceState(null, '', location.pathname + '#painel-kit'); toast(msg); return; }
+      S.path = 'ig'; S.step = 'instagram';
+      return msg;
+    };
+
     const leave = async (job, step, msg) => {
       try { clearTimeout(pushT); pushT = null; await job; }
       catch (err) { toast(DB.human(err)); return; }
@@ -544,7 +704,12 @@
         else { toast(`Escolha até ${max}.`); return; }
         t.setAttribute('aria-pressed', String(a.includes(v)));
         if (key === 'nichos' || key === 'tons') { S.bioTxt = ''; }
-        save(); validate(); kit(); return;
+        save(); validate(); kit();
+        if (multi.hasAttribute('data-live')) {   // sugestões: refaz bio, posicionamento e marcas sem perder o lugar
+          const y = scroller.scrollTop; render(); scroller.scrollTop = y;
+          const back = body.querySelector(`[data-multi="${key}"] [data-v="${CSS.escape(v)}"]`); if (back) back.focus({ preventScroll: true });
+        }
+        return;
       }
       if (t.classList.contains('chip') && one) {
         S[one.dataset.one] = t.dataset.v;
@@ -582,6 +747,8 @@
       }
       if (t.hasAttribute('data-reset')) { if (online) { API.redo(); return; } const plan = S.plan; S = fresh(); S.plan = plan; save(); render(); return; }
       if (t.hasAttribute('data-forgot')) { forgot(); return; }
+      if (t.hasAttribute('data-ig-retry')) { render(); return; }
+      if (t.hasAttribute('data-ig-quiz')) { S.path = 'quiz'; go('nicho'); return; }
     });
 
     /* ---------- abrir e fechar ---------- */
@@ -626,16 +793,22 @@
       else if (location.hash.startsWith('#painel')) open(); else close();
     });
     addEventListener('pagehide', () => { if (pushT) push(); });
+    addEventListener('pageshow', e => { if (e.persisted && busy) { busy = false; render(); } });
 
     const boot = async () => {
+      // Volta do Instagram: ?ig=… no endereço (tira na hora, para não repetir ao recarregar).
+      const q = new URLSearchParams(location.search), igCode = q.get('ig');
+      if (igCode) { q.delete('ig'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + (location.hash || '#painel')); }
+      let igMsg = '';
       if (DB) {
         try { online = await DB.ready; } catch (e) { online = false; }
         if (online) { try { await syncSession(); } catch (e) { /* sem conexão: tenta de novo ao entrar */ } }
+        if (online && igCode) { igMsg = igChegou(igCode) || ''; save(); }
       }
       if (!online && AUTH.includes(S.step) && S.step !== 'conta') S.step = 'conta';
       booted = true;
       const proto = box.querySelector('.onb-proto');
-      if (proto && online) proto.textContent = 'Sua conta e suas respostas ficam salvas com segurança. A análise do Instagram ainda usa dados de exemplo.';
+      if (proto && online) proto.textContent = DB.igLigado() ? 'Sua conta e suas respostas ficam salvas com segurança.' : 'Sua conta e suas respostas ficam salvas com segurança. A conexão com o Instagram chega em breve.';
       // Volta de um link do e-mail (confirmação, senha nova ou link vencido).
       const via = online && DB.landing;
       if (via === 'recovery' && logged) { S.step = 'novasenha'; history.replaceState(null, '', location.pathname + '#painel'); }
@@ -644,6 +817,7 @@
       if (location.hash === '#entrar') { wantLogin(); return; }
       if (location.hash.startsWith('#painel')) { if (box.hidden) open(); else render(); }
       if (via === 'erro') toast(DB.landingError);
+      if (igMsg) oops(igMsg);
     };
     if (location.hash.startsWith('#painel') || location.hash === '#entrar') open();
     boot();

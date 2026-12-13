@@ -87,7 +87,7 @@
       if (!hovering) moveHl($('a.act', links));
     }
   }, { rootMargin: '-48% 0px -48% 0px' });
-  ['recursos', 'como-funciona', 'bastidores', 'duvidas'].forEach(id => secIO.observe(document.getElementById(id)));
+  ['planos', 'recursos', 'como-funciona', 'bastidores', 'duvidas'].forEach(id => secIO.observe(document.getElementById(id)));
   const topIO = new IntersectionObserver(([en]) => {
     if (en.isIntersecting) { secLinks.forEach(a => a.classList.remove('act')); if (!hovering) moveHl(null); }
   }, { rootMargin: '-48% 0px -48% 0px' });
@@ -413,6 +413,32 @@
     if (GS) setTimeout(() => ScrollTrigger.refresh(), 850);
   }));
 
+  /* ---------- planos: mensal / anual ---------- */
+  const prBtns = $$('.pr-toggle button'), prHl = $('.pr-hl');
+  const placePrHl = () => {
+    const b = prBtns.find(x => x.getAttribute('aria-pressed') === 'true');
+    prHl.style.width = b.offsetWidth + 'px';
+    prHl.style.transform = `translateX(${b.offsetLeft}px)`;
+  };
+  const setPeriod = per => {
+    prBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.period === per)));
+    placePrHl();
+    $$('.plan').forEach(pl => {
+      const num = $('.price b', pl), bill = $('.bill', pl);
+      const v = num.dataset[per], t = bill.dataset[per];
+      if (num.textContent === v && bill.textContent === t) return;
+      if (!ANIM) { num.textContent = v; bill.textContent = t; return; }
+      gsap.killTweensOf([num, bill]);
+      gsap.timeline()
+        .to([num, bill], { yPercent: -45, opacity: 0, duration: 0.2, ease: 'power2.in', onComplete: () => { num.textContent = v; bill.textContent = t; } })
+        .fromTo([num, bill], { yPercent: 45, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: 'expo.out', stagger: 0.05 });
+    });
+  };
+  prBtns.forEach(b => b.addEventListener('click', () => setPeriod(b.dataset.period)));
+  placePrHl();
+  addEventListener('resize', placePrHl);
+  document.fonts && document.fonts.ready.then(placePrHl);
+
   /* ---------- lista de espera ---------- */
   const form = $('.form'), msg = $('.form-msg');
   form.addEventListener('submit', async e => {
@@ -529,7 +555,8 @@
         gsap.fromTo(ws.words, { opacity: 0.14 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: mf, start: 'top 78%', end: 'bottom 42%', scrub: 0.6 } });
       }
 
-      /* --- multidão: a foto se abre até a tela cheia --- */
+      /* --- multidão: a foto se abre, o texto aparece, a câmera dá zoom no rapaz
+             e a tela escurece até o bordô; os planos sobem por cima --- */
       const side = innerWidth < 760 ? 9 : 32, vert = innerWidth < 760 ? 20 : 14;
       gsap.timeline({ scrollTrigger: { trigger: '.crowd', start: 'top top', end: 'bottom bottom', scrub: 1 } })
         .fromTo('.crowd-media', { clipPath: `inset(${vert}% ${side}% ${vert}% ${side}% round 28px)` }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.inOut', duration: 1 }, 0)
@@ -537,7 +564,9 @@
         .from('.crowd-copy .cc-1', { yPercent: 70, opacity: 0, duration: 0.35, ease: 'power3.out' }, 0.62)
         .fromTo('.crowd-copy .cc-2', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.45, ease: 'power1.inOut' }, 0.75)
         .from('.crowd-copy p', { y: 30, opacity: 0, duration: 0.3 }, 0.9)
-        .to({}, { duration: 0.15 });
+        .to('.crowd-copy', { y: -60, opacity: 0, duration: 0.25, ease: 'power1.in' }, 1.4)
+        .to('.crowd-media img', { scale: 3.1, ease: 'power1.in', duration: 1.2 }, 1.4)
+        .to('.crowd-fill', { opacity: 1, ease: 'power1.in', duration: 0.5 }, 2.1);
 
       /* --- como funciona: o homem caminha pelo plano branco, com a sombra atrás --- */
       const scene = $('.jr-scene'), walker = $('.walker');
@@ -583,6 +612,8 @@
       $$('.sec-head .label, .jr-head .label, .faq-note, .gal-intro .label, .cta-inner .label, .cta-inner > p, .form, .foot-nav, .mf-top, .mf-foot, .paper-foot h2, .paper-foot p').forEach(el => {
         gsap.from(el, { y: 26, opacity: 0, duration: 1.3, ease: E, scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
       });
+      ScrollTrigger.batch('.plan', { start: 'top 90%', once: true, onEnter: b => gsap.from(b, { y: 70, opacity: 0, duration: 1.4, ease: E, stagger: 0.1 }) });
+      gsap.from('.pr-bar', { y: 26, opacity: 0, duration: 1.3, ease: E, scrollTrigger: { trigger: '.pr-bar', start: 'top 92%', once: true } });
       ScrollTrigger.batch('.qa', { start: 'top 92%', once: true, onEnter: b => gsap.from(b, { y: 30, opacity: 0, duration: 1.2, ease: E, stagger: 0.08 }) });
       gsap.from('.app', { y: 60, opacity: 0, scale: 0.97, duration: 1.6, ease: E, scrollTrigger: { trigger: '.ft-track', start: 'top 80%', once: true } });
 

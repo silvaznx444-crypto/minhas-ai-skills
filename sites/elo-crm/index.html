@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ELO CRM — o CRM para criadores de conteúdo</title>
-<meta name="claude:search" content="Site de apresentação do ELO CRM, um CRM para criadores de conteúdo e influenciadores organizarem marcas, propostas, contratos, entregas e pagamentos. Landing page minimalista em bordô e bege off-white, com fotos de estúdio em preto e branco, logotipo próprio, tipografia que mistura sans moderna, itálico de moda e assinatura manuscrita, e animações fluidas de rolagem. Parecido com sites de produto premium e portfólios de estúdio.">
+<meta name="claude:search" content="Site de apresentação do ELO CRM, um CRM para criadores de conteúdo e influenciadores organizarem marcas, propostas, contratos, entregas e pagamentos, com seção de planos e preços. Landing page minimalista em bordô e bege off-white, com fotos de estúdio em preto e branco, logotipo próprio, tipografia que mistura sans moderna, itálico de moda e assinatura manuscrita, e animações fluidas de rolagem. Parecido com sites de produto premium e portfólios de estúdio.">
 <meta name="description" content="O ELO é o CRM feito para criadores de conteúdo: marcas, propostas, contratos, entregas e pagamentos num só lugar.">
 <meta name="theme-color" content="#3c0012">
 <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
@@ -45,6 +45,7 @@
   </a>
   <nav class="nav-links" aria-label="Seções">
     <span class="nav-hl" aria-hidden="true"></span>
+    <a href="#planos">Planos</a>
     <a href="#recursos">Recursos</a>
     <a href="#como-funciona">Como funciona</a>
     <a href="#bastidores">Bastidores</a>
@@ -58,6 +59,7 @@
 
 <div class="menu" id="menu" aria-hidden="true">
   <nav aria-label="Menu">
+    <a href="#planos">Planos</a>
     <a href="#recursos">Recursos</a>
     <a href="#como-funciona">Como funciona</a>
     <a href="#bastidores">Bastidores</a>
@@ -137,10 +139,73 @@
   <section class="crowd dark" aria-label="Foco">
     <div class="crowd-pin">
       <div class="crowd-media"><img src="assets/img/crowd.webp" width="928" height="1152" alt="Pessoa parada olhando para a câmera enquanto a multidão passa borrada ao redor"></div>
+      <span class="crowd-fill" aria-hidden="true"></span>
       <div class="crowd-copy">
         <h2><span class="cc-1">Tudo corre.</span> <span class="cc-2 script">você, não.</span></h2>
         <p>Marcas, prazos e mensagens chegam rápido. O ELO segura o ritmo — e você fica no que importa: criar.</p>
       </div>
+    </div>
+  </section>
+
+  <!-- PLANOS: sobem por cima do zoom na foto da multidão -->
+  <section class="pricing dark" id="planos" aria-labelledby="pr-title">
+    <div class="wrap">
+      <header class="sec-head pr-head">
+        <span class="label">Planos</span>
+        <h2 id="pr-title" class="split">Comece grátis. <em>Cresça no seu tempo.</em></h2>
+      </header>
+      <div class="pr-bar">
+        <p>Sem fidelidade. Troque de plano ou cancele quando quiser.</p>
+        <div class="pr-toggle" role="group" aria-label="Período de cobrança">
+          <span class="pr-hl" aria-hidden="true"></span>
+          <button type="button" data-period="m" aria-pressed="true">Mensal</button>
+          <button type="button" data-period="a" aria-pressed="false">Anual <small>2 meses grátis</small></button>
+        </div>
+      </div>
+      <div class="pr-grid">
+        <article class="plan">
+          <h3>Começo</h3>
+          <p class="plan-tag">Para as <em>primeiras publis.</em></p>
+          <p class="price"><span class="cur">R$</span><b data-m="0" data-a="0">0</b><span class="per">/mês</span></p>
+          <small class="bill" data-m="Grátis para sempre" data-a="Grátis para sempre">Grátis para sempre</small>
+          <ul>
+            <li><svg class="ico"><use href="#i-check"/></svg>Até 5 marcas</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Funil de propostas</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Agenda de entregas</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Mídia kit básico</li>
+          </ul>
+          <a class="btn btn-line" href="#lista"><span class="roll"><span data-t="Começar grátis">Começar grátis</span></span><svg class="ico"><use href="#arr-r"/></svg></a>
+        </article>
+        <article class="plan plan-pop">
+          <span class="pop">Mais escolhido</span>
+          <h3>Criador</h3>
+          <p class="plan-tag">Para quem <em>vive de publi.</em></p>
+          <p class="price"><span class="cur">R$</span><b data-m="29" data-a="24">29</b><span class="per">/mês</span></p>
+          <small class="bill" data-m="Cobrado todo mês" data-a="R$ 290 cobrados uma vez por ano">Cobrado todo mês</small>
+          <ul>
+            <li><svg class="ico"><use href="#i-check"/></svg>Marcas ilimitadas</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Contratos com assinatura digital</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Lembretes de entrega</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Financeiro e controle de Pix</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Mídia kit com link próprio</li>
+          </ul>
+          <a class="btn btn-bordo" href="#lista"><span class="roll"><span data-t="Quero o Criador">Quero o Criador</span></span><svg class="ico"><use href="#arr-r"/></svg></a>
+        </article>
+        <article class="plan">
+          <h3>Estúdio</h3>
+          <p class="plan-tag">Para quem tem <em>equipe.</em></p>
+          <p class="price"><span class="cur">R$</span><b data-m="59" data-a="49">59</b><span class="per">/mês</span></p>
+          <small class="bill" data-m="Cobrado todo mês" data-a="R$ 590 cobrados uma vez por ano">Cobrado todo mês</small>
+          <ul>
+            <li><svg class="ico"><use href="#i-check"/></svg>Tudo do Criador</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Até 3 pessoas na conta</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Relatórios para enviar às marcas</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Suporte prioritário</li>
+          </ul>
+          <a class="btn btn-line" href="#lista"><span class="roll"><span data-t="Quero o Estúdio">Quero o Estúdio</span></span><svg class="ico"><use href="#arr-r"/></svg></a>
+        </article>
+      </div>
+      <p class="pr-note">Valores de referência para o lançamento e que ainda podem mudar. Quem está na lista recebe as condições primeiro.</p>
     </div>
   </section>
 
@@ -374,7 +439,7 @@
         </div>
         <div class="qa">
           <h3><button type="button" aria-expanded="false" aria-controls="qa3" id="qb3">Quanto vai custar?<span class="plus" aria-hidden="true"></span></button></h3>
-          <div class="ans" id="qa3" role="region" aria-labelledby="qb3"><div><p>Estamos em acesso antecipado. Quem entra na lista recebe primeiro as condições de lançamento.</p></div></div>
+          <div class="ans" id="qa3" role="region" aria-labelledby="qb3"><div><p>Tem um plano grátis para começar, e os pagos partem de R$ 29 por mês (ou R$ 24 no plano anual). São valores de referência para o lançamento; quem entra na lista recebe as condições primeiro.</p></div></div>
         </div>
         <div class="qa">
           <h3><button type="button" aria-expanded="false" aria-controls="qa4" id="qb4">Quando eu consigo usar?<span class="plus" aria-hidden="true"></span></button></h3>
@@ -409,6 +474,7 @@
     <div class="foot-top">
       <p class="foot-sig">o elo entre você e as marcas.</p>
       <nav class="foot-nav" aria-label="Rodapé">
+        <a href="#planos">Planos</a>
         <a href="#recursos">Recursos</a>
         <a href="#como-funciona">Como funciona</a>
         <a href="#bastidores">Bastidores</a>

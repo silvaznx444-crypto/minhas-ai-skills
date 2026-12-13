@@ -370,8 +370,15 @@
     if (!marca) { f.marca.focus(); api.toast('Escreva o nome da marca.'); return; }
     if (D.remote) {
       const btn = f.querySelector('[type="submit"]'); btn.disabled = true;
-      DB.novaPubli({ marca, entregas: f.entregas.value.trim(), valor: +(f.valor.value.replace(/\D/g, '') || 0), etapa: f.etapa.value, permuta: f.permuta.checked, data: f.data.value || null })
-        .then(id => { closeLayer(); api.toast(`Publi da ${marca} criada.`); return load().then(() => nav('publis', id)); })
+      const n = { marca, entregas: f.entregas.value.trim(), valor: +(f.valor.value.replace(/\D/g, '') || 0), etapa: f.etapa.value, permuta: f.permuta.checked, data: f.data.value || null };
+      DB.novaPubli(n)
+        .then(id => {
+          // aparece na hora; o banco confere em seguida, sem fechar o que a pessoa abrir nesse meio-tempo
+          const quando = n.data ? new Date(n.data + 'T18:00').getTime() : null;
+          D.publis.push({ id, marca, contato: '', entregas: n.entregas || 'A definir', valor: n.valor, etapa: n.etapa, permuta: n.permuta, desde: Date.now(), vence: quando || (n.etapa === 'fechado' ? at(10) : undefined), av: 0 });
+          if (quando) D.agenda.push({ id: 'novo-' + id, publi: id, tipo: (n.entregas.split('+')[0] || 'Entrega').replace(/^\d+\s*/, '').trim() || 'Entrega', quando });
+          closeLayer(); api.toast(`Publi da ${marca} criada.`); nav('publis', id); load();
+        })
         .catch(e => { btn.disabled = false; api.toast(DB.human(e)); });
       return;
     }

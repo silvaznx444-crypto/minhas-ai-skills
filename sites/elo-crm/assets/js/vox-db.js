@@ -57,6 +57,7 @@
   ];
   DB.human = err => {
     if (!err) return 'Algo deu errado. Tente de novo.';
+    console.warn('[VOX]', err.code || '', err.message || err);   // detalhe para quem for investigar
     if (err.code === 'P0001' && err.message) return err.message;   // regras do banco já vêm em português
     if (CODES[err.code]) return CODES[err.code];
     const m = err.message || String(err), hit = TEXT.find(([re]) => re.test(m));
@@ -193,13 +194,13 @@
     }
     return p.id;
   };
-  DB.mover = async (p, etapa) => {
+  DB.mover = async (id, etapa, semPrazo) => {
     const patch = { etapa };
-    if (etapa === 'fechado' && !p.vence) patch.prazo = iso(Date.now() + 10 * DAY);
-    must(await sb.from('publis').update(patch).eq('id', p.id));
+    if (etapa === 'fechado' && semPrazo) patch.prazo = iso(Date.now() + 10 * DAY);
+    must(await sb.from('publis').update(patch).eq('id', id));
     if (etapa === 'entregue') {
       must(await sb.from('cobrancas').update({ vencimento: iso(Date.now() + 5 * DAY) })
-        .eq('publi_id', p.id).eq('situacao', 'aberta').or(`vencimento.is.null,vencimento.lt.${iso(Date.now())}`));
+        .eq('publi_id', id).eq('situacao', 'aberta').or(`vencimento.is.null,vencimento.lt.${iso(Date.now())}`));
     }
   };
   DB.receber = async id => must(await sb.from('publis').update({ etapa: 'pago' }).eq('id', id));

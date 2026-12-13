@@ -19,7 +19,8 @@ Postgres (o banco mais usado para sistemas assim) com login de usuários, API e 
 3. Quando o projeto abrir, vá em **SQL Editor**, cole todo o arquivo
    `migrations/20261213000000_elo_inicial.sql` e clique em **Run**. Depois, numa consulta nova, faça o mesmo
    com `migrations/20261213120000_permissoes_api.sql` (libera as tabelas para quem entrou na conta: projetos
-   novos do Supabase não fazem isso sozinhos).
+   novos do Supabase não fazem isso sozinhos). Por último, `migrations/20261214000000_dois_planos.sql`
+   (os planos Essencial e Pro).
 4. (Opcional) Para ver dados de teste: crie um usuário em **Authentication > Users**, rode o arquivo
    `dados_de_exemplo.sql` e depois `select public.preencher_exemplo('email-do-usuario');`.
 5. Em **Project Settings > API** ficam a **Project URL** e duas chaves:
@@ -30,7 +31,7 @@ Postgres (o banco mais usado para sistemas assim) com login de usuários, API e 
 ## O que fica guardado
 | Tabela | O que é |
 |---|---|
-| `contas` | Quem paga: plano (Começo, Criador, Agência), teste de 14 dias e dados da assinatura. |
+| `contas` | Quem paga: plano (Essencial, Pro e, no futuro, Agência), teste de 14 dias e dados da assinatura. |
 | `membros` | Quem entra em cada conta (no plano Agência, a equipe). |
 | `criadores` | Perfil, respostas do questionário inicial, WhatsApp e o mídia kit (link, bio, números). |
 | `marcas` | Marcas e o contato de cada uma. |
@@ -50,10 +51,13 @@ resumo para o contador) e `minha_conta` (plano em uso e dias de teste restantes)
 Dinheiro fica em **centavos** (R$ 29,90 = 2990), para nunca dar erro de arredondamento.
 
 ## Regras que o próprio banco cuida
-- **Cadastro:** quem cria conta ganha a conta, o perfil de criador e, se escolheu o Criador, 14 dias de teste.
-- **Plano Começo:** no máximo 3 publis em andamento; propostas e contratos por link só no Criador.
-- **Fim do teste:** volta sozinho para o Começo, sem apagar nada. Dá para editar o que já existe,
-  mas não abrir uma quarta publi.
+- **Planos:** Essencial (R$ 89,90/mês ou R$ 74,90 no anual) e Pro (R$ 119,90/mês ou R$ 99,90 no anual).
+  O Essencial existe para o Pro parecer o óbvio: "só R$ 30 a mais, com tudo liberado".
+- **Cadastro:** quem cria conta ganha a conta, o perfil de criador e 14 dias do Pro, sem cartão.
+- **Plano Essencial:** no máximo 5 publis em andamento; propostas e contratos por link só no Pro; o mídia kit
+  mostra o selo do VOX.
+- **Fim do teste:** por enquanto, cai sozinho no Essencial, sem apagar nada. Dá para editar o que já existe,
+  mas não abrir uma sexta publi. Quando o pagamento estiver ligado, quem não assinar deve passar a só consultar.
 - **Publi fechada com valor** vira uma cobrança, com o prazo da publi como vencimento.
 - **Cobrança paga** leva a publi para "pago"; marcar a publi como paga quita a cobrança.
 - **Proposta enviada** leva a publi para "proposta"; **proposta aceita** leva para "fechado".

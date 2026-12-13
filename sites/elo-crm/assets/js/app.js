@@ -97,11 +97,11 @@
   const planInfo = () => {
     const c = D.remote && D.conta;
     if (c) {
-      if (c.plano_em_uso === 'comeco') return ['Plano Começo', c.plano === 'comeco' ? 'Grátis, até 3 publis em andamento' : 'O teste acabou. Você está no Começo.', 100];
-      if (c.situacao === 'teste') { const n = c.dias_de_teste; return ['Plano Criador', `${n} ${n === 1 ? 'dia grátis restante' : 'dias grátis restantes'}`, Math.max(4, Math.min(100, Math.round(n / 14 * 100)))]; }
-      return [c.plano === 'agencia' ? 'Plano Agência' : 'Plano Criador', 'Assinatura ativa', 100];
+      if (c.plano_em_uso === 'essencial') return ['Plano Essencial', c.plano === 'essencial' ? 'Até 5 publis em andamento' : 'O teste acabou. Você está no Essencial.', 100];
+      if (c.situacao === 'teste') { const n = c.dias_de_teste; return ['Plano Pro', `${n} ${n === 1 ? 'dia grátis restante' : 'dias grátis restantes'}`, Math.max(4, Math.min(100, Math.round(n / 14 * 100)))]; }
+      return [c.plano === 'agencia' ? 'Plano Agência' : 'Plano Pro', 'Assinatura ativa', 100];
     }
-    return api.state().plan === 'comeco' ? ['Plano Começo', 'Grátis, até 3 publis em andamento', 100] : ['Plano Criador', '14 dias grátis restantes', 100];
+    return ['Plano Pro', '14 dias grátis restantes', 100];
   };
   const go = (path, label = 'Abrir') => `<a class="pn-go" href="${path}" aria-label="${label}">${I('arr')}</a>`;
   const ini = () => { const n = (api.state().nome || '').trim().split(/\s+/); return ((n[0] || 'E')[0] + (n[1] ? n[1][0] : '')).toUpperCase(); };
@@ -307,7 +307,7 @@
       openLayer(t && t.closest('.pn-nav') ? 'modal' : 'pop', `<div class="menu-h"><span class="pn-av">${esc(ini())}</span><div><b>${esc(S.nome || 'Seu perfil')}</b><small>${esc(S.email || '')}</small></div></div>
         <ul class="menu-l">
           <li><a href="#painel-kit">${I('i-kit')}<span>Meu mídia kit<small>vox.app/${esc(api.handle())}</small></span></a></li>
-          <li><button type="button" data-plano>${I('star')}<span>${planInfo()[0]}<small>${planInfo()[0] === 'Plano Começo' ? 'Conhecer o Criador' : esc(planInfo()[1])}</small></span></button></li>
+          <li><button type="button" data-plano>${I('star')}<span>${planInfo()[0]}<small>${planInfo()[0] === 'Plano Essencial' ? 'Conhecer o Pro' : esc(planInfo()[1])}</small></span></button></li>
           <li><button type="button" data-redo>${I('i-pen')}<span>Refazer o cadastro<small>Responder o passo a passo de novo</small></span></button></li>
           ${D.remote ? `<li><button type="button" data-logout>${I('i-out')}<span>Sair da conta<small>${esc(S.email || '')}</small></span></button></li>
           <li><button type="button" data-apagar>${I('i-x')}<span>Excluir minha conta<small>Apaga sua conta e todos os dados</small></span></button></li>`

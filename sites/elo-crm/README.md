@@ -14,11 +14,10 @@ python3 -m http.server 8000 --directory sites/elo-crm
 - `assets/img/` — logo vetorizada (`logo.svg`) e fotos de estúdio geradas com IA (Gemini, via Vertex).
 
 ## Painel do criador
-Os botões "Começar grátis" e "Quero o Criador" abrem o painel por cima do site (também abre pelo endereço `#painel`;
-"Entrar" e `#entrar` abrem no login).
-`assets/js/painel.js` e `assets/css/painel.css` fazem o fluxo: criar conta → escolher como começar (analisar o Instagram
-ou responder 5 perguntas) → sugestões do assistente (bio, posicionamento, tabela de preços, marcas) → lembretes no
-WhatsApp → tela "Hoje" do painel. O mídia kit se monta ao vivo na coluna bordô.
+Os botões "Testar grátis", "Quero o Pro" e os dos planos abrem o painel por cima do site (também abre pelo endereço
+`#painel`; "Entrar" e `#entrar` abrem no login).
+`assets/js/painel.js` e `assets/css/painel.css` fazem o fluxo: criar conta → 5 perguntas → sugestões (bio,
+posicionamento, tabela de preços, marcas) → lembretes no WhatsApp → tela "Hoje" do painel. O mídia kit se monta ao vivo na coluna bordô.
 
 Depois do cadastro entra o painel em si (`assets/js/app.js` e `assets/css/app.css`), montado nos lugares onde o olho
 já procura: menu à esquerda (no celular, abas embaixo e um botão + ao alcance do polegar), busca no topo (Ctrl/⌘K),
@@ -26,7 +25,7 @@ avisos, "Nova publi" e perfil no canto superior direito, ajustes e saída no can
 primeiro, com o que precisa ser resolvido. Telas: Hoje, Publis (quadro de etapas), Agenda, Dinheiro e Mídia kit,
 também pelos endereços `#painel-publis`, `#painel-agenda`, `#painel-dinheiro` e `#painel-kit`.
 
-A análise do Instagram ainda usa dados de exemplo e as sugestões vêm de modelos de texto, não de uma IA de verdade.
+As sugestões de bio e de preços vêm de modelos de texto, não de uma IA.
 
 ## Banco de dados (conta de verdade)
 A pasta `supabase/` tem o banco do VOX para o Supabase (Postgres): tabelas, regras dos planos, segurança por

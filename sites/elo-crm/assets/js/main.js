@@ -427,7 +427,7 @@
     prBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.period === per)));
     placePrHl();
     $$('.plan').forEach(pl => {
-      const num = $('.price b', pl), bill = $('.bill', pl);
+      const num = $('.price b', pl), bill = $('.bill', pl), diff = $('.plan-diff', pl);
       const v = num.dataset[per], t = bill.dataset[per];
       if (num.textContent === v && bill.textContent === t) return;
       const put = () => {
@@ -435,12 +435,14 @@
         num.textContent = int;
         if (cts) { const s = document.createElement('span'); s.className = 'cts'; s.textContent = ',' + cts; num.append(s); }
         bill.textContent = t;
+        if (diff) diff.textContent = diff.dataset[per];
       };
       if (!ANIM) { put(); return; }
-      gsap.killTweensOf([num, bill]);
+      const els = [num, bill, diff].filter(Boolean);
+      gsap.killTweensOf(els);
       gsap.timeline()
-        .to([num, bill], { yPercent: -45, opacity: 0, duration: 0.2, ease: 'power2.in', onComplete: put })
-        .fromTo([num, bill], { yPercent: 45, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: 'expo.out', stagger: 0.05 });
+        .to(els, { yPercent: -45, opacity: 0, duration: 0.2, ease: 'power2.in', onComplete: put })
+        .fromTo(els, { yPercent: 45, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: 'expo.out', stagger: 0.05 });
     });
   };
   prBtns.forEach(b => b.addEventListener('click', () => setPeriod(b.dataset.period)));

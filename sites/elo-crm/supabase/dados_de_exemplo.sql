@@ -5,7 +5,7 @@
 --   1. Crie um usuário em Authentication > Users (ou pelo cadastro do site).
 --   2. Rode este arquivo no SQL Editor.
 --   3. Rode: select public.preencher_exemplo('email-do-usuario@exemplo.com');
--- Cabe no plano Começo (3 publis em andamento). Rode uma vez por usuário.
+-- Cabe no plano Essencial (até 5 publis em andamento). Rode uma vez por usuário.
 -- =====================================================================
 create or replace function public.preencher_exemplo(p_email text) returns void
 language plpgsql security definer set search_path = public as $$

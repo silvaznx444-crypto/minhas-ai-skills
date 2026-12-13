@@ -54,7 +54,7 @@
     const SEQ = ['conta', 'inicio', 'nicho', 'cidade', 'ideia', 'numeros', 'marcas', 'analise', 'sugestoes', 'whatsapp', 'hoje'];
 
     /* ---------- estado ---------- */
-    const fresh = () => ({ v: 1, plan: 'criador', step: 'conta', path: '', nome: '', email: '', senha: '', ig: '', cidade: '', alcance: 'cidade', nichos: [], tons: [], frase: '', seg: '', formatos: [], fase: '', recebe: '', bio: 0, bioTxt: '', precos: null, wpp: '', wppOn: true, wppDone: false });
+    const fresh = () => ({ v: 1, plan: 'pro', step: 'conta', path: '', nome: '', email: '', senha: '', ig: '', cidade: '', alcance: 'cidade', nichos: [], tons: [], frase: '', seg: '', formatos: [], fase: '', recebe: '', bio: 0, bioTxt: '', precos: null, wpp: '', wppOn: true, wppDone: false });
     const load = () => {
       try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === 1 ? Object.assign(fresh(), d, { senha: '' }) : null; } catch (e) { return null; }
     };
@@ -96,7 +96,8 @@
     const posNow = () => { const { n, t, c } = ctx(); return `${cap(t)} para falar de ${n} em ${c}.`; };
     const emailOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email.trim());
     const brands = () => [...new Set(S.nichos.flatMap(x => MARCAS[x] || []))].slice(0, 7);
-    const planLabel = () => S.plan === 'comeco' ? 'Plano Começo · grátis para sempre' : 'Plano Criador · 14 dias grátis, sem cartão';
+    // Todo mundo começa com 14 dias do Pro; depois escolhe Essencial ou Pro.
+    const planLabel = () => '14 dias grátis do plano Pro · sem cartão';
 
     /* ---------- pedaços de HTML ---------- */
     const chip = (label, on, v) => `<button type="button" class="chip" data-v="${esc(v || label)}" aria-pressed="${on}">${esc(label)}</button>`;
@@ -128,7 +129,7 @@
     /* ---------- passos ---------- */
     const STEPS = {
       conta: {
-        html: () => `${kick(`<b>${planLabel()}</b> · <button type="button" class="linkish" data-swap>trocar</button>`)}
+        html: () => `${kick(`<b>${planLabel()}</b>`)}
           <h1 id="onb-title" tabindex="-1">Crie sua conta <em>em um minuto.</em></h1>
           <p class="onb-sub">Depois, um passo a passo rápido monta seu mídia kit, sua bio e sua tabela de preços.</p>
           <div class="onb-fields">
@@ -425,7 +426,7 @@
       st.senha = '';
       st.nome = st.nome || cr.nome || '';
       st.email = cr.email || st.email;
-      st.plan = pf.conta && pf.conta.plano === 'comeco' ? 'comeco' : 'criador';
+      st.plan = pf.conta && pf.conta.plano === 'essencial' ? 'essencial' : 'pro';
       semInstagram(st);
       if (st.step === 'analise') st.step = 'sugestoes';
       if (r.v !== 1 || AUTH.includes(st.step) || !STEPS[st.step]) st.step = 'inicio';
@@ -534,7 +535,6 @@
         t.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
         return;
       }
-      if (t.hasAttribute('data-swap')) { S.plan = S.plan === 'comeco' ? 'criador' : 'comeco'; save(); render(); return; }
       if (t.hasAttribute('data-back')) { back(); return; }
       if (t.hasAttribute('data-skip')) { S.wppDone = false; go('hoje'); return; }
       if (t.dataset.go) { go(t.dataset.go); return; }

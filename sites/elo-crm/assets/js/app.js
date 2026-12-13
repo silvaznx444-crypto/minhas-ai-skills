@@ -1,4 +1,4 @@
-/* ELO — painel do criador (protótipo): Hoje, Publis, Agenda, Dinheiro e Mídia kit.
+/* VOX — painel do criador (protótipo): Hoje, Publis, Agenda, Dinheiro e Mídia kit.
    O painel.js chama ELOApp.show(view, api) depois do cadastro. Os dados são de exemplo
    e ficam só neste navegador. */
 {
@@ -128,7 +128,7 @@
         </section>
         <section class="pn-card c-kit" aria-labelledby="t-kit">
           <div class="pn-ch"><div><h2 id="t-kit">Mídia kit</h2><p>Seu link para as marcas</p></div>${go('#painel-kit', 'Abrir mídia kit')}</div>
-          <div class="kit-mini"><span class="pn-av">${esc(ini())}</span><div><b>${esc(api.state().nome || 'Seu nome')}</b><small>elo.app/${esc(api.handle())}</small></div></div>
+          <div class="kit-mini"><span class="pn-av">${esc(ini())}</span><div><b>${esc(api.state().nome || 'Seu nome')}</b><small>vox.app/${esc(api.handle())}</small></div></div>
           <div class="kit-stats"><div><span>Visitas na semana</span><b>128</b></div><div><span>Pedidos de orçamento</span><b>3</b></div></div>
           <button type="button" class="pn-btn" data-copy>${I('arr')}Copiar link</button>
         </section>
@@ -176,7 +176,7 @@
         <div class="kit-stage">${api.kitHTML(D.kitPrecos)}</div>
         <div class="pn-stack">
           <section class="pn-card"><div class="pn-ch"><div><h2>Seu link</h2><p>Coloque na bio do Instagram</p></div></div>
-            <div class="linkrow"><b>elo.app/${esc(api.handle())}</b><button type="button" class="pn-btn pri" data-copy>Copiar</button></div></section>
+            <div class="linkrow"><b>vox.app/${esc(api.handle())}</b><button type="button" class="pn-btn pri" data-copy>Copiar</button></div></section>
           <section class="pn-card"><div class="pn-ch"><div><h2>O que aparece</h2></div></div>
             <label class="pn-fld"><span>Bio</span><textarea data-bio maxlength="200">${esc(api.bioNow())}</textarea></label>
             <label class="sw" style="margin-top:14px"><span>Mostrar tabela de preços</span><input type="checkbox" data-kitp ${D.kitPrecos ? 'checked' : ''}></label>
@@ -193,7 +193,7 @@
     const S = api.state();
     el.innerHTML = `
       <aside class="pn-nav dark">
-        <a class="pn-brand" href="#painel" aria-label="ELO, ir para Hoje"><span class="pn-lg"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#e"/></svg></span><svg class="pn-wm" aria-hidden="true"><use href="#wm"/></svg></a>
+        <a class="pn-brand" href="#painel" aria-label="VOX, ir para Hoje"><span class="pn-lg"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mark"/></svg></span><svg class="pn-wm" aria-hidden="true"><use href="#wm"/></svg></a>
         <nav aria-label="Seções do painel"><ul class="pn-links"></ul></nav>
         <div class="pn-foot">
           <div class="pn-plan"><b>${S.plan === 'comeco' ? 'Plano Começo' : 'Plano Criador'}</b><small>${S.plan === 'comeco' ? 'Grátis, até 3 publis em andamento' : '14 dias grátis restantes'}</small><div class="pn-bar"><i></i></div></div>
@@ -203,7 +203,7 @@
       </aside>
       <div class="pn-col">
         <header class="pn-top">
-          <a class="pn-mob" href="#painel" aria-label="Ir para Hoje"><span class="pn-lg" style="background:var(--bordo);color:var(--cream)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#e"/></svg></span><b class="pn-title"></b></a>
+          <a class="pn-mob" href="#painel" aria-label="Ir para Hoje"><span class="pn-lg" style="background:var(--bordo);color:var(--cream)"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mark"/></svg></span><b class="pn-title"></b></a>
           <button type="button" class="pn-search" data-menu="busca" aria-label="Buscar">${I('i-search')}<span>Buscar marca, publi ou tela</span><kbd>Ctrl K</kbd></button>
           <span class="pn-sp"></span>
           <button type="button" class="pn-ic" data-menu="avisos" aria-label="Avisos">${I('i-bell')}<span class="dot"${D.lidas ? ' hidden' : ''}></span></button>
@@ -262,7 +262,7 @@
       const S = api.state();
       openLayer(t && t.closest('.pn-nav') ? 'modal' : 'pop', `<div class="menu-h"><span class="pn-av">${esc(ini())}</span><div><b>${esc(S.nome || 'Seu perfil')}</b><small>${esc(S.email || '')}</small></div></div>
         <ul class="menu-l">
-          <li><a href="#painel-kit">${I('i-kit')}<span>Meu mídia kit<small>elo.app/${esc(api.handle())}</small></span></a></li>
+          <li><a href="#painel-kit">${I('i-kit')}<span>Meu mídia kit<small>vox.app/${esc(api.handle())}</small></span></a></li>
           <li><button type="button" data-plano>${I('star')}<span>${S.plan === 'comeco' ? 'Plano Começo' : 'Plano Criador'}<small>${S.plan === 'comeco' ? 'Conhecer o Criador' : '14 dias grátis restantes'}</small></span></button></li>
           <li><button type="button" data-redo>${I('i-pen')}<span>Refazer o cadastro<small>Responder o passo a passo de novo</small></span></button></li>
           <li><button type="button" data-reset>${I('i-board')}<span>Restaurar dados de exemplo</span></button></li>
@@ -333,7 +333,7 @@
     if (t.hasAttribute('data-redo')) { closeLayer(); api.redo(); return; }
     if (t.hasAttribute('data-reset')) { D = seed(); save(); closeLayer(); refresh(); api.toast('Dados de exemplo restaurados.'); return; }
     if (t.hasAttribute('data-plano')) { closeLayer(); api.close(); setTimeout(() => { const s = document.getElementById('planos'); if (s) s.scrollIntoView(); }, 450); return; }
-    if (t.hasAttribute('data-copy')) { copy('elo.app/' + api.handle(), 'Link copiado.'); return; }
+    if (t.hasAttribute('data-copy')) { copy('vox.app/' + api.handle(), 'Link copiado.'); return; }
     if (d.copymsg) { copy(msgFor(P(+d.copymsg)), 'Mensagem copiada.'); return; }
     if (d.act === 'post') {
       const a = D.agenda.find(x => x.id === +d.id); a.feito = true; save();

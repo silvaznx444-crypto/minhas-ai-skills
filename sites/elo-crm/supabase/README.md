@@ -1,4 +1,4 @@
-# Banco de dados do ELO
+# Banco de dados do VOX
 
 O banco guarda as contas, os criadores e tudo o que eles fazem no painel. Ele roda no **Supabase**, que é um
 Postgres (o banco mais usado para sistemas assim) com login de usuários, API e painel de administração prontos.
@@ -14,7 +14,7 @@ Postgres (o banco mais usado para sistemas assim) com login de usuários, API e 
 
 ## Como criar (uns 10 minutos)
 1. Crie uma conta em supabase.com e clique em **New project**.
-2. Nome `elo-crm`, uma senha forte para o banco (guarde num gerenciador de senhas) e a região
+2. Nome `vox-crm`, uma senha forte para o banco (guarde num gerenciador de senhas) e a região
    **South America (São Paulo)**.
 3. Quando o projeto abrir, vá em **SQL Editor**, cole todo o arquivo
    `migrations/20261213000000_elo_inicial.sql` e clique em **Run**.

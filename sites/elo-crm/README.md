@@ -1,4 +1,4 @@
-# ELO CRM — site
+# VOX — site
 
 Landing page estática (HTML + CSS + JS, sem build). Abra `index.html` por um servidor local:
 
@@ -10,7 +10,7 @@ python3 -m http.server 8000 --directory sites/elo-crm
 - `index.html` — conteúdo de todas as seções (herói, manifesto, multidão com zoom que abre os planos (preços de referência + alternância mensal/anual), recursos, como funciona com o caminhante, "adeus, planilha" com o jornal, bastidores, dúvidas, lista, rodapé).
 - `assets/css/style.css` — cores no topo (`--bordo #3c0012`, `--bg #f3eadf`, `--cream #f5e9dd`) e fontes.
 - `assets/js/main.js` — rolagem suave (Lenis), animações (GSAP + ScrollTrigger + SplitText), cartões orbitando no herói, telas do app.
-- `assets/vendor/` — GSAP 3.13 e Lenis 1.3 (locais, sem CDN). `assets/fonts/` — Geist (títulos e texto), Bodoni Moda itálico (acentos), Mrs Saint Delafield (assinatura). O logotipo "elo" é um SVG próprio (símbolo `#wm` no topo do `index.html`).
+- `assets/vendor/` — GSAP 3.13 e Lenis 1.3 (locais, sem CDN). `assets/fonts/` — Geist (títulos e texto), Bodoni Moda itálico (acentos), Mrs Saint Delafield (assinatura). O logotipo "VOX" é um SVG próprio, vetorizado a partir do logo enviado (símbolo `#wm` no topo do `index.html`); o símbolo redondo usa o "V" do mesmo desenho (`#mark` e `assets/img/logo.svg`).
 - `assets/img/` — logo vetorizada (`logo.svg`) e fotos de estúdio geradas com IA (Gemini, via Vertex).
 
 ## Painel do criador (protótipo)
@@ -30,7 +30,7 @@ ficam em `localStorage` (`elo-app-v1`) e podem ser restaurados pelo menu do perf
 a análise do Instagram usa dados de exemplo e as sugestões vêm de modelos de texto, não de uma IA de verdade.
 
 ## Banco de dados
-A pasta `supabase/` tem o banco do ELO pronto para o Supabase (Postgres): tabelas, regras dos planos,
+A pasta `supabase/` tem o banco do VOX pronto para o Supabase (Postgres): tabelas, regras dos planos,
 segurança por conta e funções das páginas públicas (mídia kit, proposta e contrato por link), com testes.
 O passo a passo para criar está em `supabase/README.md`. O painel ainda usa dados de exemplo no navegador;
 o próximo passo é ligá-lo a esse banco.

@@ -1,4 +1,4 @@
-/* ELO CRM — interações e animações */
+/* VOX — interações e animações */
 {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];

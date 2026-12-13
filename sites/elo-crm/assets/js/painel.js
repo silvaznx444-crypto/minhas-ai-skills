@@ -1,4 +1,4 @@
-/* ELO — painel do criador (protótipo)
+/* VOX — painel do criador (protótipo)
    Cadastro → como começar (Instagram ou questionário) → sugestões do assistente → WhatsApp → painel "Hoje".
    Nada vai para servidor: as respostas ficam só neste navegador (exceto a senha, que nunca é guardada). */
 {
@@ -18,7 +18,7 @@
       arr: '<svg class="ico" aria-hidden="true"><use href="#arr-r"/></svg>',
       back: '<svg class="ico flip" aria-hidden="true"><use href="#arr-r"/></svg>',
       check: '<svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>',
-      e: '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#e"/></svg>',
+      e: '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mark"/></svg>',
       spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg>',
       pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pen"/></svg>'
     };
@@ -112,7 +112,7 @@
         <div class="kit-tags">${tags.length ? tags.map(t => `<span>${esc(t)}</span>`).join('') : '<span class="ph">Seus temas aparecem aqui</span>'}</div>
         ${pr ? `<div class="kit-rows">${ROWS.slice(0, 3).map((r, i) => `<div><span>${r}</span><b>${brl(pr[i])}</b></div>`).join('')}</div>` : ''}
         <p class="kit-cta">Pedir orçamento</p>
-        <p class="kit-link">elo.app/${esc(handle())}</p>
+        <p class="kit-link">vox.app/${esc(handle())}</p>
       </div>`;
     };
 
@@ -131,7 +131,7 @@
         valid: () => S.nome.trim().length > 1 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email.trim()) && S.senha.length >= 8
       },
       inicio: {
-        html: () => `<h1 id="onb-title" tabindex="-1">Oi, ${esc(first())}. <em>Vamos montar seu ELO?</em></h1>
+        html: () => `<h1 id="onb-title" tabindex="-1">Oi, ${esc(first())}. <em>Vamos montar seu VOX?</em></h1>
           <p class="onb-sub">Escolha como prefere começar. Tudo pode ser ajustado depois.</p>
           <div class="opts">
             <button type="button" class="opt" data-path="ig" aria-pressed="${S.path === 'ig'}"><span class="oi">${ICO.spark}</span><b>Analisar meu Instagram <span class="tag">Mais rápido</span></b><span>O assistente lê seu perfil e sugere bio, temas, tabela de preços e marcas que combinam com você.</span></button>
@@ -145,7 +145,7 @@
           <p class="onb-sub">O assistente olha seu perfil, seus posts e seus números para sugerir o melhor ponto de partida.</p>
           <div class="onb-fields">${igField()}${cityField()}</div>
           <ul class="safe">
-            <li>${ICO.check}O ELO só lê. Nunca posta nem manda mensagem por você.</li>
+            <li>${ICO.check}O VOX só lê. Nunca posta nem manda mensagem por você.</li>
             <li>${ICO.check}Precisa ser conta profissional (Criador ou Comercial), que você ativa em um minuto no próprio Instagram.</li>
             <li>${ICO.check}Dá para desconectar quando quiser.</li>
           </ul>
@@ -162,14 +162,14 @@
       },
       nicho: {
         html: () => `${kick(stepNo())}<h1 id="onb-title" tabindex="-1">O que você <em>cria?</em></h1>
-          <p class="onb-sub">Escolha até três temas. É assim que o ELO entende com quais marcas você combina.</p>
+          <p class="onb-sub">Escolha até três temas. É assim que o VOX entende com quais marcas você combina.</p>
           <div class="chips" data-multi="nichos" data-max="3">${NICHOS.map(n => chip(n, S.nichos.includes(n))).join('')}</div>
           ${actions()}`,
         valid: () => S.nichos.length > 0
       },
       cidade: {
         html: () => `${kick(stepNo())}<h1 id="onb-title" tabindex="-1">De onde você <em>fala?</em></h1>
-          <p class="onb-sub">O ELO foi feito para quem trabalha com as marcas da própria cidade.</p>
+          <p class="onb-sub">O VOX foi feito para quem trabalha com as marcas da própria cidade.</p>
           <div class="onb-fields">${cityField()}</div>
           <div class="group"><p>Você faz publi para marcas de:</p><div class="chips" data-one="alcance">${ALC.map(([v, l]) => chip(l, S.alcance === v, v)).join('')}</div></div>
           ${actions()}`,
@@ -205,7 +205,7 @@
             ? ['Lendo seu perfil e seus últimos posts', 'Entendendo sobre o que você fala', 'Vendo de onde é o seu público', 'Montando bio, preços e sugestões']
             : ['Lendo suas respostas', 'Escrevendo opções de bio', 'Calculando sua tabela inicial', 'Separando marcas que combinam com você'];
           return `<span class="scan-e">${ICO.e}</span>
-            <h1 id="onb-title" tabindex="-1">O assistente está <em>montando seu ELO.</em></h1>
+            <h1 id="onb-title" tabindex="-1">O assistente está <em>montando seu VOX.</em></h1>
             <ul class="scan">${items.map(t => `<li><i>${ICO.check}</i>${t}</li>`).join('')}</ul>`;
         },
         bind: () => {
@@ -254,12 +254,12 @@
         done: () => { S.precos = prices(); }
       },
       whatsapp: {
-        html: () => `<h1 id="onb-title" tabindex="-1">Quer o ELO no seu <em>WhatsApp?</em></h1>
+        html: () => `<h1 id="onb-title" tabindex="-1">Quer o VOX no seu <em>WhatsApp?</em></h1>
           <p class="onb-sub">Você recebe os lembretes de entrega e anota uma publi só mandando mensagem, sem abrir o app.</p>
-          <div class="chat" role="img" aria-label="Exemplo de conversa com o ELO no WhatsApp">
-            <p class="msg elo">Amanhã, 18h: Reels do Café Aurora. Quando postar, me manda o link que eu marco como entregue.<small>ELO · 17:02</small></p>
+          <div class="chat" role="img" aria-label="Exemplo de conversa com o VOX no WhatsApp">
+            <p class="msg elo">Amanhã, 18h: Reels do Café Aurora. Quando postar, me manda o link que eu marco como entregue.<small>VOX · 17:02</small></p>
             <p class="msg me">anota: Ótica Vista, 1 reels + 3 stories, R$ 1.500, posta dia 20<small>17:05</small></p>
-            <p class="msg elo">Pronto! Criei a publi da Ótica Vista (R$ 1.500) com entrega no dia 20. Quer que eu prepare o contrato?<small>ELO · 17:05</small></p>
+            <p class="msg elo">Pronto! Criei a publi da Ótica Vista (R$ 1.500) com entrega no dia 20. Quer que eu prepare o contrato?<small>VOX · 17:05</small></p>
           </div>
           <p class="chat-note">Conversa de exemplo.</p>
           <div class="onb-fields"><label class="fld"><span class="lb">Seu WhatsApp</span><span class="prefix wide"><b>+55</b><input name="wpp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(16) 99999-9999" value="${esc(S.wpp)}"></span></label></div>
@@ -272,13 +272,13 @@
         html: () => {
           const h = new Date().getHours(), oi = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
           return `<span class="pill">${planLabel()}</span>
-            <h1 id="onb-title" tabindex="-1">${oi}, ${esc(first())}. <em>Seu ELO está pronto.</em></h1>
+            <h1 id="onb-title" tabindex="-1">${oi}, ${esc(first())}. <em>Seu VOX está pronto.</em></h1>
             <p class="onb-sub">Este é o seu painel. Comece pelos próximos passos.</p>
             <div class="sg">
               <section class="card"><h2>Primeiros passos</h2>
                 <ul class="todo">
                   <li class="ok"><i>${ICO.check}</i><span>Conta criada</span></li>
-                  <li class="ok"><i>${ICO.check}</i><span>Mídia kit pronto<small>elo.app/${esc(handle())}</small></span><button type="button" class="mini" data-copy>Copiar link</button></li>
+                  <li class="ok"><i>${ICO.check}</i><span>Mídia kit pronto<small>vox.app/${esc(handle())}</small></span><button type="button" class="mini" data-copy>Copiar link</button></li>
                   <li class="ok"><i>${ICO.check}</i><span>Bio e tabela de preços definidas</span><button type="button" class="mini" data-go="sugestoes">Editar</button></li>
                   <li class="${S.wppDone ? 'ok' : ''}"><i>${ICO.check}</i><span>${S.wppDone ? 'Lembretes no WhatsApp ativos' : 'Lembretes no WhatsApp'}${S.wppDone ? `<small>+55 ${esc(S.wpp)}</small>` : '<small>Desligados</small>'}</span>${S.wppDone ? '' : '<button type="button" class="mini" data-go="whatsapp">Ativar</button>'}</li>
                   <li><i>${ICO.check}</i><span>Cadastrar a primeira marca<small>Próximo passo</small></span></li>
@@ -435,7 +435,7 @@
       if (t.hasAttribute('data-skip')) { S.wppDone = false; go('hoje'); return; }
       if (t.dataset.go) { go(t.dataset.go); return; }
       if (t.hasAttribute('data-copy')) {
-        const link = `elo.app/${handle()}`;
+        const link = `vox.app/${handle()}`;
         const ok = () => toast('Link copiado.'), fail = () => toast(`Seu link: ${link}`);
         try { navigator.clipboard.writeText(link).then(ok, fail); } catch (err) { fail(); }
         return;

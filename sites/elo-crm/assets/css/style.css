@@ -1,4 +1,4 @@
-/* ELO CRM — site de apresentação
+/* VOX — site de apresentação
    Paleta: bordô (#3c0012, da logo) + bege off-white.
    Tipos: Geist (sans, títulos e texto), Bodoni Moda itálico (acentos), Mrs Saint Delafield (assinatura). */
 
@@ -90,7 +90,7 @@ p{margin:0}
 .brand-mark{width:36px;height:36px;flex:none}
 .brand-mark circle{fill:var(--bordo);transition:fill .6s var(--ease)}
 .brand-mark use{fill:var(--cream);transition:fill .6s var(--ease)}
-.brand-wm{width:41px;height:23px;fill:currentColor;margin-top:1px}
+.brand-wm{width:53px;height:15px;fill:currentColor}
 .brand-crm{align-self:flex-start;margin:4px 0 0 -4px;padding:3px 5px 2px;border:1px solid currentColor;border-radius:999px;font:600 8px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
 .nav.on-dark .brand,.menu-open .nav .brand{color:var(--cream)}
 .nav.on-dark .brand-mark circle,.menu-open .nav .brand-mark circle{fill:var(--cream)}
@@ -177,7 +177,7 @@ p{margin:0}
 /* ---------- manifesto ---------- */
 .manifesto{padding:clamp(110px,18vh,210px) 0 clamp(60px,10vh,110px);position:relative;z-index:2}
 .mf-top,.mf-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:13px;color:rgba(245,233,221,.6)}
-.mf-wm{width:43px;height:24px;fill:var(--cream);opacity:.85}
+.mf-wm{width:60px;height:17px;fill:var(--cream);opacity:.85}
 .mf-text{font:500 clamp(28px,4vw,62px)/1.1 var(--sans);letter-spacing:-.05em;max-width:17.5em;margin:clamp(56px,10vh,110px) auto clamp(80px,14vh,150px);text-align:center;text-wrap:balance}
 .mf-text .script{color:var(--champ);font-size:1.55em;letter-spacing:0;padding:0 .1em;display:inline-block;line-height:.6}
 
@@ -454,7 +454,7 @@ p{margin:0}
 .foot-nav a{text-decoration:none;font-size:15px;padding:10px 0;color:var(--cream);background:linear-gradient(currentColor,currentColor) 0 calc(100% - 8px)/0 1px no-repeat;transition:background-size .6s var(--ease)}
 .foot-nav a:hover{background-size:100% 1px}
 .foot-word{display:flex;justify-content:center;margin:clamp(48px,9vh,100px) 0 clamp(28px,5vh,48px);overflow:hidden}
-.foot-word svg{display:block;width:min(100%,1180px);aspect-ratio:139/77;height:auto;fill:var(--cream);will-change:transform}
+.foot-word svg{display:block;width:min(100%,1180px);aspect-ratio:349.7/100;height:auto;fill:var(--cream);will-change:transform}
 .foot-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 24px;padding-top:20px;border-top:1px solid var(--cline);font-size:13.5px;color:var(--cmute)}
 .to-top{display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:44px}
 

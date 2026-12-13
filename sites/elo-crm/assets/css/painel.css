@@ -1,4 +1,4 @@
-/* ELO — painel do criador (protótipo): cadastro, passo a passo inicial e primeiros passos.
+/* VOX — painel do criador (protótipo): cadastro, passo a passo inicial e primeiros passos.
    Abre por cima do site pelos botões dos planos ou pelo endereço #painel. */
 
 html.onb-open{overflow:hidden}
@@ -18,7 +18,7 @@ html.onb-open{overflow:hidden}
   .onb-side::after{content:"";position:absolute;width:620px;height:620px;right:-260px;bottom:-240px;border-radius:50%;background:radial-gradient(closest-side,rgba(245,233,221,.10),transparent);pointer-events:none}
   .onb-logo{display:none!important}
 }
-.onb-wm{width:74px;height:41px;fill:currentColor}
+.onb-wm{width:91px;height:26px;fill:currentColor}
 .kit-slot{position:relative;z-index:1;width:100%;display:flex;justify-content:center}
 .onb-side-txt h2{font:500 clamp(26px,2.3vw,34px)/1.08 var(--sans);letter-spacing:-.05em;max-width:14em}
 .onb-side-txt h2 em{line-height:inherit;color:var(--champ)}

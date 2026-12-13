@@ -427,10 +427,16 @@
       const num = $('.price b', pl), bill = $('.bill', pl);
       const v = num.dataset[per], t = bill.dataset[per];
       if (num.textContent === v && bill.textContent === t) return;
-      if (!ANIM) { num.textContent = v; bill.textContent = t; return; }
+      const put = () => {
+        const [int, cts] = v.split(',');
+        num.textContent = int;
+        if (cts) { const s = document.createElement('span'); s.className = 'cts'; s.textContent = ',' + cts; num.append(s); }
+        bill.textContent = t;
+      };
+      if (!ANIM) { put(); return; }
       gsap.killTweensOf([num, bill]);
       gsap.timeline()
-        .to([num, bill], { yPercent: -45, opacity: 0, duration: 0.2, ease: 'power2.in', onComplete: () => { num.textContent = v; bill.textContent = t; } })
+        .to([num, bill], { yPercent: -45, opacity: 0, duration: 0.2, ease: 'power2.in', onComplete: put })
         .fromTo([num, bill], { yPercent: 45, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: 'expo.out', stagger: 0.05 });
     });
   };

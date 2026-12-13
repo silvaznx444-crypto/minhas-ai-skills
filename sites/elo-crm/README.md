@@ -29,6 +29,12 @@ ficam em `localStorage` (`elo-app-v1`) e podem ser restaurados pelo menu do perf
 É só a interface: nada vai para servidor, as respostas ficam no `localStorage` do navegador (a senha nunca é guardada),
 a análise do Instagram usa dados de exemplo e as sugestões vêm de modelos de texto, não de uma IA de verdade.
 
+## Banco de dados
+A pasta `supabase/` tem o banco do ELO pronto para o Supabase (Postgres): tabelas, regras dos planos,
+segurança por conta e funções das páginas públicas (mídia kit, proposta e contrato por link), com testes.
+O passo a passo para criar está em `supabase/README.md`. O painel ainda usa dados de exemplo no navegador;
+o próximo passo é ligá-lo a esse banco.
+
 ## Lista de espera
 O formulário está em modo de prévia. Para gravar os cadastros, coloque a URL de um endpoint que aceite
 `POST` com JSON (`nome`, `instagram`, `email`) no atributo `data-endpoint` do `<form class="form">`.

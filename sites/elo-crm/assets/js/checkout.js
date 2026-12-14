@@ -97,7 +97,7 @@
       <label class="pn-fld"><span>CPF do titular</span><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required value="${esc(st.cpf || '')}"></label>
       ${anual ? `<label class="pn-fld"><span>Parcelas</span><select name="parcelas" disabled><option value="1">Digite o número do cartão</option></select></label>` : ''}`
       : `${campo('', 'Nome como está no cartão', 'Seu nome')}${campo('', 'CPF do titular', '000.000.000-00')}${anual ? campo('', 'Parcelas', `1x de ${brl(PRECO[st.plano].anual)} sem juros`) : ''}`}
-      ${!anual && !troca ? `<p class="ck-nota">${I('i-cal')}<span>Cobrança automática de ${brl(PRECO[st.plano].mensal)} todo mês no cartão de crédito. Cancele quando quiser, sem multa.</span></p>` : ''}
+      ${!anual && !troca ? `<p class="ck-nota">${I('i-dia')}<span>Cobrança automática de ${brl(PRECO[st.plano].mensal)} todo mês no cartão de crédito. Cancele quando quiser, sem multa.</span></p>` : ''}
       <p class="ck-erro" role="alert" hidden></p>
       <button type="submit" class="pn-btn pri ck-go">${online() ? botao : 'Simular pagamento'}</button>
     </form>`;
@@ -106,7 +106,7 @@
     return `<form class="pn-form ck-form" data-ck-form="pix" novalidate>
       ${online() ? `<label class="pn-fld"><span>Seu CPF</span><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required value="${esc(st.cpf || '')}"></label>`
         : campo('', 'Seu CPF', '000.000.000-00')}
-      <p class="ck-nota">${I('i-sun')}<span>O código Pix vale por 30 minutos. A confirmação aparece aqui assim que você pagar.</span></p>
+      <p class="ck-nota">${I('i-relogio')}<span>O código Pix vale por 30 minutos. A confirmação aparece aqui assim que você pagar.</span></p>
       <p class="ck-erro" role="alert" hidden></p>
       <button type="submit" class="pn-btn pri ck-go">${online() ? `Gerar Pix de ${brl(PRECO[st.plano].anual)}` : 'Gerar Pix de exemplo'}</button>
     </form>`;
@@ -172,7 +172,7 @@
       acoes.push(outro === 'pro'
         ? ['trocar', 'star', 'Passar para o Pro', 'Só R$ 30 a mais por mês, com tudo liberado']
         : ['trocar', 'star', 'Trocar para o Essencial', `${brl(PRECO.essencial.mensal)} por mês, com até 5 publis em andamento`]);
-      acoes.push(['anual', 'i-cal', 'Mudar para o anual', `2 meses grátis: ${brl(PRECO[c.plano === 'essencial' ? 'essencial' : 'pro'].anual)} por ano`]);
+      acoes.push(['anual', 'i-dia', 'Mudar para o anual', `2 meses grátis: ${brl(PRECO[c.plano === 'essencial' ? 'essencial' : 'pro'].anual)} por ano`]);
       acoes.push(['cartao', 'i-card', 'Trocar o cartão', 'Para as próximas cobranças']);
       acoes.push(['cancelar', 'i-x', 'Cancelar assinatura', c.renova_em ? `Você usa até ${dia(c.renova_em)}` : 'Sem multa']);
     } else if (c.situacao === 'cancelada') {
@@ -181,8 +181,8 @@
     } else {
       const falta = ms(c.renova_em) - Date.now();
       resumo = [`Plano ${NOME[c.plano] || 'Pro'} · anual`, `Vale até ${diaAno(c.renova_em)}`, 'Pagamento único, sem renovação automática.'];
-      acoes.push(falta < 60 * DAY ? ['renovar', 'i-cal', 'Renovar por mais um ano', 'O ano novo começa quando o atual acabar']
-        : ['renovar', 'i-cal', 'Pagar mais um ano agora', 'Soma mais um ano ao que você já tem']);
+      acoes.push(falta < 60 * DAY ? ['renovar', 'i-dia', 'Renovar por mais um ano', 'O ano novo começa quando o atual acabar']
+        : ['renovar', 'i-dia', 'Pagar mais um ano agora', 'Soma mais um ano ao que você já tem']);
     }
     const lista = hist === null ? '<p class="ck-vazio"><span class="pn-spin" aria-hidden="true"></span>Carregando…</p>'
       : hist.length ? `<ul class="ck-hist">${hist.map(h => {

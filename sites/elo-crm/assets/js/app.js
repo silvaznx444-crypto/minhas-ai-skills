@@ -11,7 +11,10 @@
   const brl = n => 'R$ ' + Math.round(n || 0).toLocaleString('pt-BR');
   const I = id => `<svg class="pi" aria-hidden="true"><use href="#${id}"/></svg>`;
   const STAGES = [['contato', 'Contato'], ['proposta', 'Proposta'], ['fechado', 'Fechado'], ['entregue', 'Entregue'], ['pago', 'Pago']];
-  const VIEWS = [['hoje', 'Hoje', 'i-sun'], ['publis', 'Publis', 'i-board'], ['agenda', 'Agenda', 'i-cal'], ['dinheiro', 'Dinheiro', 'i-cash'], ['kit', 'Mídia kit', 'i-kit']];
+  const VIEWS = [['hoje', 'Hoje', 'i-sun'], ['publis', 'Publis', 'i-reels'], ['agenda', 'Agenda', 'i-dia'], ['dinheiro', 'Dinheiro', 'i-nota'], ['kit', 'Mídia kit', 'i-kit']];
+  /* ícone do menu: contorno; o da tela aberta fica cheio. Nome curto no trilho e nas abas */
+  const navIc = (k, ic) => `<span class="ic">${I(view === k ? ic + '-f' : ic)}</span>`;
+  const navNm = (k, l) => k === 'kit' ? `<span class="nm"><span class="lg">${l}</span><span class="sh">Kit</span></span>` : `<span class="nm">${l}</span>`;
   const AV = ['a1', 'a2', 'a3', 'a4'].map(a => `assets/img/${a}.webp`);
   const hashOf = v => v === 'hoje' ? '#painel' : '#painel-' + v;
 
@@ -83,8 +86,8 @@
   const semana = () => D.agenda.filter(a => !a.feito && a.quando >= day0() && a.quando < day0() + 7 * DAY).length;
   const tasks = () => {
     const out = [];
-    D.agenda.filter(a => !a.feito && dd(a.quando) === 0).forEach(a => out.push({ k: 'post', id: a.id, ic: 'i-cal', t: `Postar ${tag(a)}`, s: `Hoje, ${hhmm(a.quando)}`, b: 'Feito' }));
-    D.publis.filter(late).forEach(p => out.push({ k: 'cobrar', id: p.id, ic: 'i-cash', t: `Cobrar ${p.marca} · ${brl(p.valor)}`, s: `O pagamento venceu ${ago(p.vence)}`, b: 'Cobrar' }));
+    D.agenda.filter(a => !a.feito && dd(a.quando) === 0).forEach(a => out.push({ k: 'post', id: a.id, ic: 'i-dia', t: `Postar ${tag(a)}`, s: `Hoje, ${hhmm(a.quando)}`, b: 'Feito' }));
+    D.publis.filter(late).forEach(p => out.push({ k: 'cobrar', id: p.id, ic: 'i-nota', t: `Cobrar ${p.marca} · ${brl(p.valor)}`, s: `O pagamento venceu ${ago(p.vence)}`, b: 'Cobrar' }));
     D.publis.filter(p => (p.etapa === 'contato' || p.etapa === 'proposta') && dd(p.desde) <= -2).forEach(p => out.push({ k: 'ver', id: p.id, ic: 'i-wa', t: `Responder ${p.marca}`, s: p.etapa === 'contato' ? `Pediu orçamento ${ago(p.desde)}` : `Proposta enviada ${ago(p.desde)}, sem resposta`, b: 'Ver' }));
     return out;
   };
@@ -251,7 +254,7 @@
   };
 
   /* ---------- montagem ---------- */
-  const links = () => VIEWS.map(([k, l, ic]) => { const n = k === 'hoje' ? tasks().length : 0; return `<li><a href="${hashOf(k)}" ${view === k ? 'aria-current="page"' : ''}>${I(ic)}<span>${l}</span>${n ? `<span class="n">${n}</span>` : ''}</a></li>`; }).join('');
+  const links = () => VIEWS.map(([k, l, ic]) => { const n = k === 'hoje' ? tasks().length : 0; return `<li><a href="${hashOf(k)}" ${view === k ? 'aria-current="page"' : ''}>${navIc(k, ic)}${navNm(k, l)}${n ? `<span class="n">${n}</span>` : ''}</a></li>`; }).join('');
   const shell = () => {
     el.innerHTML = `
       <aside class="pn-nav dark">
@@ -259,8 +262,8 @@
         <nav aria-label="Seções do painel"><ul class="pn-links"></ul></nav>
         <div class="pn-foot">
           <div class="pn-plan"></div>
-          <button type="button" data-menu="me">${I('i-gear')}<span>Ajustes</span></button>
-          <button type="button" data-out>${I('i-out')}<span>Voltar ao site</span></button>
+          <button type="button" data-menu="me"><span class="ic">${I('i-gear')}</span><span class="nm">Ajustes</span></button>
+          <button type="button" data-out><span class="ic">${I('i-out')}</span><span class="nm"><span class="lg">Voltar ao site</span><span class="sh">Site</span></span></button>
         </div>
       </aside>
       <div class="pn-col">
@@ -283,7 +286,7 @@
   const paint = () => {
     const lbl = VIEWS.find(v => v[0] === view)[1];
     el.querySelector('.pn-links').innerHTML = links();
-    el.querySelector('.pn-tabs').innerHTML = VIEWS.map(([k, l, ic]) => `<a href="${hashOf(k)}" ${view === k ? 'aria-current="page"' : ''}>${I(ic)}<span>${k === 'kit' ? 'Kit' : l}</span></a>`).join('');
+    el.querySelector('.pn-tabs').innerHTML = VIEWS.map(([k, l, ic]) => `<a href="${hashOf(k)}" ${view === k ? 'aria-current="page"' : ''}>${navIc(k, ic)}<span>${k === 'kit' ? 'Kit' : l}</span></a>`).join('');
     el.querySelector('.pn-title').textContent = lbl;
     const [pb, ps, pw] = planInfo();
     el.querySelector('.pn-plan').innerHTML = `<b>${pb}</b><small>${esc(ps)}</small><div class="pn-bar"><i style="width:${pw}%"></i></div>
@@ -333,7 +336,7 @@
       if (D.remote) {
         const ped = (D.pedidos || []).slice(0, 5).map(x => `<div class="ntf${x.lido_em ? '' : ' new'}"><span class="ri">${I('i-wa')}</span><div><p>${esc(x.marca)} pediu orçamento pelo seu mídia kit.</p><small>${ago(Date.parse(x.criado_em))}</small></div></div>`);
         const tk = t.filter(x => x.k !== 'ver').map(x => `<div class="ntf"><span class="ri">${I(x.ic)}</span><div><p>${esc(x.t)}</p><small>${esc(x.s)}</small></div></div>`);
-        const pg = D.publis.filter(p => p.etapa === 'pago' && p.pagoEm > Date.now() - 14 * DAY && !p.permuta).map(p => `<div class="ntf"><span class="ri">${I('i-cash')}</span><div><p>Pagamento de ${brl(p.valor)} da ${esc(p.marca)} registrado.</p><small>${ago(p.pagoEm)}</small></div></div>`);
+        const pg = D.publis.filter(p => p.etapa === 'pago' && p.pagoEm > Date.now() - 14 * DAY && !p.permuta).map(p => `<div class="ntf"><span class="ri">${I('i-nota')}</span><div><p>Pagamento de ${brl(p.valor)} da ${esc(p.marca)} registrado.</p><small>${ago(p.pagoEm)}</small></div></div>`);
         const all = [...ped, ...tk, ...pg];
         openLayer('pop', `<div class="pop-h"><b>Avisos</b><button type="button" data-x>Fechar</button></div>${all.join('') || '<p class="col-z">Nenhum aviso por enquanto.</p>'}`, 'Avisos');
         if (novos) sync(DB.lerPedidos());
@@ -342,7 +345,7 @@
       openLayer('pop', `<div class="pop-h"><b>Avisos</b><button type="button" data-x>Fechar</button></div>
         <div class="ntf new"><span class="ri">${I('i-wa')}</span><div><p>Ritmo Fitness pediu orçamento pelo seu mídia kit.</p><small>${ago(P(4).desde || Date.now())}</small></div></div>
         ${t.filter(x => x.k !== 'ver').map(x => `<div class="ntf"><span class="ri">${I(x.ic)}</span><div><p>${esc(x.t)}</p><small>${esc(x.s)}</small></div></div>`).join('')}
-        <div class="ntf"><span class="ri">${I('i-cash')}</span><div><p>Pix de ${brl(800)} recebido da Forno da Vila.</p><small>${ago(P(7).pagoEm || Date.now())}</small></div></div>`, 'Avisos');
+        <div class="ntf"><span class="ri">${I('i-nota')}</span><div><p>Pix de ${brl(800)} recebido da Forno da Vila.</p><small>${ago(P(7).pagoEm || Date.now())}</small></div></div>`, 'Avisos');
     },
     me: t => {
       const S = api.state();
@@ -353,7 +356,7 @@
           <li><button type="button" data-redo>${I('i-pen')}<span>Refazer o cadastro<small>Responder o passo a passo de novo</small></span></button></li>
           ${D.remote ? `<li><button type="button" data-logout>${I('i-out')}<span>Sair da conta<small>${esc(S.email || '')}</small></span></button></li>
           <li><button type="button" data-apagar>${I('i-x')}<span>Excluir minha conta<small>Apaga sua conta e todos os dados</small></span></button></li>`
-          : `<li><button type="button" data-reset>${I('i-board')}<span>Restaurar dados de exemplo</span></button></li>`}
+          : `<li><button type="button" data-reset>${I('i-reels')}<span>Restaurar dados de exemplo</span></button></li>`}
           <li><button type="button" data-out>${I('i-out')}<span>Voltar ao site</span></button></li>
         </ul>`, 'Seu perfil');
     },
@@ -392,7 +395,7 @@
     q = q.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const vs = VIEWS.filter(([, l]) => !q || norm(l).includes(q)).map(([k, l, ic]) => `<li><button type="button" data-nav="${k}"><span class="ri">${I(ic)}</span><span>${l}<small>Ir para a tela</small></span></button></li>`);
-    const ps = D.publis.filter(p => q && (norm(p.marca).includes(q) || norm(p.contato || '').includes(q) || norm(p.entregas || '').includes(q))).map(p => `<li><button type="button" data-find="${p.id}"><span class="ri">${I('i-board')}</span><span>${esc(p.marca)}<small>${STAGES.find(s => s[0] === p.etapa)[1]} · ${brl(p.valor)}</small></span></button></li>`);
+    const ps = D.publis.filter(p => q && (norm(p.marca).includes(q) || norm(p.contato || '').includes(q) || norm(p.entregas || '').includes(q))).map(p => `<li><button type="button" data-find="${p.id}"><span class="ri">${I('i-reels')}</span><span>${esc(p.marca)}<small>${STAGES.find(s => s[0] === p.etapa)[1]} · ${brl(p.valor)}</small></span></button></li>`);
     const ac = !q || 'nova publi criar'.includes(q) ? [`<li><button type="button" data-new><span class="ri">${I('i-plus')}</span><span>Nova publi<small>Criar</small></span></button></li>`] : [];
     return (ps.length ? `<li class="res-h">Publis</li>${ps.join('')}` : '') + (vs.length ? `<li class="res-h">Telas</li>${vs.join('')}` : '') + (ac.length ? `<li class="res-h">Ações</li>${ac.join('')}` : '') || '<li class="res-h">Nada encontrado.</li>';
   };

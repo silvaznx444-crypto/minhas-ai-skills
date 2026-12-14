@@ -129,6 +129,11 @@ recomenda no lugar da antiga API de Payments.
    - `SITE_URL` = o endereço do site (ex.: `https://vox.app`).
 7. **Testar:** com as credenciais de teste, use os cartões de teste e os usuários de teste do Mercado Pago
    (ficam em Suas integrações). Nada é cobrado de verdade.
+   - Crie em **Contas de teste** um usuário **comprador** e cadastre no VOX uma conta com o **e-mail dele**:
+     com credenciais de teste, o Mercado Pago só aceita pagamento de um comprador de teste. Com o seu
+     próprio e-mail ele recusa (não dá para pagar a si mesmo).
+   - Cartão aprovado (Brasil): Visa `4235 6477 2802 5682`, código `123`, validade `11/30`, nome `APRO`,
+     CPF `12345678909`. Com o nome `OTHE` o pagamento é recusado, para ver a mensagem de recusa.
 8. **Valer de verdade:** ative as credenciais de produção no Mercado Pago (pede os dados do negócio), troque
    a Public Key no `config.js` e o `MP_ACCESS_TOKEN` no Supabase pelos de produção, e configure o webhook de
    produção do mesmo jeito.

@@ -316,7 +316,8 @@ async function aviso(req: Request, url: URL) {
   const s = sql();
   const existe = async (conta: string) => (await s`select 1 from public.contas where id = ${conta}`).length > 0;
 
-  if (tipo === 'order') {
+  // o Mercado Pago chama o tópico das ordens de "order" no aviso e de "orders" no cadastro: aceita os dois
+  if (tipo === 'order' || tipo === 'orders' || /^order\./.test(String(corpo.action || ''))) {
     // anual (API de Orders): sempre lê a ordem de novo no Mercado Pago, nunca confia só no aviso
     const o = await mp('GET', `/v1/orders/${encodeURIComponent(dataId)}`);
     const ref = lerReferencia(o.external_reference);

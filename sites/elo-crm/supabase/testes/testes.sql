@@ -214,17 +214,38 @@ end $$;
 
 -- ---------- fim do teste grátis ----------
 reset role;
+-- proposta enviada ainda no teste (a marca responde depois)
+select set_config('request.jwt.claim.sub', '', false) \g /dev/null
+insert into propostas (criador_id, publi_id, itens, total_centavos, validade, situacao)
+select cr.id, p.id, '[{"item":"1 Reels","valor_centavos":50000}]', 50000, current_date + 7, 'enviada'
+  from criadores cr join publis p on p.criador_id = cr.id where cr.email = 'ana@exemplo.com' and p.titulo = 'Publi 2';
+select set_config('teste.token_depois', (select token from propostas where total_centavos = 50000), false) \g /dev/null
 update contas set teste_ate = now() - interval '1 day' where nome = 'Ana Lima';
 set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false) \g /dev/null
 do $$ declare c uuid; m uuid; begin
   select id into c from criadores; select id into m from marcas limit 1;
-  assert (select plano_em_uso = 'essencial' and dias_de_teste = 0 from minha_conta), 'teste vencido';
-  update publis set titulo = 'Ainda edita' where titulo = 'Publi 2';
+  assert (select plano_em_uso = 'essencial' and dias_de_teste = 0 and not acesso from minha_conta), 'teste vencido';
+  assert (select count(*) from publis) = 5, 'continua vendo tudo';
+  begin update publis set titulo = 'Não edita' where titulo = 'Publi 2'; raise exception 'X editou depois do teste';
+  exception when raise_exception then if sqlerrm not like 'Seu teste grátis acabou%' then raise; end if; end;
   begin insert into publis (criador_id, marca_id) values (c, m); raise exception 'X criou depois do teste';
-  exception when raise_exception then if sqlerrm not like 'O plano Essencial%' then raise; end if; end;
+  exception when raise_exception then if sqlerrm not like 'Seu teste grátis acabou%' then raise; end if; end;
+  begin insert into marcas (criador_id, nome) values (c, 'Nova'); raise exception 'X marca depois do teste';
+  exception when raise_exception then if sqlerrm not like 'Seu teste grátis acabou%' then raise; end if; end;
+  begin update criadores set bio = 'outra'; raise exception 'X perfil depois do teste';
+  exception when raise_exception then if sqlerrm not like 'Seu teste grátis acabou%' then raise; end if; end;
+  update pedidos set lido_em = now();
   assert (abrir_kit('ana.lima') ->> 'selo_elo')::boolean, 'selo volta';
 end $$;
-\echo '7 fim do teste grátis cai no Essencial sem apagar nada ok'
+-- a marca ainda aceita a proposta pelo link, mesmo logada em outra conta
+set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', false) \g /dev/null
+select responder_proposta(current_setting('teste.token_depois'), true) \g /dev/null
+reset role;
+do $$ begin
+  assert (select etapa = 'fechado' from publis where titulo = 'Publi 2'), 'aceite depois do teste';
+  assert (select count(*) = 1 from cobrancas c join publis p on p.id = c.publi_id where p.titulo = 'Publi 2'), 'cobranca do aceite';
+end $$;
+\echo '7 fim do teste grátis: só consulta, sem apagar nada ok'
 
 -- ---------- excluir conta ----------
 reset role; set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false) \g /dev/null
@@ -253,3 +274,97 @@ reset role;
 \echo '9 dados de exemplo ok'
 select tipo, marca, detalhe, valor_centavos from tarefas_hoje where criador_id = (select id from criadores where email = 'demo@exemplo.com') order by tipo;
 select * from painel_resumo where criador_id = (select id from criadores where email = 'demo@exemplo.com');
+
+-- ---------- pagamentos (o servidor registra o que o Mercado Pago avisa) ----------
+reset role; set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false) \g /dev/null
+do $$ declare c uuid := (select id from contas); begin
+  begin insert into pagamentos (conta_id, tipo, mp_id, plano, periodo, metodo, valor_centavos, situacao)
+        values (c, 'avulso', 'x', 'pro', 'anual', 'pix', 1, 'approved'); raise exception 'X app gravou pagamento';
+  exception when insufficient_privilege then null; end;
+  begin perform mp_avulso(c, 'x', 'pro', 'pix', 'approved', 1); raise exception 'X app chamou mp_avulso';
+  exception when insufficient_privilege then null; end;
+  begin perform mp_assinatura(c, 'x', 'pro', 'authorized', now(), 1, null, true); raise exception 'X app chamou mp_assinatura';
+  exception when insufficient_privilege then null; end;
+  begin update contas set situacao = 'ativa'; raise exception 'X app ativou a conta';
+  exception when insufficient_privilege then null; end;
+  perform set_config('teste.conta_ana', c::text, false);
+end $$;
+reset role; select set_config('request.jwt.claim.sub', '', false) \g /dev/null
+do $$
+declare c uuid := current_setting('teste.conta_ana')::uuid; r timestamptz; v text;
+begin
+  -- assina o mensal no cartão
+  perform mp_assinatura(c, 'pre1', 'pro', 'authorized', now() + interval '1 minute', 11990, '4242', true);
+  assert (select situacao = 'ativa' and periodo = 'mensal' and gateway_assinatura_id = 'pre1' and acesso_ativo(id) from contas where id = c), 'assinou mensal';
+  -- cobrança do mês aprovada (duas vezes: o aviso pode chegar repetido)
+  perform mp_cobranca(c, 'ap1', 'pre1', 'pro', 'approved', 11990, now() + interval '1 month');
+  perform mp_cobranca(c, 'ap1', 'pre1', 'pro', 'approved', 11990, now() + interval '1 month');
+  assert (select count(*) = 1 from pagamentos where tipo = 'cobranca' and conta_id = c), 'cobranca sem repetir';
+  assert (select renova_em > now() + interval '27 days' from contas where id = c), 'renova em um mes';
+  -- cartão recusado no mês seguinte: atrasada, mas com acesso até 5 dias depois da data
+  perform mp_cobranca(c, 'ap2', 'pre1', 'pro', 'rejected', 11990, null, 'cc_rejected_insufficient_amount');
+  assert (select situacao = 'atrasada' and acesso_ativo(id) from contas where id = c), 'atrasada com acesso';
+  update contas set renova_em = now() - interval '6 days' where id = c;
+  assert not acesso_ativo(c) and plano_efetivo(c) = 'essencial', 'atrasada demais';
+  perform set_config('teste.passo', 'atrasada', false);
+end $$;
+set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false) \g /dev/null
+do $$ begin
+  begin update publis set titulo = 'Não edita' where titulo = 'Publi 3'; raise exception 'X editou atrasada';
+  exception when raise_exception then if sqlerrm not like 'Sua assinatura não está ativa%' then raise; end if; end;
+  assert (select count(*) = 3 and bool_and(situacao in ('authorized', 'approved', 'rejected')) from pagamentos), 'ana ve os pagamentos dela';
+  assert (select assinatura_mensal and periodo = 'mensal' from minha_conta), 'minha_conta mostra a assinatura';
+end $$;
+reset role; set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', false) \g /dev/null
+do $$ begin assert (select count(*) from pagamentos) = 0, 'eva nao ve pagamentos da ana'; end $$;
+reset role; select set_config('request.jwt.claim.sub', '', false) \g /dev/null
+do $$
+declare c uuid := current_setting('teste.conta_ana')::uuid; r timestamptz; v text;
+begin
+  -- o Mercado Pago tentou de novo e passou
+  perform mp_cobranca(c, 'ap2', 'pre1', 'pro', 'approved', 11990, now() + interval '1 month');
+  assert (select situacao = 'ativa' and acesso_ativo(id) and renova_em > now() + interval '27 days' from contas where id = c), 'voltou a ativa';
+  -- cobrança de outra assinatura não mexe na conta
+  perform mp_cobranca(c, 'apx', 'preX', 'pro', 'rejected', 11990, null);
+  assert (select situacao = 'ativa' from contas where id = c), 'outra assinatura ignorada';
+  -- cancelou: continua usando até o fim do mês pago
+  perform mp_assinatura(c, 'pre1', 'pro', 'cancelled', null, 11990);
+  assert (select situacao = 'cancelada' and gateway_assinatura_id is null and acesso_ativo(id) and plano_efetivo(id) = 'pro' from contas where id = c), 'cancelada com acesso';
+  select renova_em into r from contas where id = c;
+  assert abs(extract(epoch from mp_inicio(c) - r)) < 1, 'novo plano comeca no fim do que foi pago';
+  -- anual no Pix: pendente não muda nada; aprovado vale um ano a partir do fim do que já foi pago
+  perform mp_avulso(c, 'pay1', 'essencial', 'pix', 'pending', 89880, null, null, '000201pix', 'iVBORw0', now() + interval '30 minutes');
+  assert (select situacao = 'cancelada' from contas where id = c), 'pix pendente';
+  v := mp_avulso(c, 'pay1', 'essencial', 'pix', 'approved', 89880, 'accredited');
+  assert v is null, 'sem assinatura para cancelar';
+  assert (select situacao = 'ativa' and periodo = 'anual' and plano = 'essencial' and renova_em = r + interval '1 year' from contas where id = c), 'anual aprovado';
+  assert (select pix_copia_cola = '000201pix' and aplicado_em is not null from pagamentos where mp_id = 'pay1'), 'pix guardado';
+  perform mp_avulso(c, 'pay1', 'essencial', 'pix', 'approved', 89880, 'accredited');
+  assert (select renova_em = r + interval '1 year' from contas where id = c), 'aviso repetido nao soma outro ano';
+  perform mp_avulso(c, 'pay1', 'essencial', 'pix', 'refunded', 89880);
+  assert (select renova_em = r from contas where id = c), 'devolvido tira o ano';
+  -- assinatura mensal nova não toma o lugar do anual em dia por um aviso solto
+  perform mp_avulso(c, 'pay1', 'essencial', 'pix', 'approved', 89880);
+  perform mp_assinatura(c, 'pre3', 'pro', 'authorized', now(), 11990);
+  assert (select gateway_assinatura_id is null and periodo = 'anual' from contas where id = c), 'aviso solto ignorado';
+  -- quem tinha o mensal e paga o anual: o servidor cancela o mensal
+  perform mp_assinatura(c, 'pre2', 'pro', 'authorized', r + interval '1 year', 11990, '1111', true);
+  assert (select gateway_assinatura_id = 'pre2' and periodo = 'mensal' and plano = 'pro' from contas where id = c), 'mensal depois do anual';
+  v := mp_avulso(c, 'pay2', 'pro', 'cartao', 'approved', 119880, 'accredited', '1111');
+  assert v = 'pre2', 'devolve o mensal para cancelar';
+  assert (select gateway_assinatura_id is null and periodo = 'anual' and plano = 'pro' and renova_em = r + interval '2 years' from contas where id = c), 'anual depois do mensal';
+end $$;
+set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false) \g /dev/null
+do $$ declare c uuid; m uuid; begin
+  select id into c from criadores; select id into m from marcas limit 1;
+  assert (select acesso and plano_em_uso = 'pro' and periodo = 'anual' from minha_conta), 'acesso de volta';
+  update publis set titulo = 'Edita de novo' where titulo = 'Publi 3';
+  insert into publis (criador_id, marca_id, titulo) values (c, m, 'Depois de pagar');
+  assert not (abrir_kit('ana.lima') ->> 'selo_elo')::boolean, 'selo sai';
+end $$;
+select excluir_minha_conta() \g /dev/null
+reset role;
+do $$ begin
+  assert (select count(*) from pagamentos where conta_id = current_setting('teste.conta_ana')::uuid) = 0, 'pagamentos apagados com a conta';
+end $$;
+\echo '10 pagamentos: mensal, atraso, cancelamento, anual, devolução e acesso ok'

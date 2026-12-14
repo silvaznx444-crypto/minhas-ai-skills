@@ -47,6 +47,22 @@ O site escolhe o modo sozinho:
 
 A senha nunca é guardada pelo site; a sessão fica com o Supabase (`vox-auth` no `localStorage`).
 
+### Plano e pagamento (checkout próprio)
+`assets/js/checkout.js` (`window.VOXPay`) é a tela **Plano e pagamento** do painel: abre pelo botão do plano na
+barra lateral, pelo menu do perfil e pelos avisos de "teste acabando" ou "pagamento pendente".
+- Escolha do plano (Essencial ou Pro, mensal ou anual) com os mesmos preços do site.
+- **Mensal:** assinatura no cartão, cobrada sozinha todo mês; quem assina no teste só paga quando ele acaba.
+- **Anual:** Pix (QR Code e copia e cola, confirma sozinho) ou cartão em até 12x.
+- Depois de assinar: resumo do plano, histórico de pagamentos, trocar de plano, trocar o cartão, passar para o
+  anual e cancelar.
+
+O número do cartão é digitado em campos do próprio Mercado Pago (Secure Fields): o VOX nunca vê nem guarda o
+cartão. A chave pública do Mercado Pago vai no `config.js` (campo `mercadoPago`); o resto fica no servidor
+(`supabase/functions/pagamento`). O passo a passo para ligar está em `supabase/README.md`.
+
+No modo de exemplo não aparece campo de cartão de verdade: o botão "Simular pagamento" só muda o plano de
+exemplo (guardado em `elo-app-v1`) e nada é enviado ao Mercado Pago.
+
 ### Configurar o Supabase para o site
 1. **Authentication > URL Configuration**: em *Site URL*, o endereço do site (ex.: `https://vox.vercel.app`);
    em *Redirect URLs*, o mesmo endereço. É para onde voltam os links de confirmação e de senha nova.

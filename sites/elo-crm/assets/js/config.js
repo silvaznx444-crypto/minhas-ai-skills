@@ -4,5 +4,8 @@
    o painel funciona em modo de exemplo, com os dados guardados só no navegador. */
 window.VOX_CONFIG = {
   url: 'https://ebwumtxdftccvzmejlrf.supabase.co',
-  key: 'sb_publishable_7HF8J_T-DN3sgblGUBjzkQ_cnr42ijr'
+  key: 'sb_publishable_7HF8J_T-DN3sgblGUBjzkQ_cnr42ijr',
+  // Public Key do Mercado Pago (Suas integrações > Credenciais). Também é pública por natureza.
+  // O Access Token, que é secreto, fica só no Supabase (Edge Functions > Secrets), nunca aqui.
+  mercadoPago: ''
 };

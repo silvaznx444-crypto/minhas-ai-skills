@@ -87,7 +87,12 @@
   DB.novaSenha = async senha => must(await sb.auth.updateUser({ password: senha }));
   DB.slug = () => (me && me.criador && me.criador.kit_slug) || '';
   DB.signOut = async () => { me = null; lastPrecos = ''; try { await sb.auth.signOut(); } catch (e) { /* já saiu */ } };
-  DB.excluirConta = async () => { must(await sb.rpc('excluir_minha_conta')); await DB.signOut(); };
+  DB.excluirConta = async () => {
+    // quem tem assinatura mensal: cancela no Mercado Pago antes de apagar (se falhar, o servidor cancela ao receber o próximo aviso)
+    if (me && me.conta && me.conta.assinatura_mensal) { try { await DB.pagamento({ acao: 'cancelar' }); } catch (e) { /* segue */ } }
+    must(await sb.rpc('excluir_minha_conta'));
+    await DB.signOut();
+  };
 
   DB.perfil = async () => {
     const [c, k] = await Promise.all([
@@ -205,5 +210,20 @@
   };
   DB.receber = async id => must(await sb.from('publis').update({ etapa: 'pago' }).eq('id', id));
   DB.feito = async (id, on) => must(await sb.from('agenda').update({ feito_em: on ? new Date().toISOString() : null }).eq('id', id));
+  /* ---------- plano e pagamento (Edge Function "pagamento") ---------- */
+  DB.pagamento = async corpo => {
+    const { data, error } = await sb.functions.invoke('pagamento', { body: corpo });
+    if (!error) return data;
+    let d = null, status = 0;
+    try { status = error.context && error.context.status; d = error.context && await error.context.json(); } catch (e) { /* sem corpo */ }
+    const e = new Error(d && d.mensagem ? d.mensagem : status === 404 ? 'O pagamento ainda não foi configurado. Tente mais tarde.' : error.message);
+    e.code = d && d.mensagem || status === 404 ? 'P0001' : /Fetch|Relay/.test(error.name || '') ? 'rede' : '';
+    if (e.code === 'rede') e.message = 'Failed to fetch';
+    e.erro = d && d.erro;
+    throw e;
+  };
+  DB.pagamentos = async () => must(await sb.from('pagamentos')
+    .select('tipo,plano,periodo,metodo,valor_centavos,situacao,cartao_final,criado_em')
+    .order('criado_em', { ascending: false }).limit(12));
   DB.lerPedidos = async () => must(await sb.from('pedidos').update({ lido_em: new Date().toISOString() }).is('lido_em', null));
 }

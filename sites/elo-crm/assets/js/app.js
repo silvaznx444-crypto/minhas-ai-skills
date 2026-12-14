@@ -50,8 +50,17 @@
   const idOf = v => D.remote ? v : +v;
   let loading = null;
   // Lê tudo de novo do banco e redesenha a tela.
+  let conferido = false;
+  const conferir = () => {
+    const c = D.conta;
+    if (conferido || !c || !DB.pagamento) return;
+    const venceu = c.renova_em && Date.parse(c.renova_em) < Date.now();
+    if (!(c.assinatura_mensal && venceu) && !(c.situacao === 'atrasada')) return;
+    conferido = true;
+    DB.pagamento({ acao: 'conferir' }).then(r => { if (r && r.conta && D.remote) { D.conta = r.conta; if (api && !el.hidden) refresh(); } }, () => {});
+  };
   const load = () => loading || (loading = DB.carregar()
-    .then(d => { D = d; })
+    .then(d => { D = d; conferir(); })
     .catch(e => { if (D.loading) D = Object.assign(blank(), { loading: false, erro: DB.human(e) }); else if (api) api.toast(DB.human(e)); })
     .finally(() => { loading = null; if (api && !el.hidden && el.querySelector('.pn-view')) refresh(); }));
   // Grava no banco; a tela já mudou na hora, e depois confere com o que ficou salvo.
@@ -94,14 +103,40 @@
   const inis = s => String(s || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const who = p => `<div class="who">${D.remote ? `<span class="who-i" aria-hidden="true">${esc(inis(p.marca))}</span>` : `<img src="${AV[p.av % 4]}" alt="" width="36" height="36" loading="lazy">`}<div><b>${esc(p.marca)}</b><small>${esc(p.contato || 'Sem contato')}</small></div></div>`;
   const kitN = () => D.remote ? [D.visitas || 0, (D.pedidos || []).filter(x => Date.parse(x.criado_em) > Date.now() - 7 * DAY).length] : [128, 3];
+  // Conta e plano: do banco, ou (no protótipo) guardados só neste navegador.
+  const demoConta = () => D.demoConta || { plano: 'pro', situacao: 'teste', teste_ate: new Date(at(14, 23, 59)).toISOString(), renova_em: null,
+    dias_de_teste: 14, acesso: true, periodo: null, assinatura_mensal: false, plano_em_uso: 'pro' };
+  const conta = () => D.remote ? D.conta : demoConta();
+  const diaMes = t => { const d = new Date(t); return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }).replace('.', ''); };
   const planInfo = () => {
-    const c = D.remote && D.conta;
-    if (c) {
-      if (c.plano_em_uso === 'essencial') return ['Plano Essencial', c.plano === 'essencial' ? 'Até 5 publis em andamento' : 'O teste acabou. Você está no Essencial.', 100];
-      if (c.situacao === 'teste') { const n = c.dias_de_teste; return ['Plano Pro', `${n} ${n === 1 ? 'dia grátis restante' : 'dias grátis restantes'}`, Math.max(4, Math.min(100, Math.round(n / 14 * 100)))]; }
-      return [c.plano === 'agencia' ? 'Plano Agência' : 'Plano Pro', 'Assinatura ativa', 100];
+    const c = conta();
+    if (!c) return ['Plano Pro', '14 dias grátis restantes', 100];
+    const nome = c.plano === 'essencial' || c.plano === 'comeco' ? 'Plano Essencial' : c.plano === 'agencia' ? 'Plano Agência' : 'Plano Pro';
+    if (c.acesso === false) return [nome, c.situacao === 'teste' ? 'O teste grátis acabou' : 'Assinatura inativa', 0];
+    if (c.situacao === 'teste') { const n = c.dias_de_teste; return ['Plano Pro', `${n} ${n === 1 ? 'dia grátis restante' : 'dias grátis restantes'}`, Math.max(4, Math.min(100, Math.round(n / 14 * 100)))]; }
+    if (c.situacao === 'atrasada') return [nome, 'Pagamento pendente', 100];
+    if (c.situacao === 'cancelada' && c.renova_em) return [nome, `Cancelado · usa até ${diaMes(c.renova_em)}`, 100];
+    if (c.periodo === 'anual' && c.renova_em) return [nome, `Anual · até ${diaMes(c.renova_em)}`, 100];
+    if (c.periodo === 'mensal' && c.renova_em) return [nome, `Próxima cobrança: ${diaMes(c.renova_em)}`, 100];
+    if (c.plano_em_uso === 'essencial' || c.plano_em_uso === 'comeco') return ['Plano Essencial', 'Até 5 publis em andamento', 100];
+    return [nome, 'Assinatura ativa', 100];
+  };
+  const assinante = c => !!c && (!!c.assinatura_mensal || (c.situacao === 'ativa' && c.acesso !== false) || (c.situacao === 'cancelada' && c.acesso !== false));
+  // Faixa no topo das telas: teste acabando, teste acabado, cobrança recusada.
+  const faixa = () => {
+    const c = conta();
+    if (!c) return '';
+    let t = '', b = '', foco = '';
+    if (c.acesso === false) {
+      t = c.situacao === 'teste' ? 'Seu teste grátis acabou. Seus dados continuam aqui: escolha um plano para voltar a criar e editar.'
+        : 'Sua assinatura não está ativa. Seus dados continuam aqui: assine de novo para voltar a editar.';
+      b = 'Escolher plano';
+    } else if (c.situacao === 'atrasada') { t = 'Não conseguimos cobrar seu cartão. Troque o cartão para não perder o acesso.'; b = 'Trocar cartão'; foco = 'cartao'; }
+    else if (c.situacao === 'teste' && c.dias_de_teste <= 3) {
+      const n = c.dias_de_teste;
+      t = `Seu teste grátis acaba em ${n} ${n === 1 ? 'dia' : 'dias'}. Assine agora e só pague quando ele acabar.`; b = 'Escolher plano';
     }
-    return ['Plano Pro', '14 dias grátis restantes', 100];
+    return t ? `<div class="pn-faixa${c.acesso === false ? ' forte' : ''}" role="status"><p>${t}</p><button type="button" class="pn-btn pri" data-plano="${foco}">${b}</button></div>` : '';
   };
   const go = (path, label = 'Abrir') => `<a class="pn-go" href="${path}" aria-label="${label}">${I('arr')}</a>`;
   const ini = () => { const n = (api.state().nome || '').trim().split(/\s+/); return ((n[0] || 'E')[0] + (n[1] ? n[1][0] : '')).toUpperCase(); };
@@ -251,14 +286,15 @@
     el.querySelector('.pn-tabs').innerHTML = VIEWS.map(([k, l, ic]) => `<a href="${hashOf(k)}" ${view === k ? 'aria-current="page"' : ''}>${I(ic)}<span>${k === 'kit' ? 'Kit' : l}</span></a>`).join('');
     el.querySelector('.pn-title').textContent = lbl;
     const [pb, ps, pw] = planInfo();
-    el.querySelector('.pn-plan').innerHTML = `<b>${pb}</b><small>${esc(ps)}</small><div class="pn-bar"><i style="width:${pw}%"></i></div>`;
+    el.querySelector('.pn-plan').innerHTML = `<b>${pb}</b><small>${esc(ps)}</small><div class="pn-bar"><i style="width:${pw}%"></i></div>
+      <button type="button" class="pn-plan-b" data-plano>${assinante(conta()) ? 'Plano e pagamento' : 'Assinar'}${I('arr-r')}</button>`;
     const dot = el.querySelector('.pn-ic .dot'); if (dot) dot.hidden = !!D.lidas;
     const box = el.querySelector('.pn-view');
     if (D.remote && (D.loading || D.erro)) {
       box.innerHTML = `<div class="pn-in"><div class="pn-wait" role="status">${D.erro ? `<p>${esc(D.erro)}</p><button type="button" class="pn-btn pri" data-retry>Tentar de novo</button>` : `<span class="pn-spin" aria-hidden="true"></span><p>Carregando seus dados…</p>`}</div></div>`;
       return;
     }
-    box.innerHTML = `<div class="pn-in">${V[view]()}${D.remote ? '' : '<p class="pn-note">Protótipo com dados de exemplo. Nada é enviado para um servidor.</p>'}</div>`;
+    box.innerHTML = `<div class="pn-in">${faixa()}${V[view]()}${D.remote ? '' : '<p class="pn-note">Protótipo com dados de exemplo. Nada é enviado para um servidor.</p>'}</div>`;
     if (view === 'publis' && focusId) {
       const c = el.querySelector('#pc-' + focusId);
       if (c) { c.scrollIntoView({ block: 'nearest', inline: 'start', behavior: RM ? 'auto' : 'smooth' }); setTimeout(() => c.classList.remove('hl'), 2400); }
@@ -280,7 +316,13 @@
     const f = L.querySelector('input,textarea,select,button:not([data-x])');
     if (f) f.focus();
   };
-  const closeLayer = () => { const L = layer(); if (!L || !L.classList.contains('on')) return false; L.classList.remove('on'); if (opener && opener.focus) opener.focus(); return true; };
+  const closeLayer = () => {
+    const L = layer(); if (!L || !L.classList.contains('on')) return false;
+    L.classList.remove('on');
+    if (window.VOXPay) VOXPay.fechou();
+    if (opener && opener.focus) opener.focus();
+    return true;
+  };
   const msgFor = p => `Oi, ${p.contato || 'tudo bem'}! Tudo certo por aí?\n\nPassando para lembrar do pagamento da publi da ${p.marca} (${p.entregas}), no valor de ${brl(p.valor)}${p.vence ? `, que venceu ${ago(p.vence)}` : ''}.\n\nMinha chave Pix: ${api.state().email || 'seu e-mail'}\n\nQualquer coisa, me chama. Valeu!`;
   const L = {
     busca: () => openLayer('modal', `<div class="srch">${I('i-search')}<input type="search" data-q placeholder="Buscar marca, publi ou tela" aria-label="Buscar" autocomplete="off"></div><ul class="res"></ul>`, 'Buscar', 'up'),
@@ -307,7 +349,7 @@
       openLayer(t && t.closest('.pn-nav') ? 'modal' : 'pop', `<div class="menu-h"><span class="pn-av">${esc(ini())}</span><div><b>${esc(S.nome || 'Seu perfil')}</b><small>${esc(S.email || '')}</small></div></div>
         <ul class="menu-l">
           <li><a href="#painel-kit">${I('i-kit')}<span>Meu mídia kit<small>vox.app/${esc(api.handle())}</small></span></a></li>
-          <li><button type="button" data-plano>${I('star')}<span>${planInfo()[0]}<small>${planInfo()[0] === 'Plano Essencial' ? 'Conhecer o Pro' : esc(planInfo()[1])}</small></span></button></li>
+          <li><button type="button" data-plano>${I('star')}<span>Plano e pagamento<small>${planInfo()[0]} · ${esc(planInfo()[1])}</small></span></button></li>
           <li><button type="button" data-redo>${I('i-pen')}<span>Refazer o cadastro<small>Responder o passo a passo de novo</small></span></button></li>
           ${D.remote ? `<li><button type="button" data-logout>${I('i-out')}<span>Sair da conta<small>${esc(S.email || '')}</small></span></button></li>
           <li><button type="button" data-apagar>${I('i-x')}<span>Excluir minha conta<small>Apaga sua conta e todos os dados</small></span></button></li>`
@@ -315,7 +357,16 @@
           <li><button type="button" data-out>${I('i-out')}<span>Voltar ao site</span></button></li>
         </ul>`, 'Seu perfil');
     },
-    apagar: () => openLayer('modal', `<h2>Excluir sua conta?</h2><p>Isso apaga para sempre sua conta, suas publis, sua agenda, suas cobranças, seus preços e seu mídia kit. Não dá para desfazer.</p>
+    plano: foco => {
+      if (!window.VOXPay) { api.toast('Não deu para abrir os planos agora.'); return; }
+      openLayer('modal', '<div class="ck"></div>', 'Plano e pagamento', 'ck-sheet');
+      VOXPay.abrir({
+        box: layer().querySelector('.ck'), online: !!D.remote, conta: Object.assign({}, conta()), toast: api.toast,
+        pronto: c => { if (D.remote) { D.conta = c; load(); } else { D.demoConta = c; save(); } refresh(); },
+        demoPag: novo => { if (D.remote) return []; D.demoPag = D.demoPag || []; if (novo) { D.demoPag.unshift(novo); save(); } return D.demoPag; }
+      }, foco);
+    },
+    apagar: () => openLayer('modal', `<h2>Excluir sua conta?</h2><p>Isso apaga para sempre sua conta, suas publis, sua agenda, suas cobranças, seus preços e seu mídia kit. Se você tiver assinatura, ela é cancelada junto. Não dá para desfazer.</p>
       <div class="pn-acts"><button type="button" class="pn-btn" data-x>Cancelar</button><button type="button" class="pn-btn pri" data-apagar-sim>Excluir para sempre</button></div>`, 'Excluir conta'),
     nova: () => openLayer('modal', `<h2>Nova publi</h2><p>Só a marca é obrigatória. O resto você completa depois.</p>
       <form class="pn-form" data-form="nova" novalidate>
@@ -403,7 +454,7 @@
     if (t.hasAttribute('data-logout')) { closeLayer(); api.logout(); return; }
     if (t.hasAttribute('data-apagar')) { closeLayer(); L.apagar(); return; }
     if (t.hasAttribute('data-apagar-sim')) { t.disabled = true; t.textContent = 'Excluindo…'; api.apagar(); return; }
-    if (t.hasAttribute('data-plano')) { closeLayer(); api.close(); setTimeout(() => { const s = document.getElementById('planos'); if (s) s.scrollIntoView(); }, 450); return; }
+    if (t.hasAttribute('data-plano')) { closeLayer(); L.plano(t.dataset.plano); return; }
     if (t.hasAttribute('data-copy')) { copy('vox.app/' + api.handle(), 'Link copiado.'); return; }
     if (d.copymsg) { copy(msgFor(P(idOf(d.copymsg))), 'Mensagem copiada.'); return; }
     if (d.act === 'post') {

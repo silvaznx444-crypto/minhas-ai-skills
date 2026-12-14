@@ -7,5 +7,5 @@ window.VOX_CONFIG = {
   key: 'sb_publishable_7HF8J_T-DN3sgblGUBjzkQ_cnr42ijr',
   // Public Key do Mercado Pago (Suas integrações > Credenciais). Também é pública por natureza.
   // O Access Token, que é secreto, fica só no Supabase (Edge Functions > Secrets), nunca aqui.
-  mercadoPago: ''
+  mercadoPago: 'APP_USR-226cc21f-e681-4afc-992a-6d3909080314'
 };

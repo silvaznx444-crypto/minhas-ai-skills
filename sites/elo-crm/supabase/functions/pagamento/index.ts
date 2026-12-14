@@ -3,12 +3,13 @@
 // O site chama (com a pessoa logada, só quem criou a conta):
 //   POST {acao: 'assinar', plano, token, cartao_final}            → assinatura mensal no cartão
 //   POST {acao: 'pagar', plano, metodo: 'pix', cpf, chave}        → plano anual no Pix (devolve o QR Code)
-//   POST {acao: 'pagar', plano, metodo: 'cartao', token, parcelas, bandeira, emissor, cpf, chave}
+//   POST {acao: 'pagar', plano, metodo: 'cartao', token, parcelas, bandeira, tipo, cpf, chave}
 //   POST {acao: 'conferir', id?}                                   → confere um Pix ou a assinatura
 //   POST {acao: 'trocar', plano}                                   → muda o plano da assinatura mensal
 //   POST {acao: 'cartao', token, cartao_final}                     → troca o cartão da assinatura mensal
 //   POST {acao: 'cancelar'}                                        → cancela a assinatura mensal
 // O Mercado Pago avisa em  POST ?aviso=mp  (com a assinatura x-signature conferida).
+// Mensal: API de assinaturas (/preapproval). Anual: API de Orders (/v1/orders), um pagamento por ordem.
 //
 // Os dados do cartão nunca passam por aqui: o site manda só o "token" que o Mercado Pago gera.
 // Segredos (Edge Functions > Secrets no Supabase): MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET e SITE_URL.
@@ -18,7 +19,8 @@
 import postgres from 'npm:postgres@3.4.5';
 import {
   PRECOS, NOMES, PARCELAS_MAX, ehPlano, reais, centavos, referencia, lerReferencia, ehUuid, cpfValido,
-  expiraEm, avisoAutentico, motivoRecusa, situacaoDoPagamento, statusDaCobranca, separaNome, type Plano
+  PIX_MINUTOS, PIX_VALIDADE, statusDaOrdem, pagamentoDaOrdem, detalheDaRecusa,
+  avisoAutentico, motivoRecusa, situacaoDoPagamento, statusDaCobranca, separaNome, type Plano
 } from './regras.ts';
 
 const env = (k: string) => (Deno.env.get(k) || '').trim();
@@ -49,9 +51,12 @@ async function mp(metodo: string, caminho: string, corpo?: unknown, extra: Recor
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) {
-    const causa = Array.isArray(d.cause) && d.cause[0] ? `${d.cause[0].code}: ${d.cause[0].description}` : '';
+    // assinaturas: {message, cause[]}; Orders: {errors: [{code, message, details[]}]}
+    const causa = Array.isArray(d.cause) && d.cause[0] ? `${d.cause[0].code}: ${d.cause[0].description}`
+      : Array.isArray(d.errors) && d.errors[0] ? `${d.errors[0].code}: ${d.errors[0].message || ''} ${(d.errors[0].details || []).join('; ')}` : '';
     const e = new Falha('mercadopago', `${r.status} ${d.message || d.error || ''} ${causa}`.trim(), 502);
     (e as any).http = r.status;
+    (e as any).corpo = d;
     throw e;
   }
   return d;
@@ -91,15 +96,18 @@ async function gravaAssinatura(conta: string, pre: any, adotar: boolean, cartao:
     ${pre.next_payment_date || null}::timestamptz, ${valor}, ${cartao}, ${adotar})`;
 }
 
-async function gravaPagamentoAnual(conta: string, plano: Plano, p: any) {
-  const valor = centavos(p.transaction_amount);
-  // valor diferente do preço do plano não libera nada (fica registrado para conferência)
-  const status = p.status === 'approved' && valor < PRECOS[plano].anual ? 'valor_divergente' : String(p.status || 'pending');
-  const td = (p.point_of_interaction && p.point_of_interaction.transaction_data) || {};
-  const [r] = await sql()`select public.mp_avulso(${conta}, ${String(p.id)}, ${plano}::public.plano,
-    ${p.payment_method_id === 'pix' ? 'pix' : 'cartao'}, ${status}, ${valor || PRECOS[plano].anual}, ${p.status_detail || null},
-    ${(p.card && p.card.last_four_digits) || null}, ${td.qr_code || null}, ${td.qr_code_base64 || null},
-    ${p.date_of_expiration || null}::timestamptz) as antiga`;
+// Anual: grava a ordem (API de Orders) com o que o Mercado Pago disse. "o" é a ordem inteira, como vem de /v1/orders.
+async function gravaPagamentoAnual(conta: string, plano: Plano, o: any, extra: { cartao?: string | null; expira?: string | null } = {}) {
+  const p = pagamentoDaOrdem(o), pm = p.payment_method || {};
+  const valor = centavos(o.total_amount || p.amount);
+  // valor menor que o preço do plano não libera nada (fica registrado para conferência)
+  let status = statusDaOrdem(o);
+  if (status === 'approved' && valor < PRECOS[plano].anual) status = 'valor_divergente';
+  const pix = pm.id === 'pix' || pm.type === 'bank_transfer';
+  const [r] = await sql()`select public.mp_avulso(${conta}, ${String(o.id)}, ${plano}::public.plano,
+    ${pix ? 'pix' : 'cartao'}, ${status}, ${valor || PRECOS[plano].anual}, ${p.status_detail || o.status_detail || null},
+    ${ultimos4((p.card && (p.card.last_four_digits || p.card.last_digits)) || extra.cartao)}, ${pm.qr_code || null}, ${pm.qr_code_base64 || null},
+    ${p.date_of_expiration || extra.expira || null}::timestamptz) as antiga`;
   // quem pagou o anual e tinha o mensal: cancela o mensal no Mercado Pago
   if (r && r.antiga) await cancelaNoMp(r.antiga);
 }
@@ -167,45 +175,55 @@ async function pagar(req: Request, corpo: any) {
   if (!cpf) throw new Falha('cpf', 'Confira o CPF.');
   if (!ehUuid(corpo.chave)) throw new Falha('chave', 'Abra a tela de pagamento de novo.');
   if (!email) throw new Falha('email', 'Sua conta está sem e-mail.');
-  const base: any = {
-    transaction_amount: reais(PRECOS[plano].anual),
-    description: `VOX ${NOMES[plano]} (anual)`,
+  const valor = reais(PRECOS[plano].anual).toFixed(2);
+  const ordem: any = {
+    type: 'online',
+    processing_mode: 'automatic',
+    total_amount: valor,
     external_reference: referencia(conta.id, plano, 'anual'),
-    statement_descriptor: 'VOX',
-    payer: { email, identification: { type: 'CPF', number: cpf } }
+    description: `VOX ${NOMES[plano]} (anual)`,
+    payer: { email, entity_type: 'individual', identification: { type: 'CPF', number: cpf } }
   };
-  // mesma chave = mesmo pagamento (clique duplo não cobra duas vezes); outro plano ou forma é outro pagamento
+  // mesma chave = mesma ordem (clique duplo não cobra duas vezes); outro plano ou forma é outra ordem
   const extra = { 'X-Idempotency-Key': `vox-${conta.id}-${plano}-${corpo.metodo}-${corpo.chave}`, ...dispositivo(corpo.dispositivo) };
-  let p: any;
+  let o: any, cartao: string | null = null, expira: string | null = null;
   if (corpo.metodo === 'pix') {
-    Object.assign(base.payer, separaNome(conta.criador_nome || conta.nome));
-    p = await mp('POST', '/v1/payments', { ...base, payment_method_id: 'pix', date_of_expiration: expiraEm(Date.now(), 30) }, extra);
+    Object.assign(ordem.payer, separaNome(conta.criador_nome || conta.nome));
+    expira = new Date(Date.now() + PIX_MINUTOS * 60e3).toISOString();
+    ordem.transactions = { payments: [{ amount: valor, payment_method: { id: 'pix', type: 'bank_transfer' }, expiration_time: PIX_VALIDADE }] };
+    o = await mp('POST', '/v1/orders', ordem, extra);
   } else if (corpo.metodo === 'cartao') {
     if (typeof corpo.token !== 'string' || !/^[\w-]{8,200}$/.test(corpo.token)) throw new Falha('cartao', 'Confira os dados do cartão.');
     if (typeof corpo.bandeira !== 'string' || !/^[a-z_]{2,30}$/.test(corpo.bandeira)) throw new Falha('cartao', 'Confira o número do cartão.');
-    const parcelas = Math.trunc(Number(corpo.parcelas) || 1);
+    const tipo = corpo.tipo === 'debit_card' ? 'debit_card' : 'credit_card';
+    const parcelas = tipo === 'debit_card' ? 1 : Math.trunc(Number(corpo.parcelas) || 1);
     if (parcelas < 1 || parcelas > PARCELAS_MAX) throw new Falha('parcelas', 'Escolha em quantas vezes.');
-    const pedido: any = { ...base, token: corpo.token, installments: parcelas, payment_method_id: corpo.bandeira };
-    if (corpo.emissor != null && /^\d{1,12}$/.test(String(corpo.emissor))) pedido.issuer_id = Number(corpo.emissor);
-    Object.assign(pedido.payer, separaNome(corpo.titular));
-    try { p = await mp('POST', '/v1/payments', pedido, extra); }
+    Object.assign(ordem.payer, separaNome(corpo.titular));
+    ordem.capture_mode = 'automatic';
+    ordem.transactions = { payments: [{ amount: valor, payment_method: { id: corpo.bandeira, type: tipo, token: corpo.token, installments: parcelas, statement_descriptor: 'VOX' } }] };
+    cartao = ultimos4(corpo.cartao_final);
+    try { o = await mp('POST', '/v1/orders', ordem, extra); }
     catch (e) {
       if (e instanceof Falha && (e as any).http && (e as any).http < 500) {
         console.error('pagamento recusado', e.message);
-        throw new Falha('cartao', 'O cartão não foi aceito. Confira os dados ou use outro cartão.', 402);
+        // a recusa pode vir com a ordem junto: guarda no histórico e explica o motivo
+        const d = (e as any).corpo || {}, junto = d.data && d.data.id ? d.data : null;
+        if (junto) await gravaPagamentoAnual(conta.id, plano, junto, { cartao });
+        const motivo = detalheDaRecusa(junto, d);
+        throw new Falha('cartao', motivo ? motivoRecusa(motivo) : 'O cartão não foi aceito. Confira os dados ou use outro cartão.', 402);
       }
       throw e;
     }
   } else throw new Falha('metodo', 'Escolha Pix ou cartão.');
 
-  await gravaPagamentoAnual(conta.id, plano, p);
-  const situacao = situacaoDoPagamento(p.status);
-  const td = (p.point_of_interaction && p.point_of_interaction.transaction_data) || {};
+  await gravaPagamentoAnual(conta.id, plano, o, { cartao, expira });
+  const situacao = situacaoDoPagamento(statusDaOrdem(o));
+  const pm = pagamentoDaOrdem(o).payment_method || {};
   return json({
-    id: String(p.id),
+    id: String(o.id),
     situacao,
-    mensagem: situacao === 'recusado' ? motivoRecusa(p.status_detail) : undefined,
-    pix: corpo.metodo === 'pix' ? { copia_cola: td.qr_code || '', qr: td.qr_code_base64 || '', expira: p.date_of_expiration || null, link: td.ticket_url || null } : undefined,
+    mensagem: situacao === 'recusado' ? motivoRecusa(detalheDaRecusa(o)) : undefined,
+    pix: corpo.metodo === 'pix' ? { copia_cola: pm.qr_code || '', qr: pm.qr_code_base64 || '', expira: pagamentoDaOrdem(o).date_of_expiration || expira, link: pm.ticket_url || null } : undefined,
     conta: await contaParaOSite(conta.id)
   });
 }
@@ -219,9 +237,9 @@ async function conferir(req: Request, corpo: any) {
     const id = String(corpo.id);
     const [pg] = await s`select * from public.pagamentos where conta_id = ${conta.id} and tipo = 'avulso' and mp_id = ${id}`;
     if (!pg) throw new Falha('pagamento', 'Pagamento não encontrado.', 404);
-    const p = await mp('GET', `/v1/payments/${encodeURIComponent(id)}`);
-    await gravaPagamentoAnual(conta.id, pg.plano, p);
-    situacao = situacaoDoPagamento(p.status);
+    const o = await mp('GET', `/v1/orders/${encodeURIComponent(id)}`);
+    await gravaPagamentoAnual(conta.id, pg.plano, o);
+    situacao = situacaoDoPagamento(statusDaOrdem(o));
   } else {
     // sem id: confere a assinatura mensal e os Pix dos últimos dois dias (caso um aviso tenha se perdido)
     if (conta.gateway_assinatura_id) {
@@ -231,7 +249,7 @@ async function conferir(req: Request, corpo: any) {
     const pend = await s`select mp_id, plano from public.pagamentos where conta_id = ${conta.id} and tipo = 'avulso'
       and situacao in ('pending', 'in_process') and criado_em > now() - interval '2 days' order by criado_em desc limit 3`;
     for (const pg of pend) {
-      try { await gravaPagamentoAnual(conta.id, pg.plano, await mp('GET', `/v1/payments/${encodeURIComponent(pg.mp_id)}`)); }
+      try { await gravaPagamentoAnual(conta.id, pg.plano, await mp('GET', `/v1/orders/${encodeURIComponent(pg.mp_id)}`)); }
       catch (e) { console.error('conferir pix', pg.mp_id, e); }
     }
   }
@@ -287,18 +305,22 @@ async function cancelar(req: Request) {
 // ---------- avisos do Mercado Pago ----------
 async function aviso(req: Request, url: URL) {
   const corpo = await req.json().catch(() => ({}));
-  const dataId = url.searchParams.get('data.id') || (corpo.data && corpo.data.id != null ? String(corpo.data.id) : null);
-  const ok = await avisoAutentico(req.headers.get('x-signature'), req.headers.get('x-request-id'), url.searchParams.get('data.id'), SEGREDO);
+  const doLink = url.searchParams.get('data.id'), doCorpo = corpo.data && corpo.data.id != null ? String(corpo.data.id) : null;
+  const dataId = doLink || doCorpo;
+  const sig = req.headers.get('x-signature'), rid = req.headers.get('x-request-id');
+  // a assinatura usa o data.id do endereço; se o aviso vier sem ele no endereço, confere com o do corpo
+  const ok = await avisoAutentico(sig, rid, doLink, SEGREDO) || (!!doCorpo && doCorpo !== doLink && await avisoAutentico(sig, rid, doCorpo, SEGREDO));
   if (!ok) return json({ erro: 'assinatura' }, 401);
   if (!TOKEN || !dataId) return json({ ok: true });
   const tipo = String(url.searchParams.get('type') || corpo.type || corpo.topic || '');
   const s = sql();
   const existe = async (conta: string) => (await s`select 1 from public.contas where id = ${conta}`).length > 0;
 
-  if (tipo === 'payment') {
-    const p = await mp('GET', `/v1/payments/${encodeURIComponent(dataId)}`);
-    const ref = lerReferencia(p.external_reference);
-    if (ref && ref.periodo === 'anual' && await existe(ref.conta)) await gravaPagamentoAnual(ref.conta, ref.plano, p);
+  if (tipo === 'order') {
+    // anual (API de Orders): sempre lê a ordem de novo no Mercado Pago, nunca confia só no aviso
+    const o = await mp('GET', `/v1/orders/${encodeURIComponent(dataId)}`);
+    const ref = lerReferencia(o.external_reference);
+    if (ref && ref.periodo === 'anual' && await existe(ref.conta)) await gravaPagamentoAnual(ref.conta, ref.plano, o);
   } else if (tipo === 'subscription_preapproval') {
     const pre = await mp('GET', `/preapproval/${encodeURIComponent(dataId)}`);
     const ref = lerReferencia(pre.external_reference);

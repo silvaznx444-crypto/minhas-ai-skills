@@ -99,13 +99,17 @@ nem fica guardado aqui. O site manda ao servidor só um código de uso único (o
 decididos pelo servidor (`functions/pagamento/regras.ts`), não pelo site.
 
 O programa `functions/pagamento` (Supabase Edge Function) cria a assinatura ou o pagamento, confere os
-avisos do Mercado Pago (com a assinatura secreta de cada aviso) e muda o plano da conta.
+avisos do Mercado Pago (com a assinatura secreta de cada aviso) e muda o plano da conta. O mensal usa a API
+de assinaturas (`/preapproval`); o anual usa a **API de Orders** (`/v1/orders`), a que o Mercado Pago
+recomenda no lugar da antiga API de Payments.
 
 ### Como ligar (uns 30 minutos)
 1. **Conta no Mercado Pago:** crie uma conta de vendedor em mercadopago.com.br (pode ser como pessoa física
    no começo; para receber como empresa, use o CNPJ).
-2. **Aplicação:** entre em mercadopago.com.br/developers, vá em **Suas integrações > Criar aplicação**, dê o
-   nome VOX e escolha pagamentos online com integração própria (Checkout Transparente / API) e assinaturas.
+2. **Aplicação:** entre em mercadopago.com.br/developers, vá em **Suas integrações > Criar aplicação >
+   Criar no painel de integração**, escolha **Checkout Transparente** (o checkout fica dentro do VOX, sem
+   levar a pessoa para outro site) e, em **Tipo de API**, **API de Orders**. As assinaturas usam as mesmas
+   credenciais.
 3. **Credenciais de teste:** em **Credenciais de teste** ficam a **Public Key** e o **Access Token**.
    - A **Public Key** é pública: vai no `assets/js/config.js`, no campo `mercadoPago`.
    - O **Access Token** é secreto (movimenta dinheiro): **nunca** coloque no site nem mande por mensagem.
@@ -116,7 +120,8 @@ avisos do Mercado Pago (com a assinatura secreta de cada aviso) e muda o plano d
    `supabase functions deploy pagamento --no-verify-jwt`.
 5. **Avisos (webhook):** no Mercado Pago, na sua aplicação, abra **Webhooks > Configurar notificações**:
    - URL: `https://SEU-PROJETO.supabase.co/functions/v1/pagamento?aviso=mp`
-   - Eventos: **Pagamentos** e **Planos e assinaturas** (assinaturas e pagamentos de assinaturas).
+   - Eventos: **Order (Mercado Pago)** (o anual) e **Planos e assinaturas** (o mensal: assinaturas e
+     pagamentos de assinaturas).
    - Salve e copie a **assinatura secreta** que aparece.
 6. **Segredos no Supabase:** em **Edge Functions > Secrets**, crie:
    - `MP_ACCESS_TOKEN` = o Access Token;

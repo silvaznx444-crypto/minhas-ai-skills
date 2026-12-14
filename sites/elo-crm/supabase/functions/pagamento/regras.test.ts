@@ -1,7 +1,7 @@
 // Testes das regras do pagamento.  Rodar:  deno test supabase/functions/pagamento/
 import {
-  PRECOS, referencia, lerReferencia, cpfValido, expiraEm, avisoAutentico, motivoRecusa,
-  situacaoDoPagamento, statusDaCobranca, separaNome, centavos, reais
+  PRECOS, referencia, lerReferencia, cpfValido, PIX_VALIDADE, statusDaOrdem, pagamentoDaOrdem, detalheDaRecusa,
+  avisoAutentico, motivoRecusa, situacaoDoPagamento, statusDaCobranca, separaNome, centavos, reais
 } from './regras.ts';
 
 const ok = (cond: unknown, msg: string) => { if (!cond) throw new Error(msg); };
@@ -32,10 +32,22 @@ Deno.test('CPF', () => {
   ok(cpfValido('123') === null && cpfValido(undefined) === null, 'curto');
 });
 
-Deno.test('validade do Pix em horário de Brasília', () => {
-  const v = expiraEm(Date.parse('2026-12-14T15:00:00Z'), 30);
-  ok(v === '2026-12-14T12:30:00.000-03:00', v);
-  ok(Date.parse(v) === Date.parse('2026-12-14T15:30:00Z'), 'mesmo instante');
+Deno.test('ordem do anual (API de Orders): situação, pagamento e motivo da recusa', () => {
+  ok(PIX_VALIDADE === 'PT30M', 'Pix vale 30 minutos');
+  ok(statusDaOrdem({ status: 'processed', status_detail: 'accredited' }) === 'approved', 'aprovada');
+  ok(statusDaOrdem({ status: 'processed', status_detail: 'partially_refunded' }) === 'approved', 'devolução parcial continua valendo');
+  ok(statusDaOrdem({ status: 'action_required', status_detail: 'waiting_payment' }) === 'pending', 'Pix esperando');
+  ok(statusDaOrdem({ status: 'failed', status_detail: 'failed' }) === 'rejected', 'recusada');
+  ok(statusDaOrdem({ status: 'failed', status_detail: 'expired' }) === 'cancelled' && statusDaOrdem({ status: 'expired' }) === 'cancelled', 'Pix vencido');
+  ok(statusDaOrdem({ status: 'canceled' }) === 'cancelled' && statusDaOrdem({ status: 'cancelled' }) === 'cancelled', 'cancelada');
+  ok(statusDaOrdem({ status: 'refunded' }) === 'refunded' && statusDaOrdem({ status: 'charged_back' }) === 'charged_back', 'devolvida e contestada');
+  ok(statusDaOrdem({ status: 'created' }) === 'in_process' && statusDaOrdem({ status: 'processing' }) === 'in_process' && statusDaOrdem(null) === 'in_process', 'em andamento');
+  const o = { status: 'failed', status_detail: 'failed', transactions: { payments: [{ id: 'PAY1', status: 'failed', status_detail: 'insufficient_amount' }] } };
+  ok(pagamentoDaOrdem(o).id === 'PAY1' && pagamentoDaOrdem({}).id === undefined && pagamentoDaOrdem(null).id === undefined, 'primeiro pagamento');
+  ok(detalheDaRecusa(o) === 'insufficient_amount', 'detalhe do pagamento');
+  ok(detalheDaRecusa(null, { errors: [{ code: 'failed', details: ['PAY01ABC: rejected_by_issuer'] }] }) === 'rejected_by_issuer', 'detalhe na lista de erros');
+  ok(detalheDaRecusa(null, { errors: [{ code: 'invalid_token' }] }) === 'invalid_token' && detalheDaRecusa(null) === null, 'código do erro ou nada');
+  ok(motivoRecusa('insufficient_amount').includes('limite') && motivoRecusa('bad_filled_card_data').includes('Confira'), 'mensagens dos nomes novos');
 });
 
 Deno.test('assinatura dos avisos do Mercado Pago', async () => {

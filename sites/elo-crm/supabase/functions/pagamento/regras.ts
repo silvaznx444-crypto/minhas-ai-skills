@@ -38,9 +38,35 @@ export function cpfValido(cpf: unknown): string | null {
   return dv(9) === Number(d[9]) && dv(10) === Number(d[10]) ? d : null;
 }
 
-// Validade do Pix no formato que o Mercado Pago pede (horário de Brasília, sem horário de verão).
-export function expiraEm(agora: number, minutos = 30) {
-  return new Date(agora + minutos * 60e3 - 3 * 3600e3).toISOString().replace('Z', '-03:00');
+// Quanto tempo o Pix do anual vale (duração no formato ISO 8601 que a API de Orders pede).
+export const PIX_MINUTOS = 30;
+export const PIX_VALIDADE = `PT${PIX_MINUTOS}M`;
+
+// Pagamento anual pela API de Orders: a situação da ordem, no vocabulário que o banco já usa
+// (approved, pending, in_process, rejected, cancelled, refunded, charged_back).
+export function statusDaOrdem(o: { status?: unknown; status_detail?: unknown } | null | undefined): string {
+  const s = String((o && o.status) || ''), d = String((o && o.status_detail) || '');
+  if (s === 'processed') return 'approved';                    // accredited (ou devolução parcial: continua valendo)
+  if (s === 'action_required') return 'pending';               // Pix esperando o pagamento
+  if (s === 'failed') return d === 'expired' ? 'cancelled' : 'rejected';
+  if (s === 'expired' || s === 'canceled' || s === 'cancelled') return 'cancelled';
+  if (s === 'refunded') return 'refunded';
+  if (s === 'charged_back') return 'charged_back';
+  return 'in_process';                                         // created, processing e o que vier de novo
+}
+
+// O primeiro pagamento de uma ordem (o VOX sempre cria a ordem com um só).
+export const pagamentoDaOrdem = (o: any) => (o && o.transactions && Array.isArray(o.transactions.payments) && o.transactions.payments[0]) || {};
+
+// Motivo da recusa: o detalhe do pagamento, o da ordem, ou o que vier na lista de erros ("PAY01…: rejected_by_issuer").
+export function detalheDaRecusa(o: any, erro?: any): string | null {
+  const p = pagamentoDaOrdem(o);
+  if (p.status_detail && p.status_detail !== 'failed') return String(p.status_detail);
+  const e = erro && Array.isArray(erro.errors) && erro.errors[0];
+  const det = e && Array.isArray(e.details) && e.details[0];
+  if (typeof det === 'string' && /:\s*\w+/.test(det)) return det.split(':').pop()!.trim();
+  if (o && o.status_detail && o.status_detail !== 'failed') return String(o.status_detail);
+  return e && e.code ? String(e.code) : null;
 }
 
 // Aviso do Mercado Pago: confere a assinatura do cabeçalho x-signature ("ts=…,v1=…").
@@ -82,7 +108,18 @@ const RECUSAS: Record<string, string> = {
   cc_rejected_high_risk: 'O pagamento foi recusado por segurança. Tente outro cartão ou o Pix.',
   cc_rejected_blacklist: 'O pagamento foi recusado por segurança. Tente outro cartão ou o Pix.',
   cc_rejected_invalid_installments: 'Este cartão não aceita esse número de parcelas.',
-  cc_amount_rate_limit_exceeded: 'O cartão passou do limite. Tente outro cartão ou o Pix.'
+  cc_amount_rate_limit_exceeded: 'O cartão passou do limite. Tente outro cartão ou o Pix.',
+  // os mesmos motivos, com os nomes da API de Orders
+  bad_filled_card_data: 'Confira os dados do cartão.',
+  insufficient_amount: 'O cartão não tem limite suficiente. Tente outro cartão ou o Pix.',
+  required_call_for_authorize: 'O banco pediu para você autorizar este pagamento. Fale com ele e tente de novo.',
+  card_disabled: 'Este cartão está bloqueado. Fale com o banco ou use outro.',
+  max_attempts_exceeded: 'Muitas tentativas com este cartão. Use outro cartão ou o Pix.',
+  high_risk: 'O pagamento foi recusado por segurança. Tente outro cartão ou o Pix.',
+  rejected_high_risk: 'O pagamento foi recusado por segurança. Tente outro cartão ou o Pix.',
+  invalid_installments: 'Este cartão não aceita esse número de parcelas.',
+  amount_limit_exceeded: 'O cartão passou do limite. Tente outro cartão ou o Pix.',
+  rejected_by_issuer: 'O banco do cartão recusou o pagamento. Fale com ele ou use outro cartão.'
 };
 export const motivoRecusa = (detalhe: unknown) =>
   RECUSAS[String(detalhe || '')] || 'O pagamento foi recusado. Confira os dados ou use outro cartão.';

@@ -328,8 +328,8 @@
       else if (st.periodo === 'mensal') r = await servidor({ acao: 'assinar', plano: st.plano, token: token.id, cartao_final: final, dispositivo: dispositivo() });
       else {
         const parcelas = +(form.parcelas && form.parcelas.value) || 1;
-        r = await servidor({ acao: 'pagar', plano: st.plano, metodo: 'cartao', token: token.id, bandeira: cartao.bandeira, emissor: cartao.emissor,
-          parcelas, cpf: digitos(cpf), titular, chave: chave(), dispositivo: dispositivo() });
+        r = await servidor({ acao: 'pagar', plano: st.plano, metodo: 'cartao', token: token.id, bandeira: cartao.bandeira, tipo: cartao.tipo,
+          cartao_final: final, parcelas, cpf: digitos(cpf), titular, chave: chave(), dispositivo: dispositivo() });
       }
       if (r.situacao === 'recusado') { ocupado(btn, false); erro(r.mensagem || 'O pagamento foi recusado. Confira os dados ou use outro cartão.', form); return; }
       st.resultado = r; pronto(r.conta);

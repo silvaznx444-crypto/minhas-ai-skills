@@ -359,8 +359,9 @@ Deno.serve(async req => {
     if (url.searchParams.get('aviso') === 'mp') {
       try { return await aviso(req, url); }
       catch (e) {
-        // aviso de teste do painel (id que não existe): responde ok para o Mercado Pago não repetir
-        if (e instanceof Falha && (e as any).http === 404) return json({ ok: true, ignorado: true });
+        // aviso de teste do painel (id que não existe ou em formato que o Mercado Pago não reconhece):
+        // responde ok para ele não repetir. Chave errada ou Mercado Pago fora do ar continuam dando erro.
+        if (e instanceof Falha && [400, 404].includes((e as any).http)) return json({ ok: true, ignorado: true });
         throw e;
       }
     }

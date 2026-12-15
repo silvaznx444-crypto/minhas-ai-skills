@@ -61,6 +61,14 @@ async function mp(metodo: string, caminho: string, corpo?: unknown, extra: Recor
   }
   return d;
 }
+function codigoDoMp(e: any) {
+  const d = e.corpo || {};
+  const c = (Array.isArray(d.errors) && d.errors[0] && d.errors[0].code) || (Array.isArray(d.cause) && d.cause[0] && d.cause[0].code) || d.error || '';
+  // o detalhe diz qual campo foi recusado; e-mails e números longos saem antes de devolver
+  const det = (Array.isArray(d.errors) && d.errors[0] && Array.isArray(d.errors[0].details) && d.errors[0].details[0]) || (Array.isArray(d.cause) && d.cause[0] && d.cause[0].description) || '';
+  const detalhe = String(det).replace(/\S+@\S+/g, '(e-mail)').replace(/\d{6,}/g, '(número)').slice(0, 160);
+  return { http: e.http, codigo: String(c).replace(/[^\w.:-]/g, '').slice(0, 60), ...(detalhe ? { detalhe } : {}) };
+}
 const ultimos4 = (s: unknown) => { const d = String(s || '').replace(/\D/g, ''); return d.length >= 4 ? d.slice(-4) : null; };
 const dispositivo = (s: unknown): Record<string, string> =>
   typeof s === 'string' && /^[\w:.-]{1,120}$/.test(s) ? { 'X-meli-session-id': s } : {};
@@ -368,6 +376,8 @@ Deno.serve(async req => {
     if (err instanceof Falha && err.codigo !== 'mercadopago') return json({ erro: err.codigo, mensagem: err.message }, err.status);
     console.error(err);
     const mensagem = err instanceof Falha ? 'O Mercado Pago não respondeu direito. Tente de novo em instantes.' : 'Algo deu errado. Tente de novo em instantes.';
-    return json({ erro: 'interno', mensagem }, 500);
+    // só o código do erro do Mercado Pago (nunca o corpo inteiro), para dar para saber o motivo sem abrir os registros
+    const mp = err instanceof Falha && err.codigo === 'mercadopago' ? codigoDoMp(err) : undefined;
+    return json({ erro: 'interno', mensagem, ...(mp ? { mp } : {}) }, 500);
   }
 });

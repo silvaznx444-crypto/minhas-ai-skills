@@ -15,11 +15,21 @@ export const ehPlano = (p: unknown): p is Plano => p === 'essencial' || p === 'p
 export const reais = (centavos: number) => Math.round(centavos) / 100;
 export const centavos = (valor: unknown) => Math.round(Number(valor || 0) * 100);
 
-// external_reference de cada cobrança: conta|plano|período.
-export const referencia = (conta: string, plano: Plano, periodo: Periodo) => `${conta}|${plano}|${periodo}`;
+// external_reference de cada cobrança: "vox" + conta (sem hífens) + plano + período, ex.: vox3f2a…9c1dproanual.
+// A API de Orders só aceita letras e números (até 64): nada de "|" nem "-".
+export const referencia = (conta: string, plano: Plano, periodo: Periodo) => `vox${conta.replace(/-/g, '').toLowerCase()}${plano}${periodo}`;
+export const REF_VALIDA = /^[A-Za-z0-9]{1,64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NOVA = /^vox([0-9a-f]{32})(essencial|pro)(mensal|anual)$/i;
 export function lerReferencia(ref: unknown): { conta: string; plano: Plano; periodo: Periodo } | null {
-  const [conta, plano, periodo] = String(ref || '').split('|');
+  const txt = String(ref || '');
+  const m = NOVA.exec(txt);
+  if (m) {
+    const h = m[1].toLowerCase();
+    return { conta: `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`, plano: m[2].toLowerCase() as Plano, periodo: m[3].toLowerCase() as Periodo };
+  }
+  // formato antigo (conta|plano|período), aceito só na leitura
+  const [conta, plano, periodo] = txt.split('|');
   if (!UUID.test(conta || '') || !ehPlano(plano) || (periodo !== 'mensal' && periodo !== 'anual')) return null;
   return { conta: conta.toLowerCase(), plano, periodo };
 }

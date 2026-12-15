@@ -1,6 +1,6 @@
 // Testes das regras do pagamento.  Rodar:  deno test supabase/functions/pagamento/
 import {
-  PRECOS, referencia, lerReferencia, cpfValido, PIX_VALIDADE, statusDaOrdem, pagamentoDaOrdem, detalheDaRecusa,
+  PRECOS, referencia, REF_VALIDA, lerReferencia, cpfValido, PIX_VALIDADE, statusDaOrdem, pagamentoDaOrdem, detalheDaRecusa,
   avisoAutentico, motivoRecusa, situacaoDoPagamento, statusDaCobranca, separaNome, centavos, reais
 } from './regras.ts';
 
@@ -17,6 +17,14 @@ Deno.test('preços: anual = 10 meses do mensal e Pro R$ 30 acima', () => {
 Deno.test('referência: ida e volta, e recusa o que não é nosso', () => {
   const r = lerReferencia(referencia(CONTA, 'pro', 'anual'));
   ok(r && r.conta === CONTA && r.plano === 'pro' && r.periodo === 'anual', 'ida e volta');
+  for (const pl of ['essencial', 'pro'] as const) for (const pe of ['mensal', 'anual'] as const) {
+    const ref = referencia(CONTA.toUpperCase(), pl, pe);
+    ok(REF_VALIDA.test(ref), 'só letras e números, até 64: ' + ref);
+    const v = lerReferencia(ref);
+    ok(v && v.conta === CONTA && v.plano === pl && v.periodo === pe, 'ida e volta ' + ref);
+  }
+  ok(lerReferencia(CONTA + '|pro|anual')?.plano === 'pro', 'formato antigo ainda é lido');
+  ok(lerReferencia('vox' + 'a'.repeat(31) + 'proanual') === null, 'conta curta');
   ok(lerReferencia(CONTA.toUpperCase() + '|essencial|mensal')?.conta === CONTA, 'minúsculas');
   ok(lerReferencia('x|pro|anual') === null, 'conta inválida');
   ok(lerReferencia(CONTA + '|agencia|anual') === null, 'plano inválido');

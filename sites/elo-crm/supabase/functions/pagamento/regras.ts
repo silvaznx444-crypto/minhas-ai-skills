@@ -153,6 +153,10 @@ export function statusDaCobranca(ap: { status?: string; payment?: { status?: str
 
 // Nome e sobrenome para o cadastro do pagador.
 export function separaNome(nome: unknown) {
+  // o Mercado Pago recusa nome ou sobrenome vazio: com uma palavra só (ex.: "APRO" dos cartões de teste), vai só o nome
   const p = String(nome || '').trim().replace(/\s+/g, ' ').split(' ').filter(Boolean);
-  return { first_name: (p[0] || '').slice(0, 60), last_name: p.slice(1).join(' ').slice(0, 60) };
+  const o: { first_name?: string; last_name?: string } = {};
+  if (p[0]) o.first_name = p[0].slice(0, 60);
+  if (p.length > 1) o.last_name = p.slice(1).join(' ').slice(0, 60);
+  return o;
 }

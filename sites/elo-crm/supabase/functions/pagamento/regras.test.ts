@@ -82,4 +82,7 @@ Deno.test('mensagens e situações', () => {
   ok(statusDaCobranca({ status: 'scheduled' }) === null, 'agendada não conta');
   const n = separaNome('  Ana   Paula Lima ');
   ok(n.first_name === 'Ana' && n.last_name === 'Paula Lima', 'nome');
+  const um = separaNome('APRO');
+  ok(um.first_name === 'APRO' && !('last_name' in um), 'uma palavra: sem sobrenome vazio');
+  ok(Object.keys(separaNome('   ')).length === 0, 'vazio: nada');
 });

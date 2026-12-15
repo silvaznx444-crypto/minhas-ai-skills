@@ -216,7 +216,9 @@
     if (!error) return data;
     let d = null, status = 0;
     try { status = error.context && error.context.status; d = error.context && await error.context.json(); } catch (e) { /* sem corpo */ }
-    const e = new Error(d && d.mensagem ? d.mensagem : status === 404 ? 'O pagamento ainda não foi configurado. Tente mais tarde.' : error.message);
+    // quando o Mercado Pago recusa, o código dele vai junto, entre parênteses, para dar para saber o motivo
+    const mp = d && d.mp && (d.mp.detalhe || d.mp.codigo) ? ` (Mercado Pago: ${String(d.mp.detalhe || d.mp.codigo).slice(0, 160)})` : '';
+    const e = new Error(d && d.mensagem ? d.mensagem + mp : status === 404 ? 'O pagamento ainda não foi configurado. Tente mais tarde.' : error.message);
     e.code = d && d.mensagem || status === 404 ? 'P0001' : /Fetch|Relay/.test(error.name || '') ? 'rede' : '';
     if (e.code === 'rede') e.message = 'Failed to fetch';
     e.erro = d && d.erro;

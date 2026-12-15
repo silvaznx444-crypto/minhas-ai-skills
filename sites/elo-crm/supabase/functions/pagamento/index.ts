@@ -41,6 +41,8 @@ const CORS = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
 class Falha extends Error { constructor(public codigo: string, msg?: string, public status = 400) { super(msg || codigo); } }
+// recusa do Mercado Pago explicada ao site com o código dele junto (só código e campo, nunca o corpo inteiro)
+const recusa = (msg: string, e: unknown) => Object.assign(new Falha('cartao', msg, 402), { mp: codigoDoMp(e) });
 
 // ---------- Mercado Pago ----------
 async function mp(metodo: string, caminho: string, corpo?: unknown, extra: Record<string, string> = {}) {
@@ -65,7 +67,7 @@ function codigoDoMp(e: any) {
   const d = e.corpo || {};
   const c = (Array.isArray(d.errors) && d.errors[0] && d.errors[0].code) || (Array.isArray(d.cause) && d.cause[0] && d.cause[0].code) || d.error || '';
   // o detalhe diz qual campo foi recusado; e-mails e números longos saem antes de devolver
-  const det = (Array.isArray(d.errors) && d.errors[0] && Array.isArray(d.errors[0].details) && d.errors[0].details[0]) || (Array.isArray(d.cause) && d.cause[0] && d.cause[0].description) || '';
+  const det = (Array.isArray(d.errors) && d.errors[0] && Array.isArray(d.errors[0].details) && d.errors[0].details[0]) || (Array.isArray(d.cause) && d.cause[0] && d.cause[0].description) || d.message || '';
   const detalhe = String(det).replace(/\S+@\S+/g, '(e-mail)').replace(/\d{6,}/g, '(número)').slice(0, 160);
   return { http: e.http, codigo: String(c).replace(/[^\w.:-]/g, '').slice(0, 60), ...(detalhe ? { detalhe } : {}) };
 }
@@ -159,7 +161,7 @@ async function assinar(req: Request, corpo: any) {
   } catch (e) {
     if (e instanceof Falha && (e as any).http && (e as any).http < 500) {
       console.error('assinatura recusada', e.message);
-      throw new Falha('cartao', 'O cartão não foi aceito. Confira os dados ou use outro cartão.', 402);
+      throw recusa('O cartão não foi aceito. Confira os dados ou use outro cartão.', e);
     }
     throw e;
   }
@@ -218,7 +220,7 @@ async function pagar(req: Request, corpo: any) {
         const d = (e as any).corpo || {}, junto = d.data && d.data.id ? d.data : null;
         if (junto) await gravaPagamentoAnual(conta.id, plano, junto, { cartao });
         const motivo = detalheDaRecusa(junto, d);
-        throw new Falha('cartao', motivo ? motivoRecusa(motivo) : 'O cartão não foi aceito. Confira os dados ou use outro cartão.', 402);
+        throw recusa(motivo ? motivoRecusa(motivo) : 'O cartão não foi aceito. Confira os dados ou use outro cartão.', e);
       }
       throw e;
     }
@@ -291,7 +293,7 @@ async function trocarCartao(req: Request, corpo: any) {
   catch (e) {
     if (e instanceof Falha && (e as any).http && (e as any).http < 500) {
       console.error('cartão recusado na troca', e.message);
-      throw new Falha('cartao', 'O cartão não foi aceito. Confira os dados ou use outro cartão.', 402);
+      throw recusa('O cartão não foi aceito. Confira os dados ou use outro cartão.', e);
     }
     throw e;
   }
@@ -374,7 +376,7 @@ Deno.serve(async req => {
     if (corpo.acao === 'cancelar') return await cancelar(req);
     return json({ erro: 'acao', mensagem: 'Ação desconhecida.' }, 400);
   } catch (err) {
-    if (err instanceof Falha && err.codigo !== 'mercadopago') return json({ erro: err.codigo, mensagem: err.message }, err.status);
+    if (err instanceof Falha && err.codigo !== 'mercadopago') return json({ erro: err.codigo, mensagem: err.message, ...((err as any).mp ? { mp: (err as any).mp } : {}) }, err.status);
     console.error(err);
     const mensagem = err instanceof Falha ? 'O Mercado Pago não respondeu direito. Tente de novo em instantes.' : 'Algo deu errado. Tente de novo em instantes.';
     // só o código do erro do Mercado Pago (nunca o corpo inteiro), para dar para saber o motivo sem abrir os registros

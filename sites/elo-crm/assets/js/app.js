@@ -7,6 +7,17 @@
   const el = document.querySelector('#painel .pn');
   const RM = root.classList.contains('rm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const KEY = 'elo-app-v1', DAY = 864e5;
+  // Volta da página de pagamento do Asaas (?pagamento=ok|cancelado|expirado): abre o painel e confere o pagamento.
+  let volta = '';
+  {
+    const q = new URLSearchParams(location.search), v = q.get('pagamento');
+    if (v) {
+      q.delete('pagamento');
+      if (/^(ok|cancelado|expirado)$/.test(v)) volta = v;
+      const s = q.toString();
+      history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + '#painel');
+    }
+  }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const brl = n => 'R$ ' + Math.round(n || 0).toLocaleString('pt-BR');
   const I = id => `<svg class="pi" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -62,8 +73,13 @@
     conferido = true;
     DB.pagamento({ acao: 'conferir' }).then(r => { if (r && r.conta && D.remote) { D.conta = r.conta; if (api && !el.hidden) refresh(); } }, () => {});
   };
+  const abreVolta = () => {
+    if (!volta || !D.remote || !api || el.hidden) return;
+    const v = volta; volta = '';
+    setTimeout(() => L.plano('volta:' + v), 0);
+  };
   const load = () => loading || (loading = DB.carregar()
-    .then(d => { D = d; conferir(); })
+    .then(d => { D = d; conferir(); abreVolta(); })
     .catch(e => { if (D.loading) D = Object.assign(blank(), { loading: false, erro: DB.human(e) }); else if (api) api.toast(DB.human(e)); })
     .finally(() => { loading = null; if (api && !el.hidden && el.querySelector('.pn-view')) refresh(); }));
   // Grava no banco; a tela já mudou na hora, e depois confere com o que ficou salvo.

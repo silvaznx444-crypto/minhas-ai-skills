@@ -362,7 +362,7 @@
 .pn-spin{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--bordo);animation:spin 1s linear infinite}
 .rm .pn-spin{animation:none}
 
-/* plano e pagamento (checkout com o Mercado Pago) */
+/* plano e pagamento (Pix aqui; cartão na página do Asaas) */
 .pn-foot .pn-plan-b{display:inline-flex;gap:6px;width:auto;min-height:32px;margin-top:10px;padding:0;border-radius:6px;color:var(--champ);font-size:13.5px}
 .pn-foot .pn-plan-b:hover{background:none;color:var(--cream)}
 .pn-plan-b .pi{width:14px;height:14px;transition:transform .3s var(--ease)}
@@ -403,11 +403,9 @@
 .ck-quando{margin:14px 0 0;color:var(--mute);font-size:14px}
 .ck-form{margin-top:16px}
 .ck-form .pn-row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.ck-campo{height:50px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--white);transition:border-color .3s}
-.ck-campo iframe{display:block;width:100%;height:100%;border:0}
-.ck-campo.foco{border-color:var(--bordo)}
-.ck-campo.mal{border-color:#b3261e}
+.ck-campo{height:50px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
 .ck-campo.demo{display:flex;align-items:center;color:#9a8781;font-size:16px;background:var(--plane)}
+.ck-ida{margin:6px 0 4px}
 .pn-fld select:disabled{color:var(--mute)}
 .ck-nota{display:flex;gap:10px;margin:2px 0 0;color:var(--mute);font-size:13.5px;line-height:1.4}
 .ck-nota .pi{width:16px;height:16px;margin-top:1px;color:var(--bordo)}
@@ -429,6 +427,8 @@
 .ck-ok{padding:18px 8px 4px;text-align:center}
 .ck-ok-i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 14px;border-radius:50%;background:var(--bordo);color:var(--cream)}
 .ck-ok-i .pi{width:26px;height:26px}
+.ck-ok-i.no{background:rgba(60,0,18,.08);color:var(--bordo)}
+.ck-ok .ck-espera{justify-content:center}
 .ck-ok h2:focus{outline:none}
 .ck-ok p{max-width:30em;margin:8px auto 0;color:var(--mute);font-size:15px}
 .ck-ok .pn-acts{justify-content:center}

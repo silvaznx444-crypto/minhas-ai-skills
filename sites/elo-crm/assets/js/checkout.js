@@ -1,11 +1,10 @@
-/* VOX — plano e pagamento (checkout próprio, com o Mercado Pago).
+/* VOX — plano e pagamento, pelo Asaas.
    O app.js abre esta tela numa janela do painel: VOXPay.abrir({...}).
    Mensal: assinatura no cartão de crédito, cobrada sozinha todo mês.
-   Anual: pagamento único, no Pix ou no cartão (dá para parcelar).
-   O número do cartão é digitado em campos seguros do próprio Mercado Pago: nunca passa pelo VOX.
-   No modo de exemplo (link do Claude ou ?demo), tudo é simulado e não aparece campo de cartão. */
+   Anual: pagamento único, no Pix (gerado aqui mesmo) ou no cartão (dá para parcelar).
+   O cartão é digitado na página segura do Asaas, que depois volta para o VOX: o número nunca passa por aqui.
+   No modo de exemplo (link do Claude ou ?demo), tudo é simulado e ninguém sai do VOX. */
 {
-  const CFG = window.VOX_CONFIG || {};
   const PRECO = { essencial: { mensal: 89.9, anual: 898.8 }, pro: { mensal: 119.9, anual: 1198.8 } };
   const NOME = { essencial: 'Essencial', pro: 'Pro' };
   const ITENS = {
@@ -23,9 +22,6 @@
   const curta = t => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
   const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const ms = s => s ? new Date(s).getTime() : 0;
-  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-    const r = crypto.getRandomValues(new Uint8Array(1))[0] % 16; return (c === 'x' ? r : (r & 3) | 8).toString(16);
-  }));
   const digitos = s => String(s || '').replace(/\D/g, '');
   const mascaraCpf = s => { const d = digitos(s).slice(0, 11); return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2'); };
   const cpfOk = s => {
@@ -35,11 +31,14 @@
     return dv(9) === +d[9] && dv(10) === +d[10];
   };
 
-  let ctx = null, st = null, mp = null, sdk = null, campos = {}, timer = null, hist = null;
+  let ctx = null, st = null, timer = null, hist = null;
   const DB = () => window.VOXDB;
   const online = () => !!(ctx && ctx.online);
-  const temChave = () => !!CFG.mercadoPago;
   const conta = () => ctx.conta || {};
+  // O que estava sendo pago quando a pessoa foi para a página do Asaas (para a volta).
+  const GUARDA = 'vox-pagamento';
+  const guarda = v => { try { if (v) sessionStorage.setItem(GUARDA, JSON.stringify(v)); else sessionStorage.removeItem(GUARDA); } catch (e) { /* sem sessionStorage */ } };
+  const guardado = () => { try { return JSON.parse(sessionStorage.getItem(GUARDA) || 'null'); } catch (e) { return null; } };
 
   /* ---------- o que a conta tem agora ---------- */
   const emTeste = c => c.situacao === 'teste' && c.acesso !== false;
@@ -52,7 +51,7 @@
   /* ---------- telas ---------- */
   const topo = (titulo, sub, volta) => `<div class="ck-top">${volta ? `<button type="button" class="ck-volta" data-ck-ir="${volta}" aria-label="Voltar">${I('i-chev')}</button>` : ''}
     <div><h2>${titulo}</h2>${sub ? `<p>${sub}</p>` : ''}</div></div>`;
-  const prototipo = () => online() ? '' : '<p class="ck-proto">Protótipo: nada é cobrado. No site de verdade, os campos do cartão são do Mercado Pago.</p>';
+  const prototipo = () => online() ? '' : '<p class="ck-proto">Protótipo: nada é cobrado. No site de verdade, o cartão é digitado na página segura do Asaas.</p>';
 
   function telaEscolher() {
     const c = conta(), t0 = inicio(c), hoje = t0 <= Date.now() + 60e3;
@@ -82,22 +81,19 @@
         <button type="button" class="pn-btn pri" data-ck-ir="pagar">Continuar · ${per === 'mensal' ? `${brl(preco)}/mês` : brl(preco)}</button></div>`;
   }
 
-  // Campos do cartão: no site de verdade, iframes do Mercado Pago; no protótipo, só a forma deles.
-  const campo = (id, rotulo, exemplo) => online()
-    ? `<div class="pn-fld"><span id="${id}-r">${rotulo}</span><div class="ck-campo" id="${id}" role="group" aria-labelledby="${id}-r"></div></div>`
-    : `<div class="pn-fld"><span>${rotulo}</span><div class="ck-campo demo" aria-hidden="true">${exemplo}</div></div>`;
+  // Cartão: digitado na página segura do Asaas. Aqui só explica o caminho e leva a pessoa até lá.
   function formCartao() {
-    const anual = st.periodo === 'anual', troca = st.modo === 'cartao';
-    if (online() && !temChave()) return `<p class="ck-aviso">O pagamento com cartão está sendo configurado. ${anual ? 'Por enquanto, use o Pix.' : 'Volte em breve.'}</p>`;
-    const botao = troca ? 'Usar este cartão' : anual ? `Pagar ${brl(PRECO[st.plano].anual)}` : `Assinar por ${brl(PRECO[st.plano].mensal)}/mês`;
+    const anual = st.periodo === 'anual', troca = st.modo === 'cartao', c = conta();
+    const botao = troca ? 'Colocar o cartão novo' : anual ? `Pagar ${brl(PRECO[st.plano].anual)}` : `Assinar por ${brl(PRECO[st.plano].mensal)}/mês`;
+    const proxima = c.renova_em && ms(c.renova_em) > Date.now() + 60e3 && c.situacao !== 'atrasada' ? ` A próxima cobrança, em ${dia(c.renova_em)}, já usa ele.` : ' A cobrança pendente é feita nele.';
     return `<form class="pn-form ck-form" data-ck-form="cartao" novalidate>
-      ${campo('ck-numero', 'Número do cartão', '0000 0000 0000 0000')}
-      <div class="pn-row2">${campo('ck-validade', 'Validade', 'MM/AA')}${campo('ck-cvv', 'Código de segurança', '123')}</div>
-      ${online() ? `<label class="pn-fld"><span>Nome como está no cartão</span><input name="titular" autocomplete="cc-name" required value="${esc(st.titular || '')}"></label>
-      <label class="pn-fld"><span>CPF do titular</span><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required value="${esc(st.cpf || '')}"></label>
-      ${anual ? `<label class="pn-fld"><span>Parcelas</span><select name="parcelas" disabled><option value="1">Digite o número do cartão</option></select></label>` : ''}`
-      : `${campo('', 'Nome como está no cartão', 'Seu nome')}${campo('', 'CPF do titular', '000.000.000-00')}${anual ? campo('', 'Parcelas', `1x de ${brl(PRECO[st.plano].anual)} sem juros`) : ''}`}
-      ${!anual && !troca ? `<p class="ck-nota">${I('i-dia')}<span>Cobrança automática de ${brl(PRECO[st.plano].mensal)} todo mês no cartão de crédito. Cancele quando quiser, sem multa.</span></p>` : ''}
+      <ol class="ck-passos ck-ida">
+        <li>Toque em ${online() ? `“${botao}”` : '“Simular pagamento”'}.</li>
+        <li>${troca ? 'Digite o cartão novo' : anual ? `Digite o cartão e escolha em quantas vezes (até 12x)` : 'Digite o cartão'} na página segura do Asaas.</li>
+        <li>Você volta para o VOX ${troca ? 'com o cartão trocado.' : 'com o plano já ativo.'}</li>
+      </ol>
+      ${troca ? `<p class="ck-nota">${I('i-card')}<span>O cartão antigo deixa de ser usado.${proxima}</span></p>`
+        : !anual ? `<p class="ck-nota">${I('i-dia')}<span>Cobrança automática de ${brl(PRECO[st.plano].mensal)} todo mês no cartão de crédito. Cancele quando quiser, sem multa.</span></p>` : ''}
       <p class="ck-erro" role="alert" hidden></p>
       <button type="submit" class="pn-btn pri ck-go">${online() ? botao : 'Simular pagamento'}</button>
     </form>`;
@@ -105,8 +101,8 @@
   function formPix() {
     return `<form class="pn-form ck-form" data-ck-form="pix" novalidate>
       ${online() ? `<label class="pn-fld"><span>Seu CPF</span><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required value="${esc(st.cpf || '')}"></label>`
-        : campo('', 'Seu CPF', '000.000.000-00')}
-      <p class="ck-nota">${I('i-relogio')}<span>O código Pix vale por 30 minutos. A confirmação aparece aqui assim que você pagar.</span></p>
+        : `<div class="pn-fld"><span>Seu CPF</span><div class="ck-campo demo" aria-hidden="true">000.000.000-00</div></div>`}
+      <p class="ck-nota">${I('i-relogio')}<span>O código Pix aparece aqui mesmo. A confirmação chega assim que você pagar.</span></p>
       <p class="ck-erro" role="alert" hidden></p>
       <button type="submit" class="pn-btn pri ck-go">${online() ? `Gerar Pix de ${brl(PRECO[st.plano].anual)}` : 'Gerar Pix de exemplo'}</button>
     </form>`;
@@ -120,7 +116,7 @@
         <button type="button" role="tab" aria-selected="${st.metodo === 'pix'}" data-ck-met="pix">Pix</button>
         <button type="button" role="tab" aria-selected="${st.metodo === 'cartao'}" data-ck-met="cartao">Cartão de crédito</button></div>` : ''}
       ${anual && st.metodo === 'pix' ? formPix() : formCartao()}
-      <p class="ck-seg">${I('i-lock')}<span>Pagamento processado pelo Mercado Pago. Os dados do cartão não passam pelo VOX.</span></p>
+      <p class="ck-seg">${I('i-lock')}<span>Pagamento processado pelo Asaas. Os dados do cartão não passam pelo VOX.</span></p>
       ${prototipo()}`;
   }
 
@@ -149,10 +145,25 @@
       ${prototipo()}`;
   }
 
+  function telaIndo() {
+    return `<div class="ck-ok"><h2>Abrindo a página segura do Asaas…</h2><p class="ck-espera" role="status"><span class="pn-spin" aria-hidden="true"></span>Se ela não abrir sozinha, toque no botão.</p>
+      <div class="pn-acts"><a class="pn-btn pri" href="${esc(st.link)}" rel="noopener">Ir para o Asaas</a></div></div>`;
+  }
+  function telaVoltou() {
+    const v = st.volta || {};
+    if (v.estado === 'nao') return `<div class="ck-ok"><span class="ck-ok-i no">${I('i-x')}</span><h2>O pagamento não foi concluído</h2>
+      <p>${v.motivo === 'expirado' ? 'A página de pagamento venceu antes de terminar.' : 'Nada foi cobrado.'} Você pode tentar de novo quando quiser.</p>
+      <div class="pn-acts"><button type="button" class="pn-btn" data-x>Agora não</button><button type="button" class="pn-btn pri" data-ck-ir="pagar">Tentar de novo</button></div></div>`;
+    if (v.estado === 'demora') return `<div class="ck-ok"><h2>Quase lá</h2>
+      <p>O Asaas ainda está confirmando o pagamento. Assim que chegar, o plano muda aqui sozinho. Não precisa pagar de novo.</p>
+      <div class="pn-acts"><button type="button" class="pn-btn" data-x>Voltar ao painel</button><button type="button" class="pn-btn pri" data-ck-voltou>Conferir de novo</button></div></div>`;
+    return `<div class="ck-ok"><h2>Confirmando seu pagamento…</h2><p class="ck-espera" role="status"><span class="pn-spin" aria-hidden="true"></span>Isso leva só alguns segundos.</p></div>`;
+  }
+
   function telaFeito() {
     const c = conta(), r = st.resultado || {};
     let t = `Pronto! Você está no plano ${NOME[st.plano]}.`, d;
-    if (r.situacao === 'em_analise') { t = 'Pagamento em análise'; d = 'O Mercado Pago está confirmando o pagamento. Isso costuma levar poucos minutos; o plano muda aqui sozinho.'; }
+    if (r.situacao === 'em_analise') { t = 'Pagamento em análise'; d = 'O Asaas está confirmando o pagamento. Isso costuma levar poucos minutos; o plano muda aqui sozinho.'; }
     else if (st.modo === 'cartao') { t = 'Cartão trocado.'; d = 'As próximas cobranças vão para o cartão novo.'; }
     else if (st.periodo === 'mensal') {
       const prox = r.primeira_cobranca || c.renova_em;
@@ -191,7 +202,7 @@
         return `<li><span class="ck-h-d">${curta(h.criado_em)}</span><span class="ck-h-o">${esc(o)}</span><b>${brl(h.valor_centavos / 100)}</b><span class="ck-st ${cls}">${rot}</span></li>`;
       }).join('')}</ul>` : '<p class="ck-vazio">Nenhum pagamento ainda.</p>';
     return `${topo('Seu plano', '')}
-      ${c.situacao === 'atrasada' ? '<p class="ck-aviso forte">Não conseguimos cobrar seu cartão. Troque o cartão para não perder o acesso: o Mercado Pago tenta de novo nos próximos dias.</p>' : ''}
+      ${c.situacao === 'atrasada' ? '<p class="ck-aviso forte">Não conseguimos cobrar seu cartão. Troque o cartão para não perder o acesso.</p>' : ''}
       <div class="ck-resumo"><b>${resumo[0]}</b><span>${resumo[1]}</span><small>${resumo[2]}</small></div>
       <ul class="menu-l ck-acoes">${acoes.map(([k, ic, t, s]) => `<li><button type="button" data-ck-acao="${k}">${I(ic)}<span>${t}<small>${s}</small></span></button></li>`).join('')}</ul>
       <h3 class="ck-h3">Pagamentos</h3>${lista}${prototipo()}`;
@@ -214,16 +225,14 @@
       <div class="pn-acts"><button type="button" class="pn-btn" data-ck-ir="gerir">Voltar</button><button type="button" class="pn-btn pri" data-ck-trocar-sim="${novo}">Trocar para o ${NOME[novo]}</button></div>${prototipo()}`;
   }
 
-  const TELAS = { escolher: telaEscolher, pagar: telaPagar, pix: telaPix, feito: telaFeito, gerir: telaGerir, cancelar: telaCancelar, trocar: telaTrocar };
+  const TELAS = { escolher: telaEscolher, pagar: telaPagar, pix: telaPix, indo: telaIndo, voltou: telaVoltou, feito: telaFeito, gerir: telaGerir, cancelar: telaCancelar, trocar: telaTrocar };
   function desenha(foco) {
     if (!ctx) return;
-    desmonta();
     ctx.box.innerHTML = TELAS[st.passo]();
-    if (st.passo === 'pagar' && online() && temChave() && (st.periodo === 'mensal' || st.metodo === 'cartao' || st.modo === 'cartao')) montaCampos();
     const sheet = ctx.box.closest('.pn-sheet'); if (sheet) sheet.scrollTop = 0;
     if (foco !== false) { const f = ctx.box.querySelector('h2'); if (f) { f.tabIndex = -1; f.focus({ preventScroll: true }); } }
   }
-  const ir = passo => { pararPix(); st.passo = passo; if (passo === 'pagar') st.erro = ''; desenha(); };
+  const ir = passo => { pararPix(); pararVolta(); st.passo = passo; if (passo === 'pagar') st.erro = ''; desenha(); };
   const erro = (msg, form) => {
     const p = (form || ctx.box).querySelector('.ck-erro');
     if (p) { p.textContent = msg; p.hidden = !msg; }
@@ -231,71 +240,10 @@
   };
   const ocupado = (btn, on, txt) => { if (!btn) return; if (on) { btn.dataset.t = btn.textContent; btn.textContent = txt || 'Processando…'; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; btn.disabled = on; };
 
-  /* ---------- Mercado Pago: campos seguros do cartão ---------- */
-  const carregaSdk = () => sdk || (sdk = new Promise((ok, falha) => {
-    if (window.MercadoPago) { ok(); return; }
-    const s = document.createElement('script');
-    s.src = 'https://sdk.mercadopago.com/js/v2'; s.async = true;
-    s.onload = () => ok(); s.onerror = () => { sdk = null; falha(new Error('Failed to fetch')); };
-    document.head.appendChild(s);
-  }).then(() => mp || (mp = new window.MercadoPago(CFG.mercadoPago, { locale: 'pt-BR' }))));
-
-  const cartao = { bin: null, bandeira: null, tipo: null, emissor: null, ok: {} };
-  async function montaCampos() {
-    Object.assign(cartao, { bin: null, bandeira: null, tipo: null, emissor: null, ok: {} });
-    try { await carregaSdk(); }
-    catch (e) { erro('Não deu para abrir o pagamento com cartão. Confira sua internet e tente de novo.'); return; }
-    if (!ctx || !ctx.box.querySelector('#ck-numero')) return;   // a tela mudou enquanto carregava
-    const style = { height: '100%', fontSize: '16px', color: '#1f0e12', placeholderColor: '#9a8781', fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' };
-    try {
-      campos.numero = mp.fields.create('cardNumber', { placeholder: '0000 0000 0000 0000', style }).mount('ck-numero');
-      campos.validade = mp.fields.create('expirationDate', { placeholder: 'MM/AA', mode: 'short', style }).mount('ck-validade');
-      campos.cvv = mp.fields.create('securityCode', { placeholder: '123', style }).mount('ck-cvv');
-    } catch (e) { console.warn('[VOX] campos do cartão', e); erro('Não deu para abrir o pagamento com cartão. Tente de novo.'); return; }
-    const caixa = { numero: 'ck-numero', validade: 'ck-validade', cvv: 'ck-cvv' };
-    Object.keys(campos).forEach(k => {
-      const el = () => ctx && ctx.box.querySelector('#' + caixa[k]);
-      campos[k].on('focus', () => { const e = el(); if (e) e.classList.add('foco'); });
-      campos[k].on('blur', () => { const e = el(); if (e) e.classList.remove('foco'); });
-      campos[k].on('validityChange', d => { cartao.ok[k] = !(d && d.errorMessages && d.errorMessages.length); const e = el(); if (e) e.classList.toggle('mal', !cartao.ok[k]); });
-    });
-    campos.numero.on('binChange', async d => {
-      const bin = d && d.bin;
-      if (bin === cartao.bin) return;
-      Object.assign(cartao, { bin, bandeira: null, tipo: null, emissor: null });
-      const sel = ctx && ctx.box.querySelector('[name="parcelas"]');
-      if (!bin) { if (sel) { sel.disabled = true; sel.innerHTML = '<option value="1">Digite o número do cartão</option>'; } return; }
-      try {
-        const r = await mp.getPaymentMethods({ bin });
-        const m = r && r.results && r.results[0];
-        if (!m || cartao.bin !== bin) return;
-        cartao.bandeira = m.id; cartao.tipo = m.payment_type_id;
-        cartao.emissor = m.issuer && m.issuer.id;
-        if (m.settings && m.settings[0] && m.settings[0].security_code) campos.cvv.update({ settings: m.settings[0].security_code });
-        if (sel && st.periodo === 'anual') {
-          const inst = await mp.getInstallments({ amount: String(PRECO[st.plano].anual), bin, paymentTypeId: 'credit_card' });
-          const pc = (inst && inst[0] && inst[0].payer_costs) || [];
-          if (inst && inst[0] && inst[0].issuer && inst[0].issuer.id) cartao.emissor = inst[0].issuer.id;
-          if (cartao.bin !== bin || !pc.length) return;
-          sel.innerHTML = pc.filter(p => p.installments <= 12).map(p => `<option value="${p.installments}">${esc(p.recommended_message || `${p.installments}x`)}</option>`).join('');
-          sel.disabled = false;
-        }
-      } catch (e) { console.warn('[VOX] bandeira do cartão', e); }
-    });
-  }
-  function desmonta() {
-    Object.values(campos).forEach(f => { try { f.unmount(); } catch (e) { /* já saiu */ } });
-    campos = {};
-  }
-
   /* ---------- ações ---------- */
-  const chave = () => { if (!st.chave) st.chave = uuid(); return st.chave; };
-  const dispositivo = () => window.MP_DEVICE_SESSION_ID || undefined;
-  // Só repete a mesma chave quando a resposta não chegou (sem internet): o Mercado Pago devolve o mesmo pagamento.
-  const servidor = async corpo => {
-    try { const r = await DB().pagamento(corpo); st.chave = null; return r; }
-    catch (e) { if (e && e.code !== 'rede') st.chave = null; throw e; }
-  };
+  const servidor = corpo => DB().pagamento(corpo);
+  // Endereço desta página, para o Asaas devolver a pessoa aqui depois de pagar.
+  const voltaPara = () => location.origin + location.pathname;
   const pronto = (c, passo = 'feito') => {
     if (c) ctx.conta = c;
     ctx.pronto(ctx.conta);
@@ -304,35 +252,21 @@
     desenha();
   };
 
+  // Cartão: pede ao servidor a página do Asaas e leva a pessoa até ela.
   async function pagarCartao(form) {
     const btn = form.querySelector('.ck-go');
     erro('', form);
     if (!online()) return simular(btn);
-    const titular = form.titular.value.trim(), cpf = form.cpf.value;
-    st.titular = titular; st.cpf = cpf;
-    if (!cartao.bin) return erro('Digite o número do cartão.', form);
-    if (cartao.tipo && cartao.tipo !== 'credit_card') return erro('Use um cartão de crédito.', form);
-    if (Object.values(cartao.ok).some(v => v === false)) return erro('Confira os dados do cartão.', form);
-    if (titular.length < 3) { form.titular.focus(); return erro('Escreva o nome como está no cartão.', form); }
-    if (!cpfOk(cpf)) { form.cpf.focus(); return erro('Confira o CPF.', form); }
-    if (!cartao.bandeira) return erro('Não reconhecemos este cartão. Confira o número.', form);
-    ocupado(btn, true);
+    ocupado(btn, true, 'Abrindo…');
     try {
-      let token;
-      try { token = await mp.fields.createCardToken({ cardholderName: titular, identificationType: 'CPF', identificationNumber: digitos(cpf) }); }
-      catch (e) { console.warn('[VOX] token do cartão', e); throw Object.assign(new Error('Confira os dados do cartão.'), { code: 'P0001' }); }
-      if (!token || !token.id) throw Object.assign(new Error('Confira os dados do cartão.'), { code: 'P0001' });
-      const final = token.last_four_digits || '';
-      let r;
-      if (st.modo === 'cartao') r = await servidor({ acao: 'cartao', token: token.id, cartao_final: final });
-      else if (st.periodo === 'mensal') r = await servidor({ acao: 'assinar', plano: st.plano, token: token.id, cartao_final: final, dispositivo: dispositivo() });
-      else {
-        const parcelas = +(form.parcelas && form.parcelas.value) || 1;
-        r = await servidor({ acao: 'pagar', plano: st.plano, metodo: 'cartao', token: token.id, bandeira: cartao.bandeira, tipo: cartao.tipo,
-          cartao_final: final, parcelas, cpf: digitos(cpf), titular, chave: chave(), dispositivo: dispositivo() });
-      }
-      if (r.situacao === 'recusado') { ocupado(btn, false); erro(r.mensagem || 'O pagamento foi recusado. Confira os dados ou use outro cartão.', form); return; }
-      st.resultado = r; pronto(r.conta);
+      const corpo = st.modo === 'cartao' ? { acao: 'cartao' }
+        : st.periodo === 'mensal' ? { acao: 'assinar', plano: st.plano }
+        : { acao: 'pagar', plano: st.plano, metodo: 'cartao' };
+      const r = await servidor({ ...corpo, volta: voltaPara() });
+      if (!r || !r.link) throw Object.assign(new Error('Não deu para abrir a página de pagamento. Tente de novo.'), { code: 'P0001' });
+      guarda({ plano: st.plano, periodo: st.periodo, modo: st.modo, id: r.id, primeira_cobranca: r.primeira_cobranca, t: Date.now() });
+      st.link = r.link; st.passo = 'indo'; desenha();
+      location.assign(r.link);
     } catch (e) {
       ocupado(btn, false);
       erro(DB().human(e), form);
@@ -351,7 +285,8 @@
     if (!cpfOk(cpf)) { form.cpf.focus(); return erro('Confira o CPF.', form); }
     ocupado(btn, true, 'Gerando…');
     try {
-      const r = await servidor({ acao: 'pagar', plano: st.plano, metodo: 'pix', cpf: digitos(cpf), chave: chave(), dispositivo: dispositivo() });
+      const r = await servidor({ acao: 'pagar', plano: st.plano, metodo: 'pix', cpf: digitos(cpf) });
+      if (r.situacao === 'aprovado') { st.resultado = r; pronto(r.conta); return; }
       if (!r.pix || !r.pix.copia_cola) throw Object.assign(new Error('Não deu para gerar o Pix agora. Tente de novo.'), { code: 'P0001' });
       st.pix = r.pix; st.pixId = r.id; st.pixVencido = false; st.passo = 'pix'; desenha();
       esperarPix();
@@ -375,6 +310,33 @@
       else if (r.situacao === 'recusado') { pararPix(); st.pixVencido = true; desenha(false); }
       else if (avisa) ctx.toast('Ainda não chegou. Pode levar alguns segundos depois de pagar.');
     } catch (e) { if (avisa) ctx.toast(DB().human(e)); }
+  }
+
+  // Volta da página do Asaas: confere de tempos em tempos até o pagamento aparecer (o aviso do Asaas leva alguns segundos).
+  let tVolta = null;
+  function pararVolta() { if (tVolta) clearTimeout(tVolta); tVolta = null; }
+  function esperarVolta(n = 0) {
+    pararVolta();
+    if (!ctx || st.passo !== 'voltou') return;
+    DB().pagamento({ acao: 'conferir' }).then(r => {
+      if (!ctx || st.passo !== 'voltou') return;
+      if (r && r.conta) { ctx.conta = r.conta; ctx.pronto(r.conta); }
+      const p = r && r.pagina, sit = p && p.situacao;
+      if (sit === 'aprovado' || sit === 'em_analise') {
+        guarda(null);
+        Object.assign(st, { plano: p.plano || st.plano, periodo: p.periodo || st.periodo, modo: p.motivo === 'cartao' ? 'cartao' : '' });
+        st.resultado = { situacao: sit, primeira_cobranca: (st.volta && st.volta.primeira_cobranca) || undefined };
+        pronto(r.conta);
+        return;
+      }
+      if (sit === 'recusado') { guarda(null); st.volta.estado = 'nao'; desenha(); return; }
+      if (n >= 20) { st.volta.estado = 'demora'; desenha(); return; }
+      tVolta = setTimeout(() => esperarVolta(n + 1), n < 5 ? 2500 : 5000);
+    }, () => {
+      if (!ctx || st.passo !== 'voltou') return;
+      if (n >= 20) { st.volta.estado = 'demora'; desenha(); return; }
+      tVolta = setTimeout(() => esperarVolta(n + 1), 5000);
+    });
   }
 
   // Protótipo: muda o plano só neste navegador.
@@ -441,6 +403,7 @@
       return;
     }
     if (t.hasAttribute('data-ck-conferir')) { conferirPix(true); return; }
+    if (t.hasAttribute('data-ck-voltou')) { st.volta.estado = ''; desenha(); esperarVolta(); return; }
     if (t.hasAttribute('data-ck-simular-pix')) { st.metodo = 'pix'; simular(t); return; }
     if (t.hasAttribute('data-ck-cancelar-sim')) { cancelar(t); return; }
     if (d.ckTrocarSim) { trocar(t, d.ckTrocarSim); return; }
@@ -465,22 +428,38 @@
   }
 
   window.VOXPay = {
-    // ctx: { box, online, conta, toast(msg), pronto(conta), demoPag(novo?) }; foco: 'cartao' abre direto a troca de cartão
+    // ctx: { box, online, conta, toast(msg), pronto(conta), demoPag(novo?) }
+    // foco: 'cartao' abre direto a troca de cartão; 'volta:ok|cancelado|expirado', na volta da página do Asaas
     abrir(c, foco) {
       if (ctx && ctx.box !== c.box) VOXPay.fechou();
       ctx = c;
       const k = conta();
-      st = { passo: 'escolher', plano: k.plano === 'essencial' ? 'essencial' : 'pro', periodo: 'mensal', metodo: 'pix', modo: '', chave: null };
+      st = { passo: 'escolher', plano: k.plano === 'essencial' ? 'essencial' : 'pro', periodo: 'mensal', metodo: 'pix', modo: '' };
       if (!ctx.box.dataset.ck) {
         ctx.box.dataset.ck = '1';
         ctx.box.addEventListener('click', clique);
         ctx.box.addEventListener('submit', enviar);
         ctx.box.addEventListener('input', digita);
       }
+      const volta = /^volta:(ok|cancelado|expirado)$/.exec(foco || '');
+      if (volta && online()) {
+        const g = guardado() || {};
+        if (g.plano === 'essencial' || g.plano === 'pro') st.plano = g.plano;
+        if (g.periodo === 'mensal' || g.periodo === 'anual') st.periodo = g.periodo;
+        st.modo = g.modo === 'cartao' ? 'cartao' : '';
+        st.metodo = 'cartao';
+        st.volta = { primeira_cobranca: g.primeira_cobranca, estado: volta[1] === 'ok' ? '' : 'nao', motivo: volta[1] };
+        st.passo = 'voltou';
+        // mesmo cancelando, confere uma vez: a pessoa pode ter pago e fechado a página antes de voltar
+        if (volta[1] !== 'ok') { guarda(null); DB().pagamento({ acao: 'conferir' }).then(r => { if (r && r.conta && ctx) { ctx.conta = r.conta; ctx.pronto(r.conta); } }, () => {}); }
+        desenha();
+        if (volta[1] === 'ok') esperarVolta();
+        return;
+      }
       if (foco === 'cartao' && k.assinatura_mensal) { st.modo = 'cartao'; st.passo = 'pagar'; }
       else if (assinou(k)) { st.passo = 'gerir'; carregaHistorico(); }
       desenha();
     },
-    fechou() { pararPix(); desmonta(); ctx = null; }
+    fechou() { pararPix(); pararVolta(); ctx = null; }
   };
 }

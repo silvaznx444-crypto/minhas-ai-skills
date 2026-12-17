@@ -10,13 +10,19 @@ export const PRECOS: Record<Plano, Record<Periodo, number>> = {
 };
 export const NOMES: Record<Plano, string> = { essencial: 'Essencial', pro: 'Pro' };
 export const PARCELAS_MAX = 12;
+// Quanto tempo a página de pagamento do Asaas fica aberta (o Asaas aceita de 10 a 1440 minutos).
+export const CHECKOUT_MINUTOS = 60;
 
 export const ehPlano = (p: unknown): p is Plano => p === 'essencial' || p === 'pro';
 export const reais = (centavos: number) => Math.round(centavos) / 100;
 export const centavos = (valor: unknown) => Math.round(Number(valor || 0) * 100);
 
-// external_reference de cada cobrança: "vox" + conta (sem hífens) + plano + período, ex.: vox3f2a…9c1dproanual.
-// A API de Orders só aceita letras e números (até 64): nada de "|" nem "-".
+// Plano de uma assinatura mensal pelo valor dela (o valor é o servidor que decide).
+export function planoDoValor(cents: number, periodo: Periodo = 'mensal'): Plano | null {
+  return (Object.keys(PRECOS) as Plano[]).find(p => PRECOS[p][periodo] === cents) || null;
+}
+
+// Referência externa de cada cobrança: "vox" + conta (sem hífens) + plano + período, ex.: vox3f2a…9c1dproanual.
 export const referencia = (conta: string, plano: Plano, periodo: Periodo) => `vox${conta.replace(/-/g, '').toLowerCase()}${plano}${periodo}`;
 export const REF_VALIDA = /^[A-Za-z0-9]{1,64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -48,115 +54,94 @@ export function cpfValido(cpf: unknown): string | null {
   return dv(9) === Number(d[9]) && dv(10) === Number(d[10]) ? d : null;
 }
 
-// Quanto tempo o Pix do anual vale (duração no formato ISO 8601 que a API de Orders pede).
-export const PIX_MINUTOS = 30;
-export const PIX_VALIDADE = `PT${PIX_MINUTOS}M`;
+export const ultimos4 = (s: unknown) => { const d = String(s || '').replace(/\D/g, ''); return d.length >= 4 ? d.slice(-4) : null; };
 
-// Pagamento anual pela API de Orders: a situação da ordem, no vocabulário que o banco já usa
-// (approved, pending, in_process, rejected, cancelled, refunded, charged_back).
-export function statusDaOrdem(o: { status?: unknown; status_detail?: unknown } | null | undefined): string {
-  const s = String((o && o.status) || ''), d = String((o && o.status_detail) || '');
-  if (s === 'processed') return 'approved';                    // accredited (ou devolução parcial: continua valendo)
-  if (s === 'action_required') return 'pending';               // Pix esperando o pagamento
-  if (s === 'failed') return d === 'expired' ? 'cancelled' : 'rejected';
-  if (s === 'expired' || s === 'canceled' || s === 'cancelled') return 'cancelled';
-  if (s === 'refunded') return 'refunded';
-  if (s === 'charged_back') return 'charged_back';
-  return 'in_process';                                         // created, processing e o que vier de novo
+// ---------- endereço da API ----------
+// Chave de teste (Sandbox) tem "_hmlg_"; a de produção, "_prod_". ASAAS_API_URL, se existir, manda.
+export function urlDaApi(chave: string, forcada = '') {
+  if (forcada) return forcada.replace(/\/+$/, '');
+  return /_hmlg_/.test(chave) ? 'https://api-sandbox.asaas.com' : 'https://api.asaas.com';
+}
+// Página do Checkout. O Asaas costuma devolver o link pronto; se não vier, monta pelo ambiente.
+export function linkDoCheckout(id: string, api: string, link?: unknown) {
+  if (typeof link === 'string' && /^https:\/\/([a-z0-9-]+\.)*asaas\.com\//i.test(link)) return link;
+  const site = /sandbox/.test(api) ? 'https://sandbox.asaas.com' : 'https://asaas.com';
+  return `${site}/checkoutSession/show?id=${encodeURIComponent(id)}`;
 }
 
-// O primeiro pagamento de uma ordem (o VOX sempre cria a ordem com um só).
-export const pagamentoDaOrdem = (o: any) => (o && o.transactions && Array.isArray(o.transactions.payments) && o.transactions.payments[0]) || {};
-
-// Motivo da recusa: o detalhe do pagamento, o da ordem, ou o que vier na lista de erros ("PAY01…: rejected_by_issuer").
-export function detalheDaRecusa(o: any, erro?: any): string | null {
-  const p = pagamentoDaOrdem(o);
-  if (p.status_detail && p.status_detail !== 'failed') return String(p.status_detail);
-  const e = erro && Array.isArray(erro.errors) && erro.errors[0];
-  const det = e && Array.isArray(e.details) && e.details[0];
-  if (typeof det === 'string' && /:\s*\w+/.test(det)) return det.split(':').pop()!.trim();
-  if (o && o.status_detail && o.status_detail !== 'failed') return String(o.status_detail);
-  return e && e.code ? String(e.code) : null;
-}
-
-// Aviso do Mercado Pago: confere a assinatura do cabeçalho x-signature ("ts=…,v1=…").
-// Molde: id:[data.id];request-id:[x-request-id];ts:[ts];  (parte sem valor sai do molde)
-export async function avisoAutentico(assinatura: string | null, requestId: string | null, dataId: string | null, segredo: string) {
-  if (!assinatura || !segredo) return false;
-  const partes: Record<string, string> = {};
-  for (const p of assinatura.split(',')) {
-    const i = p.indexOf('=');
-    if (i > 0) partes[p.slice(0, i).trim()] = p.slice(i + 1).trim();
+// ---------- datas (o Asaas trabalha no horário de Brasília) ----------
+const BRT = -3 * 3600e3;
+const pad = (n: number) => String(n).padStart(2, '0');
+const partes = (t: number) => { const d = new Date(t + BRT); return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()]; };
+export const dataBrasilia = (t: number) => { const [a, m, d] = partes(t); return `${a}-${pad(m)}-${pad(d)}`; };
+export const dataHoraBrasilia = (t: number) => { const [a, m, d, h, mi, s] = partes(t); return `${a}-${pad(m)}-${pad(d)} ${pad(h)}:${pad(mi)}:${pad(s)}`; };
+// "2026-12-17", "2026-12-17 23:59:59" ou "2026-12-17T03:00:00+0000" → ISO
+export function lerData(s: unknown): string | null {
+  const t = String(s || '').trim();
+  let m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(t);
+  if (m) {
+    const ms = Date.UTC(+m[1], +m[2] - 1, +m[3], m[4] ? +m[4] : 12, m[5] ? +m[5] : 0, m[6] ? +m[6] : 0) - BRT;
+    return new Date(ms).toISOString();
   }
-  if (!partes.ts || !partes.v1) return false;
-  const id = dataId && /^[a-z0-9]+$/i.test(dataId) ? dataId.toLowerCase() : dataId;
-  let molde = '';
-  if (id) molde += `id:${id};`;
-  if (requestId) molde += `request-id:${requestId};`;
-  molde += `ts:${partes.ts};`;
-  const chave = await crypto.subtle.importKey('raw', new TextEncoder().encode(segredo), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', chave, new TextEncoder().encode(molde)));
-  const hex = Array.from(sig, b => b.toString(16).padStart(2, '0')).join('');
-  const v1 = partes.v1.toLowerCase();
-  if (hex.length !== v1.length) return false;
-  let dif = 0;
-  for (let i = 0; i < hex.length; i++) dif |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
-  return dif === 0;
+  m = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)([+-]\d{2}):?(\d{2})$/.exec(t);
+  if (m) { const d = new Date(`${m[1]}${m[2]}:${m[3]}`); return isNaN(+d) ? null : d.toISOString(); }
+  const d = new Date(t);
+  return t && !isNaN(+d) ? d.toISOString() : null;
+}
+// Mesmo dia do mês seguinte (31/01 → 28/02), meio-dia de Brasília.
+export function mesSeguinte(dia: unknown): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dia || ''));
+  if (!m) return null;
+  const a = +m[1], mes = +m[2], d = +m[3];
+  const ultimo = new Date(Date.UTC(a, mes + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(a, mes, Math.min(d, ultimo), 12) - BRT).toISOString();
 }
 
-// Por que o cartão foi recusado, em palavras simples.
-const RECUSAS: Record<string, string> = {
-  cc_rejected_bad_filled_card_number: 'Confira o número do cartão.',
-  cc_rejected_bad_filled_date: 'Confira a validade do cartão.',
-  cc_rejected_bad_filled_security_code: 'Confira o código de segurança do cartão.',
-  cc_rejected_bad_filled_other: 'Confira os dados do cartão.',
-  cc_rejected_insufficient_amount: 'O cartão não tem limite suficiente. Tente outro cartão ou o Pix.',
-  cc_rejected_call_for_authorize: 'O banco pediu para você autorizar este pagamento. Fale com ele e tente de novo.',
-  cc_rejected_card_disabled: 'Este cartão está bloqueado. Fale com o banco ou use outro.',
-  cc_rejected_duplicated_payment: 'Você acabou de fazer um pagamento igual. Confira antes de tentar de novo.',
-  cc_rejected_max_attempts: 'Muitas tentativas com este cartão. Use outro cartão ou o Pix.',
-  cc_rejected_high_risk: 'O pagamento foi recusado por segurança. Tente outro cartão ou o Pix.',
-  cc_rejected_blacklist: 'O pagamento foi recusado por segurança. Tente outro cartão ou o Pix.',
-  cc_rejected_invalid_installments: 'Este cartão não aceita esse número de parcelas.',
-  cc_amount_rate_limit_exceeded: 'O cartão passou do limite. Tente outro cartão ou o Pix.',
-  // os mesmos motivos, com os nomes da API de Orders
-  bad_filled_card_data: 'Confira os dados do cartão.',
-  insufficient_amount: 'O cartão não tem limite suficiente. Tente outro cartão ou o Pix.',
-  required_call_for_authorize: 'O banco pediu para você autorizar este pagamento. Fale com ele e tente de novo.',
-  card_disabled: 'Este cartão está bloqueado. Fale com o banco ou use outro.',
-  max_attempts_exceeded: 'Muitas tentativas com este cartão. Use outro cartão ou o Pix.',
-  high_risk: 'O pagamento foi recusado por segurança. Tente outro cartão ou o Pix.',
-  rejected_high_risk: 'O pagamento foi recusado por segurança. Tente outro cartão ou o Pix.',
-  invalid_installments: 'Este cartão não aceita esse número de parcelas.',
-  amount_limit_exceeded: 'O cartão passou do limite. Tente outro cartão ou o Pix.',
-  rejected_by_issuer: 'O banco do cartão recusou o pagamento. Fale com ele ou use outro cartão.'
-};
-export const motivoRecusa = (detalhe: unknown) =>
-  RECUSAS[String(detalhe || '')] || 'O pagamento foi recusado. Confira os dados ou use outro cartão.';
+// ---------- situação das coisas no Asaas, no vocabulário que o banco já usa ----------
+// (approved, pending, in_process, rejected, cancelled, refunded, charged_back)
+export function statusDoPagamento(p: { status?: unknown; deleted?: unknown; billingType?: unknown } | null | undefined): string {
+  if (!p) return 'in_process';
+  if (p.deleted) return 'cancelled';
+  switch (String(p.status || '')) {
+    case 'CONFIRMED': case 'RECEIVED': case 'RECEIVED_IN_CASH': case 'DUNNING_RECEIVED': return 'approved';
+    case 'PENDING': return 'pending';
+    case 'AWAITING_RISK_ANALYSIS': return 'in_process';
+    case 'OVERDUE': return p.billingType === 'PIX' ? 'cancelled' : 'rejected'; // Pix vencido / cartão não cobrado
+    case 'DUNNING_REQUESTED': return 'rejected';
+    case 'REFUNDED': case 'REFUND_REQUESTED': case 'REFUND_IN_PROGRESS': return 'refunded';
+    case 'CHARGEBACK_REQUESTED': case 'CHARGEBACK_DISPUTE': case 'AWAITING_CHARGEBACK_REVERSAL': return 'charged_back';
+    default: return 'in_process';
+  }
+}
+export function statusDaAssinatura(s: { status?: unknown; deleted?: unknown } | null | undefined): 'authorized' | 'cancelled' {
+  return s && !s.deleted && s.status === 'ACTIVE' ? 'authorized' : 'cancelled';
+}
 
-// Situação de um pagamento do Mercado Pago, para o site.
+// Situação de um pagamento, para o site.
 export function situacaoDoPagamento(status: unknown): 'aprovado' | 'pendente' | 'em_analise' | 'recusado' {
   if (status === 'approved') return 'aprovado';
   if (status === 'pending') return 'pendente';
-  if (status === 'in_process' || status === 'authorized') return 'em_analise';
+  if (status === 'in_process' || status === 'authorized' || status === 'valor_divergente') return 'em_analise';
   return 'recusado';
 }
 
-// Cobrança mensal: o status do pagamento, ou o da cobrança quando o pagamento ainda não veio.
-export function statusDaCobranca(ap: { status?: string; payment?: { status?: string } | null }): string | null {
-  if (ap.payment && ap.payment.status) return ap.payment.status;
-  if (ap.status === 'processed') return 'approved';
-  if (ap.status === 'recycling') return 'rejected';
-  if (ap.status === 'cancelled') return 'cancelled';
-  return null;
+// ---------- avisos do Asaas ----------
+// O Asaas manda o token cadastrado no aviso no cabeçalho asaas-access-token. Compara sem vazar tempo.
+export function tokenConfere(recebido: string | null, esperado: string) {
+  if (!recebido || !esperado) return false;
+  const a = new TextEncoder().encode(recebido), b = new TextEncoder().encode(esperado);
+  let dif = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) dif |= (a[i] ?? 0) ^ b[i];
+  return dif === 0;
 }
 
-// Nome e sobrenome para o cadastro do pagador.
-export function separaNome(nome: unknown) {
-  // o Mercado Pago recusa nome ou sobrenome vazio: com uma palavra só (ex.: "APRO" dos cartões de teste), vai só o nome
-  const p = String(nome || '').trim().replace(/\s+/g, ' ').split(' ').filter(Boolean);
-  const o: { first_name?: string; last_name?: string } = {};
-  if (p[0]) o.first_name = p[0].slice(0, 60);
-  if (p.length > 1) o.last_name = p.slice(1).join(' ').slice(0, 60);
-  return o;
+// Para onde o Asaas manda a pessoa de volta: o endereço do próprio site (https, ou localhost nos testes).
+export function enderecoDeVolta(volta: unknown, origem: string | null, padrao: string): string {
+  const ok = (u: URL) => u.protocol === 'https:' || (u.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(u.hostname));
+  try {
+    const u = new URL(String(volta || ''));
+    if (ok(u) && !u.username && !u.password && (!origem || u.origin === origem)) return u.origin + u.pathname;
+  } catch { /* volta inválida: usa a origem */ }
+  try { const o = new URL(String(origem || '')); if (ok(o)) return o.origin + '/'; } catch { /* sem origem */ }
+  return padrao.replace(/\/*$/, '/');
 }

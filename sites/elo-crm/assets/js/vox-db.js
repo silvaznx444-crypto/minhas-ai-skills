@@ -88,7 +88,7 @@
   DB.slug = () => (me && me.criador && me.criador.kit_slug) || '';
   DB.signOut = async () => { me = null; lastPrecos = ''; try { await sb.auth.signOut(); } catch (e) { /* já saiu */ } };
   DB.excluirConta = async () => {
-    // quem tem assinatura mensal: cancela no Mercado Pago antes de apagar (se falhar, o servidor cancela ao receber o próximo aviso)
+    // quem tem assinatura mensal: cancela no Asaas antes de apagar (se falhar, o servidor cancela ao receber o próximo aviso)
     if (me && me.conta && me.conta.assinatura_mensal) { try { await DB.pagamento({ acao: 'cancelar' }); } catch (e) { /* segue */ } }
     must(await sb.rpc('excluir_minha_conta'));
     await DB.signOut();
@@ -216,9 +216,9 @@
     if (!error) return data;
     let d = null, status = 0;
     try { status = error.context && error.context.status; d = error.context && await error.context.json(); } catch (e) { /* sem corpo */ }
-    // quando o Mercado Pago recusa, o código dele vai junto, entre parênteses, para dar para saber o motivo
-    const mp = d && d.mp && (d.mp.detalhe || d.mp.codigo) ? ` (Mercado Pago: ${String(d.mp.detalhe || d.mp.codigo).slice(0, 160)})` : '';
-    const e = new Error(d && d.mensagem ? d.mensagem + mp : status === 404 ? 'O pagamento ainda não foi configurado. Tente mais tarde.' : error.message);
+    // quando o Asaas recusa, o motivo dele vai junto, entre parênteses, para dar para saber o que houve
+    const ex = d && d.asaas && (d.asaas.detalhe || d.asaas.codigo) ? ` (Asaas: ${String(d.asaas.detalhe || d.asaas.codigo).slice(0, 160)})` : '';
+    const e = new Error(d && d.mensagem ? d.mensagem + ex : status === 404 ? 'O pagamento ainda não foi configurado. Tente mais tarde.' : error.message);
     e.code = d && d.mensagem || status === 404 ? 'P0001' : /Fetch|Relay/.test(error.name || '') ? 'rede' : '';
     if (e.code === 'rede') e.message = 'Failed to fetch';
     e.erro = d && d.erro;

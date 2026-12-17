@@ -20,8 +20,9 @@ Postgres (o banco mais usado para sistemas assim) com login de usuários, API e 
    `migrations/20261213000000_elo_inicial.sql` e clique em **Run**. Depois, numa consulta nova, faça o mesmo
    com `migrations/20261213120000_permissoes_api.sql` (libera as tabelas para quem entrou na conta: projetos
    novos do Supabase não fazem isso sozinhos). Depois, `migrations/20261214000000_dois_planos.sql`
-   (os planos Essencial e Pro) e, por último, `migrations/20261215000000_pagamentos.sql` (pagamentos pelo
-   Mercado Pago e a regra de "só consulta" para quem não assinar).
+   (os planos Essencial e Pro), `migrations/20261215000000_pagamentos.sql` (o histórico de pagamentos e a
+   regra de "só consulta" para quem não assinar) e, por último, `migrations/20261218000000_asaas.sql`
+   (pagamentos pelo Asaas).
 4. (Opcional) Para ver dados de teste: crie um usuário em **Authentication > Users**, rode o arquivo
    `dados_de_exemplo.sql` e depois `select public.preencher_exemplo('email-do-usuario');`.
 5. Em **Project Settings > API** ficam a **Project URL** e duas chaves:
@@ -44,7 +45,9 @@ Postgres (o banco mais usado para sistemas assim) com login de usuários, API e 
 | `cobrancas` | O dinheiro de cada publi: valor, vencimento, se já foi pago e quando. |
 | `pedidos` | Pedidos de orçamento que as marcas mandam pelo mídia kit. |
 | `kit_visitas` | Visitas ao mídia kit por dia. |
-| `pagamentos` | Histórico do Mercado Pago: a assinatura mensal, cada cobrança dela e cada pagamento anual. |
+| `pagamentos` | Histórico de pagamentos (Asaas): a assinatura mensal, cada cobrança dela e cada pagamento anual. |
+| `checkouts` | Cada ida à página de pagamento do Asaas, para ligar o pagamento à conta certa. Só o servidor lê. |
+| `avisos` | Avisos do Asaas já recebidos, para não contar o mesmo aviso duas vezes. Só o servidor lê. |
 
 Resumos prontos para as telas: `painel_resumo` (números do topo da tela Hoje), `tarefas_hoje`
 ("Hoje você tem N coisas para resolver"), `funil` (publis por etapa), `recebido_por_mes` (gráfico e
@@ -63,7 +66,7 @@ Dinheiro fica em **centavos** (R$ 29,90 = 2990), para nunca dar erro de arredond
   até assinar. Nada é apagado. O mídia kit continua no ar (com o selo do VOX) e as marcas ainda conseguem
   pedir orçamento, aceitar proposta e assinar contrato pelos links.
 - **Assinatura mensal:** quem assina durante o teste só paga quando ele acaba. Cartão recusado no mês: a conta
-  fica "atrasada" e continua funcionando por 5 dias, enquanto o Mercado Pago tenta de novo.
+  fica "atrasada" e continua funcionando por 5 dias, para dar tempo de trocar o cartão.
 - **Cancelar:** continua usando até o fim do mês já pago; depois, só consulta.
 - **Anual:** pagamento único (Pix ou cartão). Vale um ano a partir do fim do teste ou do que já foi pago;
   quem tinha o mensal tem a assinatura mensal cancelada sozinha. Pagamento devolvido tira o ano.
@@ -78,8 +81,8 @@ Dinheiro fica em **centavos** (R$ 29,90 = 2990), para nunca dar erro de arredond
 ## Segurança
 - Toda tabela tem RLS ligado: cada pessoa só lê e altera os dados das contas de que é membro.
 - O plano, a assinatura, o dono da conta, a assinatura do contrato e os códigos dos links não podem ser
-  alterados pelo app. O plano só muda pelo programa `pagamento` (funções `mp_assinatura`, `mp_cobranca` e
-  `mp_avulso`, que o app não consegue chamar), depois de confirmar com o próprio Mercado Pago.
+  alterados pelo app. O plano só muda pelo programa `pagamento` (funções `pag_assinatura`, `pag_cobranca` e
+  `pag_avulso`, que o app não consegue chamar), depois de confirmar com o próprio Asaas.
 - Quem não está logado não lê tabela nenhuma. As páginas públicas usam só estas funções:
   `abrir_kit`, `pedir_orcamento`, `ver_proposta`, `responder_proposta`, `ver_contrato` e `assinar_contrato`.
 - Toda tabela nova precisa de `grant` explícito para `authenticated` (como em `permissoes_api.sql`):
@@ -87,59 +90,54 @@ Dinheiro fica em **centavos** (R$ 29,90 = 2990), para nunca dar erro de arredond
 - Toda função nova criada depois precisa de `revoke execute ... from public, anon` e de um `grant` só para
   quem deve chamá-la, porque o Supabase libera funções novas para todo mundo por padrão.
 
-## Pagamento pelo Mercado Pago (checkout próprio)
-A pessoa paga sem sair do VOX, na tela **Plano e pagamento** do painel:
+## Pagamento pelo Asaas
+A pessoa escolhe o plano na tela **Plano e pagamento** do painel:
 - **Mensal:** assinatura no cartão de crédito, cobrada sozinha todo mês. Dá para trocar de plano, trocar o
   cartão e cancelar ali mesmo.
-- **Anual:** pagamento único no **Pix** (QR Code e copia e cola, confirmação na hora) ou no **cartão**
-  (até 12x; os juros do parcelamento aparecem antes de pagar).
+- **Anual:** pagamento único no **Pix** (o QR Code e o copia e cola aparecem dentro do VOX, com confirmação
+  na hora) ou no **cartão** (até 12x).
 
-O número do cartão é digitado em campos do próprio Mercado Pago, dentro da página: ele nunca passa pelo VOX
-nem fica guardado aqui. O site manda ao servidor só um código de uso único (o "token"). Os preços são
+O cartão é digitado na **página de pagamento do próprio Asaas**: o VOX leva a pessoa até lá e ela volta
+sozinha quando termina. O número do cartão nunca passa pelo VOX nem fica guardado aqui. Os preços são
 decididos pelo servidor (`functions/pagamento/regras.ts`), não pelo site.
 
-O programa `functions/pagamento` (Supabase Edge Function) cria a assinatura ou o pagamento, confere os
-avisos do Mercado Pago (com a assinatura secreta de cada aviso) e muda o plano da conta. O mensal usa a API
-de assinaturas (`/preapproval`); o anual usa a **API de Orders** (`/v1/orders`), a que o Mercado Pago
-recomenda no lugar da antiga API de Payments.
+O programa `functions/pagamento` (Supabase Edge Function) cria a assinatura, o Pix ou a página de pagamento,
+confere os avisos do Asaas (com um código secreto que só os dois conhecem), busca de novo no Asaas cada
+pagamento avisado e só então muda o plano da conta. A chave do Asaas fica só nos segredos do Supabase.
 
-### Como ligar (uns 30 minutos)
-1. **Conta no Mercado Pago:** crie uma conta de vendedor em mercadopago.com.br (pode ser como pessoa física
-   no começo; para receber como empresa, use o CNPJ).
-2. **Aplicação:** entre em mercadopago.com.br/developers, vá em **Suas integrações > Criar aplicação >
-   Criar no painel de integração**, escolha **Checkout Transparente** (o checkout fica dentro do VOX, sem
-   levar a pessoa para outro site) e, em **Tipo de API**, **API de Orders**. As assinaturas usam as mesmas
-   credenciais.
-3. **Credenciais de teste:** em **Credenciais de teste** ficam a **Public Key** e o **Access Token**.
-   - A **Public Key** é pública: vai no `assets/js/config.js`, no campo `mercadoPago`.
-   - O **Access Token** é secreto (movimenta dinheiro): **nunca** coloque no site nem mande por mensagem.
-4. **Instalar o programa no Supabase:** em **Edge Functions > Deploy a new function > Via Editor**, dê o nome
-   `pagamento`, crie os arquivos `index.ts` e `regras.ts` com o conteúdo de `functions/pagamento/` e clique
-   em **Deploy**. Depois, nos ajustes da função, **desligue "Verify JWT"** (o próprio programa confere quem
-   está logado, e os avisos do Mercado Pago chegam sem login). Pelo terminal, o mesmo é
-   `supabase functions deploy pagamento --no-verify-jwt`.
-5. **Avisos (webhook):** no Mercado Pago, na sua aplicação, abra **Webhooks > Configurar notificações**:
-   - URL: `https://SEU-PROJETO.supabase.co/functions/v1/pagamento?aviso=mp`
-   - Eventos: **Order (Mercado Pago)** (o anual) e **Planos e assinaturas** (o mensal: assinaturas e
-     pagamentos de assinaturas).
-   - Salve e copie a **assinatura secreta** que aparece.
-6. **Segredos no Supabase:** em **Edge Functions > Secrets**, crie:
-   - `MP_ACCESS_TOKEN` = o Access Token;
-   - `MP_WEBHOOK_SECRET` = a assinatura secreta dos avisos;
-   - `SITE_URL` = o endereço do site (ex.: `https://vox.app`).
-7. **Testar:** com as credenciais de teste, use os cartões de teste e os usuários de teste do Mercado Pago
-   (ficam em Suas integrações). Nada é cobrado de verdade.
-   - Crie em **Contas de teste** um usuário **comprador** e cadastre no VOX uma conta com o **e-mail dele**:
-     com credenciais de teste, o Mercado Pago só aceita pagamento de um comprador de teste. Com o seu
-     próprio e-mail ele recusa (não dá para pagar a si mesmo).
-   - Cartão aprovado (Brasil): Visa `4235 6477 2802 5682`, código `123`, validade `11/30`, nome `APRO`,
-     CPF `12345678909`. Com o nome `OTHE` o pagamento é recusado, para ver a mensagem de recusa.
-8. **Valer de verdade:** ative as credenciais de produção no Mercado Pago (pede os dados do negócio), troque
-   a Public Key no `config.js` e o `MP_ACCESS_TOKEN` no Supabase pelos de produção, e configure o webhook de
-   produção do mesmo jeito.
+### Como ligar
+1. **Conta de testes:** crie uma conta em **sandbox.asaas.com** (é o ambiente de testes do Asaas; nada é
+   cobrado de verdade).
+2. **Chave da API:** no Asaas, em **Integrações > Chaves de API**, gere uma chave e copie. Ela é secreta
+   (movimenta dinheiro): **nunca** coloque no site nem mande por mensagem.
+3. **Segredos no Supabase:** em **Edge Functions > Secrets**, crie:
+   - `ASAAS_API_KEY` = a chave da API;
+   - `ASAAS_WEBHOOK_TOKEN` = um código inventado por você, com 32 letras e números ou mais (anote, ele vai
+     de novo no passo 5);
+   - `SITE_URL` = o endereço do site (ex.: `https://vox.app`), para onde a pessoa volta depois de pagar.
+   O programa descobre sozinho se a chave é de testes (`_hmlg_`) ou de produção (`_prod_`).
+4. **Banco:** rode `migrations/20261218000000_asaas.sql` no **SQL Editor** (se ainda não rodou).
+5. **Avisos (webhook):** no Asaas, em **Integrações > Webhooks > Adicionar**:
+   - URL: `https://SEU-PROJETO.supabase.co/functions/v1/pagamento?aviso=asaas`
+   - Versão da API: **v3**; Token de autenticação: o mesmo `ASAAS_WEBHOOK_TOKEN`;
+   - Tipo de envio: **sequencial**; e-mail: o seu, para o Asaas avisar se os avisos pararem;
+   - Eventos: **Cobranças**, **Assinaturas** e **Checkout** (todos de cada grupo).
+6. **Instalar o programa:** em **Edge Functions**, a função `pagamento` com os arquivos `index.ts` e
+   `regras.ts` de `functions/pagamento/`, com **"Verify JWT" desligado** (o próprio programa confere quem está
+   logado, e os avisos do Asaas chegam sem login). Pelo terminal: `supabase functions deploy pagamento
+   --no-verify-jwt`.
+7. **Testar:** cartão aprovado Visa `4539 6560 4839 2220` ou Mastercard `5263 8372 5327 8275`, com qualquer
+   validade futura e qualquer código. Para fingir que um Pix de teste foi pago, abra a cobrança no Asaas de
+   testes (**Cobranças**) e use **Confirmar recebimento em dinheiro**. O CPF pedido no VOX precisa ser um CPF
+   válido.
+8. **Valer de verdade:** crie a conta de produção em asaas.com (pede os dados do negócio), gere a chave de
+   produção, troque o `ASAAS_API_KEY` no Supabase e crie o webhook de produção do mesmo jeito. Para o Pix,
+   cadastre uma chave Pix na conta do Asaas.
 
-O Mercado Pago cobra uma taxa por venda, que muda com a forma de pagamento e o prazo para receber: confira
-os valores atuais em mercadopago.com.br/custos.
+O Asaas cobra uma taxa por pagamento recebido, que muda com a forma de pagamento: confira os valores atuais em
+asaas.com/precos-e-taxas.
+
+Os pagamentos antigos feitos pelo Mercado Pago continuam no histórico (coluna `gateway`).
 
 ## Testes
 `testes/` tem uma imitação mínima do Supabase e 10 blocos de testes (cadastro, limites dos planos, isolamento

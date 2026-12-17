@@ -1,7 +1,8 @@
 // Testes das regras do pagamento.  Rodar:  deno test supabase/functions/pagamento/
 import {
-  PRECOS, referencia, REF_VALIDA, lerReferencia, cpfValido, PIX_VALIDADE, statusDaOrdem, pagamentoDaOrdem, detalheDaRecusa,
-  avisoAutentico, motivoRecusa, situacaoDoPagamento, statusDaCobranca, separaNome, centavos, reais
+  PRECOS, referencia, REF_VALIDA, lerReferencia, cpfValido, centavos, reais, planoDoValor, ultimos4, urlDaApi, linkDoCheckout,
+  dataBrasilia, dataHoraBrasilia, lerData, mesSeguinte, statusDoPagamento, statusDaAssinatura, situacaoDoPagamento,
+  tokenConfere, enderecoDeVolta
 } from './regras.ts';
 
 const ok = (cond: unknown, msg: string) => { if (!cond) throw new Error(msg); };
@@ -40,49 +41,67 @@ Deno.test('CPF', () => {
   ok(cpfValido('123') === null && cpfValido(undefined) === null, 'curto');
 });
 
-Deno.test('ordem do anual (API de Orders): situação, pagamento e motivo da recusa', () => {
-  ok(PIX_VALIDADE === 'PT30M', 'Pix vale 30 minutos');
-  ok(statusDaOrdem({ status: 'processed', status_detail: 'accredited' }) === 'approved', 'aprovada');
-  ok(statusDaOrdem({ status: 'processed', status_detail: 'partially_refunded' }) === 'approved', 'devolução parcial continua valendo');
-  ok(statusDaOrdem({ status: 'action_required', status_detail: 'waiting_payment' }) === 'pending', 'Pix esperando');
-  ok(statusDaOrdem({ status: 'failed', status_detail: 'failed' }) === 'rejected', 'recusada');
-  ok(statusDaOrdem({ status: 'failed', status_detail: 'expired' }) === 'cancelled' && statusDaOrdem({ status: 'expired' }) === 'cancelled', 'Pix vencido');
-  ok(statusDaOrdem({ status: 'canceled' }) === 'cancelled' && statusDaOrdem({ status: 'cancelled' }) === 'cancelled', 'cancelada');
-  ok(statusDaOrdem({ status: 'refunded' }) === 'refunded' && statusDaOrdem({ status: 'charged_back' }) === 'charged_back', 'devolvida e contestada');
-  ok(statusDaOrdem({ status: 'created' }) === 'in_process' && statusDaOrdem({ status: 'processing' }) === 'in_process' && statusDaOrdem(null) === 'in_process', 'em andamento');
-  const o = { status: 'failed', status_detail: 'failed', transactions: { payments: [{ id: 'PAY1', status: 'failed', status_detail: 'insufficient_amount' }] } };
-  ok(pagamentoDaOrdem(o).id === 'PAY1' && pagamentoDaOrdem({}).id === undefined && pagamentoDaOrdem(null).id === undefined, 'primeiro pagamento');
-  ok(detalheDaRecusa(o) === 'insufficient_amount', 'detalhe do pagamento');
-  ok(detalheDaRecusa(null, { errors: [{ code: 'failed', details: ['PAY01ABC: rejected_by_issuer'] }] }) === 'rejected_by_issuer', 'detalhe na lista de erros');
-  ok(detalheDaRecusa(null, { errors: [{ code: 'invalid_token' }] }) === 'invalid_token' && detalheDaRecusa(null) === null, 'código do erro ou nada');
-  ok(motivoRecusa('insufficient_amount').includes('limite') && motivoRecusa('bad_filled_card_data').includes('Confira'), 'mensagens dos nomes novos');
+Deno.test('plano pelo valor e final do cartão', () => {
+  ok(planoDoValor(11990) === 'pro' && planoDoValor(8990) === 'essencial', 'mensal');
+  ok(planoDoValor(119880, 'anual') === 'pro' && planoDoValor(1234) === null && planoDoValor(0) === null, 'anual e desconhecido');
+  ok(ultimos4('8829') === '8829' && ultimos4('**** 4242') === '4242' && ultimos4('12') === null && ultimos4(undefined) === null, 'final');
 });
 
-Deno.test('assinatura dos avisos do Mercado Pago', async () => {
-  const s = 'segredo-teste';
-  const v1 = 'b929b54eae1ecf3706b9a6125a7dd57a487da721db504950ec3ece9d05d62a75';
-  ok(await avisoAutentico(`ts=1742505638683,v1=${v1}`, 'bb56a2f1-6aae-46ac-982e-9dcd3581d08e', '123456', s), 'válida');
-  ok(await avisoAutentico(` ts=1742505638683 , v1=${v1.toUpperCase()}`, 'bb56a2f1-6aae-46ac-982e-9dcd3581d08e', '123456', s), 'espaços e maiúsculas');
-  ok(!await avisoAutentico(`ts=1742505638684,v1=${v1}`, 'bb56a2f1-6aae-46ac-982e-9dcd3581d08e', '123456', s), 'ts trocado');
-  ok(!await avisoAutentico(`ts=1742505638683,v1=${v1}`, 'bb56a2f1-6aae-46ac-982e-9dcd3581d08e', '123457', s), 'id trocado');
-  ok(!await avisoAutentico(`ts=1742505638683,v1=${v1}`, 'bb56a2f1-6aae-46ac-982e-9dcd3581d08e', '123456', 'outro'), 'segredo errado');
-  ok(!await avisoAutentico(`ts=1742505638683,v1=${v1}`, 'bb56a2f1-6aae-46ac-982e-9dcd3581d08e', '123456', ''), 'sem segredo');
-  ok(!await avisoAutentico(null, 'x', '1', s) && !await avisoAutentico('v1=abc', 'x', '1', s), 'sem cabeçalho');
-  // id com letras vai em minúsculas; parte sem valor sai do molde
-  ok(await avisoAutentico('ts=99,v1=5ed619ed21764b61d6ac51af48d72f948de0b566ce444e575c4bd4d01ede76b2', null, 'ABC123', s), 'molde sem request-id');
+Deno.test('endereço do Asaas: teste ou produção', () => {
+  ok(urlDaApi('$aact_hmlg_000abc') === 'https://api-sandbox.asaas.com', 'chave de teste');
+  ok(urlDaApi('$aact_prod_000abc') === 'https://api.asaas.com', 'chave de produção');
+  ok(urlDaApi('$aact_prod_x', 'https://outro.exemplo/') === 'https://outro.exemplo', 'endereço forçado');
+  ok(linkDoCheckout('abc-1', 'https://api-sandbox.asaas.com') === 'https://sandbox.asaas.com/checkoutSession/show?id=abc-1', 'link do teste');
+  ok(linkDoCheckout('abc-1', 'https://api.asaas.com') === 'https://asaas.com/checkoutSession/show?id=abc-1', 'link de produção');
+  ok(linkDoCheckout('x', 'https://api.asaas.com', 'https://asaas.com/checkoutSession/show/x') === 'https://asaas.com/checkoutSession/show/x', 'link pronto do Asaas');
+  ok(linkDoCheckout('x', 'https://api.asaas.com', 'https://golpe.com/asaas.com/') === 'https://asaas.com/checkoutSession/show?id=x', 'link estranho é ignorado');
 });
 
-Deno.test('mensagens e situações', () => {
-  ok(motivoRecusa('cc_rejected_insufficient_amount').includes('limite'), 'limite');
-  ok(motivoRecusa('qualquer') === motivoRecusa(undefined), 'padrão');
+Deno.test('datas no horário de Brasília', () => {
+  const t = Date.UTC(2026, 11, 18, 2, 30, 5); // 17/12 23:30:05 em Brasília
+  ok(dataBrasilia(t) === '2026-12-17', 'data ' + dataBrasilia(t));
+  ok(dataHoraBrasilia(t) === '2026-12-17 23:30:05', 'data e hora ' + dataHoraBrasilia(t));
+  ok(lerData('2026-12-17 23:59:59') === '2026-12-18T02:59:59.000Z', 'data e hora do Asaas');
+  ok(lerData('2026-12-17') === '2026-12-17T15:00:00.000Z', 'só data: meio-dia');
+  ok(lerData('2024-10-31T03:00:00+0000') === '2024-10-31T03:00:00.000Z', 'com fuso');
+  ok(lerData('') === null && lerData(null) === null && lerData('amanhã') === null, 'vazia');
+  ok(mesSeguinte('2026-12-17') === '2027-01-17T15:00:00.000Z', 'mês seguinte');
+  ok(mesSeguinte('2027-01-31') === '2027-02-28T15:00:00.000Z', '31 de janeiro');
+  ok(mesSeguinte('2028-01-31')!.startsWith('2028-02-29'), 'ano bissexto');
+  ok(mesSeguinte(undefined) === null, 'sem data');
+});
+
+Deno.test('situação das cobranças e assinaturas do Asaas', () => {
+  const st = (status: string, billingType = 'CREDIT_CARD', deleted = false) => statusDoPagamento({ status, billingType, deleted });
+  ok(st('CONFIRMED') === 'approved' && st('RECEIVED', 'PIX') === 'approved' && st('RECEIVED_IN_CASH') === 'approved', 'pago');
+  ok(st('PENDING', 'PIX') === 'pending' && st('AWAITING_RISK_ANALYSIS') === 'in_process', 'esperando');
+  ok(st('OVERDUE', 'PIX') === 'cancelled' && st('OVERDUE') === 'rejected', 'vencido');
+  ok(st('REFUNDED') === 'refunded' && st('REFUND_IN_PROGRESS') === 'refunded', 'devolvido');
+  ok(st('CHARGEBACK_REQUESTED') === 'charged_back' && st('AWAITING_CHARGEBACK_REVERSAL') === 'charged_back', 'contestado');
+  ok(st('RECEIVED', 'PIX', true) === 'cancelled', 'apagado');
+  ok(st('ALGO_NOVO') === 'in_process' && statusDoPagamento(null) === 'in_process', 'desconhecido');
+  ok(statusDaAssinatura({ status: 'ACTIVE' }) === 'authorized', 'ativa');
+  ok(statusDaAssinatura({ status: 'ACTIVE', deleted: true }) === 'cancelled' && statusDaAssinatura({ status: 'INACTIVE' }) === 'cancelled'
+    && statusDaAssinatura({ status: 'EXPIRED' }) === 'cancelled' && statusDaAssinatura(null) === 'cancelled', 'parada');
   ok(situacaoDoPagamento('approved') === 'aprovado' && situacaoDoPagamento('pending') === 'pendente', 'aprovado e pendente');
-  ok(situacaoDoPagamento('in_process') === 'em_analise' && situacaoDoPagamento('rejected') === 'recusado', 'análise e recusa');
-  ok(statusDaCobranca({ status: 'processed', payment: { status: 'approved' } }) === 'approved', 'pagamento manda');
-  ok(statusDaCobranca({ status: 'recycling', payment: null }) === 'rejected', 'tentando de novo');
-  ok(statusDaCobranca({ status: 'scheduled' }) === null, 'agendada não conta');
-  const n = separaNome('  Ana   Paula Lima ');
-  ok(n.first_name === 'Ana' && n.last_name === 'Paula Lima', 'nome');
-  const um = separaNome('APRO');
-  ok(um.first_name === 'APRO' && !('last_name' in um), 'uma palavra: sem sobrenome vazio');
-  ok(Object.keys(separaNome('   ')).length === 0, 'vazio: nada');
+  ok(situacaoDoPagamento('in_process') === 'em_analise' && situacaoDoPagamento('valor_divergente') === 'em_analise', 'análise');
+  ok(situacaoDoPagamento('rejected') === 'recusado' && situacaoDoPagamento('cancelled') === 'recusado' && situacaoDoPagamento(null) === 'recusado', 'recusado');
+});
+
+Deno.test('token dos avisos do Asaas', () => {
+  const t = 'k'.repeat(40);
+  ok(tokenConfere(t, t), 'igual');
+  ok(!tokenConfere(t + 'x', t) && !tokenConfere(t.slice(1), t) && !tokenConfere('', t) && !tokenConfere(null, t), 'diferente');
+  ok(!tokenConfere(t, ''), 'sem token configurado nunca confere');
+});
+
+Deno.test('endereço de volta da página do Asaas', () => {
+  const o = 'https://vox.exemplo.com';
+  ok(enderecoDeVolta(o + '/painel/?x=1#a', o, 'https://padrao.exemplo') === o + '/painel/', 'caminho do site, sem busca');
+  ok(enderecoDeVolta('https://outro.exemplo/', o, 'https://padrao.exemplo') === o + '/', 'outro site: usa a origem');
+  ok(enderecoDeVolta('javascript:alert(1)', o, 'https://padrao.exemplo') === o + '/', 'esquema estranho');
+  ok(enderecoDeVolta('http://localhost:8765/', 'http://localhost:8765', 'https://p.exemplo') === 'http://localhost:8765/', 'localhost nos testes');
+  ok(enderecoDeVolta('http://vox.exemplo.com/', null, 'https://padrao.exemplo') === 'https://padrao.exemplo/', 'http de verdade não');
+  ok(enderecoDeVolta(undefined, null, 'https://padrao.exemplo/') === 'https://padrao.exemplo/', 'sem nada: padrão');
+  ok(enderecoDeVolta('https://u:s@vox.exemplo.com/', null, 'https://p.exemplo') === 'https://p.exemplo/', 'com senha no endereço');
 });

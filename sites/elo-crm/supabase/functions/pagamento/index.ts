@@ -100,7 +100,7 @@ const contaParaOSite = async (id: string) => {
 const contaExiste = async (id: string) => (await sql()`select 1 from public.contas where id = ${id}`).length > 0;
 const nomeDaConta = (conta: any, email: string) => String(conta.criador_nome || conta.nome || email || 'Cliente VOX').trim().slice(0, 100);
 
-// Cliente no Asaas (um por conta do VOX). O Pix precisa dele (com CPF); a página do cartão usa se já existir.
+// Cliente no Asaas (um por conta do VOX, com CPF). O Pix e a página do cartão usam ele.
 async function garanteCliente(conta: any, email: string, cpf: string) {
   if (ehClienteAsaas(conta.gateway_cliente_id)) return String(conta.gateway_cliente_id);
   let c: any;
@@ -270,6 +270,14 @@ async function abreCheckout(req: Request, corpo: any, conta: any, email: string,
   motivo: 'assinar' | 'cartao' | 'anual', comeca = Date.now()) {
   const base = enderecoDeVolta(corpo.volta, req.headers.get('origin'), SITE);
   const mensal = periodo === 'mensal';
+  // o Asaas exige o CPF de quem paga: usa o cliente que a conta já tem ou cria um com o CPF digitado
+  const cpf = cpfValido(corpo.cpf);
+  if (corpo.cpf && !cpf) throw new Falha('cpf', 'Confira o CPF.');
+  let cliente = ehClienteAsaas(conta.gateway_cliente_id) ? String(conta.gateway_cliente_id) : '';
+  if (!cliente) {
+    if (!cpf) throw new Falha('cpf', 'Coloque o seu CPF.');
+    cliente = await garanteCliente(conta, email, cpf);
+  }
   const pedido: any = {
     billingTypes: ['CREDIT_CARD'],
     chargeTypes: mensal ? ['RECURRENT'] : ['DETACHED', 'INSTALLMENT'],
@@ -277,8 +285,7 @@ async function abreCheckout(req: Request, corpo: any, conta: any, email: string,
     externalReference: referencia(conta.id, plano, periodo),
     callback: { successUrl: base + '?pagamento=ok', cancelUrl: base + '?pagamento=cancelado', expiredUrl: base + '?pagamento=expirado' },
     items: [{ name: `VOX ${NOMES[plano]}`, description: mensal ? 'Assinatura mensal do VOX' : 'Plano anual do VOX', quantity: 1, value: reais(PRECOS[plano][periodo]) }],
-    ...(ehClienteAsaas(conta.gateway_cliente_id) ? { customer: conta.gateway_cliente_id }
-      : { customerData: { name: nomeDaConta(conta, email), ...(email ? { email } : {}) } })
+    customer: cliente
   };
   const inicio = Math.max(comeca, Date.now() + 60e3);
   if (mensal) pedido.subscription = { cycle: 'MONTHLY', nextDueDate: dataHoraBrasilia(inicio) };
@@ -327,8 +334,10 @@ async function pagar(req: Request, corpo: any) {
   if (!ehPlano(plano)) throw new Falha('plano', 'Escolha um plano.');
   if (corpo.metodo === 'cartao') return abreCheckout(req, corpo, conta, email, plano, 'anual', 'anual');
   if (corpo.metodo !== 'pix') throw new Falha('metodo', 'Escolha Pix ou cartão.');
+  // o CPF só é obrigatório enquanto o Asaas ainda não tem esta conta como cliente
   const cpf = cpfValido(corpo.cpf);
-  if (!cpf) throw new Falha('cpf', 'Confira o CPF.');
+  if (corpo.cpf && !cpf) throw new Falha('cpf', 'Confira o CPF.');
+  if (!cpf && !ehClienteAsaas(conta.gateway_cliente_id)) throw new Falha('cpf', 'Coloque o seu CPF.');
   const s = sql();
 
   // um Pix aberto do mesmo plano é reaproveitado (clique duplo ou voltar para a tela não gera outra cobrança)
@@ -354,7 +363,7 @@ async function pagar(req: Request, corpo: any) {
     }
   }
 
-  const cliente = await garanteCliente(conta, email, cpf);
+  const cliente = await garanteCliente(conta, email, cpf || '');
   let p: any;
   try {
     p = await asaas('POST', '/v3/payments', {

@@ -39,6 +39,11 @@
   const GUARDA = 'vox-pagamento';
   const guarda = v => { try { if (v) sessionStorage.setItem(GUARDA, JSON.stringify(v)); else sessionStorage.removeItem(GUARDA); } catch (e) { /* sem sessionStorage */ } };
   const guardado = () => { try { return JSON.parse(sessionStorage.getItem(GUARDA) || 'null'); } catch (e) { return null; } };
+  // o Asaas já tem o CPF desta conta (só um sinal nesta aba; o CPF em si não fica guardado no navegador)
+  const CPF_OK = 'vox-cpf-ok';
+  const temCpf = () => { try { return !!conta().id && sessionStorage.getItem(CPF_OK) === String(conta().id); } catch (e) { return false; } };
+  const marcaCpf = () => { try { if (conta().id) sessionStorage.setItem(CPF_OK, String(conta().id)); } catch (e) { /* sem sessionStorage */ } };
+  const pedeCpf = () => !temCpf() || st.pedeCpf;
 
   /* ---------- o que a conta tem agora ---------- */
   const emTeste = c => c.situacao === 'teste' && c.acesso !== false;
@@ -82,11 +87,17 @@
   }
 
   // Cartão: digitado na página segura do Asaas. Aqui só explica o caminho e leva a pessoa até lá.
+  // o Asaas pede o CPF de quem paga (no Pix e no cartão); na troca de cartão ele já tem
+  function campoCpf() {
+    return online() ? `<label class="pn-fld"><span>Seu CPF</span><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required value="${esc(st.cpf || '')}"></label>`
+      : `<div class="pn-fld"><span>Seu CPF</span><div class="ck-campo demo" aria-hidden="true">000.000.000-00</div></div>`;
+  }
   function formCartao() {
     const anual = st.periodo === 'anual', troca = st.modo === 'cartao', c = conta();
     const botao = troca ? 'Colocar o cartão novo' : anual ? `Pagar ${brl(PRECO[st.plano].anual)}` : `Assinar por ${brl(PRECO[st.plano].mensal)}/mês`;
     const proxima = c.renova_em && ms(c.renova_em) > Date.now() + 60e3 && c.situacao !== 'atrasada' ? ` A próxima cobrança, em ${dia(c.renova_em)}, já usa ele.` : ' A cobrança pendente é feita nele.';
     return `<form class="pn-form ck-form" data-ck-form="cartao" novalidate>
+      ${(!troca && pedeCpf()) || st.pedeCpf ? campoCpf() : ''}
       <ol class="ck-passos ck-ida">
         <li>Toque em ${online() ? `“${botao}”` : '“Simular pagamento”'}.</li>
         <li>${troca ? 'Digite o cartão novo' : anual ? `Digite o cartão e escolha em quantas vezes (até 12x)` : 'Digite o cartão'} na página segura do Asaas.</li>
@@ -100,8 +111,7 @@
   }
   function formPix() {
     return `<form class="pn-form ck-form" data-ck-form="pix" novalidate>
-      ${online() ? `<label class="pn-fld"><span>Seu CPF</span><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required value="${esc(st.cpf || '')}"></label>`
-        : `<div class="pn-fld"><span>Seu CPF</span><div class="ck-campo demo" aria-hidden="true">000.000.000-00</div></div>`}
+      ${pedeCpf() ? campoCpf() : ''}
       <p class="ck-nota">${I('i-relogio')}<span>O código Pix aparece aqui mesmo. A confirmação chega assim que você pagar.</span></p>
       <p class="ck-erro" role="alert" hidden></p>
       <button type="submit" class="pn-btn pri ck-go">${online() ? `Gerar Pix de ${brl(PRECO[st.plano].anual)}` : 'Gerar Pix de exemplo'}</button>
@@ -257,18 +267,22 @@
     const btn = form.querySelector('.ck-go');
     erro('', form);
     if (!online()) return simular(btn);
+    const cpf = form.cpf ? form.cpf.value : '';
+    if (form.cpf) { st.cpf = cpf; if (!cpfOk(cpf)) { form.cpf.focus(); return erro('Confira o CPF.', form); } }
     ocupado(btn, true, 'Abrindo…');
     try {
       const corpo = st.modo === 'cartao' ? { acao: 'cartao' }
         : st.periodo === 'mensal' ? { acao: 'assinar', plano: st.plano }
         : { acao: 'pagar', plano: st.plano, metodo: 'cartao' };
-      const r = await servidor({ ...corpo, volta: voltaPara() });
+      const r = await servidor({ ...corpo, ...(cpf ? { cpf: digitos(cpf) } : {}), volta: voltaPara() });
       if (!r || !r.link) throw Object.assign(new Error('Não deu para abrir a página de pagamento. Tente de novo.'), { code: 'P0001' });
+      marcaCpf();
       guarda({ plano: st.plano, periodo: st.periodo, modo: st.modo, id: r.id, primeira_cobranca: r.primeira_cobranca, t: Date.now() });
       st.link = r.link; st.passo = 'indo'; desenha();
       location.assign(r.link);
     } catch (e) {
       ocupado(btn, false);
+      if (mostraCpf(e, form, 'cartao')) return;
       erro(DB().human(e), form);
     }
   }
@@ -281,16 +295,25 @@
       setTimeout(() => { if (!ctx) return; st.pix = { copia_cola: '00020126580014BR.GOV.BCB.PIX0136exemplo-de-pix-do-prototipo5204000053039865802BR', expira: Date.now() + 30 * 60e3 }; st.pixVencido = false; st.passo = 'pix'; desenha(); }, 700);
       return;
     }
-    const cpf = form.cpf.value; st.cpf = cpf;
-    if (!cpfOk(cpf)) { form.cpf.focus(); return erro('Confira o CPF.', form); }
+    const cpf = form.cpf ? form.cpf.value : '';
+    if (form.cpf) { st.cpf = cpf; if (!cpfOk(cpf)) { form.cpf.focus(); return erro('Confira o CPF.', form); } }
     ocupado(btn, true, 'Gerando…');
     try {
-      const r = await servidor({ acao: 'pagar', plano: st.plano, metodo: 'pix', cpf: digitos(cpf) });
+      const r = await servidor({ acao: 'pagar', plano: st.plano, metodo: 'pix', ...(cpf ? { cpf: digitos(cpf) } : {}) });
+      marcaCpf();
       if (r.situacao === 'aprovado') { st.resultado = r; pronto(r.conta); return; }
       if (!r.pix || !r.pix.copia_cola) throw Object.assign(new Error('Não deu para gerar o Pix agora. Tente de novo.'), { code: 'P0001' });
       st.pix = r.pix; st.pixId = r.id; st.pixVencido = false; st.passo = 'pix'; desenha();
       esperarPix();
-    } catch (e) { ocupado(btn, false); erro(DB().human(e), form); }
+    } catch (e) { ocupado(btn, false); if (!mostraCpf(e, form, 'pix')) erro(DB().human(e), form); }
+  }
+  // o servidor pediu o CPF e o campo não estava na tela (o Asaas ainda não tem): mostra o campo
+  function mostraCpf(e, form, qual) {
+    if (e.erro !== 'cpf' || form.cpf) return false;
+    st.pedeCpf = true; desenha();
+    const f = ctx && ctx.box.querySelector(`[data-ck-form="${qual}"]`);
+    if (f) { erro('Coloque o seu CPF para continuar.', f); if (f.cpf) f.cpf.focus(); }
+    return true;
   }
   function esperarPix() {
     pararPix();

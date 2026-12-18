@@ -92,7 +92,8 @@
       '.cremos .manifesto', '.visite .manifesto', '.title', '.pastores__head h2', '.biz-title', '.about__title',
       '.encs__title', '.elead__title', '.page__cta-title', '.page--h3 .page__title',
       '.dhero__title', '.dhero__script', '.dwhat__big', '.dorigin__title', '.dverse__title', '.dsteps__title',
-      '.dstep__name', '.dside h3', '.team__title', '.iwhat__big', '.iband__title', '.iside h3', '.ipillars__list h3'
+      '.dstep__name', '.dside h3', '.team__title', '.iwhat__big', '.iband__title', '.iside h3', '.ipillars__list h3',
+      '.ktitle', '.kband__quote'
     ],
     img: [
       '.trio img', '.visitas__photo', '.dorigin__pic img', '.cine__screen', '.ihero', '.page__media .vbox'
@@ -114,6 +115,7 @@
       '.dsteps .dlabel', '.dstep__n', '.dstep__tag', '.dstep__body > :not(ul)', '.dstep__items > li', '.dstep__gifts > li',
       '.team__sub', '.cover',
       '.iwhat .ilabel', '.iwhat__small', '.iband__text', '.ihow .ilabel', '.iside__tag', '.iside li', '.ipillars .ilabel', '.ipillars__list p',
+      '.khead .klabel', '.ksub', '.ktv__frame', '.kband__cite', '.kcard', '.kpic', '.kverse', '.kcta__logo',
       '.biz-top', '.biz-head > *', '.biz-search', '.biz-cats', '[data-biz-grid]', '.biz-form__intro > *', '.wizard',
       '.mural__head > *', '.mural__rules > li', '.mural__note', '.mural__filters', '[data-mural-grid]'
     ]

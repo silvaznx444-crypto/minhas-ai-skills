@@ -37,7 +37,8 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    (banner da Pra. Luciana com a palavra "elas"; o botão de WhatsApp vai para a pastora)
 3. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
    pertencer." · 4. Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · faixa de versículos
-5. Ministérios: destaques Elas, H3, Circuito Vida e Intense
+5. Ministérios: destaques Elas, H3, Circuito Vida, Intense e MPV Kids (este ocupa a linha
+   inteira, claro e colorido, com três fotos)
 6. Chamada do MPV Business (fundo claro)
 7. Visitas (Thaty Oliveira) · Venha como você está · Instagram · Contato
 
@@ -76,6 +77,18 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   **Vídeo:** `video/intense.mp4` (MP4 H.264, 1920x1080, ~12 MB) com a capa
   `img/poster-intense.jpg`. Para trocar, mantenha os dois nomes. Sem a capa, o espaço do
   vídeo fica escondido.
+- `#kids` — MPV Kids (ministério infantil), fundo creme com as cores da logo (roxo, laranja,
+  verde, azul, vermelho e amarelo) e letras arredondadas (Baloo 2 e Nunito). Abertura com o
+  "MPV KIDS" colorido (as letras pulam ao abrir a página), o lema "Recebendo crianças como se
+  estivéssemos recebendo Jesus!" num balão, polaroide com a logo; vídeo do Dia das Crianças
+  numa "TV" com o mesmo **modo cinema** do Intense; faixa azul com uma frase do vídeo;
+  "vista, amada e importante"; varal de fotos balançando (no celular, desliza para o lado);
+  Mateus 18:5 e chamada final. Instagram: @mpvkidsonline.
+  **Vídeo:** `video/kids.mp4` (1280x720, ~12 MB) com a capa `img/poster-kids.jpg`.
+  **Fotos:** `img/kids-hero.jpg` e `img/kids-1.jpg` a `kids-6.jpg` (tiradas do vídeo; ficam
+  fora do git, como as fotos do culto). Logo: `img/logo-kids.png`.
+  **Falta:** o WhatsApp da liderança do Kids (`data-whatsapp` no topo da seção; enquanto
+  estiver vazio, o botão leva ao formulário de Visitas) e o bloco de faixa etária e turmas.
 - `#business` — MPV Business com a identidade da igreja, fundo claro e letras maiores:
   catálogo com busca e categorias e o **cadastro de profissionais em etapas** (uma pergunta
   por vez, barra de progresso, revisão antes de enviar). O cadastro usa três bibliotecas
@@ -134,6 +147,6 @@ css/style.css      cores e fontes no topo (:root)
 js/main.js         cabeçalho, menu, páginas, carrosséis, vídeos, catálogo e formulários
 js/negocios.js     lista de negócios do MPV Business
 js/anuncios.js     anúncios do mural (30 dias cada)
-img/               fotos, logos (igreja, Elas, H3, Intense), favicon
-video/             vídeos do Elas, do H3 e do Intense (fora do git por serem grandes; ficam no zip)
+img/               fotos, logos (igreja, Elas, H3, Intense, MPV Kids), favicon
+video/             vídeos do Elas, do H3, do Intense e do MPV Kids (fora do git por serem grandes; ficam no zip)
 ```

@@ -100,7 +100,7 @@ const contaParaOSite = async (id: string) => {
 const contaExiste = async (id: string) => (await sql()`select 1 from public.contas where id = ${id}`).length > 0;
 const nomeDaConta = (conta: any, email: string) => String(conta.criador_nome || conta.nome || email || 'Cliente VOX').trim().slice(0, 100);
 
-// Cliente no Asaas (um por conta do VOX, com CPF). O Pix e a página do cartão usam ele.
+// Cliente no Asaas (um por conta do VOX, com CPF), para o Pix. A página do cartão cadastra o seu sozinha.
 async function garanteCliente(conta: any, email: string, cpf: string) {
   if (ehClienteAsaas(conta.gateway_cliente_id)) return String(conta.gateway_cliente_id);
   let c: any;
@@ -270,22 +270,15 @@ async function abreCheckout(req: Request, corpo: any, conta: any, email: string,
   motivo: 'assinar' | 'cartao' | 'anual', comeca = Date.now()) {
   const base = enderecoDeVolta(corpo.volta, req.headers.get('origin'), SITE);
   const mensal = periodo === 'mensal';
-  // o Asaas exige o CPF de quem paga: usa o cliente que a conta já tem ou cria um com o CPF digitado
-  const cpf = cpfValido(corpo.cpf);
-  if (corpo.cpf && !cpf) throw new Falha('cpf', 'Confira o CPF.');
-  let cliente = ehClienteAsaas(conta.gateway_cliente_id) ? String(conta.gateway_cliente_id) : '';
-  if (!cliente) {
-    if (!cpf) throw new Falha('cpf', 'Coloque o seu CPF.');
-    cliente = await garanteCliente(conta, email, cpf);
-  }
+  // Sem customer nem customerData: a própria página do Asaas pede nome, CPF, telefone e o que mais precisar.
+  // (Mandar o cliente do Pix não dá: o Asaas exige telefone no cadastro para a página do cartão.)
   const pedido: any = {
     billingTypes: ['CREDIT_CARD'],
     chargeTypes: mensal ? ['RECURRENT'] : ['DETACHED', 'INSTALLMENT'],
     minutesToExpire: CHECKOUT_MINUTOS,
     externalReference: referencia(conta.id, plano, periodo),
     callback: { successUrl: base + '?pagamento=ok', cancelUrl: base + '?pagamento=cancelado', expiredUrl: base + '?pagamento=expirado' },
-    items: [{ name: `VOX ${NOMES[plano]}`, description: mensal ? 'Assinatura mensal do VOX' : 'Plano anual do VOX', quantity: 1, value: reais(PRECOS[plano][periodo]) }],
-    customer: cliente
+    items: [{ name: `VOX ${NOMES[plano]}`, description: mensal ? 'Assinatura mensal do VOX' : 'Plano anual do VOX', quantity: 1, value: reais(PRECOS[plano][periodo]) }]
   };
   const inicio = Math.max(comeca, Date.now() + 60e3);
   if (mensal) pedido.subscription = { cycle: 'MONTHLY', nextDueDate: dataHoraBrasilia(inicio) };

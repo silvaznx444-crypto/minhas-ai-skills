@@ -129,7 +129,7 @@ pagamento avisado e só então muda o plano da conta. A chave do Asaas fica só 
 7. **Testar:** cartão aprovado Visa `4539 6560 4839 2220` ou Mastercard `5263 8372 5327 8275`, com qualquer
    validade futura e qualquer código. Para fingir que um Pix de teste foi pago, abra a cobrança no Asaas de
    testes (**Cobranças**) e use **Confirmar recebimento em dinheiro**. O CPF pedido no VOX precisa ser um CPF
-   válido.
+   válido (só o Pix pede no VOX; no cartão, a página do Asaas pede os dados da pessoa).
 8. **Valer de verdade:** crie a conta de produção em asaas.com (pede os dados do negócio), gere a chave de
    produção, troque o `ASAAS_API_KEY` no Supabase e crie o webhook de produção do mesmo jeito. Para o Pix,
    cadastre uma chave Pix na conta do Asaas.

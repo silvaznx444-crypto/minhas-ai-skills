@@ -337,11 +337,16 @@
 
   /* ---------- Botões de Instagram e WhatsApp ----------
      Cada bloco tem data-instagram (usuário) e data-whatsapp (55 + DDD + número).
-     Enquanto não forem preenchidos: Instagram leva ao perfil da igreja e
-     WhatsApp leva ao formulário de Visitas (ou ao data-wa-fallback do bloco). */
+     Enquanto não forem preenchidos: Instagram usa o do bloco de fora (ex.: a líder
+     sem Instagram leva ao do ministério) ou o perfil da igreja, e WhatsApp leva ao
+     formulário de Visitas (ou ao data-wa-fallback do bloco). */
   $$('[data-ig]').forEach(function (a) {
-    var box = a.closest('[data-instagram]');
-    var user = box ? box.getAttribute('data-instagram').replace('@', '').trim() : '';
+    var box = a.closest('[data-instagram]'), user = '';
+    while (box) {
+      user = box.getAttribute('data-instagram').replace('@', '').trim();
+      if (user) break;
+      box = box.parentElement ? box.parentElement.closest('[data-instagram]') : null;
+    }
     a.href = user ? 'https://www.instagram.com/' + user + '/' : IG_IGREJA;
   });
   $$('[data-wa]').forEach(function (a) {

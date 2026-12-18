@@ -33,7 +33,8 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    Circuito Vida e "todos"), **MPV Business** | logo | Contato, redes, **Visitas**.
    Ao rolar para baixo, ele se recolhe dos lados para o centro; quando a rolagem para, fica
    só o ícone da igreja. Tocar no ícone abre o cabeçalho de novo.
-2. Carrossel no topo (passa sozinho): **Intense** (com o banner), Circuito Vida, H3 e Elas
+2. Carrossel no topo (passa sozinho): **Intense** (com o banner), Circuito Vida, H3 e **Elas**
+   (banner da Pra. Luciana com a palavra "elas"; o botão de WhatsApp vai para a pastora)
 3. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
    pertencer." · 4. Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · faixa de versículos
 5. Ministérios: destaques Elas, H3, Circuito Vida e Intense
@@ -42,9 +43,15 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 
 ## Páginas dentro do site
 Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outros arquivos HTML:
-- `#elas` — Ministério Elas: título e vídeo no centro; embaixo, a explicação do ministério
-  (liderado pela Pra. Luciana) e os 4 encontros (células) Florescer, Elas, Restauração e
-  Filhas do Rei, cada um com um depoimento tirado das legendas do vídeo. Preto e dourado.
+- `#elas` — Ministério Elas, preto e dourado. No topo, os **4 encontros** (Elas, Filhas do
+  Rei, Restauração e Florescer) passam como cartazes em leque: o da frente é o encontro
+  ativo, com descrição, líder e WhatsApp dela; dá para trocar pelas setas, pela barrinha ou
+  arrastando o cartaz (cartazes em `img/enc-*.jpg`). Depois, o vídeo de depoimentos, a
+  explicação do ministério, os encontros com um depoimento cada e a **liderança**: a
+  Pra. Luciana e a líder de cada encontro, com foto, telefone e botão de WhatsApp
+  (fotos em `img/lider-*.jpg`). A chamada final também leva ao WhatsApp da pastora.
+  Líderes: Elas · Adiliaine, Filhas do Rei · Ariadna, Restauração · Cláudia,
+  Florescer · Micheli.
 - `#h3` — Ministério H3: título e vídeo no centro; embaixo, o que é o H3 e os pilares
   Governo, Provisão e Proteção. Preto e branco.
 - `#discipulado` — Circuito Vida de Discipulado em estilo editorial, nas cores da igreja

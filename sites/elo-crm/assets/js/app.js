@@ -267,9 +267,11 @@
           <section class="pn-card"><div class="pn-ch"><div><h2>Seu link</h2><p>Coloque na bio do Instagram</p></div></div>
             <div class="linkrow"><b>vox.app/${esc(api.handle())}</b><button type="button" class="pn-btn pri" data-copy>Copiar</button></div></section>
           <section class="pn-card"><div class="pn-ch"><div><h2>O que aparece</h2></div></div>
-            <label class="pn-fld"><span>Bio</span><textarea data-bio maxlength="200">${esc(api.bioNow())}</textarea></label>
+            <label class="pn-fld"><span>Bio</span><textarea data-bio maxlength="200" placeholder="Em uma frase: o que você faz e para quem.">${esc(api.bioNow())}</textarea></label>
             <label class="sw" style="margin-top:14px"><span>Mostrar tabela de preços</span><input type="checkbox" data-kitp ${D.kitPrecos ? 'checked' : ''}></label>
             <label class="sw"><span>Botão "Pedir orçamento"</span><input type="checkbox" checked disabled></label></section>
+          <section class="pn-card"><div class="pn-ch"><div><h2>Seus preços</h2><p>Aparecem no mídia kit. Deixe em branco o que você não faz.</p></div></div>
+            <div class="prices">${api.rows().map((r, i) => `<label><span>${esc(r)}</span><span class="money">R$ <input type="text" inputmode="numeric" data-preco="${i}" value="${api.prices()[i] || ''}" placeholder="0" aria-label="Preço de ${esc(r)}"></span></label>`).join('')}</div></section>
           <section class="pn-card"><div class="pn-ch"><div><h2>Esta semana</h2></div></div>
             <div class="kit-stats" style="margin:0"><div><span>Visitas</span><b>${kitN()[0]}</b></div><div><span>Pedidos de orçamento</span><b>${kitN()[1]}</b></div></div></section>
         </div>
@@ -376,7 +378,7 @@
         <ul class="menu-l">
           <li><a href="#painel-kit">${I('i-kit')}<span>Meu mídia kit<small>vox.app/${esc(api.handle())}</small></span></a></li>
           <li><button type="button" data-plano>${I('star')}<span>Plano e pagamento<small>${planInfo()[0]} · ${esc(planInfo()[1])}</small></span></button></li>
-          <li><button type="button" data-redo>${I('i-pen')}<span>Refazer o cadastro<small>Responder o passo a passo de novo</small></span></button></li>
+          <li><button type="button" data-redo>${I('i-pen')}<span>Refazer o cadastro<small>Responder as duas perguntas de novo</small></span></button></li>
           ${D.remote ? `<li><button type="button" data-logout>${I('i-out')}<span>Sair da conta<small>${esc(S.email || '')}</small></span></button></li>
           <li><button type="button" data-apagar>${I('i-x')}<span>Excluir minha conta<small>Apaga sua conta e todos os dados</small></span></button></li>`
           : `<li><button type="button" data-reset>${I('i-reels')}<span>Restaurar dados de exemplo</span></button></li>`}
@@ -518,6 +520,11 @@
     const t = e.target;
     if (t.matches('[data-q]')) { el.querySelector('.res').innerHTML = results(t.value); return; }
     if (t.matches('[data-bio]')) { api.set({ bioTxt: t.value }); const k = el.querySelector('.kit-stage'); if (k) k.innerHTML = api.kitHTML(D.kitPrecos); return; }
+    if (t.matches('[data-preco]')) {
+      t.value = t.value.replace(/\D/g, '').slice(0, 7);
+      const p = api.prices().slice(); p[+t.dataset.preco] = +t.value || 0;
+      api.set({ precos: p }); const k = el.querySelector('.kit-stage'); if (k) k.innerHTML = api.kitHTML(D.kitPrecos); return;
+    }
     if (t.name === 'valor') t.value = t.value.replace(/\D/g, '');
   });
   el.addEventListener('change', e => {

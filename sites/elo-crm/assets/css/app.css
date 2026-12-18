@@ -463,3 +463,16 @@
   .ck-per{display:flex}
   .ck-per button{flex:1;justify-content:center;padding:0 10px}
 }
+
+/* ---------- painel, cadastro e pagamento: uma fonte só, firme e direta ----------
+   A mistura de fontes (serifada itálica e assinatura) é só do site. Aqui dentro, tudo na Geist:
+   sem itálico, títulos mais firmes (600) e espaçamento normal entre as letras. */
+#painel{--serif:var(--sans);--script:var(--sans)}
+:where(#painel) em{font-family:var(--sans);font-style:normal;font-weight:inherit;font-size:inherit;letter-spacing:inherit;line-height:inherit}
+#painel :is(h1,h2,h3) em{color:inherit}
+#painel :is(h1,h2,h3){font-weight:600;letter-spacing:-.02em}
+#painel .onb-body h1{font-size:clamp(27px,3.2vw,34px);line-height:1.15}
+#painel .onb-side-txt h2{font-size:clamp(22px,1.9vw,27px);line-height:1.2}
+#painel .pn .pn-head h1{font-size:clamp(24px,2.2vw,30px);line-height:1.15}
+#painel .c-hero h2{font-size:clamp(20px,1.7vw,25px);line-height:1.2}
+#painel :is(.kpi b,.mon-top b,.kit-stats b,.kpi3 .pn-card b,.ck-preco b,.ck-resumo span,.stat b,.pn-mob b,.kit-name,.kit-av){font-weight:600;letter-spacing:-.02em}

@@ -1,5 +1,6 @@
 /* VOX — painel do criador
-   Cadastro → cinco perguntas → sugestões (bio, preços, marcas) → WhatsApp → painel "Hoje".
+   Cadastro → duas perguntas (o que cria; cidade e Instagram) → painel "Hoje".
+   Bio e preços do mídia kit a pessoa escreve depois, no painel (Mídia kit).
    Com o banco ligado (VOXDB.online), conta, login e respostas vão para o Supabase.
    Sem ele (link do Claude, ?demo), é o protótipo: as respostas ficam só neste navegador.
    A senha nunca é guardada no navegador. */
@@ -28,30 +29,11 @@
 
     /* ---------- conteúdo ---------- */
     const NICHOS = ['Gastronomia', 'Moda', 'Beleza', 'Fitness', 'Lifestyle', 'Viagem', 'Humor', 'Maternidade', 'Pets', 'Casa e decoração', 'Tecnologia', 'Música'];
-    const TONS = ['Humor', 'Sinceridade', 'Leveza', 'Elegância', 'Acolhimento', 'Inspiração', 'Didática', 'Ousadia'];
-    const SEGS = ['Até 5 mil', '5 a 20 mil', '20 a 50 mil', '50 a 100 mil', 'Mais de 100 mil'];
-    const FORMATOS = ['Reels', 'Stories', 'Fotos', 'TikTok', 'YouTube'];
-    const FASES = [['nunca', 'Ainda não fiz'], ['algumas', 'Já fiz algumas'], ['sempre', 'Faço todo mês']];
-    const RECEBE = [['dinheiro', 'Dinheiro'], ['permuta', 'Permuta'], ['ambos', 'Os dois']];
-    const ALC = [['cidade', 'Minha cidade'], ['regiao', 'Minha região'], ['brasil', 'Todo o Brasil']];
     const ROWS = ['Stories (3 telas)', 'Reels', 'Combo: 1 Reels + 3 stories', 'TikTok'];
-    /* ponto de partida do protótipo, por faixa de seguidores; o criador ajusta */
-    const PRICE = [[40, 120, 180, 100], [80, 250, 380, 200], [150, 500, 750, 400], [300, 900, 1400, 700], [500, 1600, 2400, 1200]];
-    const MARCAS = {
-      'Gastronomia': ['Cafeterias', 'Hamburguerias', 'Padarias artesanais', 'Restaurantes novos'],
-      'Moda': ['Lojas de roupa', 'Brechós', 'Calçados', 'Óticas'],
-      'Beleza': ['Salões', 'Clínicas de estética', 'Barbearias', 'Lojas de cosméticos'],
-      'Fitness': ['Academias', 'Studios de pilates', 'Lojas de suplemento', 'Roupas esportivas'],
-      'Lifestyle': ['Cafés', 'Lojas de presente', 'Eventos da cidade', 'Floriculturas'],
-      'Viagem': ['Pousadas', 'Hotéis', 'Agências de turismo', 'Passeios'],
-      'Humor': ['Bares', 'Eventos', 'Lojas de rua', 'Delivery'],
-      'Maternidade': ['Lojas infantis', 'Buffets infantis', 'Escolas', 'Clínicas pediátricas'],
-      'Pets': ['Pet shops', 'Clínicas veterinárias', 'Banho e tosa', 'Hotéis para pets'],
-      'Casa e decoração': ['Lojas de móveis', 'Decoração', 'Imobiliárias', 'Floriculturas'],
-      'Tecnologia': ['Lojas de eletrônicos', 'Assistências técnicas', 'Cursos', 'Provedores de internet'],
-      'Música': ['Casas de show', 'Bares com música ao vivo', 'Escolas de música', 'Lojas de instrumentos']
-    };
-    const SEQ = ['conta', 'inicio', 'nicho', 'cidade', 'ideia', 'numeros', 'marcas', 'analise', 'sugestoes', 'whatsapp', 'hoje'];
+    const QUIZ = ['nicho', 'cidade'];
+    const SEQ = ['conta', ...QUIZ, 'hoje'];
+    // passos que saíram do cadastro (contas antigas que pararam no meio seguem pelas perguntas novas)
+    const SAIU = ['inicio', 'instagram', 'ideia', 'numeros', 'marcas', 'analise', 'sugestoes', 'whatsapp'];
 
     /* ---------- estado ---------- */
     const fresh = () => ({ v: 1, plan: 'pro', step: 'conta', path: '', nome: '', email: '', senha: '', ig: '', cidade: '', alcance: 'cidade', nichos: [], tons: [], frase: '', seg: '', formatos: [], fase: '', recebe: '', bio: 0, bioTxt: '', precos: null, wpp: '', wppOn: true, wppDone: false });
@@ -63,10 +45,9 @@
       try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, { senha: '' }))); } catch (e) { /* sem armazenamento: segue sem salvar */ }
       if (online && logged && !AUTH.includes(S.step)) { clearTimeout(pushT); pushT = setTimeout(push, 700); }
     };
-    // Contas antigas podiam ter escolhido "Analisar meu Instagram", que saiu: seguem pelas perguntas.
-    const semInstagram = st => { if (st.step === 'instagram') st.step = 'inicio'; st.path = 'quiz'; return st; };
-    let S = semInstagram(load() || fresh());
-    if (S.step === 'analise') S.step = 'sugestoes';
+    // Quem parou num passo que saiu continua pela primeira pergunta que falta.
+    const migra = st => { st.path = 'quiz'; if (SAIU.includes(st.step)) st.step = st.nichos.length ? 'cidade' : 'nicho'; return st; };
+    let S = migra(load() || fresh());
     if (!AUTH.includes(S.step) && !S.nome) S.step = 'conta';
 
     const seq = () => SEQ;
@@ -76,8 +57,8 @@
       const raw = (S.ig || S.nome || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^@/, '').replace(/[^a-z0-9._]/g, '');
       return raw || 'seunome';
     };
-    const segIdx = () => Math.max(0, SEGS.indexOf(S.seg));
-    const prices = () => S.precos || PRICE[segIdx()].slice();
+    // preços do mídia kit: a pessoa coloca no painel (nada é sugerido)
+    const prices = () => S.precos || ROWS.map(() => 0);
     const words = a => list(a.map(x => x.toLowerCase()));
     const ctx = () => {
       const n = words(S.nichos) || 'conteúdo', t = words(S.tons) || 'verdade', c = S.cidade.trim() || 'sua cidade';
@@ -92,35 +73,34 @@
         `Conecto ${from} a quem confia nas minhas indicações. ${cap(n)}, com ${t}.`
       ];
     };
-    const bioNow = () => S.bioTxt || bios()[S.bio] || '';
+    // A bio é a que a pessoa escreveu. Contas antigas que aceitaram uma bio sugerida continuam com ela.
+    const bioNow = () => S.bioTxt || (S.precos && S.tons.length ? bios()[S.bio] || '' : '');
     const posNow = () => { const { n, t, c } = ctx(); return `${cap(t)} para falar de ${n} em ${c}.`; };
     const emailOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.email.trim());
-    const brands = () => [...new Set(S.nichos.flatMap(x => MARCAS[x] || []))].slice(0, 7);
     // Todo mundo começa com 14 dias do Pro; depois escolhe Essencial ou Pro.
     const planLabel = () => '14 dias grátis do plano Pro · sem cartão';
 
     /* ---------- pedaços de HTML ---------- */
     const chip = (label, on, v) => `<button type="button" class="chip" data-v="${esc(v || label)}" aria-pressed="${on}">${esc(label)}</button>`;
     const field = (name, label, type, ac, ph, extra = '') => `<label class="fld"><span class="lb">${label}</span><input name="${name}" type="${type}" autocomplete="${ac}" placeholder="${esc(ph)}" value="${esc(S[name])}" ${extra}></label>`;
-    const igField = () => `<label class="fld"><span class="lb">Seu @ no Instagram</span><span class="prefix"><b>@</b><input name="ig" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="seuperfil" value="${esc(S.ig)}"></span></label>`;
+    const igField = () => `<label class="fld"><span class="lb">Seu @ no Instagram <small>(opcional)</small></span><span class="prefix"><b>@</b><input name="ig" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="seuperfil" value="${esc(S.ig)}"></span></label>`;
     const cityField = () => field('cidade', 'Sua cidade', 'text', 'address-level2', 'Ex.: Ribeirão Preto');
     const actions = (label = 'Continuar', back = true, extra = '') =>
       `<div class="onb-actions">${back ? `<button type="button" class="obtn obtn-g obtn-sq" data-back aria-label="Voltar">${ICO.back}</button>` : ''}${extra}<button type="submit" class="obtn obtn-p" data-next>${label}${ICO.arr}</button></div>`;
     const kick = txt => `<p class="onb-kick">${txt}</p>`;
-    const QUIZ = ['nicho', 'cidade', 'ideia', 'numeros', 'marcas'];
     const stepNo = () => { const i = QUIZ.indexOf(S.step); return i < 0 ? '' : `Pergunta ${i + 1} de ${QUIZ.length}`; };
 
     const kitHTML = (showPrices = true) => {
       const name = S.nome.trim();
       const ini = name ? name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() : '';
       const tags = [...S.nichos, ...S.formatos.slice(0, 2)];
-      const ready = S.nichos.length && S.cidade.trim();
-      const pr = S.seg && showPrices ? prices() : null;
+      const ready = S.nichos.length && S.cidade.trim(), bio = bioNow();
+      const pr = showPrices && S.precos && S.precos.some(v => v > 0) ? S.precos : null;
       return `<div class="kit">
         <div class="kit-top"><span class="kit-av">${ini ? esc(ini) : ICO.e}</span><div><p class="kit-name">${name ? esc(name) : '<i class="sk"></i>'}</p><p class="kit-meta">@${esc(handle())}${S.cidade.trim() ? ' · ' + esc(S.cidade.trim()) : ''}</p></div></div>
-        <p class="kit-bio">${ready ? esc(bioNow()) : '<i class="sk"></i><i class="sk" style="width:72%"></i>'}</p>
+        <p class="kit-bio">${bio ? esc(bio) : ready ? '<span class="ph">Sua bio aparece aqui</span>' : '<i class="sk"></i><i class="sk" style="width:72%"></i>'}</p>
         <div class="kit-tags">${tags.length ? tags.map(t => `<span>${esc(t)}</span>`).join('') : '<span class="ph">Seus temas aparecem aqui</span>'}</div>
-        ${pr ? `<div class="kit-rows">${ROWS.slice(0, 3).map((r, i) => `<div><span>${r}</span><b>${brl(pr[i])}</b></div>`).join('')}</div>` : ''}
+        ${pr ? `<div class="kit-rows">${ROWS.map((r, i) => pr[i] > 0 ? `<div><span>${r}</span><b>${brl(pr[i])}</b></div>` : '').join('')}</div>` : ''}
         <p class="kit-cta">Pedir orçamento</p>
         <p class="kit-link">vox.app/${esc(handle())}</p>
       </div>`;
@@ -131,7 +111,7 @@
       conta: {
         html: () => `${kick(`<b>${planLabel()}</b>`)}
           <h1 id="onb-title" tabindex="-1">Crie sua conta <em>em um minuto.</em></h1>
-          <p class="onb-sub">Depois, um passo a passo rápido monta seu mídia kit, sua bio e sua tabela de preços.</p>
+          <p class="onb-sub">Depois, só duas perguntas e você já entra no painel.</p>
           <div class="onb-fields">
             ${field('nome', 'Seu nome', 'text', 'name', 'Como as marcas te chamam')}
             ${field('email', 'E-mail', 'email', 'email', 'voce@email.com', 'inputmode="email" autocapitalize="none"')}
@@ -188,128 +168,31 @@
           return S.step;
         }
       },
-      inicio: {
-        html: () => `<h1 id="onb-title" tabindex="-1">Oi, ${esc(first())}. <em>Vamos montar seu VOX?</em></h1>
-          <p class="onb-sub">São cinco perguntas rápidas sobre o que você cria e a ideia que quer transmitir. No fim, você recebe sugestões de bio, uma tabela de preços de partida e seu mídia kit pronto.</p>
-          <ul class="safe">
-            <li>${ICO.check}Leva uns dois minutos.</li>
-            <li>${ICO.check}Tudo pode ser ajustado depois, no painel.</li>
-          </ul>
-          ${actions('Começar', !online)}`,
-        valid: () => true
-      },
       nicho: {
-        html: () => `${kick(stepNo())}<h1 id="onb-title" tabindex="-1">O que você <em>cria?</em></h1>
-          <p class="onb-sub">Escolha até três temas. É assim que o VOX entende com quais marcas você combina.</p>
+        html: () => `${kick(stepNo())}<h1 id="onb-title" tabindex="-1">O que você cria?</h1>
+          <p class="onb-sub">Escolha até três temas.</p>
           <div class="chips" data-multi="nichos" data-max="3">${NICHOS.map(n => chip(n, S.nichos.includes(n))).join('')}</div>
-          ${actions()}`,
+          ${actions('Continuar', !online)}`,
         valid: () => S.nichos.length > 0
       },
       cidade: {
-        html: () => `${kick(stepNo())}<h1 id="onb-title" tabindex="-1">De onde você <em>fala?</em></h1>
-          <p class="onb-sub">O VOX foi feito para quem trabalha com as marcas da própria cidade.</p>
-          <div class="onb-fields">${cityField()}</div>
-          <div class="group"><p>Você faz publi para marcas de:</p><div class="chips" data-one="alcance">${ALC.map(([v, l]) => chip(l, S.alcance === v, v)).join('')}</div></div>
-          ${actions()}`,
+        html: () => `${kick(stepNo())}<h1 id="onb-title" tabindex="-1">Onde as marcas te encontram?</h1>
+          <div class="onb-fields">${cityField()}${igField()}</div>
+          ${actions('Entrar no painel')}`,
         valid: () => S.cidade.trim().length > 1
-      },
-      ideia: {
-        html: () => `${kick(stepNo())}<h1 id="onb-title" tabindex="-1">Qual ideia você quer <em>transmitir?</em></h1>
-          <p class="onb-sub">Escolha até três palavras que descrevem seu jeito. O assistente usa isso para escrever sua bio.</p>
-          <div class="chips" data-multi="tons" data-max="3">${TONS.map(n => chip(n, S.tons.includes(n))).join('')}</div>
-          <div class="onb-fields"><label class="fld"><span class="lb">Em uma frase: o que você quer que as pessoas sintam? <small>(opcional)</small></span><textarea name="frase" maxlength="160" placeholder="Ex.: Quero que dê vontade de sair de casa e conhecer os lugares da cidade.">${esc(S.frase)}</textarea></label></div>
-          ${actions()}`,
-        valid: () => S.tons.length > 0
-      },
-      numeros: {
-        html: () => `${kick(stepNo())}<h1 id="onb-title" tabindex="-1">Seus <em>números.</em></h1>
-          <p class="onb-sub">Uma estimativa já basta. Isso ajuda a sugerir sua tabela de preços.</p>
-          <div class="onb-fields">${igField()}</div>
-          <div class="group"><p>Quantos seguidores, mais ou menos?</p><div class="chips" data-one="seg">${SEGS.map(s => chip(s, S.seg === s)).join('')}</div></div>
-          <div class="group"><p>O que você costuma postar?</p><div class="chips" data-multi="formatos">${FORMATOS.map(s => chip(s, S.formatos.includes(s))).join('')}</div></div>
-          ${actions()}`,
-        valid: () => !!S.seg && S.formatos.length > 0
-      },
-      marcas: {
-        html: () => `${kick(stepNo())}<h1 id="onb-title" tabindex="-1">E com marcas, <em>como está hoje?</em></h1>
-          <div class="group"><p>Você já faz publi?</p><div class="chips" data-one="fase">${FASES.map(([v, l]) => chip(l, S.fase === v, v)).join('')}</div></div>
-          <div class="group"><p>Como você recebe, ou quer receber?</p><div class="chips" data-one="recebe">${RECEBE.map(([v, l]) => chip(l, S.recebe === v, v)).join('')}</div></div>
-          ${actions('Ver minhas sugestões')}`,
-        valid: () => !!S.fase && !!S.recebe
-      },
-      analise: {
-        html: () => {
-          const items = ['Lendo suas respostas', 'Escrevendo opções de bio', 'Calculando sua tabela inicial', 'Separando marcas que combinam com você'];
-          return `<span class="scan-e">${ICO.e}</span>
-            <h1 id="onb-title" tabindex="-1">O assistente está <em>montando seu VOX.</em></h1>
-            <ul class="scan">${items.map(t => `<li><i>${ICO.check}</i>${t}</li>`).join('')}</ul>`;
-        },
-        bind: () => {
-          const lis = [...body.querySelectorAll('.scan li')], d = RM ? 260 : 950;
-          lis.forEach((li, i) => {
-            timers.push(setTimeout(() => { li.classList.add('run'); }, i * d));
-            timers.push(setTimeout(() => { li.classList.remove('run'); li.classList.add('ok'); }, i * d + d * 0.85));
-          });
-          timers.push(setTimeout(() => go('sugestoes'), lis.length * d + 300));
-        }
-      },
-      sugestoes: {
-        html: () => {
-          const { n, t, c } = ctx(), b = bios(), pr = prices();
-          return `<h1 id="onb-title" tabindex="-1">Suas sugestões <em>estão prontas.</em></h1>
-            <p class="onb-sub">Escolha, edite o que quiser e siga. Tudo continua editável no painel.</p>
-            <div class="sg">
-              <section class="card"><h2>Sua bio</h2><p>Para o mídia kit e para o Instagram.</p>
-                <div class="bios">${b.map((x, i) => `<button type="button" class="bio" data-bio="${i}" aria-pressed="${!S.bioTxt && S.bio === i}">${esc(x)}</button>`).join('')}</div>
-                <label class="fld"><span class="lb">Ou ajuste do seu jeito</span><textarea name="bioTxt" maxlength="200">${esc(bioNow())}</textarea></label>
-              </section>
-              <section class="card"><h2>Seu posicionamento</h2>
-                <p class="pos">${esc(cap(t))} para falar de ${esc(n)} em ${esc(c)}.</p>
-                ${S.frase.trim() ? `<p class="quote">A ideia que você quer passar: “${esc(S.frase.trim())}”</p>` : ''}
-              </section>
-              <section class="card"><h2>Tabela de preços inicial</h2><p>Ponto de partida pela sua faixa de seguidores (${esc(S.seg || SEGS[0])}).</p>
-                <div class="prices">${ROWS.map((r, i) => `<label><span>${r}</span><span class="money">R$ <input type="text" inputmode="numeric" data-price="${i}" value="${pr[i]}" aria-label="Preço de ${esc(r)}"></span></label>`).join('')}</div>
-                <p class="note">${online ? 'É um ponto de partida. Você muda quando quiser.' : 'Valores de partida do protótipo. Você muda quando quiser.'}</p>
-              </section>
-              <section class="card"><h2>Marcas que combinam com você</h2><p>${S.alcance === 'brasil' ? 'Tipos de marca para procurar.' : `Tipos de marca para procurar em ${esc(c)}.`}</p>
-                <div class="brands">${brands().map(x => `<span>${esc(x)}</span>`).join('')}</div>
-              </section>
-              ${S.recebe === 'permuta' || S.recebe === 'ambos' ? `<section class="card"><h2>Uma dica sobre permutas</h2><p>Registre cada permuta com um valor estimado. Assim você sabe quanto cada parceria vale de verdade e negocia melhor a próxima.</p></section>` : ''}
-            </div>
-            <div class="kit-inline">${kitHTML()}</div>
-            ${actions('Usar estas sugestões')}`;
-        },
-        valid: () => true,
-        done: () => { S.precos = prices(); }
-      },
-      whatsapp: {
-        html: () => `<h1 id="onb-title" tabindex="-1">Quer o VOX no seu <em>WhatsApp?</em></h1>
-          <p class="onb-sub">Você recebe os lembretes de entrega e anota uma publi só mandando mensagem, sem abrir o app.</p>
-          <div class="chat" role="img" aria-label="Exemplo de conversa com o VOX no WhatsApp">
-            <p class="msg elo">Amanhã, 18h: Reels do Café Aurora. Quando postar, me manda o link que eu marco como entregue.<small>VOX · 17:02</small></p>
-            <p class="msg me">anota: Ótica Vista, 1 reels + 3 stories, R$ 1.500, posta dia 20<small>17:05</small></p>
-            <p class="msg elo">Pronto! Criei a publi da Ótica Vista (R$ 1.500) com entrega no dia 20. Quer que eu prepare o contrato?<small>VOX · 17:05</small></p>
-          </div>
-          <p class="chat-note">Conversa de exemplo.</p>
-          <div class="onb-fields"><label class="fld"><span class="lb">Seu WhatsApp</span><span class="prefix wide"><b>+55</b><input name="wpp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(16) 99999-9999" value="${esc(S.wpp)}"></span></label></div>
-          <label class="check"><input type="checkbox" name="wppOn" ${S.wppOn ? 'checked' : ''}><span>Quero receber lembretes e o resumo da semana pelo WhatsApp. Dá para desligar quando quiser.</span></label>
-          ${actions('Ativar', true, '<button type="button" class="obtn obtn-g" data-skip>Agora não</button>')}`,
-        valid: () => S.wpp.replace(/\D/g, '').length >= 10 && S.wppOn,
-        done: () => { S.wppDone = true; }
       },
       hoje: {
         html: () => {
           const h = new Date().getHours(), oi = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
           return `<span class="pill">${planLabel()}</span>
-            <h1 id="onb-title" tabindex="-1">${oi}, ${esc(first())}. <em>Seu VOX está pronto.</em></h1>
+            <h1 id="onb-title" tabindex="-1">${oi}, ${esc(first())}. Seu VOX está pronto.</h1>
             <p class="onb-sub">Este é o seu painel. Comece pelos próximos passos.</p>
             <div class="sg">
               <section class="card"><h2>Primeiros passos</h2>
                 <ul class="todo">
                   <li class="ok"><i>${ICO.check}</i><span>Conta criada</span></li>
                   <li class="ok"><i>${ICO.check}</i><span>Mídia kit pronto<small>vox.app/${esc(handle())}</small></span><button type="button" class="mini" data-copy>Copiar link</button></li>
-                  <li class="ok"><i>${ICO.check}</i><span>Bio e tabela de preços definidas</span><button type="button" class="mini" data-go="sugestoes">Editar</button></li>
-                  <li class="${S.wppDone ? 'ok' : ''}"><i>${ICO.check}</i><span>${S.wppDone ? 'Lembretes no WhatsApp ativos' : 'Lembretes no WhatsApp'}${S.wppDone ? `<small>+55 ${esc(S.wpp)}</small>` : '<small>Desligados</small>'}</span>${S.wppDone ? '' : '<button type="button" class="mini" data-go="whatsapp">Ativar</button>'}</li>
+                  <li class="${bioNow() ? 'ok' : ''}"><i>${ICO.check}</i><span>Bio e preços do mídia kit<small>${bioNow() ? 'Prontos' : 'Escreva no painel, em Mídia kit'}</small></span></li>
                   <li><i>${ICO.check}</i><span>Cadastrar a primeira marca<small>Próximo passo</small></span></li>
                 </ul>
               </section>
@@ -320,7 +203,7 @@
               </div>
             </div>
             <div class="kit-inline">${kitHTML()}</div>
-            <div class="onb-actions end"><button type="button" class="obtn obtn-g" data-reset>Refazer o passo a passo</button><button type="button" class="obtn obtn-p" data-close>Voltar ao site</button></div>`;
+            <div class="onb-actions end"><button type="button" class="obtn obtn-g" data-reset>Responder de novo</button><button type="button" class="obtn obtn-p" data-close>Voltar ao site</button></div>`;
         }
       }
     };
@@ -349,9 +232,9 @@
     };
     const viewFromHash = () => location.hash.replace(/^#painel-?/, '') || 'hoje';
     const API = {
-      state: () => S, kitHTML: x => kitHTML(x), handle: () => handle(), bioNow: () => bioNow(), prices: () => prices(),
+      state: () => S, kitHTML: x => kitHTML(x), handle: () => handle(), bioNow: () => bioNow(), prices: () => prices(), rows: () => ROWS.slice(),
       toast: m => toast(m), set: o => { Object.assign(S, o); save(); }, close: () => close(),
-      redo: () => { S.step = 'inicio'; save(); render(); },
+      redo: () => { S.step = QUIZ[0]; save(); render(); },
       online: () => online && logged,
       logout: () => leave(DB.signOut(), 'entrar', 'Você saiu da sua conta.'),
       apagar: () => leave(DB.excluirConta(), 'conta', 'Sua conta e seus dados foram apagados.')
@@ -403,9 +286,7 @@
     const back = () => {
       if (AUTH.includes(S.step)) { go('conta'); return; }
       const s = seq(), i = s.indexOf(S.step);
-      let j = i - 1;
-      if (s[j] === 'analise') j--;
-      if (j >= 0) go(s[j]);
+      if (i > 0) go(s[i - 1]);
     };
 
     /* ---------- banco ---------- */
@@ -427,9 +308,9 @@
       st.nome = st.nome || cr.nome || '';
       st.email = cr.email || st.email;
       st.plan = pf.conta && pf.conta.plano === 'essencial' ? 'essencial' : 'pro';
-      semInstagram(st);
-      if (st.step === 'analise') st.step = 'sugestoes';
-      if (r.v !== 1 || AUTH.includes(st.step) || !STEPS[st.step]) st.step = 'inicio';
+      if (!st.bioTxt && cr.bio && !(st.precos && st.tons.length)) st.bioTxt = cr.bio; // a bio salva vale mais que o estado antigo
+      migra(st);
+      if (r.v !== 1 || AUTH.includes(st.step) || !STEPS[st.step]) st.step = QUIZ[0];
       return st;
     };
     const syncSession = async () => {
@@ -446,9 +327,13 @@
     const push = () => {
       clearTimeout(pushT); pushT = null;
       if (!online || !logged || AUTH.includes(S.step)) return Promise.resolve();
-      const chosen = !!S.precos;
-      const x = { handle: handle(), pronto: chosen };
-      if (chosen) { x.bio = bioNow(); x.posicionamento = posNow(); x.precos = prices().map((v, i) => ({ item: ROWS[i], valor: v })); }
+      const pronto = S.step === 'hoje' || !!S.precos;
+      const x = { handle: handle(), pronto };
+      if (pronto) {
+        x.bio = bioNow();
+        if (S.tons.length) x.posicionamento = posNow(); // só contas antigas, que escolheram o jeito de falar
+        if (S.precos) x.precos = S.precos.map((v, i) => ({ item: ROWS[i], valor: v }));
+      }
       pushing = (pushing || Promise.resolve()).then(() => DB.salvarPerfil(S, x)).catch(err => toast(DB.human(err)));
       return pushing;
     };
@@ -476,32 +361,16 @@
         clearTimeout(t); t = setTimeout(() => el.classList.remove('on'), Math.max(2200, msg.length * 55));
       };
     })();
-    const maskPhone = v => {
-      const d = v.replace(/\D/g, '').slice(0, 11);
-      if (d.length <= 2) return d.length ? `(${d}` : '';
-      if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-      if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-      return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-    };
 
     body.addEventListener('submit', e => { e.preventDefault(); next(); });
     body.addEventListener('input', e => {
       const t = e.target;
       if (t.name === 'email' || t.name === 'senha' || t.name === 'nome') oops('');
-      if (t.dataset.price !== undefined) {
-        const p = prices(); p[+t.dataset.price] = +(t.value.replace(/\D/g, '') || 0); S.precos = p;
-        t.value = t.value.replace(/\D/g, '');
-      } else if (t.name === 'wppOn') S.wppOn = t.checked;
-      else if (t.name === 'wpp') { t.value = maskPhone(t.value); S.wpp = t.value; }
-      else if (t.name === 'bioTxt') {
-        S.bioTxt = t.value;
-        body.querySelectorAll('.bio').forEach(b => b.setAttribute('aria-pressed', 'false'));
-      } else if (t.name in S) S[t.name] = t.value;
+      if (t.name in S) S[t.name] = t.value;
       else return;
       if (t.name !== 'senha') save();
       validate(); kit();
     });
-    body.addEventListener('change', e => { if (e.target.name === 'wppOn') { S.wppOn = e.target.checked; save(); validate(); } });
     body.addEventListener('click', e => {
       const t = e.target.closest('button');
       if (!t) return;
@@ -513,20 +382,12 @@
         else if (a.length < max) a.push(v);
         else { toast(`Escolha até ${max}.`); return; }
         t.setAttribute('aria-pressed', String(a.includes(v)));
-        if (key === 'nichos' || key === 'tons') { S.bioTxt = ''; }
         save(); validate(); kit(); return;
       }
       if (t.classList.contains('chip') && one) {
         S[one.dataset.one] = t.dataset.v;
         one.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === t)));
-        if (one.dataset.one === 'seg') S.precos = null;
         save(); validate(); kit(); return;
-      }
-      if (t.dataset.bio !== undefined) {
-        S.bio = +t.dataset.bio; S.bioTxt = '';
-        body.querySelectorAll('.bio').forEach(b => b.setAttribute('aria-pressed', String(b === t)));
-        const ta = body.querySelector('textarea[name="bioTxt"]'); if (ta) ta.value = bioNow();
-        save(); kit(); return;
       }
       if (t.hasAttribute('data-pw')) {
         const inp = t.parentElement.querySelector('input'), show = inp.type === 'password';
@@ -536,7 +397,6 @@
         return;
       }
       if (t.hasAttribute('data-back')) { back(); return; }
-      if (t.hasAttribute('data-skip')) { S.wppDone = false; go('hoje'); return; }
       if (t.dataset.go) { go(t.dataset.go); return; }
       if (t.hasAttribute('data-copy')) {
         const link = `vox.app/${handle()}`;

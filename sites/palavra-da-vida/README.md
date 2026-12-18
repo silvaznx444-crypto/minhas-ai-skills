@@ -44,13 +44,15 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 
 ## Páginas dentro do site
 Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outros arquivos HTML:
-- `#elas` — Ministério Elas, preto e dourado. No topo, os **4 encontros** (Elas, Filhas do
-  Rei, Restauração e Florescer) passam como cartazes em leque: o da frente é o encontro
-  ativo, com descrição, líder e WhatsApp dela; dá para trocar pelas setas, pela barrinha ou
-  arrastando o cartaz (cartazes em `img/enc-*.jpg`). Depois, o vídeo de depoimentos, a
-  explicação do ministério, os encontros com um depoimento cada e a **liderança**: a
-  Pra. Luciana e a líder de cada encontro, com foto, telefone e botão de WhatsApp
-  (fotos em `img/lider-*.jpg`). A chamada final também leva ao WhatsApp da pastora.
+- `#elas` — Ministério Elas, preto e dourado. O topo é um **carrossel de ponta a ponta**:
+  primeiro a Pra. Luciana (foto `img/hero-elas.jpg`, WhatsApp da pastora e Instagram
+  @elasonline_), depois os **4 encontros** (Elas, Filhas do Rei, Restauração e Florescer),
+  cada um com o cartaz (`img/enc-*.jpg`), a descrição, a líder e o WhatsApp dela. Passa
+  sozinho, troca pela barrinha, pelas setas ou arrastando, e recomeça pela pastora sempre
+  que a página abre. Depois, o vídeo de depoimentos, a explicação do ministério e os
+  encontros com a **foto da líder** no topo de cada um (como no Discipulado), um depoimento
+  e a líder com telefone e botão de WhatsApp (fotos em `img/lider-*.jpg`). A chamada final
+  leva ao WhatsApp da pastora e ao Instagram do ministério.
   Líderes: Elas · Adiliaine, Filhas do Rei · Ariadna, Restauração · Cláudia,
   Florescer · Micheli.
 - `#h3` — Ministério H3: título e vídeo no centro; embaixo, o que é o H3 e os pilares

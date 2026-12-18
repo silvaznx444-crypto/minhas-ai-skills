@@ -165,7 +165,7 @@
         </div>
       </article>
       <article class="mc__slide mc__slide--banner mc__slide--elas" aria-roledescription="slide" aria-label="4 de 4"
-               data-instagram="" data-whatsapp="556493360425" data-wa-msg="Olá, Pra. Luciana! Vim pelo site da Palavra da Vida e quero saber mais sobre o Ministério Elas.">
+               data-instagram="elasonline_" data-whatsapp="556493360425" data-wa-msg="Olá, Pra. Luciana! Vim pelo site da Palavra da Vida e quero saber mais sobre o Ministério Elas.">
         <div class="mc__banner-bg" aria-hidden="true"></div>
         <img class="mc__banner" loading="lazy" src="img/hero-elas.jpg" alt="Pra. Luciana sorrindo, com a palavra elas ao fundo: Ministério Elas">
         <div class="wrap mc__content">
@@ -444,85 +444,110 @@
   </div><!-- /view home -->
 
   <!-- ================= PÁGINA: MINISTÉRIO ELAS =================
-       Preencha data-instagram e data-whatsapp no bloco "page__cta". -->
+       Instagram do ministério: @elasonline_. WhatsApp da Pra. Luciana: 556493360425. -->
   <section class="page page--elas" data-view="elas" id="elas" hidden aria-labelledby="elas-title">
     <div class="wrap">
       <a class="page__back" href="#ministerios"><span aria-hidden="true">←</span> Todos os ministérios</a>
     </div>
 
-    <!-- Topo do Elas: os 4 encontros passando como cartazes. Cada encontro tem a sua líder
-         e o WhatsApp dela (data-whatsapp: 55 + DDD + número). -->
-    <div class="eh" data-eh>
-      <div class="wrap eh__grid">
-        <header class="eh__intro">
-          <img class="page__logo" src="img/logo-elas.png" alt="Logo do Ministério Elas">
-          <p class="page__kicker"><span aria-hidden="true">✦</span> Mulheres de fé, valor e propósito <span aria-hidden="true">✦</span></p>
-          <h1 class="page__title" id="elas-title">Ministério <span class="gold-text">Elas</span></h1>
-          <p class="page__lead">Mulheres que se encontram para orar, aprender a Palavra e caminhar juntas. No Elas, cada mulher é cuidada, fortalecida e lembrada de quem ela é em Deus: filha do Rei.</p>
-        </header>
-        <div class="eh__stage" role="group" aria-roledescription="carrossel" aria-label="Os 4 encontros do Ministério Elas">
-          <div class="eh__deck" data-eh-deck>
-            <button type="button" class="eh__card" data-eh-card="0" data-pos="0" aria-label="Ver o Encontro Elas"><img src="img/enc-elas.jpg" alt="Cartaz do Encontro Elas: mulheres que caminham na identidade, propósito e chamado do Reino."></button>
-            <button type="button" class="eh__card" data-eh-card="1" data-pos="1" aria-label="Ver o Encontro Filhas do Rei" tabindex="-1"><img src="img/enc-filhas.jpg" alt="Cartaz do Encontro Filhas do Rei: mulheres que caminham na identidade, propósito e chamado do Reino." loading="lazy"></button>
-            <button type="button" class="eh__card" data-eh-card="2" data-pos="2" aria-label="Ver o Encontro Restauração" tabindex="-1"><img src="img/enc-restauracao.jpg" alt="Cartaz do Encontro Restauração: um encontro de mulheres restauradas pela graça, fortalecidas pela fé e transformadas pela presença de Deus." loading="lazy"></button>
-            <button type="button" class="eh__card" data-eh-card="3" data-pos="3" aria-label="Ver o Encontro Florescer" tabindex="-1"><img src="img/enc-florescer.jpg" alt="Cartaz do Encontro Florescer: mulheres que florescem na presença de Deus." loading="lazy"></button>
-          </div>
-          <div class="eh__ctrl">
-            <div class="eh__segs" role="tablist" aria-label="Escolha um encontro">
-              <button type="button" class="eh__seg is-active" role="tab" aria-selected="true" aria-label="Encontro Elas" data-eh-go="0"><i></i></button>
-              <button type="button" class="eh__seg" role="tab" aria-selected="false" aria-label="Encontro Filhas do Rei" data-eh-go="1"><i></i></button>
-              <button type="button" class="eh__seg" role="tab" aria-selected="false" aria-label="Encontro Restauração" data-eh-go="2"><i></i></button>
-              <button type="button" class="eh__seg" role="tab" aria-selected="false" aria-label="Encontro Florescer" data-eh-go="3"><i></i></button>
-            </div>
-            <div class="eh__arrows">
-              <button class="round" type="button" data-eh-prev aria-label="Encontro anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-              <button class="round" type="button" data-eh-next aria-label="Próximo encontro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <!-- Topo do Elas em carrossel: primeiro a Pra. Luciana, depois os 4 encontros,
+         cada um com o cartaz, a líder e o WhatsApp dela (data-whatsapp: 55 + DDD + número).
+         Passa sozinho e recomeça pela pastora toda vez que a página abre. -->
+    <div class="ehc" data-ehc data-instagram="elasonline_" role="region" aria-roledescription="carrossel" aria-label="Ministério Elas: a pastora e os 4 encontros">
+      <div class="ehc__slides">
+        <article class="ehc__slide ehc__slide--pastora is-active" data-ehc-slide aria-roledescription="slide" aria-label="1 de 5: Pra. Luciana"
+                 data-whatsapp="556493360425" data-wa-msg="Olá, Pra. Luciana! Vim pelo site da Palavra da Vida e quero saber mais sobre o Ministério Elas.">
+          <img class="ehc__bg" src="img/hero-elas.jpg" alt="Pra. Luciana sorrindo, com a palavra elas ao fundo">
+          <div class="wrap ehc__content">
+            <p class="page__kicker"><span aria-hidden="true">✦</span> Ministério de mulheres · 4 encontros <span aria-hidden="true">✦</span></p>
+            <h1 class="ehc__title" id="elas-title">Ministério <span class="gold-text">Elas</span></h1>
+            <p class="ehc__text">Liderado pela Pra. Luciana. Mulheres que se encontram para orar, aprender a Palavra e caminhar juntas, cada uma cuidada, fortalecida e lembrada de quem ela é em Deus: filha do Rei.</p>
+            <div class="row-l">
+              <a class="pill pill--gold" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp da pastora</a>
+              <a class="pill pill--line" data-ig target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg> @elasonline_</a>
             </div>
           </div>
-        </div>
-        <div class="eh__panel">
-          <div class="eh__infos" aria-live="polite">
-            <article class="eh__info is-active" data-eh-info data-whatsapp="556484073383" data-wa-msg="Olá, Adiliaine! Vim pelo site da Palavra da Vida e quero participar do Encontro Elas, do Ministério Elas.">
-              <p class="eh__count">Encontro <b>01</b> / 04</p>
-              <h2 class="eh__name">Elas</h2>
-              <p class="eh__txt">O encontro que dá nome ao ministério: mulheres reunidas para aprender juntas, fazer amizade e se sentir em casa na igreja.</p>
-              <div class="eh__leader">
+        </article>
+        <article class="ehc__slide ehc__slide--enc" data-ehc-slide aria-roledescription="slide" aria-label="2 de 5: Encontro Elas"
+                 data-whatsapp="556484073383" data-wa-msg="Olá, Adiliaine! Vim pelo site da Palavra da Vida e quero participar do Encontro Elas, do Ministério Elas.">
+          <img class="ehc__blur" src="img/enc-elas.jpg" alt="" loading="lazy">
+          <div class="wrap ehc__grid">
+            <div class="ehc__content">
+              <p class="ehc__count">Encontro <b>01</b> / 04</p>
+              <h2 class="ehc__name">Elas</h2>
+              <p class="ehc__text">O encontro que dá nome ao ministério: mulheres reunidas para aprender juntas, fazer amizade e se sentir em casa na igreja.</p>
+              <div class="ehc__leader">
                 <img src="img/lider-adiliaine.jpg" alt="" loading="lazy">
                 <span><small>Líder do encontro</small><b>Adiliaine</b></span>
-                <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp</a>
               </div>
-            </article>
-            <article class="eh__info" data-eh-info data-whatsapp="556492190050" data-wa-msg="Olá, Ariadna! Vim pelo site da Palavra da Vida e quero participar do Encontro Filhas do Rei, do Ministério Elas." aria-hidden="true">
-              <p class="eh__count">Encontro <b>02</b> / 04</p>
-              <h2 class="eh__name">Filhas do Rei</h2>
-              <p class="eh__txt">Para firmar a identidade em Cristo e levar a fé para dentro de casa, com santidade, sabedoria e confiança.</p>
-              <div class="eh__leader">
+              <div class="row-l"><a class="pill pill--gold" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Falar com a Adiliaine</a></div>
+            </div>
+            <figure class="ehc__poster"><img src="img/enc-elas.jpg" alt="Cartaz do Encontro Elas: mulheres que caminham na identidade, propósito e chamado do Reino." loading="lazy"></figure>
+          </div>
+        </article>
+        <article class="ehc__slide ehc__slide--enc" data-ehc-slide aria-roledescription="slide" aria-label="3 de 5: Encontro Filhas do Rei"
+                 data-whatsapp="556492190050" data-wa-msg="Olá, Ariadna! Vim pelo site da Palavra da Vida e quero participar do Encontro Filhas do Rei, do Ministério Elas.">
+          <img class="ehc__blur" src="img/enc-filhas.jpg" alt="" loading="lazy">
+          <div class="wrap ehc__grid">
+            <div class="ehc__content">
+              <p class="ehc__count">Encontro <b>02</b> / 04</p>
+              <h2 class="ehc__name">Filhas do Rei</h2>
+              <p class="ehc__text">Para firmar a identidade em Cristo e levar a fé para dentro de casa, com santidade, sabedoria e confiança.</p>
+              <div class="ehc__leader">
                 <img src="img/lider-ariadna.jpg" alt="" loading="lazy">
                 <span><small>Líder do encontro</small><b>Ariadna</b></span>
-                <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp</a>
               </div>
-            </article>
-            <article class="eh__info" data-eh-info data-whatsapp="556492350700" data-wa-msg="Olá, Cláudia! Vim pelo site da Palavra da Vida e quero participar do Encontro Restauração, do Ministério Elas." aria-hidden="true">
-              <p class="eh__count">Encontro <b>03</b> / 04</p>
-              <h2 class="eh__name">Restauração</h2>
-              <p class="eh__txt">Para quem precisa de cuidado e de um recomeço. Um lugar de acolhimento, escuta e oração, onde Deus trata o coração.</p>
-              <div class="eh__leader">
+              <div class="row-l"><a class="pill pill--gold" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Falar com a Ariadna</a></div>
+            </div>
+            <figure class="ehc__poster"><img src="img/enc-filhas.jpg" alt="Cartaz do Encontro Filhas do Rei: mulheres que caminham na identidade, propósito e chamado do Reino." loading="lazy"></figure>
+          </div>
+        </article>
+        <article class="ehc__slide ehc__slide--enc" data-ehc-slide aria-roledescription="slide" aria-label="4 de 5: Encontro Restauração"
+                 data-whatsapp="556492350700" data-wa-msg="Olá, Cláudia! Vim pelo site da Palavra da Vida e quero participar do Encontro Restauração, do Ministério Elas.">
+          <img class="ehc__blur" src="img/enc-restauracao.jpg" alt="" loading="lazy">
+          <div class="wrap ehc__grid">
+            <div class="ehc__content">
+              <p class="ehc__count">Encontro <b>03</b> / 04</p>
+              <h2 class="ehc__name">Restauração</h2>
+              <p class="ehc__text">Para quem precisa de cuidado e de um recomeço. Um lugar de acolhimento, escuta e oração, onde Deus trata o coração.</p>
+              <div class="ehc__leader">
                 <img src="img/lider-claudia.jpg" alt="" loading="lazy">
                 <span><small>Líder do encontro</small><b>Cláudia</b></span>
-                <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp</a>
               </div>
-            </article>
-            <article class="eh__info" data-eh-info data-whatsapp="556492872853" data-wa-msg="Olá, Micheli! Vim pelo site da Palavra da Vida e quero participar do Encontro Florescer, do Ministério Elas." aria-hidden="true">
-              <p class="eh__count">Encontro <b>04</b> / 04</p>
-              <h2 class="eh__name">Florescer</h2>
-              <p class="eh__txt">Para crescer em Deus em cada área da vida: como mulher, esposa, mãe e serva. Um tempo de Palavra, oração e conversa sobre a vida real.</p>
-              <div class="eh__leader">
+              <div class="row-l"><a class="pill pill--gold" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Falar com a Cláudia</a></div>
+            </div>
+            <figure class="ehc__poster"><img src="img/enc-restauracao.jpg" alt="Cartaz do Encontro Restauração: um encontro de mulheres restauradas pela graça, fortalecidas pela fé e transformadas pela presença de Deus." loading="lazy"></figure>
+          </div>
+        </article>
+        <article class="ehc__slide ehc__slide--enc" data-ehc-slide aria-roledescription="slide" aria-label="5 de 5: Encontro Florescer"
+                 data-whatsapp="556492872853" data-wa-msg="Olá, Micheli! Vim pelo site da Palavra da Vida e quero participar do Encontro Florescer, do Ministério Elas.">
+          <img class="ehc__blur" src="img/enc-florescer.jpg" alt="" loading="lazy">
+          <div class="wrap ehc__grid">
+            <div class="ehc__content">
+              <p class="ehc__count">Encontro <b>04</b> / 04</p>
+              <h2 class="ehc__name">Florescer</h2>
+              <p class="ehc__text">Para crescer em Deus em cada área da vida: como mulher, esposa, mãe e serva. Um tempo de Palavra, oração e conversa sobre a vida real.</p>
+              <div class="ehc__leader">
                 <img src="img/lider-micheli.jpg" alt="" loading="lazy">
                 <span><small>Líder do encontro</small><b>Micheli</b></span>
-                <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp</a>
               </div>
-            </article>
+              <div class="row-l"><a class="pill pill--gold" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Falar com a Micheli</a></div>
+            </div>
+            <figure class="ehc__poster"><img src="img/enc-florescer.jpg" alt="Cartaz do Encontro Florescer: mulheres que florescem na presença de Deus." loading="lazy"></figure>
           </div>
+        </article>
+      </div>
+      <div class="wrap ehc__bar">
+        <div class="ehc__segs" role="tablist" aria-label="Escolha: a pastora ou um dos encontros">
+        <button type="button" class="ehc__seg is-active" role="tab" aria-selected="true" data-ehc-go="0"><i></i><span>Pra. Luciana</span></button>
+        <button type="button" class="ehc__seg" role="tab" aria-selected="false" data-ehc-go="1"><i></i><span>Elas</span></button>
+        <button type="button" class="ehc__seg" role="tab" aria-selected="false" data-ehc-go="2"><i></i><span>Filhas do Rei</span></button>
+        <button type="button" class="ehc__seg" role="tab" aria-selected="false" data-ehc-go="3"><i></i><span>Restauração</span></button>
+        <button type="button" class="ehc__seg" role="tab" aria-selected="false" data-ehc-go="4"><i></i><span>Florescer</span></button>
+        </div>
+        <div class="ehc__arrows">
+          <button class="round" type="button" data-ehc-prev aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="round" type="button" data-ehc-next aria-label="Próximo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
     </div>
@@ -552,88 +577,56 @@
       <div class="wrap">
         <p class="page__kicker">Os encontros</p>
         <h2 class="encs__title">Quatro encontros, <span class="gold-text">uma família</span></h2>
-        <p class="encs__lead">O Elas acontece por encontros, cada um com um foco diferente. Leia o que as próprias mulheres contaram no vídeo:</p>
+        <p class="encs__lead">O Elas acontece por encontros, cada um com um foco diferente e uma líder que cuida de perto. Leia o que as próprias mulheres contaram no vídeo e chame a líder do encontro que combina com o seu momento.</p>
         <ul class="encs__list">
         <li class="enc">
           <div class="enc__head">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8l4 4 4.5-6.5L16.5 12l4-4-1.8 10H5.3z"/><path d="M5.5 20.5h13"/></svg>
+            <img class="enc__face" src="img/lider-adiliaine.jpg" alt="Adiliaine, líder do Encontro Elas" loading="lazy">
             <div><span class="enc__tag">Encontro</span><h3>Elas</h3></div>
           </div>
           <p class="enc__txt">O encontro que dá nome ao ministério: mulheres reunidas para aprender juntas, fazer amizade e se sentir em casa na igreja.</p>
           <blockquote class="enc__quote"><p>“Eu vim de outro ministério. No início foi difícil, mas agora está sendo uma bênção. Hoje eu me sinto muito bem aqui. Eu amo aqui.”</p><cite>Participante do Encontro Elas</cite></blockquote>
+          <div class="enc__leader" data-whatsapp="556484073383" data-wa-msg="Olá, Adiliaine! Vim pelo site da Palavra da Vida e quero participar do Encontro Elas, do Ministério Elas.">
+            <p class="enc__who"><small>Líder do encontro</small><b>Adiliaine</b><span>(64) 8407-3383</span></p>
+            <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp</a>
+          </div>
         </li>
         <li class="enc">
           <div class="enc__head">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11L21 9l-9 11L3 9z"/><path d="M3 9h18M9.5 4L12 9l2.5-5M12 9v11"/></svg>
+            <img class="enc__face" src="img/lider-ariadna.jpg" alt="Ariadna, líder do Encontro Filhas do Rei" loading="lazy">
             <div><span class="enc__tag">Encontro</span><h3>Filhas do Rei</h3></div>
           </div>
           <p class="enc__txt">Para firmar a identidade em Cristo e levar a fé para dentro de casa, com santidade, sabedoria e confiança.</p>
           <blockquote class="enc__quote"><p>“Com sabedoria pude aconselhar o meu esposo. Ele viu a transformação na minha vida e decidiu se batizar. Hoje participamos juntos da ceia do Senhor.”</p><cite>Participante do Encontro Filhas do Rei</cite></blockquote>
+          <div class="enc__leader" data-whatsapp="556492190050" data-wa-msg="Olá, Ariadna! Vim pelo site da Palavra da Vida e quero participar do Encontro Filhas do Rei, do Ministério Elas.">
+            <p class="enc__who"><small>Líder do encontro</small><b>Ariadna</b><span>(64) 9219-0050</span></p>
+            <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp</a>
+          </div>
         </li>
         <li class="enc">
           <div class="enc__head">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M9 12.5h2l1-2 1.5 4 1-2h1.5"/></svg>
+            <img class="enc__face" src="img/lider-claudia.jpg" alt="Cláudia, líder do Encontro Restauração" loading="lazy">
             <div><span class="enc__tag">Encontro</span><h3>Restauração</h3></div>
           </div>
           <p class="enc__txt">Para quem precisa de cuidado e de um recomeço. Um lugar de acolhimento, escuta e oração, onde Deus trata o coração.</p>
           <blockquote class="enc__quote"><p>“Eu tive o meu emocional transformado. Eu era uma pessoa sempre de cara fechada, muito triste pelos cantos. Através do encontro e do acolhimento das meninas, hoje sou uma pessoa mais aberta.”</p><cite>Participante do Encontro Restauração</cite></blockquote>
+          <div class="enc__leader" data-whatsapp="556492350700" data-wa-msg="Olá, Cláudia! Vim pelo site da Palavra da Vida e quero participar do Encontro Restauração, do Ministério Elas.">
+            <p class="enc__who"><small>Líder do encontro</small><b>Cláudia</b><span>(64) 9235-0700</span></p>
+            <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp</a>
+          </div>
         </li>
         <li class="enc">
           <div class="enc__head">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c-1.6-2.2-1.6-4.6 0-6.3 1.6 1.7 1.6 4.1 0 6.3zM12 14.2c-1.6 2.2-1.6 4.6 0 6.3 1.6-1.7 1.6-4.1 0-6.3zM9.8 12c-2.2-1.6-4.6-1.6-6.3 0 1.7 1.6 4.1 1.6 6.3 0zM14.2 12c2.2 1.6 4.6 1.6 6.3 0-1.7-1.6-4.1-1.6-6.3 0z"/></svg>
+            <img class="enc__face" src="img/lider-micheli.jpg" alt="Micheli, líder do Encontro Florescer" loading="lazy">
             <div><span class="enc__tag">Encontro</span><h3>Florescer</h3></div>
           </div>
           <p class="enc__txt">Para crescer em Deus em cada área da vida: como mulher, esposa, mãe e serva. Um tempo de Palavra, oração e conversa sobre a vida real.</p>
           <blockquote class="enc__quote"><p>“Através do Ministério Elas passei a ser uma boa esposa, uma boa mãe. Foi uma transformação muito grande na minha vida.”</p><cite>Participante do Encontro Florescer</cite></blockquote>
-        </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- Liderança: a pastora e a líder de cada encontro, com WhatsApp -->
-    <section class="elead">
-      <div class="wrap">
-        <p class="page__kicker">Liderança</p>
-        <h2 class="elead__title">Quem cuida de <span class="gold-text">cada encontro</span></h2>
-        <p class="elead__lead">Chame no WhatsApp a líder do encontro que combina com o seu momento, ou fale direto com a pastora.</p>
-        <article class="epastora" data-whatsapp="556493360425" data-wa-msg="Olá, Pra. Luciana! Vim pelo site da Palavra da Vida e quero saber mais sobre o Ministério Elas.">
-          <figure class="lcard__pic"><img src="img/pastora-luciana.jpg" alt="Pra. Luciana" loading="lazy"></figure>
-          <div class="epastora__txt">
-            <p class="lcard__tag">Pastora · líder do Ministério Elas</p>
-            <h3 class="lcard__name">Pra. Luciana</h3>
-            <p class="lcard__tel">(64) 9336-0425</p>
-            <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp da pastora</a>
+          <div class="enc__leader" data-whatsapp="556492872853" data-wa-msg="Olá, Micheli! Vim pelo site da Palavra da Vida e quero participar do Encontro Florescer, do Ministério Elas.">
+            <p class="enc__who"><small>Líder do encontro</small><b>Micheli</b><span>(64) 9287-2853</span></p>
+            <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp</a>
           </div>
-        </article>
-        <ul class="elead__grid">
-          <li class="lcard" data-whatsapp="556484073383" data-wa-msg="Olá, Adiliaine! Vim pelo site da Palavra da Vida e quero participar do Encontro Elas, do Ministério Elas.">
-            <figure class="lcard__pic"><img src="img/lider-adiliaine.jpg" alt="Adiliaine" loading="lazy"></figure>
-            <p class="lcard__tag">Encontro Elas</p>
-            <h3 class="lcard__name">Adiliaine</h3>
-            <p class="lcard__tel">(64) 8407-3383</p>
-            <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp</a>
-          </li>
-          <li class="lcard" data-whatsapp="556492190050" data-wa-msg="Olá, Ariadna! Vim pelo site da Palavra da Vida e quero participar do Encontro Filhas do Rei, do Ministério Elas.">
-            <figure class="lcard__pic"><img src="img/lider-ariadna.jpg" alt="Ariadna" loading="lazy"></figure>
-            <p class="lcard__tag">Encontro Filhas do Rei</p>
-            <h3 class="lcard__name">Ariadna</h3>
-            <p class="lcard__tel">(64) 9219-0050</p>
-            <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp</a>
-          </li>
-          <li class="lcard" data-whatsapp="556492350700" data-wa-msg="Olá, Cláudia! Vim pelo site da Palavra da Vida e quero participar do Encontro Restauração, do Ministério Elas.">
-            <figure class="lcard__pic"><img src="img/lider-claudia.jpg" alt="Cláudia" loading="lazy"></figure>
-            <p class="lcard__tag">Encontro Restauração</p>
-            <h3 class="lcard__name">Cláudia</h3>
-            <p class="lcard__tel">(64) 9235-0700</p>
-            <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp</a>
-          </li>
-          <li class="lcard" data-whatsapp="556492872853" data-wa-msg="Olá, Micheli! Vim pelo site da Palavra da Vida e quero participar do Encontro Florescer, do Ministério Elas.">
-            <figure class="lcard__pic"><img src="img/lider-micheli.jpg" alt="Micheli" loading="lazy"></figure>
-            <p class="lcard__tag">Encontro Florescer</p>
-            <h3 class="lcard__name">Micheli</h3>
-            <p class="lcard__tel">(64) 9287-2853</p>
-            <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp</a>
-          </li>
+        </li>
         </ul>
       </div>
     </section>
@@ -644,12 +637,12 @@
         <cite>Provérbios 31:10</cite>
       </blockquote>
     </div>
-    <div class="page__cta" data-instagram="" data-whatsapp="556493360425" data-wa-msg="Olá, Pra. Luciana! Vim pelo site da Palavra da Vida e quero participar de um encontro do Ministério Elas.">
+    <div class="page__cta" data-instagram="elasonline_" data-whatsapp="556493360425" data-wa-msg="Olá, Pra. Luciana! Vim pelo site da Palavra da Vida e quero participar de um encontro do Ministério Elas.">
       <div class="wrap">
         <h2 class="page__cta-title">Venha para um <em>encontro</em></h2>
         <p>São quatro encontros, cada um com o seu foco. Fale com a pastora e descubra qual combina com o seu momento.</p>
         <div class="row">
-          <a class="pill pill--line" data-ig target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg> Instagram</a>
+          <a class="pill pill--line" data-ig target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg> @elasonline_</a>
           <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Falar com a Pra. Luciana</a>
         </div>
       </div>

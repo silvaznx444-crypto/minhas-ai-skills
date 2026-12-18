@@ -90,7 +90,7 @@
   var RV = {
     words: [
       '.cremos .manifesto', '.visite .manifesto', '.title', '.pastores__head h2', '.biz-title', '.about__title',
-      '.encs__title', '.elead__title', '.page__cta-title', '.page--h3 .page__title',
+      '.encs__title', '.page__cta-title', '.page--h3 .page__title',
       '.dhero__title', '.dhero__script', '.dwhat__big', '.dorigin__title', '.dverse__title', '.dsteps__title',
       '.dstep__name', '.dside h3', '.team__title', '.iwhat__big', '.iband__title', '.iside h3', '.ipillars__list h3',
       '.ktitle', '.kband__quote'
@@ -108,7 +108,7 @@
       '.contato__text', '.contato .text-link', '.contato .form .field', '.contato .form > .pill',
       '.footer__top > *',
       '.page__back', '.page__logo', '.page__kicker', '.page--elas .page__title', '.h3-pillars-line', '.page__lead', '.page__media-note',
-      '.about__text > *', '.encs__lead', '.enc', '.eh__stage', '.eh__panel', '.elead__lead', '.epastora', '.lcard', '.page__verse p', '.page__verse cite', '.pillars > *',
+      '.about__text > *', '.encs__lead', '.enc', '.page__verse p', '.page__verse cite', '.pillars > *',
       '.page__cta p', '.page__cta .row',
       '.dhero__kicker', '.dwhat .dlabel', '.dwhat__small', '.dorigin .dlabel', '.dorigin__lead', '.dorigin__pic figcaption',
       '.dweight__title', '.dweight__list > li', '.dverse__kicker', '.dverse__text', '.dhow .dlabel', '.dside li',
@@ -192,7 +192,7 @@
   }
   if (!reduceMotion && 'IntersectionObserver' in window) {
     ['words', 'img', 'up'].forEach(function (type) {
-      RV[type].forEach(function (sel) { $$(sel).forEach(function (el) { if (!el.closest('[data-loader], .cinema, .mc')) rvRegister(el, type); }); });
+      RV[type].forEach(function (sel) { $$(sel).forEach(function (el) { if (!el.closest('[data-loader], .cinema, .mc, .ehc')) rvRegister(el, type); }); });
     });
     onReady(function () {
       rvIO = new IntersectionObserver(function (entries) {
@@ -655,85 +655,70 @@
     });
   })();
 
-  /* ---------- Elas: os 4 encontros em leque ----------
-     O cartaz da frente é o encontro ativo e os outros ficam atrás, em leque.
-     Passa sozinho (a barrinha dourada marca o tempo) e para com o mouse em cima,
-     com o foco dentro ou fora da tela. Arrastar o cartaz para o lado também troca. */
-  var eh = $('[data-eh]');
-  if (eh) {
-    var ehCards = $$('[data-eh-card]', eh), ehInfos = $$('[data-eh-info]', eh), ehSegs = $$('[data-eh-go]', eh);
-    var ehN = ehCards.length, ehI = 0, ehHover = false, ehSeen = false;
-    if (reduceMotion) eh.classList.add('is-static');
-    function ehSync() { eh.classList.toggle('is-paused', ehHover || !ehSeen); }
-    function ehGo(i, dir) {
-      var prev = ehI;
-      ehI = (i + ehN) % ehN;
-      if (dir === undefined) dir = ehI === prev ? 0 : ((ehI - prev + ehN) % ehN === ehN - 1 ? -1 : 1);
-      ehCards.forEach(function (c, k) {
-        clearTimeout(c._out);
-        c.classList.remove('is-out', 'is-from-left');
-        c.setAttribute('data-pos', (k - ehI + ehN) % ehN);
-        if (dir > 0 && k === prev && prev !== ehI) {
-          // o cartaz que estava na frente sai voando para a esquerda e volta para o fim da fila
-          c.classList.add('is-out');
-          c._out = setTimeout(function () { c.classList.remove('is-out'); }, 950);
-        }
-        if (dir < 0 && k === ehI) {
-          // voltando: o cartaz chega pela esquerda
-          c.classList.add('is-from-left'); void c.offsetWidth; c.classList.remove('is-from-left');
-        }
+  /* ---------- Elas: topo em carrossel ----------
+     Primeiro a Pra. Luciana, depois os 4 encontros (cartaz, líder e WhatsApp dela).
+     Passa sozinho (a barrinha dourada marca o tempo), para com o mouse em cima ou com
+     o foco do teclado dentro, e troca arrastando para o lado. Toda vez que a página do
+     Elas abre, começa de novo pela pastora. */
+  var ehc = $('[data-ehc]');
+  if (ehc) {
+    var hSlides = $$('[data-ehc-slide]', ehc), hSegs = $$('[data-ehc-go]', ehc);
+    var hN = hSlides.length, hI = 0, hHover = false, hSeen = false;
+    ehc.style.setProperty('--ehc-time', '7s');
+    if (reduceMotion) ehc.classList.add('is-static');
+    function hSync() { ehc.classList.toggle('is-paused', hHover || !hSeen); }
+    function hGo(i) {
+      hI = (i + hN) % hN;
+      hSlides.forEach(function (sl, k) {
+        var on = k === hI;
+        sl.classList.toggle('is-active', on);
+        sl.setAttribute('aria-hidden', on ? 'false' : 'true');
+        if (on) sl.removeAttribute('inert'); else sl.setAttribute('inert', '');
       });
-      ehInfos.forEach(function (el, k) {
-        var on = k === ehI;
-        el.classList.toggle('is-active', on);
-        el.setAttribute('aria-hidden', on ? 'false' : 'true');
-        if (on) el.removeAttribute('inert'); else el.setAttribute('inert', '');
-      });
-      ehSegs.forEach(function (b, k) {
+      hSegs.forEach(function (b, k) {
         b.classList.remove('is-active');
-        b.classList.toggle('is-done', k < ehI);
-        b.setAttribute('aria-selected', k === ehI ? 'true' : 'false');
+        b.classList.toggle('is-done', k < hI);
+        b.setAttribute('aria-selected', k === hI ? 'true' : 'false');
       });
-      var seg = ehSegs[ehI];
+      var seg = hSegs[hI];
       if (seg) { void seg.offsetWidth; seg.classList.add('is-active'); }
     }
-    ehSegs.forEach(function (b, k) {
-      b.addEventListener('click', function () { ehGo(k); });
-      if (!reduceMotion) $('i', b).addEventListener('animationend', function () { if (k === ehI) ehGo(ehI + 1, 1); });
+    hSegs.forEach(function (b, k) {
+      b.addEventListener('click', function () { hGo(k); });
+      if (!reduceMotion) $('i', b).addEventListener('animationend', function () { if (k === hI) hGo(hI + 1); });
     });
-    var ehDragAt = 0;
-    ehCards.forEach(function (c, k) {
-      c.addEventListener('click', function () { if (Date.now() - ehDragAt < 400) return; if (k !== ehI) ehGo(k); });
+    var hPrev = $('[data-ehc-prev]', ehc), hNext = $('[data-ehc-next]', ehc);
+    if (hPrev) hPrev.addEventListener('click', function () { hGo(hI - 1); });
+    if (hNext) hNext.addEventListener('click', function () { hGo(hI + 1); });
+    ehc.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { hGo(hI + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { hGo(hI - 1); e.preventDefault(); }
     });
-    var ehPrev = $('[data-eh-prev]', eh), ehNext = $('[data-eh-next]', eh);
-    if (ehPrev) ehPrev.addEventListener('click', function () { ehGo(ehI - 1, -1); });
-    if (ehNext) ehNext.addEventListener('click', function () { ehGo(ehI + 1, 1); });
-    eh.addEventListener('keydown', function (e) {
-      if (e.target.closest('input, textarea')) return;
-      if (e.key === 'ArrowRight') { ehGo(ehI + 1, 1); e.preventDefault(); }
-      else if (e.key === 'ArrowLeft') { ehGo(ehI - 1, -1); e.preventDefault(); }
+    // arrastar para o lado (celular e mouse)
+    var hArea = $('.ehc__slides', ehc), hx = null, hy = 0;
+    hArea.addEventListener('pointerdown', function (e) { hx = e.clientX; hy = e.clientY; });
+    hArea.addEventListener('pointercancel', function () { hx = null; });
+    hArea.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    hArea.addEventListener('pointerup', function (e) {
+      if (hx === null) return;
+      var dx = e.clientX - hx, dy = e.clientY - hy; hx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) hGo(hI + (dx < 0 ? 1 : -1));
     });
-    // arrastar o cartaz (celular e mouse)
-    var deck = $('[data-eh-deck]', eh), sx = null, sy = 0;
-    if (deck) {
-      deck.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; });
-      deck.addEventListener('pointerup', function (e) {
-        if (sx === null) return;
-        var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { ehDragAt = Date.now(); ehGo(dx < 0 ? ehI + 1 : ehI - 1, dx < 0 ? 1 : -1); }
-      });
-      deck.addEventListener('pointercancel', function () { sx = null; });
-    }
-    var ehMedia = window.matchMedia('(hover: hover)');
-    eh.addEventListener('mouseenter', function () { if (ehMedia.matches) { ehHover = true; ehSync(); } });
-    eh.addEventListener('mouseleave', function () { ehHover = false; ehSync(); });
+    var hMedia = window.matchMedia('(hover: hover)');
+    ehc.addEventListener('mouseenter', function () { if (hMedia.matches) { hHover = true; hSync(); } });
+    ehc.addEventListener('mouseleave', function () { hHover = false; hSync(); });
     // só o foco pelo teclado pausa; clicar nas setas não deixa o carrossel parado
-    eh.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) { ehHover = true; ehSync(); } });
-    eh.addEventListener('focusout', function (e) { if (!eh.contains(e.relatedTarget)) { ehHover = false; ehSync(); } });
+    ehc.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) { hHover = true; hSync(); } });
+    ehc.addEventListener('focusout', function (e) { if (!ehc.contains(e.relatedTarget)) { hHover = false; hSync(); } });
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) { ehSeen = en[0].isIntersecting; ehSync(); }, { threshold: 0 }).observe(eh);
-    } else { ehSeen = true; }
-    ehGo(0, 0); ehSync();
+      new IntersectionObserver(function (en) { hSeen = en[0].isIntersecting; hSync(); }, { threshold: 0 }).observe(ehc);
+    } else { hSeen = true; }
+    var hPage = ehc.closest('[data-view]');
+    if (hPage && 'MutationObserver' in window) {
+      new MutationObserver(function () { if (!hPage.hidden) { hHover = false; hGo(0); hSync(); } })
+        .observe(hPage, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    hGo(0); hSync();
   }
 
   /* ---------- Banner do Intense no celular ----------

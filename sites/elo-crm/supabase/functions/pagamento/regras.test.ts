@@ -1,7 +1,7 @@
 // Testes das regras do pagamento.  Rodar:  deno test supabase/functions/pagamento/
 import {
   PRECOS, referencia, REF_VALIDA, lerReferencia, cpfValido, centavos, reais, planoDoValor, ultimos4, urlDaApi, linkDoCheckout,
-  dataBrasilia, dataHoraBrasilia, lerData, mesSeguinte, statusDoPagamento, statusDaAssinatura, situacaoDoPagamento,
+  dataBrasilia, dataHoraBrasilia, lerData, mesSeguinte, statusDoPagamento, statusDoMes, statusDaAssinatura, situacaoDoPagamento,
   tokenConfere, enderecoDeVolta
 } from './regras.ts';
 
@@ -79,6 +79,10 @@ Deno.test('situação das cobranças e assinaturas do Asaas', () => {
   ok(st('REFUNDED') === 'refunded' && st('REFUND_IN_PROGRESS') === 'refunded', 'devolvido');
   ok(st('CHARGEBACK_REQUESTED') === 'charged_back' && st('AWAITING_CHARGEBACK_REVERSAL') === 'charged_back', 'contestado');
   ok(st('RECEIVED', 'PIX', true) === 'cancelled', 'apagado');
+  // Pix de um mês da assinatura: vencido deixa a conta atrasada (no anual, o Pix vencido só some)
+  const mes = (status: string, billingType = 'PIX', deleted = false) => statusDoMes({ status, billingType, deleted });
+  ok(mes('OVERDUE') === 'rejected' && mes('OVERDUE', 'CREDIT_CARD') === 'rejected' && mes('PENDING') === 'pending'
+    && mes('RECEIVED') === 'approved' && mes('OVERDUE', 'PIX', true) === 'cancelled' && statusDoMes(null) === 'in_process', 'Pix do mês');
   ok(st('ALGO_NOVO') === 'in_process' && statusDoPagamento(null) === 'in_process', 'desconhecido');
   ok(statusDaAssinatura({ status: 'ACTIVE' }) === 'authorized', 'ativa');
   ok(statusDaAssinatura({ status: 'ACTIVE', deleted: true }) === 'cancelled' && statusDaAssinatura({ status: 'INACTIVE' }) === 'cancelled'

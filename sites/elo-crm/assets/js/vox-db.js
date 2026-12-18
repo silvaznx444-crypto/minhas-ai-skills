@@ -156,13 +156,15 @@
   // Lê tudo o que as telas usam e devolve no mesmo formato dos dados de exemplo.
   DB.carregar = async () => {
     const since = new Date(Date.now() - 45 * DAY).toISOString();
-    const [pb, ag, pd, vs, cr, ct] = await Promise.all([
+    const [pb, ag, pd, vs, cr, ct, mm] = await Promise.all([
       sb.from('publis').select('id,titulo,etapa,etapa_desde,valor_centavos,permuta,prazo,criado_em,marca:marcas(id,nome,contato_nome,contato_whatsapp),cobrancas(id,situacao,vencimento,pago_em)').order('criado_em'),
       sb.from('agenda').select('id,publi_id,tipo,titulo,quando,feito_em').gte('quando', since).order('quando'),
       sb.from('pedidos').select('id,marca,contato_nome,contato_whatsapp,contato_email,mensagem,orcamento_centavos,lido_em,criado_em').order('criado_em', { ascending: false }).limit(30),
       sb.from('kit_visitas').select('dia,visitas').gte('dia', iso(Date.now() - 6 * DAY)),
       sb.from('criadores').select('*').order('criado_em').limit(1).maybeSingle(),
-      sb.from('minha_conta').select('*').limit(1).maybeSingle()
+      sb.from('minha_conta').select('*').limit(1).maybeSingle(),
+      // a assinatura mensal mais recente diz se a mensal é paga no Pix ou no cartão
+      sb.from('pagamentos').select('metodo').eq('tipo', 'assinatura').eq('situacao', 'authorized').order('criado_em', { ascending: false }).limit(1).maybeSingle()
     ]);
     const publis = must(pb).map(r => {
       const cs = r.cobrancas || [], open = cs.find(c => c.situacao === 'aberta');
@@ -177,6 +179,7 @@
     const agenda = must(ag).map(a => ({ id: a.id, publi: a.publi_id, tipo: !a.publi_id && a.titulo ? a.titulo : (TIPO[a.tipo] || 'Entrega'), quando: ms(a.quando), feito: !!a.feito_em }));
     const pedidos = must(pd);
     me = { conta: must(ct), criador: must(cr) };
+    if (me.conta) { const a = mm && !mm.error ? mm.data : null; me.conta.metodo_mensal = me.conta.assinatura_mensal && a ? a.metodo : null; }
     return {
       v: 1, remote: true, at: Date.now(), base: [0, 0, 0, 0, 0, 0], publis, agenda, pedidos,
       visitas: must(vs).reduce((s, v) => s + v.visitas, 0), lidas: !pedidos.some(p => !p.lido_em),

@@ -136,12 +136,12 @@
     if (c.situacao === 'atrasada') return [nome, 'Pagamento pendente', 100];
     if (c.situacao === 'cancelada' && c.renova_em) return [nome, `Cancelado · usa até ${diaMes(c.renova_em)}`, 100];
     if (c.periodo === 'anual' && c.renova_em) return [nome, `Anual · até ${diaMes(c.renova_em)}`, 100];
-    if (c.periodo === 'mensal' && c.renova_em) return [nome, `Próxima cobrança: ${diaMes(c.renova_em)}`, 100];
+    if (c.periodo === 'mensal' && c.renova_em) return [nome, `${c.metodo_mensal === 'pix' ? 'Próximo Pix' : 'Próxima cobrança'}: ${diaMes(c.renova_em)}`, 100];
     if (c.plano_em_uso === 'essencial' || c.plano_em_uso === 'comeco') return ['Plano Essencial', 'Até 5 publis em andamento', 100];
     return [nome, 'Assinatura ativa', 100];
   };
   const assinante = c => !!c && (!!c.assinatura_mensal || (c.situacao === 'ativa' && c.acesso !== false) || (c.situacao === 'cancelada' && c.acesso !== false));
-  // Faixa no topo das telas: teste acabando, teste acabado, cobrança recusada.
+  // Faixa no topo das telas: teste acabando, teste acabado, cobrança recusada, Pix do mês vencendo.
   const faixa = () => {
     const c = conta();
     if (!c) return '';
@@ -150,7 +150,14 @@
       t = c.situacao === 'teste' ? 'Seu teste grátis acabou. Seus dados continuam aqui: escolha um plano para voltar a criar e editar.'
         : 'Sua assinatura não está ativa. Seus dados continuam aqui: assine de novo para voltar a editar.';
       b = 'Escolher plano';
-    } else if (c.situacao === 'atrasada') { t = 'Não conseguimos cobrar seu cartão. Troque o cartão para não perder o acesso.'; b = 'Trocar cartão'; foco = 'cartao'; }
+    } else if (c.situacao === 'atrasada' && c.metodo_mensal === 'pix') { t = 'Seu Pix do mês venceu. Pague para não perder o acesso.'; b = 'Pagar o Pix'; foco = 'pix'; }
+    else if (c.situacao === 'atrasada') { t = 'Não conseguimos cobrar seu cartão. Troque o cartão para não perder o acesso.'; b = 'Trocar cartão'; foco = 'cartao'; }
+    else if (c.assinatura_mensal && c.metodo_mensal === 'pix' && c.situacao === 'ativa' && c.renova_em && Date.parse(c.renova_em) - Date.now() < 3 * DAY) {
+      // o Pix não é cobrado sozinho: lembra perto do vencimento
+      const n = Math.max(0, Math.round((day0(Date.parse(c.renova_em)) - day0()) / DAY));
+      t = n === 0 ? 'O Pix do mês vence hoje. Pague pelo VOX para não perder o acesso.' : `O Pix do mês vence em ${n} ${n === 1 ? 'dia' : 'dias'}. Já dá para pagar pelo VOX.`;
+      b = 'Pagar o Pix'; foco = 'pix';
+    }
     else if (c.situacao === 'teste' && c.dias_de_teste <= 3) {
       const n = c.dias_de_teste;
       t = `Seu teste grátis acaba em ${n} ${n === 1 ? 'dia' : 'dias'}. Assine agora e só pague quando ele acabar.`; b = 'Escolher plano';

@@ -113,6 +113,12 @@ export function statusDoPagamento(p: { status?: unknown; deleted?: unknown; bill
     default: return 'in_process';
   }
 }
+// Cobrança de um mês da assinatura: o Pix vencido não some como o do anual, ele deixa a conta atrasada
+// (e ainda dá para pagar), igual ao cartão não cobrado.
+export function statusDoMes(p: { status?: unknown; deleted?: unknown; billingType?: unknown } | null | undefined): string {
+  if (p && !p.deleted && p.billingType === 'PIX' && p.status === 'OVERDUE') return 'rejected';
+  return statusDoPagamento(p);
+}
 export function statusDaAssinatura(s: { status?: unknown; deleted?: unknown } | null | undefined): 'authorized' | 'cancelled' {
   return s && !s.deleted && s.status === 'ACTIVE' ? 'authorized' : 'cancelled';
 }

@@ -65,8 +65,9 @@ Dinheiro fica em **centavos** (R$ 29,90 = 2990), para nunca dar erro de arredond
 - **Fim do teste sem assinar:** a conta passa a só consultar. Vê tudo e pode apagar, mas não cria nem edita
   até assinar. Nada é apagado. O mídia kit continua no ar (com o selo do VOX) e as marcas ainda conseguem
   pedir orçamento, aceitar proposta e assinar contrato pelos links.
-- **Assinatura mensal:** quem assina durante o teste só paga quando ele acaba. Cartão recusado no mês: a conta
-  fica "atrasada" e continua funcionando por 5 dias, para dar tempo de trocar o cartão.
+- **Assinatura mensal:** quem assina durante o teste só paga quando ele acaba. Cartão recusado no mês, ou Pix
+  do mês vencido sem pagar: a conta fica "atrasada" e continua funcionando por 5 dias, para dar tempo de
+  trocar o cartão ou pagar o Pix.
 - **Cancelar:** continua usando até o fim do mês já pago; depois, só consulta.
 - **Anual:** pagamento único (Pix ou cartão). Vale um ano a partir do fim do teste ou do que já foi pago;
   quem tinha o mensal tem a assinatura mensal cancelada sozinha. Pagamento devolvido tira o ano.
@@ -92,8 +93,11 @@ Dinheiro fica em **centavos** (R$ 29,90 = 2990), para nunca dar erro de arredond
 
 ## Pagamento pelo Asaas
 A pessoa escolhe o plano na tela **Plano e pagamento** do painel:
-- **Mensal:** assinatura no cartão de crédito, cobrada sozinha todo mês. Dá para trocar de plano, trocar o
-  cartão e cancelar ali mesmo.
+- **Mensal no cartão:** assinatura no cartão de crédito, cobrada sozinha todo mês. Dá para trocar de plano,
+  trocar o cartão e cancelar ali mesmo.
+- **Mensal no Pix:** o Asaas gera um Pix por mês (uns 40 dias antes de vencer) e a pessoa paga pelo VOX, em
+  **Pagar o Pix do mês** (o VOX avisa no topo do painel 3 dias antes). Nada é cobrado sozinho. Dá para
+  passar para o cartão quando quiser.
 - **Anual:** pagamento único no **Pix** (o QR Code e o copia e cola aparecem dentro do VOX, com confirmação
   na hora) ou no **cartão** (até 12x).
 

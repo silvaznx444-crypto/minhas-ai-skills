@@ -20,7 +20,7 @@ import postgres from 'npm:postgres@3.4.5';
 import {
   PRECOS, NOMES, PARCELAS_MAX, CHECKOUT_MINUTOS, ehPlano, reais, centavos, referencia, lerReferencia, cpfValido,
   ultimos4, urlDaApi, linkDoCheckout, dataBrasilia, dataHoraBrasilia, lerData, mesSeguinte, planoDoValor,
-  statusDoPagamento, statusDaAssinatura, situacaoDoPagamento, tokenConfere, enderecoDeVolta, type Plano, type Periodo
+  statusDoPagamento, statusDoMes, statusDaAssinatura, situacaoDoPagamento, tokenConfere, enderecoDeVolta, type Plano, type Periodo
 } from './regras.ts';
 
 const env = (k: string) => (Deno.env.get(k) || '').trim();
@@ -93,8 +93,11 @@ async function quemChama(req: Request) {
   return { conta: c as any, email: String(u.email || '') };
 }
 
+// a conta como o app a vê, e como a mensal é paga (Pix ou cartão)
 const contaParaOSite = async (id: string) => {
-  const [c] = await sql()`select * from public.minha_conta where id = ${id}`;
+  const [c] = await sql()`select m.*, (select p.metodo from public.pagamentos p join public.contas k on k.id = m.id
+      where p.tipo = 'assinatura' and p.mp_id = k.gateway_assinatura_id limit 1) as metodo_mensal
+    from public.minha_conta m where m.id = ${id}`;
   return c || null;
 };
 const contaExiste = async (id: string) => (await sql()`select 1 from public.contas where id = ${id}`).length > 0;
@@ -163,22 +166,27 @@ async function cancelaNoAsaas(id: string) {
   await sql()`update public.pagamentos set situacao = 'cancelled', atualizado_em = now() where tipo = 'assinatura' and mp_id = ${id}`;
 }
 
-// Assinatura mensal. A que nasceu de uma página de pagamento aberta pela pessoa é adotada (uma vez só).
-async function registraAssinatura(alvo: Alvo, sub: any) {
+// Assinatura mensal. A que nasceu de uma página de pagamento aberta pela pessoa é adotada (uma vez só);
+// a do Pix, criada aqui mesmo, é adotada na hora (direto = quando começa).
+async function registraAssinatura(alvo: Alvo, sub: any, direto?: number) {
   const status = statusDaAssinatura(sub);
   const valor = centavos(sub.value);
   const plano: Plano = planoDoValor(valor) || (lerReferencia(sub.externalReference) || alvo).plano;
   const ck = alvo.checkout;
-  let adotar = false;
-  if (ck && ck.motivo !== 'anual' && status === 'authorized' && !ck.assinatura_id) {
+  let adotar = direto !== undefined && status === 'authorized';
+  if (!adotar && ck && ck.motivo !== 'anual' && status === 'authorized' && !ck.assinatura_id) {
     const r = await sql()`update public.checkouts set assinatura_id = ${String(sub.id)}, situacao = 'PAID', atualizado_em = now()
       where id = ${ck.id} and assinatura_id is null returning id`;
     adotar = r.length > 0;
   }
   const [c] = await sql()`select gateway_assinatura_id from public.contas where id = ${alvo.conta}`;
   const antiga = c && c.gateway_assinatura_id;
+  const comeca = direto !== undefined ? new Date(direto).toISOString() : adotar && ck && ck.comeca ? ck.comeca : null;
   await sql()`select public.pag_assinatura(${alvo.conta}, ${String(sub.id)}, ${plano}::public.plano, ${status},
-    ${adotar && ck && ck.comeca ? ck.comeca : null}::timestamptz, ${valor || PRECOS[plano].mensal}, ${null}, ${adotar})`;
+    ${comeca}::timestamptz, ${valor || PRECOS[plano].mensal}, ${null}, ${adotar})`;
+  // as funções do banco gravam "cartão"; a assinatura no Pix fica marcada como Pix no histórico
+  if (sub.billingType === 'PIX')
+    await sql()`update public.pagamentos set metodo = 'pix' where tipo = 'assinatura' and mp_id = ${String(sub.id)} and metodo <> 'pix'`;
   if (!adotar) return;
   // a assinatura nova substitui a antiga (troca de cartão ou assinatura de novo): a antiga para de cobrar
   if (antiga && antiga !== String(sub.id)) await cancelaNoAsaas(String(antiga));
@@ -221,6 +229,8 @@ async function registraPagamento(p: any, recusou = false): Promise<string | null
 
   // cobrança de um mês da assinatura
   if (sub) await registraAssinatura(alvo, sub);
+  status = statusDoMes(p);
+  if (recusou && status === 'pending') status = 'rejected';
   const plano = planoDoValor(centavos(p.value)) || alvo.plano;
   if (status === 'pending' || status === 'cancelled') {
     // cobrança que ainda vai acontecer (ou que sumiu com a troca de cartão): só atualiza se já estava no histórico
@@ -230,6 +240,8 @@ async function registraPagamento(p: any, recusou = false): Promise<string | null
   await sql()`select public.pag_cobranca(${alvo.conta}, ${String(p.id)}, ${String(p.subscription)}, ${plano}::public.plano, ${status},
     ${centavos(p.value) || PRECOS[plano].mensal}, ${mesSeguinte(p.dueDate)}::timestamptz, ${String(p.status || '') || null},
     ${ultimos4(p.creditCard && p.creditCard.creditCardNumber)})`;
+  if (p.billingType === 'PIX')
+    await sql()`update public.pagamentos set metodo = 'pix' where tipo = 'cobranca' and mp_id = ${String(p.id)} and metodo <> 'pix'`;
   return status;
 }
 
@@ -239,12 +251,18 @@ async function conferePagina(ck: any) {
   const lista = Array.isArray(r.data) ? r.data : [];
   for (const p of lista) await registraPagamento(p);
   if (lista.length || ck.motivo === 'anual') return;
-  // assinatura que ainda não gerou cobrança: procura pelas assinaturas do cliente
+  // assinatura que ainda não gerou cobrança: procura pela referência do VOX e pelas assinaturas do cliente
+  // (a página do Asaas cadastra o cliente sozinha, então a conta pode ainda não saber quem ele é)
+  const alvo: Alvo = { conta: ck.conta_id, plano: ck.plano, periodo: 'mensal', checkout: ck };
+  const achou = async (r: any) => {
+    for (const sub of (Array.isArray(r && r.data) ? r.data : []))
+      if (sub.checkoutSession === ck.id) { await registraAssinatura(alvo, sub); return true; }
+    return false;
+  };
+  if (await achou(await asaas('GET', `/v3/subscriptions?externalReference=${enc(referencia(ck.conta_id, ck.plano, 'mensal'))}&limit=20`))) return;
   const [c] = await sql()`select gateway_cliente_id from public.contas where id = ${ck.conta_id}`;
   if (!c || !ehClienteAsaas(c.gateway_cliente_id)) return;
-  const subs = await asaas('GET', `/v3/subscriptions?customer=${enc(c.gateway_cliente_id)}&limit=20`);
-  for (const sub of (Array.isArray(subs.data) ? subs.data : []))
-    if (sub.checkoutSession === ck.id) await registraAssinatura({ conta: ck.conta_id, plano: ck.plano, periodo: 'mensal', checkout: ck }, sub);
+  await achou(await asaas('GET', `/v3/subscriptions?customer=${enc(c.gateway_cliente_id)}&limit=20`));
 }
 async function situacaoDaPagina(id: string) {
   const ck = await checkoutDe(id);
@@ -304,10 +322,57 @@ async function assinar(req: Request, corpo: any) {
   const { conta, email } = await quemChama(req);
   const plano = corpo.plano;
   if (!ehPlano(plano)) throw new Falha('plano', 'Escolha um plano.');
-  if (ehAssinaturaAsaas(conta.gateway_assinatura_id) && conta.situacao === 'ativa' && conta.periodo === 'mensal')
+  // atrasada também: o certo é pagar o Pix do mês ou trocar o cartão, não abrir outra assinatura
+  if (ehAssinaturaAsaas(conta.gateway_assinatura_id) && (conta.situacao === 'ativa' || conta.situacao === 'atrasada') && conta.periodo === 'mensal')
     throw new Falha('ja_assinado', 'Você já tem a assinatura mensal. Para mudar de plano, use "Trocar plano".', 409);
   const [{ inicio }] = await sql()`select public.mp_inicio(${conta.id}) as inicio`;
+  if (corpo.metodo === 'pix') return assinarPix(conta, email, plano, corpo, new Date(inicio).getTime());
   return abreCheckout(req, corpo, conta, email, plano, 'mensal', 'assinar', new Date(inicio).getTime());
+}
+
+// Mensal no Pix: o Asaas gera um Pix por mês (uns 40 dias antes de vencer) e a pessoa paga pelo VOX.
+// Não é cobrado sozinho: Pix vencido deixa a conta atrasada, como o cartão recusado.
+async function assinarPix(conta: any, email: string, plano: Plano, corpo: any, inicio: number) {
+  const cpf = cpfValido(corpo.cpf);
+  if (corpo.cpf && !cpf) throw new Falha('cpf', 'Confira o CPF.');
+  if (!cpf && !ehClienteAsaas(conta.gateway_cliente_id)) throw new Falha('cpf', 'Coloque o seu CPF.');
+  const cliente = await garanteCliente(conta, email, cpf || '');
+  const comeca = Math.max(inicio || 0, Date.now());
+  let sub: any;
+  try {
+    sub = await asaas('POST', '/v3/subscriptions', {
+      customer: cliente, billingType: 'PIX', cycle: 'MONTHLY', value: reais(PRECOS[plano].mensal), nextDueDate: dataBrasilia(comeca),
+      description: `VOX ${NOMES[plano]} (mensal)`, externalReference: referencia(conta.id, plano, 'mensal')
+    });
+  } catch (e) {
+    if (recusouPedido(e)) throw comCodigo(new Falha('pix', 'Não deu para criar a assinatura no Pix agora. Tente de novo em instantes.', 502), e);
+    throw e;
+  }
+  await registraAssinatura({ conta: conta.id, plano, periodo: 'mensal' }, sub, comeca);
+  let pix = null;
+  try { pix = await pixDoMes(String(sub.id)); } catch (e) { console.error('primeiro Pix do mês', sub.id, e); }
+  return json({ id: String(sub.id), pix, primeira_cobranca: new Date(comeca).toISOString(), conta: await contaParaOSite(conta.id) });
+}
+
+// O Pix do mês em aberto (o vencido primeiro), com o QR Code.
+async function pixDoMes(sub: string) {
+  const lista: any[] = [];
+  for (const st of ['OVERDUE', 'PENDING']) {
+    const r = await asaas('GET', `/v3/payments?subscription=${enc(sub)}&status=${st}&limit=20`);
+    lista.push(...(Array.isArray(r.data) ? r.data : []));
+  }
+  const p = lista.filter(x => x && x.billingType === 'PIX' && !x.deleted).sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)))[0];
+  if (!p) return null;
+  const qr = await asaas('GET', `/v3/payments/${enc(p.id)}/pixQrCode`);
+  return { id: String(p.id), copia_cola: qr.payload || '', qr: qr.encodedImage || '', expira: lerData(qr.expirationDate),
+    vence: lerData(p.dueDate), valor: centavos(p.value), vencido: p.status === 'OVERDUE' };
+}
+async function pixMensal(req: Request) {
+  exigeConfig();
+  const { conta } = await quemChama(req);
+  const id = String(conta.gateway_assinatura_id || '');
+  if (!ehAssinaturaAsaas(id)) throw new Falha('sem_assinatura', 'Você não tem assinatura mensal ativa.', 409);
+  return json({ pix: await pixDoMes(id), conta: await contaParaOSite(conta.id) });
 }
 
 async function trocarCartao(req: Request, corpo: any) {
@@ -386,7 +451,14 @@ async function conferir(req: Request, corpo: any) {
     // um Pix do anual
     const id = String(corpo.id);
     const [pg] = await s`select * from public.pagamentos where conta_id = ${conta.id} and tipo = 'avulso' and mp_id = ${id}`;
-    if (!pg) throw new Falha('pagamento', 'Pagamento não encontrado.', 404);
+    if (!pg) {
+      // o Pix de um mês da assinatura desta conta
+      const p = ehAssinaturaAsaas(conta.gateway_assinatura_id) ? await talvez(`/v3/payments/${enc(id)}`) : null;
+      if (!p || String(p.subscription || '') !== String(conta.gateway_assinatura_id)) throw new Falha('pagamento', 'Pagamento não encontrado.', 404);
+      const st = await registraPagamento(p);
+      const situacao = st === 'approved' ? 'aprovado' : st === 'cancelled' || st === 'refunded' || st === 'charged_back' ? 'recusado' : 'pendente';
+      return json({ situacao, conta: await contaParaOSite(conta.id) });
+    }
     const p = await talvez(`/v3/payments/${enc(id)}`);
     let status: string | null = 'cancelled';
     if (p) status = await registraPagamento(p);
@@ -502,6 +574,7 @@ Deno.serve(async req => {
     if (corpo.acao === 'trocar') return await trocar(req, corpo);
     if (corpo.acao === 'cartao') return await trocarCartao(req, corpo);
     if (corpo.acao === 'cancelar') return await cancelar(req);
+    if (corpo.acao === 'pix_mes') return await pixMensal(req);
     return json({ erro: 'acao', mensagem: 'Ação desconhecida.' }, 400);
   } catch (err) {
     if (err instanceof Falha && err.codigo !== 'asaas') return json({ erro: err.codigo, mensagem: err.message, ...((err as any).asaas ? { asaas: (err as any).asaas } : {}) }, err.status);

@@ -1,6 +1,6 @@
 /* VOX — plano e pagamento, pelo Asaas.
    O app.js abre esta tela numa janela do painel: VOXPay.abrir({...}).
-   Mensal: assinatura no cartão de crédito, cobrada sozinha todo mês.
+   Mensal: assinatura no cartão de crédito (cobrada sozinha todo mês) ou no Pix (todo mês um Pix novo, pago aqui mesmo).
    Anual: pagamento único, no Pix (gerado aqui mesmo) ou no cartão (dá para parcelar).
    O cartão é digitado na página segura do Asaas, que depois volta para o VOX: o número nunca passa por aqui.
    No modo de exemplo (link do Claude ou ?demo), tudo é simulado e ninguém sai do VOX. */
@@ -21,6 +21,7 @@
   const diaAno = t => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
   const curta = t => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
   const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const mesmoDia = t => new Date(t).toDateString() === new Date().toDateString();
   const ms = s => s ? new Date(s).getTime() : 0;
   const digitos = s => String(s || '').replace(/\D/g, '');
   const mascaraCpf = s => { const d = digitos(s).slice(0, 11); return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2'); };
@@ -47,11 +48,15 @@
 
   /* ---------- o que a conta tem agora ---------- */
   const emTeste = c => c.situacao === 'teste' && c.acesso !== false;
+  const noPix = c => !!c.assinatura_mensal && c.metodo_mensal === 'pix';
   const assinou = c => !!c.assinatura_mensal || (c.periodo === 'anual' && c.acesso !== false && c.situacao === 'ativa') || (c.situacao === 'cancelada' && c.acesso !== false);
   // Quando começa a valer o que for pago agora: no fim do teste ou do período já pago.
   const inicio = c => Math.max(Date.now(), emTeste(c) ? ms(c.teste_ate) : 0,
     (c.situacao === 'ativa' || c.situacao === 'cancelada') && c.acesso !== false ? ms(c.renova_em) : 0);
   const umAno = t => { const d = new Date(t); d.setFullYear(d.getFullYear() + 1); return d.getTime(); };
+  const umMes = t => { const d = new Date(t); d.setMonth(d.getMonth() + 1); return d.getTime(); };
+  // o Pix de um mês: quando vence
+  const venceTxt = p => !p || !p.vence ? '' : mesmoDia(p.vence) ? 'vence hoje' : ms(p.vence) < Date.now() ? `venceu em ${dia(p.vence)}` : `vence em ${dia(p.vence)}`;
 
   /* ---------- telas ---------- */
   const topo = (titulo, sub, volta) => `<div class="ck-top">${volta ? `<button type="button" class="ck-volta" data-ck-ir="${volta}" aria-label="Voltar">${I('i-chev')}</button>` : ''}
@@ -62,7 +67,7 @@
     const c = conta(), t0 = inicio(c), hoje = t0 <= Date.now() + 60e3;
     const per = st.periodo, preco = PRECO[st.plano][per];
     const quando = per === 'mensal'
-      ? (hoje ? 'A primeira cobrança é feita hoje. Depois, todo mês no mesmo dia.' : `Você só paga quando ${emTeste(c) ? 'o teste acabar' : 'o período atual acabar'}, em ${dia(t0)}. Até lá, nada é cobrado.`)
+      ? (hoje ? 'O primeiro pagamento é hoje. Depois, todo mês no mesmo dia.' : `Você só paga quando ${emTeste(c) ? 'o teste acabar' : 'o período atual acabar'}, em ${dia(t0)}. Até lá, nada é cobrado.`)
       : (hoje ? `Pagamento único. Vale até ${diaAno(umAno(t0))}.` : `Pagamento único. O ano começa a contar em ${dia(t0)}${emTeste(c) ? ', quando o teste acabar' : ''}, e vale até ${diaAno(umAno(t0))}.`);
     const card = p => {
       const v = PRECO[p][per], mes = per === 'anual' ? v / 12 : v, on = st.plano === p;
@@ -70,7 +75,7 @@
         ${p === 'pro' ? '<span class="ck-tag">Mais escolhido</span>' : ''}
         <span class="ck-nome">${NOME[p]}</span>
         <span class="ck-preco"><b>${brl(mes)}</b><span>/mês</span></span>
-        <small class="ck-bill">${per === 'anual' ? `${brl(v)} uma vez por ano` : 'cobrado todo mês'}</small>
+        <small class="ck-bill">${per === 'anual' ? `${brl(v)} uma vez por ano` : 'todo mês, no Pix ou no cartão'}</small>
         <ul>${ITENS[p].map(([t, ok]) => `<li class="${ok ? '' : 'no'}">${I(ok ? 'i-check' : 'i-x')}<span>${t}${ok ? '' : '<span class="sr"> (não incluso)</span>'}</span></li>`).join('')}</ul>
         ${p === 'pro' ? `<span class="ck-dif">Só R$ ${per === 'anual' ? 25 : 30} a mais por mês, com tudo liberado.</span>` : ''}
       </button>`;
@@ -93,38 +98,44 @@
       : `<div class="pn-fld"><span>Seu CPF</span><div class="ck-campo demo" aria-hidden="true">000.000.000-00</div></div>`;
   }
   function formCartao() {
-    const anual = st.periodo === 'anual', troca = st.modo === 'cartao', c = conta();
-    const botao = troca ? 'Colocar o cartão novo' : anual ? `Pagar ${brl(PRECO[st.plano].anual)}` : `Assinar por ${brl(PRECO[st.plano].mensal)}/mês`;
-    const proxima = c.renova_em && ms(c.renova_em) > Date.now() + 60e3 && c.situacao !== 'atrasada' ? ` A próxima cobrança, em ${dia(c.renova_em)}, já usa ele.` : ' A cobrança pendente é feita nele.';
+    const anual = st.periodo === 'anual', troca = st.modo === 'cartao', c = conta(), dePix = troca && st.dePix;
+    const botao = dePix ? 'Passar para o cartão' : troca ? 'Colocar o cartão novo' : anual ? `Pagar ${brl(PRECO[st.plano].anual)}` : `Assinar por ${brl(PRECO[st.plano].mensal)}/mês`;
+    const proxima = c.renova_em && ms(c.renova_em) > Date.now() + 60e3 && c.situacao !== 'atrasada' ? ` A próxima cobrança, em ${dia(c.renova_em)}, já usa ele.`
+      : dePix ? ' O Pix vencido é cancelado e o mês é cobrado no cartão.' : ' A cobrança pendente é feita nele.';
     return `<form class="pn-form ck-form" data-ck-form="cartao" novalidate>
       <ol class="ck-passos ck-ida">
         <li>Toque em ${online() ? `“${botao}”` : '“Simular pagamento”'}.</li>
-        <li>${troca ? 'Digite o cartão novo' : anual ? `Coloque seus dados e o cartão e escolha em quantas vezes (até 12x)` : 'Coloque seus dados e o cartão'} na página segura do Asaas.</li>
-        <li>Você volta para o VOX ${troca ? 'com o cartão trocado.' : 'com o plano já ativo.'}</li>
+        <li>${troca && !dePix ? 'Digite o cartão novo' : anual ? `Coloque seus dados e o cartão e escolha em quantas vezes (até 12x)` : 'Coloque seus dados e o cartão'} na página segura do Asaas.</li>
+        <li>Você volta para o VOX ${dePix ? 'com a cobrança já no cartão.' : troca ? 'com o cartão trocado.' : 'com o plano já ativo.'}</li>
       </ol>
-      ${troca ? `<p class="ck-nota">${I('i-card')}<span>O cartão antigo deixa de ser usado.${proxima}</span></p>`
+      ${troca ? `<p class="ck-nota">${I('i-card')}<span>${dePix ? 'O Pix mensal para, e a cobrança passa a ser automática no cartão.' : 'O cartão antigo deixa de ser usado.'}${proxima}</span></p>`
         : !anual ? `<p class="ck-nota">${I('i-dia')}<span>Cobrança automática de ${brl(PRECO[st.plano].mensal)} todo mês no cartão de crédito. Cancele quando quiser, sem multa.</span></p>` : ''}
       <p class="ck-erro" role="alert" hidden></p>
       <button type="submit" class="pn-btn pri ck-go">${online() ? botao : 'Simular pagamento'}</button>
     </form>`;
   }
   function formPix() {
+    const mensal = st.periodo === 'mensal', v = PRECO[st.plano][st.periodo], c = conta(), t0 = inicio(c), hoje = t0 <= Date.now() + 60e3;
+    const botao = mensal ? `Assinar no Pix por ${brl(v)}/mês` : `Gerar Pix de ${brl(v)}`;
     return `<form class="pn-form ck-form" data-ck-form="pix" novalidate>
       ${pedeCpf() ? campoCpf() : ''}
-      <p class="ck-nota">${I('i-relogio')}<span>O código Pix aparece aqui mesmo. A confirmação chega assim que você pagar.</span></p>
+      ${mensal ? `<p class="ck-nota">${I('i-dia')}<span>Todo mês o VOX mostra um Pix novo de ${brl(v)} para você pagar até o vencimento. Nada é cobrado sozinho. Cancele quando quiser.</span></p>
+      <p class="ck-nota">${I('i-relogio')}<span>${hoje ? 'O primeiro Pix aparece aqui mesmo e vence hoje.' : `O primeiro Pix vence em ${dia(t0)}${emTeste(c) ? ', quando o teste acabar' : ''}. Até lá, nada é cobrado.`}</span></p>`
+      : `<p class="ck-nota">${I('i-relogio')}<span>O código Pix aparece aqui mesmo. A confirmação chega assim que você pagar.</span></p>`}
       <p class="ck-erro" role="alert" hidden></p>
-      <button type="submit" class="pn-btn pri ck-go">${online() ? `Gerar Pix de ${brl(PRECO[st.plano].anual)}` : 'Gerar Pix de exemplo'}</button>
+      <button type="submit" class="pn-btn pri ck-go">${online() ? botao : mensal ? 'Simular assinatura no Pix' : 'Gerar Pix de exemplo'}</button>
     </form>`;
   }
   function telaPagar() {
-    const anual = st.periodo === 'anual', troca = st.modo === 'cartao';
-    const sub = troca ? `Plano ${NOME[st.plano]} · mensal. A próxima cobrança usa o cartão novo.`
+    const anual = st.periodo === 'anual', troca = st.modo === 'cartao', dePix = troca && st.dePix;
+    const sub = dePix ? `Plano ${NOME[st.plano]} · mensal · ${brl(PRECO[st.plano].mensal)}/mês, cobrado sozinho no cartão.`
+      : troca ? `Plano ${NOME[st.plano]} · mensal. A próxima cobrança usa o cartão novo.`
       : `Plano ${NOME[st.plano]} · ${anual ? `anual · ${brl(PRECO[st.plano].anual)}` : `mensal · ${brl(PRECO[st.plano].mensal)}/mês`}`;
-    return `${topo(troca ? 'Trocar o cartão' : 'Pagamento', sub, troca ? (assinou(conta()) ? 'gerir' : '') : 'escolher')}
-      ${anual ? `<div class="ck-per ck-met" role="tablist" aria-label="Forma de pagamento">
+    return `${topo(dePix ? 'Passar para o cartão' : troca ? 'Trocar o cartão' : 'Pagamento', sub, troca ? (assinou(conta()) ? 'gerir' : '') : 'escolher')}
+      ${!troca ? `<div class="ck-per ck-met" role="tablist" aria-label="Forma de pagamento">
         <button type="button" role="tab" aria-selected="${st.metodo === 'pix'}" data-ck-met="pix">Pix</button>
         <button type="button" role="tab" aria-selected="${st.metodo === 'cartao'}" data-ck-met="cartao">Cartão de crédito</button></div>` : ''}
-      ${anual && st.metodo === 'pix' ? formPix() : formCartao()}
+      ${!troca && st.metodo === 'pix' ? formPix() : formCartao()}
       <p class="ck-seg">${I('i-lock')}<span>Pagamento processado pelo Asaas. Os dados do cartão não passam pelo VOX.</span></p>
       ${prototipo()}`;
   }
@@ -141,15 +152,19 @@
     return `<svg class="ck-qr" viewBox="-2 -2 29 29" role="img" aria-label="QR Code de exemplo"><rect x="-2" y="-2" width="29" height="29" fill="#fff"/><path fill="#1f0e12" fill-rule="evenodd" d="${q}${olho(0, 0)}${olho(18, 0)}${olho(0, 18)}"/></svg>`;
   }
   function telaPix() {
-    const p = st.pix;
-    return `${topo('Pague com Pix', `Plano ${NOME[st.plano]} · anual · ${brl(PRECO[st.plano].anual)}`, 'pagar')}
+    const p = st.pix, mensal = !!st.pixMensal;
+    const ate = p.expira ? ` · vale até ${mesmoDia(p.expira) ? hora(p.expira) : dia(p.expira)}` : '';
+    const antes = mensal && p.vence && !mesmoDia(p.vence) && ms(p.vence) > Date.now();
+    return `${topo(mensal ? 'Pix do mês' : 'Pague com Pix', mensal ? `Plano ${NOME[st.plano]} · mensal · ${brl(p.valor ? p.valor / 100 : PRECO[st.plano].mensal)}${p.vence ? ` · ${venceTxt(p)}` : ''}`
+      : `Plano ${NOME[st.plano]} · anual · ${brl(PRECO[st.plano].anual)}`, mensal ? 'gerir' : 'pagar')}
       <div class="ck-pix">
         ${online() ? `<img class="ck-qr" src="data:image/png;base64,${esc(p.qr)}" alt="QR Code do Pix" width="200" height="200">` : qrDemo()}
         <ol class="ck-passos"><li>Abra o app do seu banco e escolha pagar com Pix.</li><li>Escaneie o código ou use o Pix copia e cola.</li><li>Confira o valor e confirme.</li></ol>
       </div>
       <div class="ck-copia"><input readonly value="${esc(p.copia_cola)}" aria-label="Pix copia e cola"><button type="button" class="pn-btn" data-ck-copiar>Copiar</button></div>
-      <p class="ck-espera" role="status">${st.pixVencido ? 'Este Pix venceu. Gere outro para pagar.' : `<span class="pn-spin" aria-hidden="true"></span>Esperando o pagamento${p.expira ? ` · vale até ${hora(p.expira)}` : ''}`}</p>
-      <div class="pn-acts">${st.pixVencido ? '<button type="button" class="pn-btn pri" data-ck-ir="pagar">Gerar outro Pix</button>'
+      ${antes ? `<p class="ck-nota">${I('i-dia')}<span>Pode pagar antes: o mês seguinte conta a partir do vencimento, você não perde nenhum dia.</span></p>` : ''}
+      <p class="ck-espera" role="status">${st.pixVencido ? (mensal ? 'Este código venceu. Atualize para pagar.' : 'Este Pix venceu. Gere outro para pagar.') : `<span class="pn-spin" aria-hidden="true"></span>Esperando o pagamento${ate}`}</p>
+      <div class="pn-acts">${st.pixVencido ? (mensal ? '<button type="button" class="pn-btn pri" data-ck-pix-mes>Atualizar o Pix</button>' : '<button type="button" class="pn-btn pri" data-ck-ir="pagar">Gerar outro Pix</button>')
         : online() ? '<button type="button" class="pn-btn" data-ck-conferir>Já paguei</button>' : '<button type="button" class="pn-btn pri" data-ck-simular-pix>Simular Pix pago</button>'}</div>
       ${prototipo()}`;
   }
@@ -173,27 +188,37 @@
     const c = conta(), r = st.resultado || {};
     let t = `Pronto! Você está no plano ${NOME[st.plano]}.`, d;
     if (r.situacao === 'em_analise') { t = 'Pagamento em análise'; d = 'O Asaas está confirmando o pagamento. Isso costuma levar poucos minutos; o plano muda aqui sozinho.'; }
-    else if (st.modo === 'cartao') { t = 'Cartão trocado.'; d = 'As próximas cobranças vão para o cartão novo.'; }
-    else if (st.periodo === 'mensal') {
+    else if (st.modo === 'cartao') { t = st.dePix ? 'Pronto, agora é no cartão.' : 'Cartão trocado.'; d = st.dePix ? 'O Pix mensal parou. As próximas cobranças vão para o cartão, sozinhas.' : 'As próximas cobranças vão para o cartão novo.'; }
+    else if (r.pixPago) {
+      if (!r.primeiro) t = 'Pix recebido!';
+      d = `${r.primeiro ? 'Pix recebido. ' : ''}${c.renova_em ? `Seu plano está pago até ${dia(c.renova_em)}. ` : ''}O próximo Pix aparece aqui no VOX antes de vencer.`;
+    } else if (st.periodo === 'mensal' && r.noPix) {
+      const prox = r.primeira_cobranca || c.renova_em;
+      d = `O primeiro Pix de ${brl(PRECO[st.plano].mensal)} vence em ${dia(prox)}. Ele fica em Plano e pagamento, e o VOX avisa quando estiver perto. Nada é cobrado sozinho.`;
+    } else if (st.periodo === 'mensal') {
       const prox = r.primeira_cobranca || c.renova_em;
       d = prox && ms(prox) > Date.now() + 60e3 ? `A primeira cobrança de ${brl(PRECO[st.plano].mensal)} será em ${dia(prox)}. Você pode cancelar quando quiser.` : `A cobrança de ${brl(PRECO[st.plano].mensal)} foi feita hoje e se repete todo mês. Você pode cancelar quando quiser.`;
     } else d = c.renova_em ? `Seu plano vale até ${diaAno(c.renova_em)}. O recibo fica em Plano e pagamento.` : 'O recibo fica em Plano e pagamento.';
     return `<div class="ck-ok">${r.situacao === 'em_analise' ? '' : `<span class="ck-ok-i">${I('i-check')}</span>`}<h2>${t}</h2><p>${d}</p>
-      <div class="pn-acts"><button type="button" class="pn-btn pri" data-x>Voltar ao painel</button></div></div>${prototipo()}`;
+      <div class="pn-acts">${r.verPix && st.pix ? '<button type="button" class="pn-btn" data-ck-ver-pix>Ver o Pix</button>' : ''}<button type="button" class="pn-btn pri" data-x>Voltar ao painel</button></div></div>${prototipo()}`;
   }
 
   function telaGerir() {
     const c = conta(), outro = c.plano === 'pro' ? 'essencial' : 'pro';
     const cartao = hist && (hist.find(h => h.tipo === 'assinatura' && h.cartao_final) || {}).cartao_final;
     let resumo, acoes = [];
+    const pix = noPix(c);
     if (c.assinatura_mensal) {
-      resumo = [`Plano ${NOME[c.plano] || 'Pro'} · mensal`, `${brl(PRECO[c.plano] ? PRECO[c.plano].mensal : 119.9)} por mês`,
-        `${c.renova_em ? `Próxima cobrança em ${dia(c.renova_em)}` : 'Cobrança todo mês'}${cartao ? ` · cartão final ${cartao}` : ''}`];
+      resumo = [`Plano ${NOME[c.plano] || 'Pro'} · mensal${pix ? ' no Pix' : ''}`, `${brl(PRECO[c.plano] ? PRECO[c.plano].mensal : 119.9)} por mês`,
+        pix ? (c.renova_em ? `${c.situacao === 'atrasada' ? 'Pix venceu' : 'Próximo Pix vence'} em ${dia(c.renova_em)}` : 'Um Pix por mês, pago aqui no VOX')
+          : `${c.renova_em ? `Próxima cobrança em ${dia(c.renova_em)}` : 'Cobrança todo mês'}${cartao ? ` · cartão final ${cartao}` : ''}`];
+      if (pix) acoes.push(c.situacao === 'atrasada' ? ['pixmes', 'i-cash', 'Pagar o Pix vencido', 'Pague para não perder o acesso']
+        : ['pixmes', 'i-cash', 'Pagar o Pix do mês', c.renova_em ? `Vence em ${dia(c.renova_em)}. Pode pagar antes.` : 'Ver o código e pagar']);
       acoes.push(outro === 'pro'
         ? ['trocar', 'star', 'Passar para o Pro', 'Só R$ 30 a mais por mês, com tudo liberado']
         : ['trocar', 'star', 'Trocar para o Essencial', `${brl(PRECO.essencial.mensal)} por mês, com até 5 publis em andamento`]);
       acoes.push(['anual', 'i-dia', 'Mudar para o anual', `2 meses grátis: ${brl(PRECO[c.plano === 'essencial' ? 'essencial' : 'pro'].anual)} por ano`]);
-      acoes.push(['cartao', 'i-card', 'Trocar o cartão', 'Para as próximas cobranças']);
+      acoes.push(pix ? ['cartao', 'i-card', 'Passar para o cartão', 'Cobrança automática todo mês, sem precisar lembrar'] : ['cartao', 'i-card', 'Trocar o cartão', 'Para as próximas cobranças']);
       acoes.push(['cancelar', 'i-x', 'Cancelar assinatura', c.renova_em ? `Você usa até ${dia(c.renova_em)}` : 'Sem multa']);
     } else if (c.situacao === 'cancelada') {
       resumo = [`Plano ${NOME[c.plano] || 'Pro'} · cancelado`, `Você usa até ${diaAno(c.renova_em)}`, 'Depois, a conta fica só para consulta. Nada é apagado.'];
@@ -207,11 +232,11 @@
     const lista = hist === null ? '<p class="ck-vazio"><span class="pn-spin" aria-hidden="true"></span>Carregando…</p>'
       : hist.length ? `<ul class="ck-hist">${hist.map(h => {
         const [rot, cls] = SITUACAO[h.situacao] || [h.situacao, ''];
-        const o = h.tipo === 'assinatura' ? `Assinatura ${NOME[h.plano] || ''} mensal` : `${NOME[h.plano] || ''} ${h.periodo}${h.metodo === 'pix' ? ' · Pix' : h.cartao_final ? ` · cartão ${h.cartao_final}` : ' · cartão'}`;
+        const o = h.tipo === 'assinatura' ? `Assinatura ${NOME[h.plano] || ''} mensal${h.metodo === 'pix' ? ' · Pix' : ''}` : `${NOME[h.plano] || ''} ${h.periodo}${h.metodo === 'pix' ? ' · Pix' : h.cartao_final ? ` · cartão ${h.cartao_final}` : ' · cartão'}`;
         return `<li><span class="ck-h-d">${curta(h.criado_em)}</span><span class="ck-h-o">${esc(o)}</span><b>${brl(h.valor_centavos / 100)}</b><span class="ck-st ${cls}">${rot}</span></li>`;
       }).join('')}</ul>` : '<p class="ck-vazio">Nenhum pagamento ainda.</p>';
     return `${topo('Seu plano', '')}
-      ${c.situacao === 'atrasada' ? '<p class="ck-aviso forte">Não conseguimos cobrar seu cartão. Troque o cartão para não perder o acesso.</p>' : ''}
+      ${c.situacao === 'atrasada' ? `<p class="ck-aviso forte">${pix ? 'Seu Pix do mês venceu. Pague para não perder o acesso.' : 'Não conseguimos cobrar seu cartão. Troque o cartão para não perder o acesso.'}</p>` : ''}
       <div class="ck-resumo"><b>${resumo[0]}</b><span>${resumo[1]}</span><small>${resumo[2]}</small></div>
       <ul class="menu-l ck-acoes">${acoes.map(([k, ic, t, s]) => `<li><button type="button" data-ck-acao="${k}">${I(ic)}<span>${t}<small>${s}</small></span></button></li>`).join('')}</ul>
       <h3 class="ck-h3">Pagamentos</h3>${lista}${prototipo()}`;
@@ -229,7 +254,7 @@
     const c = conta(), novo = c.plano === 'pro' ? 'essencial' : 'pro';
     return `${topo(`Trocar para o ${NOME[novo]}?`, '', 'gerir')}
       <p class="ck-txt">${novo === 'pro' ? `O Pro libera tudo na hora: publis sem limite, propostas e contratos por link e o mídia kit sem o selo.` : 'No Essencial, você fica com até 5 publis em andamento, sem propostas e contratos por link, e o mídia kit volta a ter o selo do VOX.'}
-        A partir da próxima cobrança${c.renova_em ? `, em ${dia(c.renova_em)}` : ''}, o valor passa a ser ${brl(PRECO[novo].mensal)} por mês.</p>
+        A partir ${noPix(c) ? 'do próximo Pix' : 'da próxima cobrança'}${c.renova_em ? `, em ${dia(c.renova_em)}` : ''}, o valor passa a ser ${brl(PRECO[novo].mensal)} por mês.</p>
       <p class="ck-erro" role="alert" hidden></p>
       <div class="pn-acts"><button type="button" class="pn-btn" data-ck-ir="gerir">Voltar</button><button type="button" class="pn-btn pri" data-ck-trocar-sim="${novo}">Trocar para o ${NOME[novo]}</button></div>${prototipo()}`;
   }
@@ -273,7 +298,7 @@
         : { acao: 'pagar', plano: st.plano, metodo: 'cartao' };
       const r = await servidor({ ...corpo, volta: voltaPara() });
       if (!r || !r.link) throw Object.assign(new Error('Não deu para abrir a página de pagamento. Tente de novo.'), { code: 'P0001' });
-      guarda({ plano: st.plano, periodo: st.periodo, modo: st.modo, id: r.id, primeira_cobranca: r.primeira_cobranca, t: Date.now() });
+      guarda({ plano: st.plano, periodo: st.periodo, modo: st.modo, dePix: !!st.dePix, id: r.id, primeira_cobranca: r.primeira_cobranca, t: Date.now() });
       st.link = r.link; st.passo = 'indo'; desenha();
       location.assign(r.link);
     } catch (e) {
@@ -283,8 +308,9 @@
   }
 
   async function gerarPix(form) {
-    const btn = form.querySelector('.ck-go');
+    const btn = form.querySelector('.ck-go'), mensal = st.periodo === 'mensal';
     erro('', form);
+    if (!online() && mensal) return simular(btn);
     if (!online()) {
       ocupado(btn, true, 'Gerando…');
       setTimeout(() => { if (!ctx) return; st.pix = { copia_cola: '00020126580014BR.GOV.BCB.PIX0136exemplo-de-pix-do-prototipo5204000053039865802BR', expira: Date.now() + 30 * 60e3 }; st.pixVencido = false; st.passo = 'pix'; desenha(); }, 700);
@@ -292,8 +318,9 @@
     }
     const cpf = form.cpf ? form.cpf.value : '';
     if (form.cpf) { st.cpf = cpf; if (!cpfOk(cpf)) { form.cpf.focus(); return erro('Confira o CPF.', form); } }
-    ocupado(btn, true, 'Gerando…');
+    ocupado(btn, true, mensal ? 'Assinando…' : 'Gerando…');
     try {
+      if (mensal) return await assinarPix(cpf);
       const r = await servidor({ acao: 'pagar', plano: st.plano, metodo: 'pix', ...(cpf ? { cpf: digitos(cpf) } : {}) });
       marcaCpf();
       if (r.situacao === 'aprovado') { st.resultado = r; pronto(r.conta); return; }
@@ -301,6 +328,42 @@
       st.pix = r.pix; st.pixId = r.id; st.pixVencido = false; st.passo = 'pix'; desenha();
       esperarPix();
     } catch (e) { ocupado(btn, false); if (!mostraCpf(e, form)) erro(DB().human(e), form); }
+  }
+  // Mensal no Pix: a assinatura já vale; o primeiro Pix vence no fim do teste (ou hoje, e aí já mostra para pagar)
+  async function assinarPix(cpf) {
+    const r = await servidor({ acao: 'assinar', plano: st.plano, metodo: 'pix', ...(cpf ? { cpf: digitos(cpf) } : {}) });
+    marcaCpf();
+    const temPix = !!(r.pix && r.pix.copia_cola);
+    if (temPix) Object.assign(st, { pix: r.pix, pixId: r.pix.id, pixMensal: true, pixVencido: false, primeiroPix: true });
+    st.resultado = { situacao: 'aprovado', primeira_cobranca: r.primeira_cobranca, noPix: true, verPix: temPix };
+    const hoje = !(ms(r.primeira_cobranca) > Date.now() + 60e3);
+    if (hoje && temPix) { pronto(r.conta, 'pix'); esperarPix(); return; }
+    pronto(r.conta);
+  }
+  // O Pix do mês em aberto (o vencido primeiro), com o código para pagar.
+  async function pixMes(btn) {
+    const c = conta();
+    Object.assign(st, { plano: c.plano === 'essencial' ? 'essencial' : 'pro', periodo: 'mensal', modo: '' });
+    if (!online()) {
+      Object.assign(st, { pix: { copia_cola: '00020126580014BR.GOV.BCB.PIX0136exemplo-de-pix-do-mes5204000053039865802BR', valor: PRECO[st.plano].mensal * 100,
+        vence: c.renova_em || new Date().toISOString(), vencido: c.situacao === 'atrasada' }, pixMensal: true, pixVencido: false, primeiroPix: false });
+      ir('pix');
+      return;
+    }
+    ocupado(btn, true, 'Buscando o Pix…');
+    try {
+      const r = await servidor({ acao: 'pix_mes' });
+      if (r.conta && ctx) { ctx.conta = r.conta; ctx.pronto(r.conta); }
+      if (!ctx) return;
+      if (!r.pix || !r.pix.copia_cola) {
+        ocupado(btn, false);
+        ctx.toast(`O próximo Pix ainda não foi gerado. Ele aparece aqui antes de vencer${c.renova_em ? `, em ${dia(c.renova_em)}` : ''}.`);
+        return;
+      }
+      Object.assign(st, { pix: r.pix, pixId: r.pix.id, pixMensal: true, pixVencido: false, primeiroPix: false });
+      ir('pix');
+      esperarPix();
+    } catch (e) { ocupado(btn, false); erro(DB().human(e)); }
   }
   // o servidor pediu o CPF e o campo não estava na tela (o Asaas ainda não tem): mostra o campo
   function mostraCpf(e, form) {
@@ -324,7 +387,7 @@
   async function conferirPix(avisa) {
     try {
       const r = await DB().pagamento({ acao: 'conferir', id: st.pixId });
-      if (r.situacao === 'aprovado') { pararPix(); st.resultado = r; pronto(r.conta); }
+      if (r.situacao === 'aprovado') { pararPix(); st.resultado = { ...r, pixPago: !!st.pixMensal, primeiro: !!st.primeiroPix }; pronto(r.conta); }
       else if (r.situacao === 'recusado') { pararPix(); st.pixVencido = true; desenha(false); }
       else if (avisa) ctx.toast('Ainda não chegou. Pode levar alguns segundos depois de pagar.');
     } catch (e) { if (avisa) ctx.toast(DB().human(e)); }
@@ -342,7 +405,7 @@
       const p = r && r.pagina, sit = p && p.situacao;
       if (sit === 'aprovado' || sit === 'em_analise') {
         guarda(null);
-        Object.assign(st, { plano: p.plano || st.plano, periodo: p.periodo || st.periodo, modo: p.motivo === 'cartao' ? 'cartao' : '' });
+        Object.assign(st, { plano: p.plano || st.plano, periodo: p.periodo || st.periodo, modo: p.motivo === 'cartao' ? 'cartao' : '', dePix: p.motivo === 'cartao' && !!st.dePix });
         st.resultado = { situacao: sit, primeira_cobranca: (st.volta && st.volta.primeira_cobranca) || undefined };
         pronto(r.conta);
         return;
@@ -363,16 +426,39 @@
     setTimeout(() => {
       if (!ctx) return;
       const c = Object.assign({}, conta()), t0 = inicio(c);
-      const pg = { criado_em: new Date().toISOString(), plano: st.plano, periodo: st.periodo, metodo: st.metodo === 'pix' && st.periodo === 'anual' ? 'pix' : 'cartao', cartao_final: '4242' };
-      if (st.modo === 'cartao') { ctx.demoPag({ tipo: 'assinatura', ...pg, plano: c.plano, periodo: 'mensal', valor_centavos: PRECO[c.plano].mensal * 100, situacao: 'authorized' }); }
-      else if (st.periodo === 'mensal') {
-        Object.assign(c, { plano: st.plano, situacao: 'ativa', periodo: 'mensal', assinatura_mensal: true, acesso: true, renova_em: new Date(t0).toISOString(), plano_em_uso: st.plano });
+      const pix = st.metodo === 'pix' && st.modo !== 'cartao';
+      const pg = { criado_em: new Date().toISOString(), plano: st.plano, periodo: st.periodo, metodo: pix ? 'pix' : 'cartao', cartao_final: pix ? null : '4242' };
+      let r = { situacao: 'aprovado', primeira_cobranca: st.periodo === 'mensal' ? new Date(t0).toISOString() : undefined };
+      if (st.modo === 'cartao') {
+        if (st.dePix) c.metodo_mensal = 'cartao';
+        ctx.demoPag({ tipo: 'assinatura', ...pg, plano: c.plano, periodo: 'mensal', valor_centavos: PRECO[c.plano].mensal * 100, situacao: 'authorized' });
+      } else if (st.periodo === 'mensal') {
+        Object.assign(c, { plano: st.plano, situacao: 'ativa', periodo: 'mensal', assinatura_mensal: true, metodo_mensal: pix ? 'pix' : 'cartao', acesso: true, renova_em: new Date(t0).toISOString(), plano_em_uso: st.plano });
         ctx.demoPag({ tipo: 'assinatura', ...pg, valor_centavos: PRECO[st.plano].mensal * 100, situacao: 'authorized' });
+        if (pix) {
+          Object.assign(st, { pix: { copia_cola: '00020126580014BR.GOV.BCB.PIX0136exemplo-de-pix-do-mes5204000053039865802BR', valor: PRECO[st.plano].mensal * 100, vence: c.renova_em },
+            pixMensal: true, pixVencido: false, primeiroPix: true });
+          r = { ...r, noPix: true, verPix: true };
+        }
       } else {
         Object.assign(c, { plano: st.plano, situacao: 'ativa', periodo: 'anual', assinatura_mensal: false, acesso: true, renova_em: new Date(umAno(t0)).toISOString(), plano_em_uso: st.plano });
         ctx.demoPag({ tipo: 'avulso', ...pg, valor_centavos: PRECO[st.plano].anual * 100, situacao: 'approved' });
       }
-      st.resultado = { situacao: 'aprovado', primeira_cobranca: st.periodo === 'mensal' ? c.renova_em : undefined };
+      st.resultado = r;
+      // sem teste nem período pago: o primeiro Pix vence hoje e já aparece para pagar
+      if (r.noPix && ms(c.renova_em) <= Date.now() + 60e3) { pronto(c, 'pix'); return; }
+      pronto(c);
+    }, 900);
+  }
+  // Protótipo: o Pix do mês foi pago (o mês seguinte conta a partir do vencimento).
+  function simularMes(btn) {
+    ocupado(btn, true);
+    setTimeout(() => {
+      if (!ctx) return;
+      const c = Object.assign({}, conta());
+      Object.assign(c, { situacao: 'ativa', acesso: true, renova_em: new Date(Math.max(umMes(ms(st.pix.vence) || Date.now()), ms(c.renova_em))).toISOString() });
+      ctx.demoPag({ tipo: 'cobranca', criado_em: new Date().toISOString(), plano: c.plano, periodo: 'mensal', metodo: 'pix', valor_centavos: PRECO[st.plano].mensal * 100, situacao: 'approved' });
+      st.resultado = { situacao: 'aprovado', pixPago: true, primeiro: !!st.primeiroPix };
       pronto(c);
     }, 900);
   }
@@ -411,7 +497,7 @@
     if (!t || !ctx || !ctx.box.contains(t)) return;
     const d = t.dataset;
     if (d.ckIr) { if (d.ckIr === 'gerir') carregaHistorico(); ir(d.ckIr); return; }
-    if (d.ckPer) { st.periodo = d.ckPer; desenha(false); return; }
+    if (d.ckPer) { st.periodo = d.ckPer; st.metodo = d.ckPer === 'mensal' ? 'cartao' : 'pix'; desenha(false); return; }
     if (d.ckPlano) { st.plano = d.ckPlano; desenha(false); const b = ctx.box.querySelector(`[data-ck-plano="${d.ckPlano}"]`); if (b) b.focus(); return; }
     if (d.ckMet) { st.metodo = d.ckMet; desenha(false); const b = ctx.box.querySelector(`[data-ck-met="${d.ckMet}"]`); if (b) b.focus(); return; }
     if (t.hasAttribute('data-ck-copiar')) {
@@ -422,16 +508,19 @@
     }
     if (t.hasAttribute('data-ck-conferir')) { conferirPix(true); return; }
     if (t.hasAttribute('data-ck-voltou')) { st.volta.estado = ''; desenha(); esperarVolta(); return; }
-    if (t.hasAttribute('data-ck-simular-pix')) { st.metodo = 'pix'; simular(t); return; }
+    if (t.hasAttribute('data-ck-simular-pix')) { if (st.pixMensal) simularMes(t); else { st.metodo = 'pix'; simular(t); } return; }
+    if (t.hasAttribute('data-ck-pix-mes')) { pixMes(t); return; }
+    if (t.hasAttribute('data-ck-ver-pix')) { ir('pix'); if (online()) esperarPix(); return; }
     if (t.hasAttribute('data-ck-cancelar-sim')) { cancelar(t); return; }
     if (d.ckTrocarSim) { trocar(t, d.ckTrocarSim); return; }
     if (d.ckAcao) {
       const c = conta();
       if (d.ckAcao === 'trocar') { ir('trocar'); return; }
       if (d.ckAcao === 'cancelar') { ir('cancelar'); return; }
-      if (d.ckAcao === 'cartao') { Object.assign(st, { modo: 'cartao', plano: c.plano === 'essencial' ? 'essencial' : 'pro', periodo: 'mensal' }); ir('pagar'); return; }
+      if (d.ckAcao === 'pixmes') { pixMes(t); return; }
+      if (d.ckAcao === 'cartao') { Object.assign(st, { modo: 'cartao', dePix: noPix(c), plano: c.plano === 'essencial' ? 'essencial' : 'pro', periodo: 'mensal' }); ir('pagar'); return; }
       if (d.ckAcao === 'anual' || d.ckAcao === 'renovar') { Object.assign(st, { modo: '', plano: c.plano === 'essencial' ? 'essencial' : 'pro', periodo: 'anual', metodo: 'pix' }); ir('pagar'); return; }
-      if (d.ckAcao === 'escolher') { st.modo = ''; ir('escolher'); return; }
+      if (d.ckAcao === 'escolher') { Object.assign(st, { modo: '', periodo: 'mensal', metodo: 'cartao' }); ir('escolher'); return; }
     }
   }
   function enviar(e) {
@@ -447,12 +536,12 @@
 
   window.VOXPay = {
     // ctx: { box, online, conta, toast(msg), pronto(conta), demoPag(novo?) }
-    // foco: 'cartao' abre direto a troca de cartão; 'volta:ok|cancelado|expirado', na volta da página do Asaas
+    // foco: 'cartao' abre direto a troca de cartão; 'pix', o Pix do mês; 'volta:ok|cancelado|expirado', na volta da página do Asaas
     abrir(c, foco) {
       if (ctx && ctx.box !== c.box) VOXPay.fechou();
       ctx = c;
       const k = conta();
-      st = { passo: 'escolher', plano: k.plano === 'essencial' ? 'essencial' : 'pro', periodo: 'mensal', metodo: 'pix', modo: '' };
+      st = { passo: 'escolher', plano: k.plano === 'essencial' ? 'essencial' : 'pro', periodo: 'mensal', metodo: 'cartao', modo: '' };
       if (!ctx.box.dataset.ck) {
         ctx.box.dataset.ck = '1';
         ctx.box.addEventListener('click', clique);
@@ -465,6 +554,7 @@
         if (g.plano === 'essencial' || g.plano === 'pro') st.plano = g.plano;
         if (g.periodo === 'mensal' || g.periodo === 'anual') st.periodo = g.periodo;
         st.modo = g.modo === 'cartao' ? 'cartao' : '';
+        st.dePix = st.modo === 'cartao' && !!g.dePix;
         st.metodo = 'cartao';
         st.volta = { primeira_cobranca: g.primeira_cobranca, estado: volta[1] === 'ok' ? '' : 'nao', motivo: volta[1] };
         st.passo = 'voltou';
@@ -474,7 +564,8 @@
         if (volta[1] === 'ok') esperarVolta();
         return;
       }
-      if (foco === 'cartao' && k.assinatura_mensal) { st.modo = 'cartao'; st.passo = 'pagar'; }
+      if (foco === 'pix' && noPix(k)) { st.passo = 'gerir'; carregaHistorico(); desenha(); pixMes(null); return; }
+      if (foco === 'cartao' && k.assinatura_mensal) { Object.assign(st, { modo: 'cartao', dePix: noPix(k), passo: 'pagar' }); }
       else if (assinou(k)) { st.passo = 'gerir'; carregaHistorico(); }
       desenha();
     },

@@ -320,6 +320,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size:
 .pc-slide.is-active .pc-text > :nth-child(2) { transition-delay: .05s; }
 .pc-slide.is-active .pc-text > :nth-child(3) { transition-delay: .1s; }
 .pc-slide.is-active .pc-text > :nth-child(4) { transition-delay: .15s; }
+.pc-slide.is-active .pc-text > :nth-child(5) { transition-delay: .2s; }
 .pc-photo { position: relative; max-width: 460px; width: 100%; }
 .pc-photo::before, .frame::before { content: ""; position: absolute; inset: 16px -16px -16px 16px; border: 1px solid rgba(241, 201, 124, .55); border-radius: var(--radius); }
 .frame { position: relative; }
@@ -327,8 +328,8 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size:
 .pc-role { font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-soft); }
 .pc-text h3 { font-size: clamp(2.4rem, 4.6vw, 3.8rem); line-height: 1.02; letter-spacing: -.02em; margin-top: 10px; }
 .pc-bio { margin: 22px 0 26px; color: var(--text-2); font-size: 1.06rem; line-height: 1.8; max-width: 46ch; }
-.pc-link { font-size: 14px; color: var(--text-2); border-bottom: 1px solid rgba(241, 201, 124, .6); padding-bottom: 2px; }
-.pc-link:hover { color: var(--text); border-color: var(--gold); }
+.pc-bio + .pc-bio { margin-top: -12px; }
+.pc-ig { margin-top: 4px; }
 
 .pc-arrows { display: flex; align-items: center; gap: 10px; }
 .pc-count { margin-right: 10px; font-size: 14px; color: var(--text-soft); font-variant-numeric: tabular-nums; }
@@ -356,7 +357,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size:
 
 @media (max-width: 860px) {
   .pastores__head { align-items: flex-start; }
-  .pc-slide { grid-template-columns: 1fr; gap: 40px; align-items: start; }
+  .pc-slide { grid-template-columns: 1fr; gap: 40px; align-items: start; align-content: start; }
   .pc-photo { max-width: none; width: calc(100% - 16px); }
   .pc-photo img { aspect-ratio: 1 / 1; object-position: 50% 16%; }
   .pc-thumbs { gap: 6px; margin-top: 48px; }

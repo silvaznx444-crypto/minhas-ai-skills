@@ -46,15 +46,16 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outros arquivos HTML:
 - `#elas` — Ministério Elas, preto e dourado. O topo é um **carrossel de ponta a ponta**:
   primeiro a Pra. Luciana (foto `img/hero-elas.jpg`, WhatsApp da pastora e Instagram
-  @elasonline_), depois os **4 encontros** (Elas, Filhas do Rei, Restauração e Florescer),
+  @elasonline_), depois os **4 encontros**, nesta ordem: Florescer, Enraizadas, Elas e Filhas do Rei,
   cada um com o cartaz (`img/enc-*.jpg`), a descrição, a líder e o WhatsApp dela. Passa
   sozinho, troca pela barrinha, pelas setas ou arrastando, e recomeça pela pastora sempre
   que a página abre. Depois, o vídeo de depoimentos, a explicação do ministério e os
   encontros com a **foto da líder** no topo de cada um (como no Discipulado), um depoimento
   e a líder com telefone e botão de WhatsApp (fotos em `img/lider-*.jpg`). A chamada final
   leva ao WhatsApp da pastora e ao Instagram do ministério.
-  Líderes: Elas · Adiliaine, Filhas do Rei · Ariadna, Restauração · Cláudia,
-  Florescer · Micheli.
+  Líderes: Florescer · Cláudia, Enraizadas · Ariadna, Elas · Adiliane,
+  Filhas do Rei · Micheli. O cartaz do Enraizadas (`img/enc-enraizadas.jpg`) e a descrição
+  dele são provisórios; troque pelo cartaz oficial mantendo o nome do arquivo.
 - `#h3` — Ministério H3: título e vídeo no centro; embaixo, o que é o H3 e os pilares
   Governo, Provisão e Proteção. Preto e branco.
 - `#discipulado` — Circuito Vida de Discipulado em estilo editorial, nas cores da igreja

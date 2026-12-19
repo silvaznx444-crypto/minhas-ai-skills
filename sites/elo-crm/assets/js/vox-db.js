@@ -52,6 +52,9 @@
     [/email not confirmed/i, CODES.email_not_confirmed],
     [/password/i, CODES.weak_password],
     [/rate limit|security purposes|too many/i, CODES.over_request_rate_limit],
+    [/bucket not found|banner_url/i, 'As fotos do perfil ainda não foram ligadas no servidor. Tente de novo mais tarde.'],
+    [/payload too large|maximum allowed size|exceeded the maximum|file size/i, 'Essa imagem é grande demais. Escolha outra.'],
+    [/mime type|invalid_mime/i, 'Use uma imagem JPG, PNG ou WebP.'],
     [/failed to fetch|networkerror|load failed|network/i, 'Sem conexão com o servidor. Confira sua internet e tente de novo.'],
     [/jwt|not authenticated|refresh token/i, 'Sua sessão terminou. Entre de novo.']
   ];
@@ -90,6 +93,8 @@
   DB.excluirConta = async () => {
     // quem tem assinatura mensal: cancela no Asaas antes de apagar (se falhar, o servidor cancela ao receber o próximo aviso)
     if (me && me.conta && me.conta.assinatura_mensal) { try { await DB.pagamento({ acao: 'cancelar' }); } catch (e) { /* segue */ } }
+    // a foto e a capa saem junto (se falhar, os arquivos ficam órfãos, sem nome ligado a eles)
+    try { const u = await DB.user(); if (u) await sb.storage.from('perfis').remove(IMG.map(t => `${u.id}/${t}.jpg`)); } catch (e) { /* segue */ }
     must(await sb.rpc('excluir_minha_conta'));
     await DB.signOut();
   };
@@ -112,7 +117,7 @@
   // Grava o que o passo a passo respondeu: perfil, mídia kit e tabela de preços.
   DB.salvarPerfil = async (S, x) => {
     const id = await criadorId();
-    const respostas = Object.assign({}, S); delete respostas.senha;
+    const respostas = Object.assign({}, S); delete respostas.senha; delete respostas.foto; delete respostas.capa;   // foto e capa têm coluna própria
     const row = {
       nome: (S.nome || '').trim().slice(0, 120) || me.criador.nome,
       instagram: (S.ig || '').replace(/^@/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30) || null,
@@ -143,6 +148,24 @@
     return me.criador;
   };
   DB.criador = async patch => { const id = await criadorId(); me.criador = must(await sb.from('criadores').update(patch).eq('id', id).select().single()); };
+
+  /* ---------- foto e capa do perfil ---------- */
+  // Ficam no Storage, na pasta da própria pessoa (perfis/<id>/foto.jpg e capa.jpg); o endereço vai para o perfil.
+  const IMG = ['foto', 'capa'];
+  const COL = { foto: 'foto_url', capa: 'banner_url' };
+  DB.enviarImagem = async (tipo, blob) => {
+    const u = await DB.user();
+    if (!u) throw new Error('not authenticated');
+    const path = `${u.id}/${tipo}.jpg`, pasta = sb.storage.from('perfis');
+    must(await pasta.upload(path, blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' }));
+    const url = pasta.getPublicUrl(path).data.publicUrl + '?v=' + Date.now();   // ?v= faz o navegador buscar a imagem nova
+    await DB.criador({ [COL[tipo]]: url });
+    return url;
+  };
+  DB.removerImagem = async tipo => {
+    await DB.criador({ [COL[tipo]]: null });
+    try { const u = await DB.user(); if (u) await sb.storage.from('perfis').remove([`${u.id}/${tipo}.jpg`]); } catch (e) { /* o perfil já não mostra */ }
+  };
 
   /* ---------- telas ---------- */
   const TIPO = { reels: 'Reels', stories: 'Stories', post: 'Post', carrossel: 'Carrossel', tiktok: 'TikTok', video: 'Vídeo', gravacao: 'Gravação', reuniao: 'Reunião', outro: 'Entrega' };

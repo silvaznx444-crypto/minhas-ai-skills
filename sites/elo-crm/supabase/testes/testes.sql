@@ -368,3 +368,48 @@ do $$ begin
   assert (select count(*) from pagamentos where conta_id = current_setting('teste.conta_ana')::uuid) = 0, 'pagamentos apagados com a conta';
 end $$;
 \echo '10 pagamentos: mensal, atraso, cancelamento, anual, devolução e acesso ok'
+
+-- ---------- perfil: foto, capa e descrição ----------
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-00000000000f', 'lia@exemplo.com', '{"nome":"Lia Reis"}');
+update criadores set kit_slug = 'lia.reis' where email = 'lia@exemplo.com';
+set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000f', false) \g /dev/null
+do $$ begin
+  update criadores set foto_url = 'https://x/perfis/00000000-0000-0000-0000-00000000000f/foto.jpg?v=1',
+    banner_url = 'https://x/perfis/00000000-0000-0000-0000-00000000000f/capa.jpg?v=1', bio = 'Descrição nova';
+  assert (select banner_url like '%capa.jpg%' and foto_url like '%foto.jpg%' from criadores), 'salva foto e capa';
+  -- imagens: só na própria pasta
+  insert into storage.objects (bucket_id, name) values ('perfis', '00000000-0000-0000-0000-00000000000f/foto.jpg');
+  update storage.objects set name = '00000000-0000-0000-0000-00000000000f/foto.jpg' where bucket_id = 'perfis';
+  begin
+    insert into storage.objects (bucket_id, name) values ('perfis', '00000000-0000-0000-0000-00000000000b/foto.jpg');
+    raise exception 'X enviou na pasta de outra pessoa';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into storage.objects (bucket_id, name) values ('perfis', 'foto.jpg');
+    raise exception 'X enviou fora de uma pasta';
+  exception when insufficient_privilege then null; end;
+  assert (select count(*) from storage.objects) = 1, 've so a propria pasta';
+end $$;
+reset role;
+insert into storage.objects (bucket_id, name) values ('perfis', '00000000-0000-0000-0000-00000000000b/foto.jpg');
+set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000f', false) \g /dev/null
+do $$ begin
+  assert (select count(*) from storage.objects) = 1, 'nao ve a pasta de outra pessoa';
+  delete from storage.objects where name like '00000000-0000-0000-0000-00000000000b/%';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from storage.objects where name like '00000000-0000-0000-0000-00000000000b/%') = 1, 'nao apaga a pasta de outra pessoa';
+  assert (select public from storage.buckets where id = 'perfis'), 'pasta publica';
+end $$;
+set role anon; select set_config('request.jwt.claim.sub', '', false) \g /dev/null
+do $$ declare k jsonb; begin
+  k := abrir_kit('lia.reis');
+  assert k ->> 'banner_url' like '%capa.jpg%' and k ->> 'foto_url' like '%foto.jpg%' and k ->> 'bio' = 'Descrição nova', 'kit com foto, capa e descricao';
+  begin
+    insert into storage.objects (bucket_id, name) values ('perfis', 'x/foto.jpg');
+    raise exception 'X visitante enviou imagem';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+\echo '11 perfil: foto, capa e descrição ok'

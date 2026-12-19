@@ -25,6 +25,12 @@ avisos, "Nova publi" e perfil no canto superior direito, ajustes e saída no can
 primeiro, com o que precisa ser resolvido. Telas: Hoje, Publis (quadro de etapas), Agenda, Dinheiro e Mídia kit,
 também pelos endereços `#painel-publis`, `#painel-agenda`, `#painel-dinheiro` e `#painel-kit`.
 
+O perfil se edita pelo menu da foto no canto superior direito ("Editar perfil") ou pela tela Mídia kit: capa,
+foto, nome, @, cidade e descrição. O mídia kit tem cara de perfil de rede social (capa em cima, foto redonda
+sobre ela, nome, @ · cidade e descrição). As imagens são cortadas no navegador (foto quadrada, capa 3 × 1) e
+reduzidas antes de enviar; na conta de verdade ficam no Storage do Supabase (`perfis/<id>/foto.jpg` e
+`capa.jpg`), no protótipo ficam no próprio navegador.
+
 As sugestões de bio e de preços vêm de modelos de texto, não de uma IA.
 
 ## Banco de dados (conta de verdade)

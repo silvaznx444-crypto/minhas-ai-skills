@@ -150,6 +150,7 @@
   };
   const go = (path, label = 'Abrir') => `<a class="pn-go" href="${path}" aria-label="${label}">${I('arr')}</a>`;
   const ini = () => { const n = (api.state().nome || '').trim().split(/\s+/); return ((n[0] || 'E')[0] + (n[1] ? n[1][0] : '')).toUpperCase(); };
+  const avIn = () => api.state().foto ? `<img src="${esc(api.state().foto)}" alt="">` : esc(ini());
   const first = () => (api.state().nome || '').trim().split(/\s+/)[0] || '';
   const head = (h1, sub, right = '') => `<div class="pn-head"><div><h1 id="onb-title" tabindex="-1">${h1}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div>`;
   const agRow = a => { const p = a.publi ? P(a.publi) : {}; return `<li class="ag-row${a.feito ? ' done' : ''}"><span class="ag-time">${hhmm(a.quando)}<small>${shortDay(a.quando)}</small></span><div><b>${esc(tag(a))}</b><small>${esc(p.entregas || '')}</small></div><button type="button" class="tick" data-tick="${a.id}" aria-pressed="${!!a.feito}" aria-label="Marcar ${esc(tag(a))} como feito">${I('i-check')}</button></li>`; };
@@ -201,7 +202,7 @@
         </section>
         <section class="pn-card c-kit" aria-labelledby="t-kit">
           <div class="pn-ch"><div><h2 id="t-kit">Mídia kit</h2><p>O que as marcas vão ver</p></div>${go('#painel-kit', 'Abrir mídia kit')}</div>
-          <div class="kit-mini"><span class="pn-av">${esc(ini())}</span><div><b>${esc(api.state().nome || 'Seu nome')}</b><small>${api.state().ig ? '@' + esc(String(api.state().ig).replace(/^@/, '')) : 'Prévia do seu kit'}</small></div></div>
+          <div class="kit-mini"><span class="pn-av">${avIn()}</span><div><b>${esc(api.state().nome || 'Seu nome')}</b><small>${api.state().ig ? '@' + esc(String(api.state().ig).replace(/^@/, '')) : 'Prévia do seu kit'}</small></div></div>
           <div class="kit-stats"><div><span>Visitas na semana</span><b>${kitN()[0]}</b></div><div><span>Pedidos de orçamento</span><b>${kitN()[1]}</b></div></div>
           <a class="pn-btn" href="#painel-kit">${I('arr')}Ver mídia kit</a>
         </section>
@@ -250,8 +251,8 @@
         <div class="pn-stack">
           <section class="pn-card"><div class="pn-ch"><div><h2>Seu link</h2><p>Em breve</p></div></div>
             <p class="col-z">O link público do mídia kit, para colocar na bio e mandar para as marcas, ainda está sendo preparado.</p></section>
-          <section class="pn-card"><div class="pn-ch"><div><h2>O que aparece</h2></div></div>
-            <label class="pn-fld"><span>Bio</span><textarea data-bio maxlength="200" placeholder="Em uma frase: o que você faz e para quem.">${esc(api.bioNow())}</textarea></label>
+          <section class="pn-card"><div class="pn-ch"><div><h2>Perfil</h2><p>Foto, capa, nome e descrição, como num perfil de rede social.</p></div></div>
+            <button type="button" class="pn-btn pri" data-perfil>${I('i-cam')}Editar perfil</button>
             <label class="sw" style="margin-top:14px"><span>Mostrar tabela de preços</span><input type="checkbox" data-kitp ${D.kitPrecos ? 'checked' : ''}></label>
             <label class="sw"><span>Botão "Pedir orçamento"</span><input type="checkbox" checked disabled></label></section>
           <section class="pn-card"><div class="pn-ch"><div><h2>Seus preços</h2><p>Aparecem no mídia kit. Deixe em branco o que você não faz.</p></div></div>
@@ -282,7 +283,7 @@
           <span class="pn-sp"></span>
           <button type="button" class="pn-ic" data-menu="avisos" aria-label="Avisos">${I('i-bell')}<span class="dot"${D.lidas ? ' hidden' : ''}></span></button>
           <button type="button" class="pn-new" data-new>${I('i-plus')}Nova publi</button>
-          <button type="button" class="pn-me" data-menu="me" aria-label="Seu perfil"><span class="pn-av">${esc(ini())}</span>${I('i-chev')}</button>
+          <button type="button" class="pn-me" data-menu="me" aria-label="Seu perfil"><span class="pn-av">${avIn()}</span>${I('i-chev')}</button>
         </header>
         <section class="pn-view" aria-label="Conteúdo"></section>
       </div>
@@ -297,6 +298,7 @@
     el.querySelector('.pn-links').innerHTML = links();
     el.querySelector('.pn-tabs').innerHTML = VIEWS.map(([k, l, ic]) => `<a href="${hashOf(k)}" ${view === k ? 'aria-current="page"' : ''}>${navIc(k, ic)}<span>${k === 'kit' ? 'Kit' : l}</span></a>`).join('');
     el.querySelector('.pn-title').textContent = lbl;
+    el.querySelector('.pn-me .pn-av').innerHTML = avIn();
     const [pb, ps, pw] = planInfo();
     el.querySelector('.pn-plan').innerHTML = `<b>${pb}</b><small>${esc(ps)}</small><div class="pn-bar"><i style="width:${pw}%"></i></div>
       <button type="button" class="pn-plan-b" data-plano>${assinante(conta()) ? 'Plano e pagamento' : 'Assinar'}${I('arr-r')}</button>`;
@@ -350,9 +352,10 @@
     },
     me: t => {
       const S = api.state();
-      openLayer(t && t.closest('.pn-nav') ? 'modal' : 'pop', `<div class="menu-h"><span class="pn-av">${esc(ini())}</span><div><b>${esc(S.nome || 'Seu perfil')}</b><small>${esc(S.email || '')}</small></div></div>
+      openLayer(t && t.closest('.pn-nav') ? 'modal' : 'pop', `<div class="menu-h"><span class="pn-av">${avIn()}</span><div><b>${esc(S.nome || 'Seu perfil')}</b><small>${esc(S.email || '')}</small></div></div>
         <ul class="menu-l">
-          <li><a href="#painel-kit">${I('i-kit')}<span>Meu mídia kit<small>Prévia, bio e preços</small></span></a></li>
+          <li><button type="button" data-perfil>${I('i-cam')}<span>Editar perfil<small>Foto, capa e descrição</small></span></button></li>
+          <li><a href="#painel-kit">${I('i-kit')}<span>Meu mídia kit<small>Prévia e preços</small></span></a></li>
           <li><button type="button" data-plano>${I('star')}<span>Plano e pagamento<small>${planInfo()[0]} · ${esc(planInfo()[1])}</small></span></button></li>
           <li><button type="button" data-redo>${I('i-pen')}<span>Refazer o cadastro<small>Responder as duas perguntas de novo</small></span></button></li>
           ${D.remote ? `<li><button type="button" data-logout>${I('i-out')}<span>Sair da conta<small>${esc(S.email || '')}</small></span></button></li>
@@ -369,6 +372,30 @@
         pronto: c => { if (D.remote) { D.conta = c; load(); } else { D.demoConta = c; save(); } refresh(); },
         demoPag: novo => { if (D.remote) return []; D.demoPag = D.demoPag || []; if (novo) { D.demoPag.unshift(novo); save(); } return D.demoPag; }
       }, foco);
+    },
+    perfil: () => {
+      const S = api.state(); pf = {};
+      openLayer('modal', `<h2>Editar perfil</h2><p>É assim que as marcas veem você no mídia kit.</p>
+        <div class="pf-top">
+          <div class="pf-capa"></div>
+          <div class="pf-capa-acts"><button type="button" class="pf-chip" data-pf-pick="capa">${I('i-cam')}<span>Trocar capa</span></button><button type="button" class="pf-chip pf-sq" data-pf-rm="capa" aria-label="Remover a capa">${I('i-x')}</button></div>
+          <div class="pf-me"><button type="button" class="pf-av" data-pf-pick="foto" aria-label="Trocar a foto de perfil"><span class="pf-av-in"></span><i>${I('i-cam')}</i></button>
+            <button type="button" class="pf-rm" data-pf-rm="foto">Remover foto</button></div>
+        </div>
+        <p class="pf-dica">Capa deitada (o ideal é 1500 × 500) e foto quadrada. JPG, PNG ou WebP.</p>
+        <form class="pn-form" data-pf-form novalidate>
+          <label class="pn-fld"><span>Nome</span><input name="nome" required maxlength="120" autocomplete="name" placeholder="Como as marcas te chamam" value="${esc(S.nome)}"></label>
+          <div class="pn-row2">
+            <label class="pn-fld"><span>@ no Instagram</span><input name="ig" maxlength="31" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="seuperfil" value="${esc((S.ig || '').replace(/^@/, ''))}"></label>
+            <label class="pn-fld"><span>Cidade</span><input name="cidade" maxlength="80" autocomplete="address-level2" placeholder="Onde você cria" value="${esc(S.cidade)}"></label>
+          </div>
+          <label class="pn-fld"><span>Descrição <small class="pf-n"></small></span><textarea name="bio" data-pf-bio maxlength="200" placeholder="Em uma frase: o que você faz e para quem.">${esc(api.bioNow())}</textarea></label>
+          <p class="ck-erro" role="alert" hidden></p>
+          <div class="pn-acts"><button type="button" class="pn-btn" data-x>Cancelar</button><button type="submit" class="pn-btn pri">Salvar perfil</button></div>
+        </form>
+        <input type="file" class="pf-file" accept="image/*" data-pf-file="foto" tabindex="-1" aria-hidden="true">
+        <input type="file" class="pf-file" accept="image/*" data-pf-file="capa" tabindex="-1" aria-hidden="true">`, 'Editar perfil', 'pf-sheet');
+      pfPaint(); pfConta();
     },
     apagar: () => openLayer('modal', `<h2>Excluir sua conta?</h2><p>Isso apaga para sempre sua conta, suas publis, sua agenda, suas cobranças, seus preços e seu mídia kit. Se você tiver assinatura, ela é cancelada junto. Não dá para desfazer.</p>
       <div class="pn-acts"><button type="button" class="pn-btn" data-x>Cancelar</button><button type="button" class="pn-btn pri" data-apagar-sim>Excluir para sempre</button></div>`, 'Excluir conta'),
@@ -399,6 +426,64 @@
     const ps = D.publis.filter(p => q && (norm(p.marca).includes(q) || norm(p.contato || '').includes(q) || norm(p.entregas || '').includes(q))).map(p => `<li><button type="button" data-find="${p.id}"><span class="ri">${I('i-reels')}</span><span>${esc(p.marca)}<small>${STAGES.find(s => s[0] === p.etapa)[1]} · ${brl(p.valor)}</small></span></button></li>`);
     const ac = !q || 'nova publi criar'.includes(q) ? [`<li><button type="button" data-new><span class="ri">${I('i-plus')}</span><span>Nova publi<small>Criar</small></span></button></li>`] : [];
     return (ps.length ? `<li class="res-h">Publis</li>${ps.join('')}` : '') + (vs.length ? `<li class="res-h">Telas</li>${vs.join('')}` : '') + (ac.length ? `<li class="res-h">Ações</li>${ac.join('')}` : '') || '<li class="res-h">Nada encontrado.</li>';
+  };
+
+  /* ---------- perfil: foto, capa e descrição ---------- */
+  // pf guarda o que mudou na janela: undefined = igual, null = tirar, { blob, url } = imagem nova.
+  let pf = {};
+  const pfSheet = () => layer().querySelector('.pf-sheet');
+  const pfCur = t => pf[t] === undefined ? (api.state()[t] || '') : pf[t] ? pf[t].url : '';
+  const pfPaint = () => {
+    const s = pfSheet(); if (!s) return;
+    const capa = pfCur('capa'), foto = pfCur('foto');
+    s.querySelector('.pf-capa').innerHTML = capa ? `<img src="${esc(capa)}" alt="Sua capa">` : '';
+    s.querySelector('.pf-av-in').innerHTML = foto ? `<img src="${esc(foto)}" alt="Sua foto">` : esc(ini());
+    s.querySelector('[data-pf-rm="capa"]').hidden = !capa;
+    s.querySelector('[data-pf-rm="foto"]').hidden = !foto;
+    s.querySelector('[data-pf-pick="capa"] span').textContent = capa ? 'Trocar capa' : 'Colocar capa';
+  };
+  const pfConta = () => { const s = pfSheet(); if (s) s.querySelector('.pf-n').textContent = `${s.querySelector('[data-pf-bio]').value.length}/200`; };
+  const pfErro = msg => { const p = pfSheet() && pfSheet().querySelector('.ck-erro'); if (p) { p.textContent = msg || ''; p.hidden = !msg; } };
+  // Corta no centro e reduz: a foto fica quadrada, a capa fica 3 × 1. No protótipo vira texto (data URL) e fica no navegador.
+  const TAM = { foto: [512, 512, 0.86], capa: [1500, 500, 0.82] }, TAM_DEMO = { foto: [320, 320, 0.8], capa: [1200, 400, 0.78] };
+  const prepara = (file, tipo) => new Promise((ok, falha) => {
+    if (!file || !/^image\//.test(file.type)) return falha(new Error('Escolha um arquivo de imagem (JPG, PNG ou WebP).'));
+    if (file.size > 15e6) return falha(new Error('Essa imagem é grande demais. Escolha uma com menos de 15 MB.'));
+    const src = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      URL.revokeObjectURL(src);
+      const [W, H, q] = (D.remote ? TAM : TAM_DEMO)[tipo], w = im.naturalWidth, h = im.naturalHeight;
+      const r = Math.max(W / w, H / h), sw = W / r, sh = H / r;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high';
+      g.drawImage(im, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, W, H);
+      if (!D.remote) { ok({ url: c.toDataURL('image/jpeg', q) }); return; }
+      c.toBlob(b => b ? ok({ blob: b, url: URL.createObjectURL(b) }) : falha(new Error('Não deu para preparar essa imagem. Tente outra.')), 'image/jpeg', q);
+    };
+    im.onerror = () => { URL.revokeObjectURL(src); falha(new Error('Não deu para abrir essa imagem. Tente uma JPG ou PNG.')); };
+    im.src = src;
+  });
+  const pfTroca = (tipo, v) => { const o = pf[tipo]; if (o && o.blob) URL.revokeObjectURL(o.url); pf[tipo] = v; pfPaint(); };
+  const salvarPerfil = async f => {
+    const nome = f.nome.value.trim(), btn = f.querySelector('[type="submit"]');
+    if (nome.length < 2) { pfErro('Coloque seu nome.'); f.nome.focus(); return; }
+    pfErro(''); btn.disabled = true; btn.textContent = 'Salvando…';
+    try {
+      // cada imagem pronta já vale, mesmo que a outra falhe
+      for (const tipo of ['foto', 'capa']) {
+        const v = pf[tipo]; if (v === undefined) continue;
+        let url = '';
+        if (D.remote) { if (v) url = await DB.enviarImagem(tipo, v.blob); else await DB.removerImagem(tipo); }
+        else url = v ? v.url : '';
+        pfTroca(tipo, undefined); api.set({ [tipo]: url });
+      }
+    } catch (err) {
+      pfErro(D.remote ? DB.human(err) : 'Não deu para salvar. Tente de novo.');
+      btn.disabled = false; btn.textContent = 'Salvar perfil'; refresh();
+      return;
+    }
+    api.set({ nome, ig: f.ig.value.trim().replace(/^@+/, '').replace(/\s+/g, ''), cidade: f.cidade.value.trim(), bioTxt: f.bio.value.trim() });
+    closeLayer(); refresh(); api.toast('Perfil salvo.');
   };
 
   /* ---------- ações ---------- */
@@ -459,6 +544,9 @@
     if (t.hasAttribute('data-apagar')) { closeLayer(); L.apagar(); return; }
     if (t.hasAttribute('data-apagar-sim')) { t.disabled = true; t.textContent = 'Excluindo…'; api.apagar(); return; }
     if (t.hasAttribute('data-plano')) { closeLayer(); L.plano(t.dataset.plano); return; }
+    if (t.hasAttribute('data-perfil')) { closeLayer(); L.perfil(); return; }
+    if (d.pfPick) { const i = pfSheet() && pfSheet().querySelector(`[data-pf-file="${d.pfPick}"]`); if (i) i.click(); return; }
+    if (d.pfRm) { pfTroca(d.pfRm, null); const b = pfSheet().querySelector(`[data-pf-pick="${d.pfRm}"]`); if (b) b.focus(); return; }   // o botão some: o foco vai para o de trocar
     if (d.copymsg) { copy(msgFor(P(idOf(d.copymsg))), 'Mensagem copiada.'); return; }
     if (d.act === 'post') {
       const a = D.agenda.find(x => x.id === idOf(d.id)); if (!a) return;
@@ -490,11 +578,11 @@
     if (d.find) { closeLayer(); nav('publis', idOf(d.find)); return; }
     if (d.qAdd) { const i = el.querySelector('#pn-ent'); i.value = i.value.trim() ? i.value.trim() + ' + ' + d.qAdd : d.qAdd; i.focus(); return; }
   });
-  el.addEventListener('submit', e => { e.preventDefault(); if (e.target.dataset.form === 'nova') criar(e.target); });
+  el.addEventListener('submit', e => { e.preventDefault(); if (e.target.dataset.form === 'nova') criar(e.target); if (e.target.matches('[data-pf-form]')) salvarPerfil(e.target); });
   el.addEventListener('input', e => {
     const t = e.target;
     if (t.matches('[data-q]')) { el.querySelector('.res').innerHTML = results(t.value); return; }
-    if (t.matches('[data-bio]')) { api.set({ bioTxt: t.value }); const k = el.querySelector('.kit-stage'); if (k) k.innerHTML = api.kitHTML(D.kitPrecos); return; }
+    if (t.closest('[data-pf-form]')) { pfErro(''); if (t.matches('[data-pf-bio]')) pfConta(); return; }
     if (t.matches('[data-preco]')) {
       t.value = t.value.replace(/\D/g, '').slice(0, 7);
       const p = api.prices().slice(); p[+t.dataset.preco] = +t.value || 0;
@@ -507,6 +595,13 @@
     if (t.matches('[data-kitp]')) {
       D.kitPrecos = t.checked; save(); const k = el.querySelector('.kit-stage'); if (k) k.innerHTML = api.kitHTML(D.kitPrecos);
       if (D.remote) sync(DB.criador({ kit_mostra_precos: t.checked }));
+    }
+    if (t.matches('[data-pf-file]')) {
+      const tipo = t.dataset.pfFile, file = t.files && t.files[0]; t.value = '';
+      if (!file) return;
+      pfErro('');
+      prepara(file, tipo).then(v => pfTroca(tipo, v), err => pfErro(err.message));
+      return;
     }
     if (t.matches('[data-wpp]')) { api.set({ wppDone: t.checked }); api.toast(t.checked ? 'Lembretes no WhatsApp ligados.' : 'Lembretes no WhatsApp desligados.'); }
   });

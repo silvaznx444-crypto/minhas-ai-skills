@@ -21,8 +21,9 @@ Postgres (o banco mais usado para sistemas assim) com login de usuários, API e 
    com `migrations/20261213120000_permissoes_api.sql` (libera as tabelas para quem entrou na conta: projetos
    novos do Supabase não fazem isso sozinhos). Depois, `migrations/20261214000000_dois_planos.sql`
    (os planos Essencial e Pro), `migrations/20261215000000_pagamentos.sql` (o histórico de pagamentos e a
-   regra de "só consulta" para quem não assinar) e, por último, `migrations/20261218000000_asaas.sql`
-   (pagamentos pelo Asaas).
+   regra de "só consulta" para quem não assinar), `migrations/20261218000000_asaas.sql`
+   (pagamentos pelo Asaas) e, por último, `migrations/20261219000000_perfil.sql` (capa do perfil e a pasta
+   `perfis` do Storage, onde ficam a foto e a capa; cada pessoa só mexe na própria pasta).
 4. (Opcional) Para ver dados de teste: crie um usuário em **Authentication > Users**, rode o arquivo
    `dados_de_exemplo.sql` e depois `select public.preencher_exemplo('email-do-usuario');`.
 5. Em **Project Settings > API** ficam a **Project URL** e duas chaves:

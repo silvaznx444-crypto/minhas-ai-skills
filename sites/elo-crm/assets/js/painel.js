@@ -36,7 +36,7 @@
     const SAIU = ['inicio', 'instagram', 'ideia', 'numeros', 'marcas', 'analise', 'sugestoes', 'whatsapp'];
 
     /* ---------- estado ---------- */
-    const fresh = () => ({ v: 1, plan: 'pro', step: 'conta', path: '', nome: '', email: '', senha: '', ig: '', cidade: '', alcance: 'cidade', nichos: [], tons: [], frase: '', seg: '', formatos: [], fase: '', recebe: '', bio: 0, bioTxt: '', precos: null, wpp: '', wppOn: true, wppDone: false });
+    const fresh = () => ({ v: 1, plan: 'pro', step: 'conta', path: '', nome: '', email: '', senha: '', ig: '', cidade: '', alcance: 'cidade', nichos: [], tons: [], frase: '', seg: '', formatos: [], fase: '', recebe: '', bio: 0, bioTxt: '', foto: '', capa: '', precos: null, wpp: '', wppOn: true, wppDone: false });
     const load = () => {
       try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === 1 ? Object.assign(fresh(), d, { senha: '' }) : null; } catch (e) { return null; }
     };
@@ -96,8 +96,12 @@
       const tags = [...S.nichos, ...S.formatos.slice(0, 2)];
       const ready = S.nichos.length && S.cidade.trim(), bio = bioNow();
       const pr = showPrices && S.precos && S.precos.some(v => v > 0) ? S.precos : null;
+      // Como um perfil de rede social: capa em cima, foto redonda sobre ela, nome, @ e cidade, descrição.
+      const img = u => `<img src="${esc(u)}" alt="" decoding="async">`;
       return `<div class="kit">
-        <div class="kit-top"><span class="kit-av">${ini ? esc(ini) : ICO.e}</span><div><p class="kit-name">${name ? esc(name) : '<i class="sk"></i>'}</p><p class="kit-meta">${[(S.ig || '').trim() ? '@' + esc((S.ig || '').trim().replace(/^@/, '')) : '', esc((S.cidade || '').trim())].filter(Boolean).join(' · ')}</p></div></div>
+        <div class="kit-capa">${S.capa ? img(S.capa) : ''}</div>
+        <span class="kit-av">${S.foto ? img(S.foto) : ini ? esc(ini) : ICO.e}</span>
+        <p class="kit-name">${name ? esc(name) : '<i class="sk"></i>'}</p><p class="kit-meta">${[(S.ig || '').trim() ? '@' + esc((S.ig || '').trim().replace(/^@/, '')) : '', esc((S.cidade || '').trim())].filter(Boolean).join(' · ')}</p>
         <p class="kit-bio">${bio ? esc(bio) : ready ? '<span class="ph">Sua bio aparece aqui</span>' : '<i class="sk"></i><i class="sk" style="width:72%"></i>'}</p>
         <div class="kit-tags">${tags.length ? tags.map(t => `<span>${esc(t)}</span>`).join('') : '<span class="ph">Seus temas aparecem aqui</span>'}</div>
         ${pr ? `<div class="kit-rows">${ROWS.map((r, i) => pr[i] > 0 ? `<div><span>${r}</span><b>${brl(pr[i])}</b></div>` : '').join('')}</div>` : ''}
@@ -308,6 +312,7 @@
       st.email = cr.email || st.email;
       st.plan = pf.conta && pf.conta.plano === 'essencial' ? 'essencial' : 'pro';
       if (!st.bioTxt && cr.bio && !(st.precos && st.tons.length)) st.bioTxt = cr.bio; // a bio salva vale mais que o estado antigo
+      st.foto = cr.foto_url || ''; st.capa = cr.banner_url || '';   // as imagens moram nas colunas do perfil
       migra(st);
       if (r.v !== 1 || AUTH.includes(st.step) || !STEPS[st.step]) st.step = QUIZ[0];
       return st;

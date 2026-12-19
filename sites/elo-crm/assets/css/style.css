@@ -341,6 +341,24 @@ p{margin:0}
 .pay strong{font:500 18px/1 var(--sans);letter-spacing:-.03em;color:var(--bordo)}
 .pay-ok{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bordo);color:var(--cream)}
 .pay-ok svg{width:15px;height:15px}
+/* prévia do app: esqueleto, sem nomes, valores ou datas inventados */
+.app .sk{display:block;height:8px;width:var(--w,70%);border-radius:5px;background:currentColor;opacity:.16}
+.app .sk.s{height:6px;margin-top:7px;opacity:.1}
+.app .sk.v{height:10px;margin-top:9px;background:var(--bordo);opacity:.55}
+.app .kc-done .sk{opacity:.4}.app .kc-done .sk.s{opacity:.25}.app .kc-done .sk.v{background:var(--champ);opacity:.9}
+.app .sk.t{height:14px;margin-top:9px;opacity:.2}
+.app .sk.e{height:5px;margin-top:7px;opacity:.45}
+.app .sk.k{height:clamp(18px,1.7vw,24px);margin-top:8px;border-radius:7px;background:var(--bordo);opacity:.55}
+.app .bn b{flex:1;min-width:0}
+/* o .chip do painel (painel.css) vale para a página toda: aqui a etiqueta volta a ser pequena */
+.app .chip{min-height:0;padding:5px 9px;border:0;border-radius:999px;background:var(--bg);font:400 11.5px/1.2 var(--sans);letter-spacing:0;color:var(--mute);cursor:default}
+.app .chip.c-on{background:var(--bordo);color:var(--cream)}
+.app .chip.c-warm{background:#f1dccf;color:var(--bordo)}
+.app .chip.c-new{background:transparent;border:1px solid var(--line)}
+.app .pay strong{width:64px}
+span.app-me{display:block;background:rgba(245,233,221,.16)}
+.doc-sign svg.sig{width:min(118px,88%);height:auto;padding:0;margin:0;fill:none;stroke:var(--bordo);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.doc-sign svg.sig-b{stroke:var(--ink)}
 
 
 /* ---------- como funciona: o caminho (plano branco) ---------- */

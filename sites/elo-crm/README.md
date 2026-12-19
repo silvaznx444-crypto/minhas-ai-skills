@@ -41,9 +41,14 @@ criar está em `supabase/README.md`.
 
 O site escolhe o modo sozinho:
 - **Conta de verdade** quando é aberto direto pelo endereço do site (por exemplo, na Vercel).
-- **Modo de exemplo** quando roda dentro de outra página (como o link de prévia do Claude, que bloqueia conexões
-  externas) ou com `?demo` no endereço. Nesse modo nada vai para servidor: os dados de exemplo ficam no
-  `localStorage` (`elo-painel-v1` e `elo-app-v1`) e podem ser restaurados pelo menu do perfil.
+- **Protótipo** quando roda dentro de outra página (como o link de prévia do Claude, que bloqueia conexões
+  externas) ou com `?demo` no endereço. Nesse modo nada vai para servidor: o painel começa vazio, sem dados
+  inventados, e o que a pessoa cadastra fica no `localStorage` (`elo-painel-v1` e `elo-app-v1`). O menu do
+  perfil tem "Começar do zero", que apaga as publis e a agenda do navegador.
+
+O site não mostra nomes, valores ou números inventados: a prévia do app na página inicial é só a forma das
+telas, e o painel mostra apenas o que a pessoa cadastrou. O link público do mídia kit aparece como "em breve"
+até existir a página pública do kit.
 
 A senha nunca é guardada pelo site; a sessão fica com o Supabase (`vox-auth` no `localStorage`).
 
@@ -51,17 +56,17 @@ A senha nunca é guardada pelo site; a sessão fica com o Supabase (`vox-auth` n
 `assets/js/checkout.js` (`window.VOXPay`) é a tela **Plano e pagamento** do painel: abre pelo botão do plano na
 barra lateral, pelo menu do perfil e pelos avisos de "teste acabando" ou "pagamento pendente".
 - Escolha do plano (Essencial ou Pro, mensal ou anual) com os mesmos preços do site.
-- **Mensal:** assinatura no cartão, cobrada sozinha todo mês; quem assina no teste só paga quando ele acaba.
+- **Mensal:** no cartão (cobrado sozinho todo mês) ou no Pix (um Pix novo por mês, pago pelo VOX); quem assina
+  no teste só paga quando ele acaba.
 - **Anual:** Pix (QR Code e copia e cola, confirma sozinho) ou cartão em até 12x.
 - Depois de assinar: resumo do plano, histórico de pagamentos, trocar de plano, trocar o cartão, passar para o
   anual e cancelar.
 
-O número do cartão é digitado em campos do próprio Mercado Pago (Secure Fields): o VOX nunca vê nem guarda o
-cartão. A chave pública do Mercado Pago vai no `config.js` (campo `mercadoPago`); o resto fica no servidor
-(`supabase/functions/pagamento`). O passo a passo para ligar está em `supabase/README.md`.
+O cartão é digitado na página de pagamento do Asaas: o VOX nunca vê nem guarda o número do cartão. A chave do
+Asaas fica só no servidor (`supabase/functions/pagamento`). O passo a passo para ligar está em
+`supabase/README.md`.
 
-No modo de exemplo não aparece campo de cartão de verdade: o botão "Simular pagamento" só muda o plano de
-exemplo (guardado em `elo-app-v1`) e nada é enviado ao Mercado Pago.
+No protótipo não sai ninguém do VOX: o pagamento é simulado e só muda o plano guardado em `elo-app-v1`.
 
 ### Configurar o Supabase para o site
 1. **Authentication > URL Configuration**: em *Site URL*, o endereço do site (ex.: `https://vox.vercel.app`);

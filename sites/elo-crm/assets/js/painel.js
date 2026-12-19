@@ -84,7 +84,7 @@
     const chip = (label, on, v) => `<button type="button" class="chip" data-v="${esc(v || label)}" aria-pressed="${on}">${esc(label)}</button>`;
     const field = (name, label, type, ac, ph, extra = '') => `<label class="fld"><span class="lb">${label}</span><input name="${name}" type="${type}" autocomplete="${ac}" placeholder="${esc(ph)}" value="${esc(S[name])}" ${extra}></label>`;
     const igField = () => `<label class="fld"><span class="lb">Seu @ no Instagram <small>(opcional)</small></span><span class="prefix"><b>@</b><input name="ig" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="seuperfil" value="${esc(S.ig)}"></span></label>`;
-    const cityField = () => field('cidade', 'Sua cidade', 'text', 'address-level2', 'Ex.: Ribeirão Preto');
+    const cityField = () => field('cidade', 'Sua cidade', 'text', 'address-level2', 'Cidade onde você cria');
     const actions = (label = 'Continuar', back = true, extra = '') =>
       `<div class="onb-actions">${back ? `<button type="button" class="obtn obtn-g obtn-sq" data-back aria-label="Voltar">${ICO.back}</button>` : ''}${extra}<button type="submit" class="obtn obtn-p" data-next>${label}${ICO.arr}</button></div>`;
     const kick = txt => `<p class="onb-kick">${txt}</p>`;
@@ -97,12 +97,11 @@
       const ready = S.nichos.length && S.cidade.trim(), bio = bioNow();
       const pr = showPrices && S.precos && S.precos.some(v => v > 0) ? S.precos : null;
       return `<div class="kit">
-        <div class="kit-top"><span class="kit-av">${ini ? esc(ini) : ICO.e}</span><div><p class="kit-name">${name ? esc(name) : '<i class="sk"></i>'}</p><p class="kit-meta">@${esc(handle())}${S.cidade.trim() ? ' · ' + esc(S.cidade.trim()) : ''}</p></div></div>
+        <div class="kit-top"><span class="kit-av">${ini ? esc(ini) : ICO.e}</span><div><p class="kit-name">${name ? esc(name) : '<i class="sk"></i>'}</p><p class="kit-meta">${[(S.ig || '').trim() ? '@' + esc((S.ig || '').trim().replace(/^@/, '')) : '', esc((S.cidade || '').trim())].filter(Boolean).join(' · ')}</p></div></div>
         <p class="kit-bio">${bio ? esc(bio) : ready ? '<span class="ph">Sua bio aparece aqui</span>' : '<i class="sk"></i><i class="sk" style="width:72%"></i>'}</p>
         <div class="kit-tags">${tags.length ? tags.map(t => `<span>${esc(t)}</span>`).join('') : '<span class="ph">Seus temas aparecem aqui</span>'}</div>
         ${pr ? `<div class="kit-rows">${ROWS.map((r, i) => pr[i] > 0 ? `<div><span>${r}</span><b>${brl(pr[i])}</b></div>` : '').join('')}</div>` : ''}
         <p class="kit-cta">Pedir orçamento</p>
-        <p class="kit-link">vox.app/${esc(handle())}</p>
       </div>`;
     };
 
@@ -191,7 +190,7 @@
               <section class="card"><h2>Primeiros passos</h2>
                 <ul class="todo">
                   <li class="ok"><i>${ICO.check}</i><span>Conta criada</span></li>
-                  <li class="ok"><i>${ICO.check}</i><span>Mídia kit pronto<small>vox.app/${esc(handle())}</small></span><button type="button" class="mini" data-copy>Copiar link</button></li>
+                  <li class="ok"><i>${ICO.check}</i><span>Mídia kit pronto<small>Veja e edite no painel, em Mídia kit</small></span></li>
                   <li class="${bioNow() ? 'ok' : ''}"><i>${ICO.check}</i><span>Bio e preços do mídia kit<small>${bioNow() ? 'Prontos' : 'Escreva no painel, em Mídia kit'}</small></span></li>
                   <li><i>${ICO.check}</i><span>Cadastrar a primeira marca<small>Próximo passo</small></span></li>
                 </ul>
@@ -398,12 +397,6 @@
       }
       if (t.hasAttribute('data-back')) { back(); return; }
       if (t.dataset.go) { go(t.dataset.go); return; }
-      if (t.hasAttribute('data-copy')) {
-        const link = `vox.app/${handle()}`;
-        const ok = () => toast('Link copiado.'), fail = () => toast(`Seu link: ${link}`);
-        try { navigator.clipboard.writeText(link).then(ok, fail); } catch (err) { fail(); }
-        return;
-      }
       if (t.hasAttribute('data-reset')) { if (online) { API.redo(); return; } const plan = S.plan; S = fresh(); S.plan = plan; save(); render(); return; }
       if (t.hasAttribute('data-forgot')) { forgot(); return; }
     });

@@ -1,7 +1,7 @@
 /* VOX — painel do criador: Hoje, Publis, Agenda, Dinheiro e Mídia kit.
    O painel.js chama ELOApp.show(view, api) depois do cadastro. Com a conta ligada ao banco
-   (api.online()), os dados vêm do Supabase pelo VOXDB; sem ela, são dados de exemplo
-   guardados só neste navegador. */
+   (api.online()), os dados vêm do Supabase pelo VOXDB; sem ela (protótipo), o painel começa vazio
+   e o que a pessoa cadastra fica guardado só neste navegador. */
 {
   const root = document.documentElement;
   const el = document.querySelector('#painel .pn');
@@ -26,34 +26,12 @@
   /* ícone do menu: contorno; o da tela aberta fica cheio. Nome curto no trilho e nas abas */
   const navIc = (k, ic) => `<span class="ic">${I(view === k ? ic + '-f' : ic)}</span>`;
   const navNm = (k, l) => k === 'kit' ? `<span class="nm"><span class="lg">${l}</span><span class="sh">Kit</span></span>` : `<span class="nm">${l}</span>`;
-  const AV = ['a1', 'a2', 'a3', 'a4'].map(a => `assets/img/${a}.webp`);
   const hashOf = v => v === 'hoje' ? '#painel' : '#painel-' + v;
 
-  /* ---------- dados de exemplo (datas relativas a hoje) ---------- */
+  /* ---------- protótipo: começa vazio (nada inventado) ---------- */
   const at = (d, h = 12, m = 0) => { const x = new Date(); x.setHours(h, m, 0, 0); x.setDate(x.getDate() + d); return x.getTime(); };
-  const seed = () => ({
-    v: 1, next: 30, lidas: false, kitPrecos: true,
-    publis: [
-      { id: 1, marca: 'Café Aurora', contato: 'Júlia', entregas: '3 Reels + 5 stories', valor: 2400, etapa: 'fechado', desde: at(-6), vence: at(5), av: 0 },
-      { id: 2, marca: 'Studio Bloom', contato: 'Marina', entregas: 'Campanha de verão', valor: 3200, etapa: 'entregue', desde: at(-14), vence: at(-1), av: 1 },
-      { id: 3, marca: 'Ótica Vista', contato: 'Carlos', entregas: '1 Reels + 3 stories', valor: 1500, etapa: 'proposta', desde: at(-3), av: 2 },
-      { id: 4, marca: 'Ritmo Fitness', contato: 'Bruno', entregas: '2 stories', valor: 900, etapa: 'contato', desde: at(-2), av: 3 },
-      { id: 5, marca: 'Bistrô Lume', contato: 'Paula', entregas: '1 Reels + 2 stories', valor: 1200, etapa: 'fechado', desde: at(-4), vence: at(9), av: 1 },
-      { id: 6, marca: 'Pet Amigo', contato: 'Rafa', entregas: '3 stories', valor: 450, permuta: true, etapa: 'entregue', desde: at(-9), av: 2 },
-      { id: 7, marca: 'Forno da Vila', contato: 'Seu Zé', entregas: '1 Reels', valor: 800, etapa: 'pago', desde: at(-20), vence: at(-8), pagoEm: at(-6), av: 3 },
-      { id: 8, marca: 'Livraria Prosa', contato: 'Lia', entregas: '1 Reels', valor: 700, etapa: 'pago', desde: at(-30), vence: at(-19), pagoEm: at(-18), av: 0 }
-    ],
-    agenda: [
-      { id: 11, publi: 1, tipo: 'Reels', quando: at(0, 18) },
-      { id: 12, publi: 1, tipo: 'Stories', quando: at(1, 12) },
-      { id: 13, publi: 5, tipo: 'Reels', quando: at(2, 19, 30) },
-      { id: 14, publi: 1, tipo: 'Reels', quando: at(4, 18) },
-      { id: 15, publi: 5, tipo: 'Stories', quando: at(6, 12) },
-      { id: 16, publi: 1, tipo: 'Reels', quando: at(9, 18) },
-      { id: 17, publi: 2, tipo: 'TikTok', quando: at(-1, 19), feito: true }
-    ]
-  });
-  const local = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === 1 ? d : seed(); } catch (e) { return seed(); } };
+  const seed = () => ({ v: 2, next: 1, lidas: true, kitPrecos: true, publis: [], agenda: [] });
+  const local = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === 2 ? d : seed(); } catch (e) { return seed(); } };
   let D = local();
   const save = () => { if (D.remote) return; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* segue sem salvar */ } };
 
@@ -86,7 +64,7 @@
   const sync = job => job.then(() => load(), e => { api.toast(DB.human(e)); return load(); });
 
   /* ---------- contas e datas ---------- */
-  const P = id => D.publis.find(p => p.id === id) || { marca: '—', av: 0 };
+  const P = id => D.publis.find(p => p.id === id) || { marca: '—' };
   const day0 = (t = Date.now()) => new Date(t).setHours(0, 0, 0, 0);
   const dd = t => Math.round((day0(t) - day0()) / DAY);
   const hhmm = t => { const d = new Date(t), m = d.getMinutes(); return d.getHours() + 'h' + (m ? String(m).padStart(2, '0') : ''); };
@@ -108,7 +86,7 @@
     return out;
   };
   const months = () => {
-    const base = D.base || [1800, 2600, 2100, 3400, 2900, 0], now = new Date();
+    const base = D.base || [0, 0, 0, 0, 0, 0], now = new Date();
     return base.map((b, i) => {
       const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
       const v = b + D.publis.filter(p => p.etapa === 'pago' && p.pagoEm && new Date(p.pagoEm).getMonth() === d.getMonth() && new Date(p.pagoEm).getFullYear() === d.getFullYear()).reduce((s, p) => s + p.valor, 0);
@@ -120,8 +98,8 @@
   let api = null, view = 'hoje', focusId = null, filt = 'todas';
   const tag = a => a.publi ? `${a.tipo} · ${P(a.publi).marca}` : a.tipo;
   const inis = s => String(s || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  const who = p => `<div class="who">${D.remote ? `<span class="who-i" aria-hidden="true">${esc(inis(p.marca))}</span>` : `<img src="${AV[p.av % 4]}" alt="" width="36" height="36" loading="lazy">`}<div><b>${esc(p.marca)}</b><small>${esc(p.contato || 'Sem contato')}</small></div></div>`;
-  const kitN = () => D.remote ? [D.visitas || 0, (D.pedidos || []).filter(x => Date.parse(x.criado_em) > Date.now() - 7 * DAY).length] : [128, 3];
+  const who = p => `<div class="who"><span class="who-i" aria-hidden="true">${esc(inis(p.marca))}</span><div><b>${esc(p.marca)}</b><small>${esc(p.contato || 'Sem contato')}</small></div></div>`;
+  const kitN = () => D.remote ? [D.visitas || 0, (D.pedidos || []).filter(x => Date.parse(x.criado_em) > Date.now() - 7 * DAY).length] : [0, 0];
   // Conta e plano: do banco, ou (no protótipo) guardados só neste navegador.
   const demoConta = () => D.demoConta || { plano: 'pro', situacao: 'teste', teste_ate: new Date(at(14, 23, 59)).toISOString(), renova_em: null,
     dias_de_teste: 14, acesso: true, periodo: null, assinatura_mensal: false, plano_em_uso: 'pro' };
@@ -216,10 +194,10 @@
           ${bars()}
         </section>
         <section class="pn-card c-kit" aria-labelledby="t-kit">
-          <div class="pn-ch"><div><h2 id="t-kit">Mídia kit</h2><p>Seu link para as marcas</p></div>${go('#painel-kit', 'Abrir mídia kit')}</div>
-          <div class="kit-mini"><span class="pn-av">${esc(ini())}</span><div><b>${esc(api.state().nome || 'Seu nome')}</b><small>vox.app/${esc(api.handle())}</small></div></div>
+          <div class="pn-ch"><div><h2 id="t-kit">Mídia kit</h2><p>O que as marcas vão ver</p></div>${go('#painel-kit', 'Abrir mídia kit')}</div>
+          <div class="kit-mini"><span class="pn-av">${esc(ini())}</span><div><b>${esc(api.state().nome || 'Seu nome')}</b><small>${api.state().ig ? '@' + esc(String(api.state().ig).replace(/^@/, '')) : 'Prévia do seu kit'}</small></div></div>
           <div class="kit-stats"><div><span>Visitas na semana</span><b>${kitN()[0]}</b></div><div><span>Pedidos de orçamento</span><b>${kitN()[1]}</b></div></div>
-          <button type="button" class="pn-btn" data-copy>${I('arr')}Copiar link</button>
+          <a class="pn-btn" href="#painel-kit">${I('arr')}Ver mídia kit</a>
         </section>
         <section class="pn-card c-pay" aria-labelledby="t-pay">
           <div class="pn-ch"><div><h2 id="t-pay">Pagamentos</h2><p>Últimas cobranças e recebimentos</p></div>${go('#painel-dinheiro', 'Abrir dinheiro')}</div>
@@ -264,8 +242,8 @@
       <div class="kitpage">
         <div class="kit-stage">${api.kitHTML(D.kitPrecos)}</div>
         <div class="pn-stack">
-          <section class="pn-card"><div class="pn-ch"><div><h2>Seu link</h2><p>Coloque na bio do Instagram</p></div></div>
-            <div class="linkrow"><b>vox.app/${esc(api.handle())}</b><button type="button" class="pn-btn pri" data-copy>Copiar</button></div></section>
+          <section class="pn-card"><div class="pn-ch"><div><h2>Seu link</h2><p>Em breve</p></div></div>
+            <p class="col-z">O link público do mídia kit, para colocar na bio e mandar para as marcas, ainda está sendo preparado.</p></section>
           <section class="pn-card"><div class="pn-ch"><div><h2>O que aparece</h2></div></div>
             <label class="pn-fld"><span>Bio</span><textarea data-bio maxlength="200" placeholder="Em uma frase: o que você faz e para quem.">${esc(api.bioNow())}</textarea></label>
             <label class="sw" style="margin-top:14px"><span>Mostrar tabela de preços</span><input type="checkbox" data-kitp ${D.kitPrecos ? 'checked' : ''}></label>
@@ -322,7 +300,7 @@
       box.innerHTML = `<div class="pn-in"><div class="pn-wait" role="status">${D.erro ? `<p>${esc(D.erro)}</p><button type="button" class="pn-btn pri" data-retry>Tentar de novo</button>` : `<span class="pn-spin" aria-hidden="true"></span><p>Carregando seus dados…</p>`}</div></div>`;
       return;
     }
-    box.innerHTML = `<div class="pn-in">${faixa()}${V[view]()}${D.remote ? '' : '<p class="pn-note">Protótipo com dados de exemplo. Nada é enviado para um servidor.</p>'}</div>`;
+    box.innerHTML = `<div class="pn-in">${faixa()}${V[view]()}${D.remote ? '' : '<p class="pn-note">Protótipo: o que você cadastra fica só neste navegador. Nada é enviado para um servidor.</p>'}</div>`;
     if (view === 'publis' && focusId) {
       const c = el.querySelector('#pc-' + focusId);
       if (c) { c.scrollIntoView({ block: 'nearest', inline: 'start', behavior: RM ? 'auto' : 'smooth' }); setTimeout(() => c.classList.remove('hl'), 2400); }
@@ -357,31 +335,23 @@
     avisos: () => {
       const novos = D.remote && (D.pedidos || []).some(x => !x.lido_em);
       D.lidas = true; save(); const dot = el.querySelector('.pn-ic .dot'); if (dot) dot.hidden = true;
-      const t = tasks();
-      if (D.remote) {
-        const ped = (D.pedidos || []).slice(0, 5).map(x => `<div class="ntf${x.lido_em ? '' : ' new'}"><span class="ri">${I('i-wa')}</span><div><p>${esc(x.marca)} pediu orçamento pelo seu mídia kit.</p><small>${ago(Date.parse(x.criado_em))}</small></div></div>`);
-        const tk = t.filter(x => x.k !== 'ver').map(x => `<div class="ntf"><span class="ri">${I(x.ic)}</span><div><p>${esc(x.t)}</p><small>${esc(x.s)}</small></div></div>`);
-        const pg = D.publis.filter(p => p.etapa === 'pago' && p.pagoEm > Date.now() - 14 * DAY && !p.permuta).map(p => `<div class="ntf"><span class="ri">${I('i-nota')}</span><div><p>Pagamento de ${brl(p.valor)} da ${esc(p.marca)} registrado.</p><small>${ago(p.pagoEm)}</small></div></div>`);
-        const all = [...ped, ...tk, ...pg];
-        openLayer('pop', `<div class="pop-h"><b>Avisos</b><button type="button" data-x>Fechar</button></div>${all.join('') || '<p class="col-z">Nenhum aviso por enquanto.</p>'}`, 'Avisos');
-        if (novos) sync(DB.lerPedidos());
-        return;
-      }
-      openLayer('pop', `<div class="pop-h"><b>Avisos</b><button type="button" data-x>Fechar</button></div>
-        <div class="ntf new"><span class="ri">${I('i-wa')}</span><div><p>Ritmo Fitness pediu orçamento pelo seu mídia kit.</p><small>${ago(P(4).desde || Date.now())}</small></div></div>
-        ${t.filter(x => x.k !== 'ver').map(x => `<div class="ntf"><span class="ri">${I(x.ic)}</span><div><p>${esc(x.t)}</p><small>${esc(x.s)}</small></div></div>`).join('')}
-        <div class="ntf"><span class="ri">${I('i-nota')}</span><div><p>Pix de ${brl(800)} recebido da Forno da Vila.</p><small>${ago(P(7).pagoEm || Date.now())}</small></div></div>`, 'Avisos');
+      const ped = (D.pedidos || []).slice(0, 5).map(x => `<div class="ntf${x.lido_em ? '' : ' new'}"><span class="ri">${I('i-wa')}</span><div><p>${esc(x.marca)} pediu orçamento pelo seu mídia kit.</p><small>${ago(Date.parse(x.criado_em))}</small></div></div>`);
+      const tk = tasks().filter(x => x.k !== 'ver').map(x => `<div class="ntf"><span class="ri">${I(x.ic)}</span><div><p>${esc(x.t)}</p><small>${esc(x.s)}</small></div></div>`);
+      const pg = D.publis.filter(p => p.etapa === 'pago' && p.pagoEm > Date.now() - 14 * DAY && !p.permuta).map(p => `<div class="ntf"><span class="ri">${I('i-nota')}</span><div><p>Pagamento de ${brl(p.valor)} da ${esc(p.marca)} registrado.</p><small>${ago(p.pagoEm)}</small></div></div>`);
+      const all = [...ped, ...tk, ...pg];
+      openLayer('pop', `<div class="pop-h"><b>Avisos</b><button type="button" data-x>Fechar</button></div>${all.join('') || '<p class="col-z">Nenhum aviso por enquanto.</p>'}`, 'Avisos');
+      if (novos) sync(DB.lerPedidos());
     },
     me: t => {
       const S = api.state();
       openLayer(t && t.closest('.pn-nav') ? 'modal' : 'pop', `<div class="menu-h"><span class="pn-av">${esc(ini())}</span><div><b>${esc(S.nome || 'Seu perfil')}</b><small>${esc(S.email || '')}</small></div></div>
         <ul class="menu-l">
-          <li><a href="#painel-kit">${I('i-kit')}<span>Meu mídia kit<small>vox.app/${esc(api.handle())}</small></span></a></li>
+          <li><a href="#painel-kit">${I('i-kit')}<span>Meu mídia kit<small>Prévia, bio e preços</small></span></a></li>
           <li><button type="button" data-plano>${I('star')}<span>Plano e pagamento<small>${planInfo()[0]} · ${esc(planInfo()[1])}</small></span></button></li>
           <li><button type="button" data-redo>${I('i-pen')}<span>Refazer o cadastro<small>Responder as duas perguntas de novo</small></span></button></li>
           ${D.remote ? `<li><button type="button" data-logout>${I('i-out')}<span>Sair da conta<small>${esc(S.email || '')}</small></span></button></li>
           <li><button type="button" data-apagar>${I('i-x')}<span>Excluir minha conta<small>Apaga sua conta e todos os dados</small></span></button></li>`
-          : `<li><button type="button" data-reset>${I('i-reels')}<span>Restaurar dados de exemplo</span></button></li>`}
+          : `<li><button type="button" data-reset>${I('i-reels')}<span>Começar do zero<small>Apaga as publis e a agenda deste navegador</small></span></button></li>`}
           <li><button type="button" data-out>${I('i-out')}<span>Voltar ao site</span></button></li>
         </ul>`, 'Seu perfil');
     },
@@ -398,11 +368,11 @@
       <div class="pn-acts"><button type="button" class="pn-btn" data-x>Cancelar</button><button type="button" class="pn-btn pri" data-apagar-sim>Excluir para sempre</button></div>`, 'Excluir conta'),
     nova: () => openLayer('modal', `<h2>Nova publi</h2><p>Só a marca é obrigatória. O resto você completa depois.</p>
       <form class="pn-form" data-form="nova" novalidate>
-        <label class="pn-fld"><span>Marca</span><input name="marca" required autocomplete="off" placeholder="Ex.: Café Aurora"></label>
-        <div class="pn-fld"><label for="pn-ent"><span>O que vai entregar</span></label><input id="pn-ent" name="entregas" autocomplete="off" placeholder="Ex.: 1 Reels + 3 stories">
+        <label class="pn-fld"><span>Marca</span><input name="marca" required autocomplete="off" placeholder="Nome da marca"></label>
+        <div class="pn-fld"><label for="pn-ent"><span>O que vai entregar</span></label><input id="pn-ent" name="entregas" autocomplete="off" placeholder="Reels, stories, TikTok…">
           <div class="quick">${['1 Reels', '3 stories', '1 TikTok', 'Fotos no feed'].map(q => `<button type="button" data-q-add="${q}">+ ${q}</button>`).join('')}</div></div>
         <div class="pn-row2">
-          <label class="pn-fld"><span>Valor (R$)</span><input name="valor" inputmode="numeric" placeholder="${(api.prices()[1] || 250)}"></label>
+          <label class="pn-fld"><span>Valor (R$)</span><input name="valor" inputmode="numeric" placeholder="${api.prices()[1] || 0}"></label>
           <label class="pn-fld"><span>Data da entrega</span><input name="data" type="date"></label>
         </div>
         <label class="pn-fld"><span>Etapa</span><select name="etapa">${STAGES.slice(0, 3).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
@@ -454,7 +424,7 @@
         .then(id => {
           // aparece na hora; o banco confere em seguida, sem fechar o que a pessoa abrir nesse meio-tempo
           const quando = n.data ? new Date(n.data + 'T18:00').getTime() : null;
-          D.publis.push({ id, marca, contato: '', entregas: n.entregas || 'A definir', valor: n.valor, etapa: n.etapa, permuta: n.permuta, desde: Date.now(), vence: quando || (n.etapa === 'fechado' ? at(10) : undefined), av: 0 });
+          D.publis.push({ id, marca, contato: '', entregas: n.entregas || 'A definir', valor: n.valor, etapa: n.etapa, permuta: n.permuta, desde: Date.now(), vence: quando || (n.etapa === 'fechado' ? at(10) : undefined) });
           if (quando) D.agenda.push({ id: 'novo-' + id, publi: id, tipo: (n.entregas.split('+')[0] || 'Entrega').replace(/^\d+\s*/, '').trim() || 'Entrega', quando });
           closeLayer(); api.toast(`Publi da ${marca} criada.`); nav('publis', id); load();
         })
@@ -462,7 +432,7 @@
       return;
     }
     const id = D.next++, etapa = f.etapa.value, quando = f.data.value ? new Date(f.data.value + 'T18:00').getTime() : null;
-    D.publis.push({ id, marca, contato: '', entregas: f.entregas.value.trim() || 'A definir', valor: +(f.valor.value.replace(/\D/g, '') || 0), etapa, permuta: f.permuta.checked, desde: Date.now(), vence: etapa === 'fechado' ? at(10) : undefined, av: id % 4 });
+    D.publis.push({ id, marca, contato: '', entregas: f.entregas.value.trim() || 'A definir', valor: +(f.valor.value.replace(/\D/g, '') || 0), etapa, permuta: f.permuta.checked, desde: Date.now(), vence: etapa === 'fechado' ? at(10) : undefined });
     if (quando) D.agenda.push({ id: D.next++, publi: id, tipo: (f.entregas.value.trim().split('+')[0] || 'Entrega').replace(/^\d+\s*/, '').trim() || 'Entrega', quando });
     save(); closeLayer(); api.toast(`Publi da ${marca} criada.`); nav('publis', id);
   };
@@ -477,13 +447,12 @@
     if (t.hasAttribute('data-new')) { closeLayer(); L.nova(); return; }
     if (t.hasAttribute('data-out')) { closeLayer(); api.close(); return; }
     if (t.hasAttribute('data-redo')) { closeLayer(); api.redo(); return; }
-    if (t.hasAttribute('data-reset')) { D = seed(); save(); closeLayer(); refresh(); api.toast('Dados de exemplo restaurados.'); return; }
+    if (t.hasAttribute('data-reset')) { D = Object.assign(seed(), { demoConta: D.demoConta, demoPag: D.demoPag }); save(); closeLayer(); refresh(); api.toast('Publis e agenda apagadas.'); return; }
     if (t.hasAttribute('data-retry')) { D = blank(); refresh(); load(); return; }
     if (t.hasAttribute('data-logout')) { closeLayer(); api.logout(); return; }
     if (t.hasAttribute('data-apagar')) { closeLayer(); L.apagar(); return; }
     if (t.hasAttribute('data-apagar-sim')) { t.disabled = true; t.textContent = 'Excluindo…'; api.apagar(); return; }
     if (t.hasAttribute('data-plano')) { closeLayer(); L.plano(t.dataset.plano); return; }
-    if (t.hasAttribute('data-copy')) { copy('vox.app/' + api.handle(), 'Link copiado.'); return; }
     if (d.copymsg) { copy(msgFor(P(idOf(d.copymsg))), 'Mensagem copiada.'); return; }
     if (d.act === 'post') {
       const a = D.agenda.find(x => x.id === idOf(d.id)); if (!a) return;

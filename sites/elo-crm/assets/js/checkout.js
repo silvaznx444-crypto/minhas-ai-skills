@@ -72,7 +72,7 @@
     const card = p => {
       const v = PRECO[p][per], mes = per === 'anual' ? v / 12 : v, on = st.plano === p;
       return `<button type="button" class="ck-plano${on ? ' on' : ''}${p === 'pro' ? ' ck-pro' : ''}" role="radio" aria-checked="${on}" data-ck-plano="${p}">
-        ${p === 'pro' ? '<span class="ck-tag">Mais escolhido</span>' : ''}
+        ${p === 'pro' ? '<span class="ck-tag">Recomendado</span>' : ''}
         <span class="ck-nome">${NOME[p]}</span>
         <span class="ck-preco"><b>${brl(mes)}</b><span>/mês</span></span>
         <small class="ck-bill">${per === 'anual' ? `${brl(v)} uma vez por ano` : 'todo mês, no Pix ou no cartão'}</small>

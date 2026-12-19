@@ -109,7 +109,8 @@
     const c = conta();
     if (!c) return ['Plano Pro', '14 dias grátis restantes', 100];
     const nome = c.plano === 'essencial' || c.plano === 'comeco' ? 'Plano Essencial' : c.plano === 'agencia' ? 'Plano Agência' : 'Plano Pro';
-    if (c.acesso === false) return [nome, c.situacao === 'teste' ? 'O teste grátis acabou' : 'Assinatura inativa', 0];
+    const pixPend = !c.assinatura_mensal && !!c.pix_pendente;
+    if (c.acesso === false) return [nome, pixPend ? 'Falta pagar o primeiro Pix' : c.situacao === 'teste' ? 'O teste grátis acabou' : 'Assinatura inativa', 0];
     if (c.situacao === 'teste') { const n = c.dias_de_teste; return ['Plano Pro', `${n} ${n === 1 ? 'dia grátis restante' : 'dias grátis restantes'}`, Math.max(4, Math.min(100, Math.round(n / 14 * 100)))]; }
     if (c.situacao === 'atrasada') return [nome, 'Pagamento pendente', 100];
     if (c.situacao === 'cancelada' && c.renova_em) return [nome, `Cancelado · usa até ${diaMes(c.renova_em)}`, 100];
@@ -119,12 +120,17 @@
     return [nome, 'Assinatura ativa', 100];
   };
   const assinante = c => !!c && (!!c.assinatura_mensal || (c.situacao === 'ativa' && c.acesso !== false) || (c.situacao === 'cancelada' && c.acesso !== false));
-  // Faixa no topo das telas: teste acabando, teste acabado, cobrança recusada, Pix do mês vencendo.
+  // Faixa no topo das telas: primeiro Pix por pagar, teste acabando, teste acabado, cobrança recusada, Pix do mês vencendo.
   const faixa = () => {
     const c = conta();
     if (!c) return '';
     let t = '', b = '', foco = '';
-    if (c.acesso === false) {
+    if (!c.assinatura_mensal && c.pix_pendente) {
+      // começou a assinar no Pix: o plano só vale depois que o primeiro Pix é pago
+      t = c.acesso === false ? 'Falta pagar o primeiro Pix para ativar seu plano e voltar a editar.'
+        : 'Falta pagar o primeiro Pix para ativar seu plano. Pode pagar agora, sem perder nenhum dia.';
+      b = 'Pagar o Pix'; foco = 'pix';
+    } else if (c.acesso === false) {
       t = c.situacao === 'teste' ? 'Seu teste grátis acabou. Seus dados continuam aqui: escolha um plano para voltar a criar e editar.'
         : 'Sua assinatura não está ativa. Seus dados continuam aqui: assine de novo para voltar a editar.';
       b = 'Escolher plano';

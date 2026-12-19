@@ -57,7 +57,8 @@ A senha nunca é guardada pelo site; a sessão fica com o Supabase (`vox-auth` n
 barra lateral, pelo menu do perfil e pelos avisos de "teste acabando" ou "pagamento pendente".
 - Escolha do plano (Essencial ou Pro, mensal ou anual) com os mesmos preços do site.
 - **Mensal:** no cartão (cobrado sozinho todo mês) ou no Pix (um Pix novo por mês, pago pelo VOX); quem assina
-  no teste só paga quando ele acaba.
+  no teste só paga quando ele acaba. No Pix, o QR Code do primeiro Pix aparece na hora, mas o plano só é ativado
+  depois que ele é pago (pagando antes do fim do teste, nenhum dia se perde).
 - **Anual:** Pix (QR Code e copia e cola, confirma sozinho) ou cartão em até 12x.
 - Depois de assinar: resumo do plano, histórico de pagamentos, trocar de plano, trocar o cartão, passar para o
   anual e cancelar.

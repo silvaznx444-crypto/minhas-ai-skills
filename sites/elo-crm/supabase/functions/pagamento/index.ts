@@ -2,6 +2,8 @@
 //
 // O site chama (com a pessoa logada, só quem criou a conta):
 //   POST {acao: 'assinar', plano, volta}                 → abre a página do Asaas para a assinatura mensal no cartão
+//   POST {acao: 'assinar', plano, metodo: 'pix', cpf}    → mensal no Pix: devolve o primeiro Pix (o plano só vale depois de pago)
+//   POST {acao: 'pix_mes'}                               → o Pix do mês em aberto (ou o primeiro, se ainda não foi pago)
 //   POST {acao: 'pagar', plano, metodo: 'pix', cpf}      → plano anual no Pix (devolve o QR Code, pago no próprio VOX)
 //   POST {acao: 'pagar', plano, metodo: 'cartao', volta} → abre a página do Asaas para o anual no cartão (até 12x)
 //   POST {acao: 'cartao', volta}                         → abre a página do Asaas para trocar o cartão da assinatura
@@ -96,7 +98,9 @@ async function quemChama(req: Request) {
 // a conta como o app a vê, e como a mensal é paga (Pix ou cartão)
 const contaParaOSite = async (id: string) => {
   const [c] = await sql()`select m.*, (select p.metodo from public.pagamentos p join public.contas k on k.id = m.id
-      where p.tipo = 'assinatura' and p.mp_id = k.gateway_assinatura_id limit 1) as metodo_mensal
+      where p.tipo = 'assinatura' and p.mp_id = k.gateway_assinatura_id limit 1) as metodo_mensal,
+    (select p.plano from public.pagamentos p where p.conta_id = m.id and p.tipo = 'assinatura' and p.metodo = 'pix'
+      and p.situacao = 'pending' order by p.criado_em desc limit 1) as pix_pendente
     from public.minha_conta m where m.id = ${id}`;
   return c || null;
 };
@@ -166,22 +170,31 @@ async function cancelaNoAsaas(id: string) {
   await sql()`update public.pagamentos set situacao = 'cancelled', atualizado_em = now() where tipo = 'assinatura' and mp_id = ${id}`;
 }
 
-// Assinatura mensal. A que nasceu de uma página de pagamento aberta pela pessoa é adotada (uma vez só);
-// a do Pix, criada aqui mesmo, é adotada na hora (direto = quando começa).
-async function registraAssinatura(alvo: Alvo, sub: any, direto?: number) {
-  const status = statusDaAssinatura(sub);
+// Assinaturas no Pix desta conta que ainda esperam o primeiro Pix (a conta não mudou por causa delas).
+const pixPendentes = (conta: string) => sql()`select mp_id, plano from public.pagamentos where conta_id = ${conta}
+  and tipo = 'assinatura' and metodo = 'pix' and situacao = 'pending' order by criado_em desc limit 5`;
+async function cancelaPixPendentes(conta: string, exceto = '') {
+  for (const a of await pixPendentes(conta)) if (String(a.mp_id) !== exceto) await cancelaNoAsaas(String(a.mp_id));
+}
+
+// Assinatura mensal. A que nasceu de uma página de pagamento aberta pela pessoa é adotada (uma vez só).
+// A do Pix só vale depois que o primeiro Pix é pago (pago = true): até lá fica pendente e a conta não muda.
+async function registraAssinatura(alvo: Alvo, sub: any, pago = false) {
+  let status: string = statusDaAssinatura(sub);
   const valor = centavos(sub.value);
   const plano: Plano = planoDoValor(valor) || (lerReferencia(sub.externalReference) || alvo).plano;
   const ck = alvo.checkout;
-  let adotar = direto !== undefined && status === 'authorized';
+  const [c] = await sql()`select gateway_assinatura_id from public.contas where id = ${alvo.conta}`;
+  const antiga = c && c.gateway_assinatura_id;
+  const primeiroPix = sub.billingType === 'PIX' && String(antiga || '') !== String(sub.id);
+  if (primeiroPix && status === 'authorized' && !pago) status = 'pending';
+  let adotar = primeiroPix && pago && status === 'authorized';
   if (!adotar && ck && ck.motivo !== 'anual' && status === 'authorized' && !ck.assinatura_id) {
     const r = await sql()`update public.checkouts set assinatura_id = ${String(sub.id)}, situacao = 'PAID', atualizado_em = now()
       where id = ${ck.id} and assinatura_id is null returning id`;
     adotar = r.length > 0;
   }
-  const [c] = await sql()`select gateway_assinatura_id from public.contas where id = ${alvo.conta}`;
-  const antiga = c && c.gateway_assinatura_id;
-  const comeca = direto !== undefined ? new Date(direto).toISOString() : adotar && ck && ck.comeca ? ck.comeca : null;
+  const comeca = adotar && ck && ck.comeca ? ck.comeca : null;
   await sql()`select public.pag_assinatura(${alvo.conta}, ${String(sub.id)}, ${plano}::public.plano, ${status},
     ${comeca}::timestamptz, ${valor || PRECOS[plano].mensal}, ${null}, ${adotar})`;
   // as funções do banco gravam "cartão"; a assinatura no Pix fica marcada como Pix no histórico
@@ -190,6 +203,8 @@ async function registraAssinatura(alvo: Alvo, sub: any, direto?: number) {
   if (!adotar) return;
   // a assinatura nova substitui a antiga (troca de cartão ou assinatura de novo): a antiga para de cobrar
   if (antiga && antiga !== String(sub.id)) await cancelaNoAsaas(String(antiga));
+  // e uma assinatura no Pix que ainda esperava o primeiro Pix não vale mais
+  await cancelaPixPendentes(alvo.conta, String(sub.id));
   // deixa a assinatura com a referência do VOX (assim dá para reconhecê-la mesmo sem a página)
   const ref = referencia(alvo.conta, plano, 'mensal');
   if (sub.externalReference !== ref) {
@@ -208,8 +223,9 @@ async function registraAnual(conta: string, plano: Plano, p: any, pix: { copia?:
   const [r] = await sql()`select public.pag_avulso(${conta}, ${String(p.checkoutSession || p.id)}, ${plano}::public.plano,
     ${p.billingType === 'PIX' ? 'pix' : 'cartao'}, ${status}, ${valor || PRECOS[plano].anual}, ${String(p.status || '') || null},
     ${ultimos4(p.creditCard && p.creditCard.creditCardNumber)}, ${pix.copia || null}, ${pix.qr || null}, ${pix.expira || null}::timestamptz) as antiga`;
-  // quem pagou o anual e tinha o mensal: cancela o mensal no Asaas
+  // quem pagou o anual e tinha o mensal: cancela o mensal no Asaas (e o Pix mensal que esperava o primeiro Pix)
   if (r && r.antiga) await cancelaNoAsaas(String(r.antiga));
+  if (status === 'approved') await cancelaPixPendentes(conta);
   return status;
 }
 
@@ -228,9 +244,22 @@ async function registraPagamento(p: any, recusou = false): Promise<string | null
   if (!p.subscription) return alvo.periodo === 'anual' ? await registraAnual(alvo.conta, alvo.plano, p) : null;
 
   // cobrança de um mês da assinatura
-  if (sub) await registraAssinatura(alvo, sub);
   status = statusDoMes(p);
   if (recusou && status === 'pending') status = 'rejected';
+  if (sub) {
+    const sid = String(sub.id);
+    await registraAssinatura(alvo, sub, status === 'approved');
+    // assinatura no Pix que nunca começou (espera o primeiro Pix, ou ele venceu): a conta não muda e o histórico também não;
+    // o primeiro Pix vencido encerra a tentativa
+    const [a] = await sql()`select situacao, metodo from public.pagamentos where tipo = 'assinatura' and mp_id = ${sid}`;
+    if (a && a.metodo === 'pix' && a.situacao !== 'authorized' && status !== 'approved') {
+      const [pagou] = await sql()`select 1 from public.pagamentos where tipo = 'cobranca' and assinatura_mp_id = ${sid} limit 1`;
+      if (!pagou) {
+        if (a.situacao === 'pending' && status === 'rejected') await cancelaNoAsaas(sid);
+        return status;
+      }
+    }
+  }
   const plano = planoDoValor(centavos(p.value)) || alvo.plano;
   if (status === 'pending' || status === 'cancelled') {
     // cobrança que ainda vai acontecer (ou que sumiu com a troca de cartão): só atualiza se já estava no histórico
@@ -331,11 +360,21 @@ async function assinar(req: Request, corpo: any) {
 }
 
 // Mensal no Pix: o Asaas gera um Pix por mês (uns 40 dias antes de vencer) e a pessoa paga pelo VOX.
+// A assinatura só vale depois que o primeiro Pix é pago; até lá, a conta continua como estava (no teste, sem plano...).
 // Não é cobrado sozinho: Pix vencido deixa a conta atrasada, como o cartão recusado.
 async function assinarPix(conta: any, email: string, plano: Plano, corpo: any, inicio: number) {
   const cpf = cpfValido(corpo.cpf);
   if (corpo.cpf && !cpf) throw new Falha('cpf', 'Confira o CPF.');
   if (!cpf && !ehClienteAsaas(conta.gateway_cliente_id)) throw new Falha('cpf', 'Coloque o seu CPF.');
+  // já começou a assinar no Pix e não pagou: o do mesmo plano é reaproveitado (clique duplo, voltar à tela); o de outro plano, cancelado
+  for (const a of await pixPendentes(conta.id)) {
+    if (a.plano === plano) {
+      let pix = null;
+      try { pix = await pixDoMes(String(a.mp_id)); } catch (e) { console.error('primeiro Pix pendente', a.mp_id, e); }
+      if (pix) return json({ id: String(a.mp_id), pix, pendente: true, primeira_cobranca: pix.vence, conta: await contaParaOSite(conta.id) });
+    }
+    await cancelaNoAsaas(String(a.mp_id));
+  }
   const cliente = await garanteCliente(conta, email, cpf || '');
   const comeca = Math.max(inicio || 0, Date.now());
   let sub: any;
@@ -348,10 +387,10 @@ async function assinarPix(conta: any, email: string, plano: Plano, corpo: any, i
     if (recusouPedido(e)) throw comCodigo(new Falha('pix', 'Não deu para criar a assinatura no Pix agora. Tente de novo em instantes.', 502), e);
     throw e;
   }
-  await registraAssinatura({ conta: conta.id, plano, periodo: 'mensal' }, sub, comeca);
+  await registraAssinatura({ conta: conta.id, plano, periodo: 'mensal' }, sub); // fica pendente até o primeiro Pix
   let pix = null;
   try { pix = await pixDoMes(String(sub.id)); } catch (e) { console.error('primeiro Pix do mês', sub.id, e); }
-  return json({ id: String(sub.id), pix, primeira_cobranca: new Date(comeca).toISOString(), conta: await contaParaOSite(conta.id) });
+  return json({ id: String(sub.id), pix, pendente: true, primeira_cobranca: new Date(comeca).toISOString(), conta: await contaParaOSite(conta.id) });
 }
 
 // O Pix do mês em aberto (o vencido primeiro), com o QR Code.
@@ -371,8 +410,11 @@ async function pixMensal(req: Request) {
   exigeConfig();
   const { conta } = await quemChama(req);
   const id = String(conta.gateway_assinatura_id || '');
-  if (!ehAssinaturaAsaas(id)) throw new Falha('sem_assinatura', 'Você não tem assinatura mensal ativa.', 409);
-  return json({ pix: await pixDoMes(id), conta: await contaParaOSite(conta.id) });
+  if (ehAssinaturaAsaas(id)) return json({ pix: await pixDoMes(id), conta: await contaParaOSite(conta.id) });
+  // assinatura no Pix que ainda espera o primeiro Pix
+  const [a] = await pixPendentes(conta.id);
+  if (!a) throw new Falha('sem_assinatura', 'Você não tem assinatura mensal ativa.', 409);
+  return json({ pix: await pixDoMes(String(a.mp_id)), pendente: { id: String(a.mp_id), plano: a.plano }, conta: await contaParaOSite(conta.id) });
 }
 
 async function trocarCartao(req: Request, corpo: any) {
@@ -452,11 +494,20 @@ async function conferir(req: Request, corpo: any) {
     const id = String(corpo.id);
     const [pg] = await s`select * from public.pagamentos where conta_id = ${conta.id} and tipo = 'avulso' and mp_id = ${id}`;
     if (!pg) {
-      // o Pix de um mês da assinatura desta conta
-      const p = ehAssinaturaAsaas(conta.gateway_assinatura_id) ? await talvez(`/v3/payments/${enc(id)}`) : null;
-      if (!p || String(p.subscription || '') !== String(conta.gateway_assinatura_id)) throw new Falha('pagamento', 'Pagamento não encontrado.', 404);
+      // o Pix de um mês de uma assinatura desta conta (a em dia ou a que espera o primeiro Pix)
+      const p = await talvez(`/v3/payments/${enc(id)}`);
+      const sub = String((p && p.subscription) || '');
+      const daConta = ehAssinaturaAsaas(sub) && (sub === String(conta.gateway_assinatura_id || '')
+        || (await s`select 1 from public.pagamentos where conta_id = ${conta.id} and tipo = 'assinatura' and mp_id = ${sub}
+          and metodo = 'pix' and situacao in ('pending', 'cancelled')`).length > 0);
+      if (!p || !daConta) throw new Falha('pagamento', 'Pagamento não encontrado.', 404);
       const st = await registraPagamento(p);
-      const situacao = st === 'approved' ? 'aprovado' : st === 'cancelled' || st === 'refunded' || st === 'charged_back' ? 'recusado' : 'pendente';
+      let situacao = st === 'approved' ? 'aprovado' : st === 'cancelled' || st === 'refunded' || st === 'charged_back' ? 'recusado' : 'pendente';
+      // o primeiro Pix venceu sem pagar: aquela tentativa de assinatura acabou
+      if (situacao === 'pendente' && sub !== String(conta.gateway_assinatura_id || '')) {
+        const [a] = await s`select situacao from public.pagamentos where tipo = 'assinatura' and mp_id = ${sub}`;
+        if (a && a.situacao === 'cancelled') situacao = 'recusado';
+      }
       return json({ situacao, conta: await contaParaOSite(conta.id) });
     }
     const p = await talvez(`/v3/payments/${enc(id)}`);
@@ -477,6 +528,12 @@ async function conferir(req: Request, corpo: any) {
       const r = await asaas('GET', `/v3/payments?subscription=${enc(id)}&limit=10`);
       for (const p of (Array.isArray(r.data) ? r.data : [])) await registraPagamento(p);
     }
+  }
+  for (const a of await pixPendentes(conta.id)) {
+    try {
+      const r = await asaas('GET', `/v3/payments?subscription=${enc(a.mp_id)}&limit=10`);
+      for (const p of (Array.isArray(r.data) ? r.data : [])) await registraPagamento(p);
+    } catch (e) { console.error('conferir primeiro Pix', a.mp_id, e); }
   }
   const pend = await s`select mp_id from public.pagamentos where conta_id = ${conta.id} and tipo = 'avulso' and metodo = 'pix'
     and gateway = 'asaas' and situacao in ('pending', 'in_process') and criado_em > now() - interval '2 days' order by criado_em desc limit 3`;

@@ -64,7 +64,9 @@
   /* ---------- telas ---------- */
   const topo = (titulo, sub, volta) => `<div class="ck-top">${volta ? `<button type="button" class="ck-volta" data-ck-ir="${volta}" aria-label="Voltar">${I('i-chev')}</button>` : ''}
     <div><h2>${titulo}</h2>${sub ? `<p>${sub}</p>` : ''}</div></div>`;
-  const prototipo = () => online() ? '' : '<p class="ck-proto">Protótipo: nada é cobrado. No site de verdade, o cartão é digitado na página segura do Asaas.</p>';
+  const prototipo = () => online() ? '' : st && st.passo === 'pagar' && st.metodo === 'pix' && st.modo !== 'cartao'
+    ? '<p class="ck-proto">Protótipo: nada é cobrado. O CPF só é conferido aqui, sem ser enviado nem guardado.</p>'
+    : '<p class="ck-proto">Protótipo: nada é cobrado. No site de verdade, o cartão é digitado na página segura do Asaas.</p>';
 
   function telaEscolher() {
     const c = conta(), t0 = inicio(c), hoje = t0 <= Date.now() + 60e3;
@@ -98,9 +100,9 @@
 
   // Cartão: digitado na página segura do Asaas. Aqui só explica o caminho e leva a pessoa até lá.
   // o Pix precisa do CPF de quem paga (no cartão, a página do Asaas pede)
+  // (no protótipo também é um campo de verdade, conferido aqui mesmo: o CPF não é enviado nem guardado)
   function campoCpf() {
-    return online() ? `<label class="pn-fld"><span>Seu CPF</span><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required value="${esc(st.cpf || '')}"></label>`
-      : `<div class="pn-fld"><span>Seu CPF</span><div class="ck-campo demo" aria-hidden="true">000.000.000-00</div></div>`;
+    return `<label class="pn-fld"><span>Seu CPF</span><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required value="${esc(st.cpf || '')}"></label>`;
   }
   function formCartao() {
     const anual = st.periodo === 'anual', troca = st.modo === 'cartao', c = conta(), dePix = troca && st.dePix;
@@ -317,14 +319,19 @@
   async function gerarPix(form) {
     const btn = form.querySelector('.ck-go'), mensal = st.periodo === 'mensal';
     erro('', form);
+    // o CPF é conferido antes de tudo (também no protótipo)
+    const cpf = form.cpf ? form.cpf.value : '';
+    if (form.cpf) {
+      st.cpf = cpf;
+      if (!digitos(cpf)) { form.cpf.focus(); return erro('Coloque o seu CPF.', form); }
+      if (!cpfOk(cpf)) { form.cpf.focus(); return erro('Confira o CPF.', form); }
+    }
     if (!online() && mensal) return simular(btn);
     if (!online()) {
       ocupado(btn, true, 'Gerando…');
       setTimeout(() => { if (!ctx) return; st.pix = { copia_cola: '00020126580014BR.GOV.BCB.PIX0136exemplo-de-pix-do-prototipo5204000053039865802BR', expira: Date.now() + 30 * 60e3 }; st.pixVencido = false; st.passo = 'pix'; desenha(); }, 700);
       return;
     }
-    const cpf = form.cpf ? form.cpf.value : '';
-    if (form.cpf) { st.cpf = cpf; if (!cpfOk(cpf)) { form.cpf.focus(); return erro('Confira o CPF.', form); } }
     ocupado(btn, true, mensal ? 'Assinando…' : 'Gerando…');
     try {
       if (mensal) return await assinarPix(cpf);
@@ -551,7 +558,10 @@
   }
   function digita(e) {
     const t = e.target;
-    if (ctx && ctx.box.contains(t) && t.name === 'cpf') { const p = t.selectionStart === t.value.length; t.value = mascaraCpf(t.value); if (p) t.selectionStart = t.selectionEnd = t.value.length; }
+    if (ctx && ctx.box.contains(t) && t.name === 'cpf') {
+      const p = t.selectionStart === t.value.length; t.value = mascaraCpf(t.value); if (p) t.selectionStart = t.selectionEnd = t.value.length;
+      if (t.form) erro('', t.form); // a mensagem de CPF errado some quando a pessoa corrige
+    }
   }
 
   window.VOXPay = {

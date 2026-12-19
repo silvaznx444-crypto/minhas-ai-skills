@@ -403,8 +403,6 @@
 .ck-quando{margin:14px 0 0;color:var(--mute);font-size:14px}
 .ck-form{margin-top:16px}
 .ck-form .pn-row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.ck-campo{height:50px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
-.ck-campo.demo{display:flex;align-items:center;color:#9a8781;font-size:16px;background:var(--plane)}
 .ck-ida{margin:6px 0 4px}
 .pn-fld select:disabled{color:var(--mute)}
 .ck-nota{display:flex;gap:10px;margin:2px 0 0;color:var(--mute);font-size:13.5px;line-height:1.4}

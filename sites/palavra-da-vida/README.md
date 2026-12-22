@@ -62,7 +62,9 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Governo, Provisão e Proteção. Preto e branco.
 - `#discipulado` — Circuito Vida de Discipulado em estilo editorial, nas cores da igreja
   (preto, creme, dourado e roxo do logo). Junta os textos dos dois conjuntos de slides, sem
-  deixar nada de fora: título grande "discipulado" com "transferência de vida", "O que é?",
+  deixar nada de fora: no topo, a foto da pregação no Circuito Vida (`img/disc-hero.jpg`)
+  de ponta a ponta, escurecida, com o título grande "discipulado" e "transferência de vida"
+  no centro; depois "O que é?",
   "Qual a origem do discipulado? Onde tudo começou..." (o Pastor Rodrigo orou quase 4 anos;
   Deus mostrou a ele em oração), "Valorize o peso do discipulado em sua vida" (Pastor
   Rodrigo escreveu o discipulado, +1000 livros lidos, 22 anos de caminhada com Deus), faixa

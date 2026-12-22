@@ -846,14 +846,38 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size:
 }
 .page--disc em { color: var(--d-gold-lt); }
 
-.dhero { margin-top: clamp(32px, 6vw, 80px); }
-.dhero__kicker { font-size: 12px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--p-soft); }
+/* topo: foto de ponta a ponta, escurecida, com o título centralizado por cima */
+.dhero {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center;
+  margin-top: clamp(14px, 2vw, 22px); min-height: clamp(540px, calc(100svh - 150px), 860px);
+  padding: clamp(72px, 9vw, 120px) 0; background: #070606; text-align: center;
+}
+.dhero__bg {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%;
+  -webkit-user-drag: none; user-select: none; animation: dheroZoom 2.4s var(--ease-out) both;
+}
+@keyframes dheroZoom { from { transform: scale(1.08); } to { transform: none; } }
+html.is-loading .dhero__bg { animation-play-state: paused; }
+.dhero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 52%, rgba(7, 6, 6, .38), rgba(7, 6, 6, 0) 75%),
+    radial-gradient(ellipse 45% 40% at 100% 0%, rgba(110, 31, 124, .34), transparent 70%),
+    linear-gradient(0deg, var(--d-bg) 0%, rgba(7, 6, 6, 0) 26%),
+    rgba(7, 6, 6, .6);
+}
+.dhero__inner { display: grid; justify-items: center; }
+.dhero__kicker { font-size: 12px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: rgba(244, 237, 225, .82); }
 .dhero__kicker i { font-style: normal; color: var(--d-gold); margin: 0 .4em; }
+@media (max-width: 560px) {
+  .dhero__kicker { display: grid; gap: 6px; }
+  .dhero__kicker i { display: none; }
+}
 .dhero__title {
   margin-top: 14px; font-weight: 700; font-size: clamp(4rem, 15.5vw, 13rem); line-height: .8; letter-spacing: -.065em;
-  color: var(--d-cream);
+  color: var(--d-cream); text-shadow: 0 12px 60px rgba(0, 0, 0, .45);
 }
-.dhero__script { margin-top: -.06em; padding-right: 3%; text-align: right; font-size: clamp(2.4rem, 6.6vw, 5.6rem); line-height: 1; }
+.dhero__script { margin-top: -.06em; font-size: clamp(2.4rem, 6.6vw, 5.6rem); line-height: 1; text-shadow: 0 8px 40px rgba(0, 0, 0, .5); }
 .dhero__script em { font-size: 1em; }
 
 .dlabel { font-size: 12px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--d-gold); }

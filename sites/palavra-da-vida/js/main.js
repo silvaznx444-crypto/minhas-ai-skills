@@ -118,7 +118,7 @@
       '.team__sub', '.cover',
       '.iwhat .ilabel', '.iwhat__small', '.iband__text', '.ihow .ilabel', '.iside__tag', '.iside li', '.ipillars .ilabel', '.ipillars__list p',
       '.khead .klabel', '.ksub', '.ktv__frame', '.kband__cite', '.kcard', '.kpic', '.kverse', '.kcta__logo',
-      '.kst', '.kteam__art', '.kteam .klabel', '.kchips > li',
+      '.kst', '.kteam__art', '.kteam .klabel', '.kchips > li', '.kage', '.kday',
       '.biz-top', '.biz-head > *', '.biz-search', '.biz-cats', '[data-biz-grid]', '.biz-form__intro > *', '.wizard',
       '.mural__head > *', '.mural__rules > li', '.mural__note', '.mural__filters', '[data-mural-grid]'
     ]

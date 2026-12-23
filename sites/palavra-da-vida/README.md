@@ -121,7 +121,9 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   "Pequenos adoradores": seis fotos do palco como adesivos, cada uma com a sua palavra
   (adorar, cantar, dançar, tocar, louvar, falar de Jesus); vídeo do Dia das Crianças numa "TV"
   com o mesmo **modo cinema** do Intense; faixa azul com uma frase do vídeo; "vista, amada e
-  importante"; a equipe ("Tios e tias que cuidam com amor") com balões flutuando; varal de
+  importante"; turmas e horários (Primário 3 e 4 anos, Kids 5 a 7, Juvenil 8 a 10; quinta
+  19h30–21h15 devocional com o Juvenil e domingo 19h30–21h15 culto infantil para as três
+  turmas); a equipe ("Tios e tias que cuidam com amor") com balões flutuando; varal de
   fotos balançando (no celular, desliza para o lado); Mateus 18:5 e chamada final.
   Instagram: @mpvkidsonline.
   **Vídeo:** `video/kids.mp4` (1280x720, ~12 MB) com a capa `img/poster-kids.jpg`.
@@ -129,7 +131,7 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   palco `img/kids-palco-*.jpg` e a da equipe `img/kids-equipe.jpg` (ficam fora do git, como
   as fotos do culto). Logo: `img/logo-kids.png`.
   **Falta:** o WhatsApp da liderança do Kids (`data-whatsapp` no topo da seção; enquanto
-  estiver vazio, o botão leva ao formulário de Visitas) e o bloco de faixa etária e turmas.
+  estiver vazio, o botão leva ao formulário de Visitas).
 - `#business` — MPV Business com a identidade da igreja, fundo claro e letras maiores:
   catálogo com busca e categorias e o **cadastro de profissionais em etapas** (uma pergunta
   por vez, barra de progresso, revisão antes de enviar). O cadastro usa três bibliotecas

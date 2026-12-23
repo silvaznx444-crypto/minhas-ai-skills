@@ -1970,6 +1970,56 @@ html .kst.rv { transition: opacity .95s ease var(--rv-d, 0s), transform 1.25s va
 .kst--yellow .kst__ico { color: #d99a00; }
 .kst__ico svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 
+/* ---- turmas e horários: cartões que crescem com a idade e folhinhas de calendário ---- */
+.kturmas { padding-top: clamp(110px, 13vw, 170px); }
+.kages {
+  list-style: none; margin: clamp(40px, 5vw, 60px) auto 0; padding: 0 0 6px; max-width: 900px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: clamp(14px, 2.6vw, 34px);
+  border-bottom: 4px dashed rgba(31, 48, 101, .22);
+}
+.kage {
+  --kc: var(--k-yellow); --kt: var(--k-navy); position: relative; display: grid; justify-items: center; align-content: end; gap: 6px;
+  min-height: var(--h); padding: clamp(18px, 2.4vw, 28px) 10px clamp(20px, 2.6vw, 30px); text-align: center;
+  background: var(--kc); color: var(--kt); border: 3px solid var(--k-navy); border-radius: 30px 30px 18px 18px;
+  box-shadow: 7px 7px 0 var(--k-navy); transition: translate .35s var(--k-pop);
+}
+.kage:hover { translate: 0 -6px; }
+html .kage.rv { transition: opacity .95s ease var(--rv-d, 0s), transform 1.25s var(--ease-out) var(--rv-d, 0s), translate .35s var(--k-pop); }
+.kage--p { --h: clamp(190px, 19vw, 230px); }
+.kage--k { --h: clamp(240px, 24vw, 290px); --kc: var(--k-orange); --kt: #fff; }
+.kage--j { --h: clamp(290px, 29vw, 350px); --kc: var(--k-blue); --kt: #fff; }
+.kage__name {
+  position: absolute; top: -17px; left: 50%; translate: -50% 0; white-space: nowrap;
+  padding: 7px 16px 8px; border-radius: 999px; background: #fff; color: var(--k-navy);
+  border: 3px solid var(--k-navy); font-family: var(--k-round); font-weight: 800; font-size: clamp(1.05rem, 1.7vw, 1.35rem); line-height: 1;
+}
+.kage__n { display: flex; align-items: baseline; gap: .2em; font-family: var(--k-round); font-weight: 800; font-size: clamp(3rem, 7vw, 5.4rem); line-height: .9; }
+.kage__n small { font-size: .38em; font-weight: 700; opacity: .85; }
+.kage__unit { font-weight: 800; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; }
+.kagenda {
+  list-style: none; margin: clamp(48px, 6vw, 72px) auto 0; padding: 0; max-width: 900px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 3vw, 36px);
+}
+.kday {
+  --kc: var(--k-purple); position: relative; overflow: visible; text-align: center;
+  background: #fff; border: 3px solid var(--k-navy); border-radius: 26px; box-shadow: 8px 8px 0 var(--kc);
+}
+.kday--dom { --kc: var(--k-teal); }
+.kday::before, .kday::after {   /* as argolas da folhinha */
+  content: ""; position: absolute; z-index: 1; top: -13px; width: 12px; height: 26px; border-radius: 8px;
+  background: #fff; border: 3px solid var(--k-navy);
+}
+.kday::before { left: 26%; } .kday::after { right: 26%; }
+.kday__top {
+  margin: 0; padding: 18px 12px 14px; border-radius: 23px 23px 0 0; background: var(--kc); color: #fff;
+  border-bottom: 3px solid var(--k-navy);
+  font-family: var(--k-round); font-weight: 800; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1;
+}
+.kday__time { margin: 0; padding: clamp(18px, 2.4vw, 26px) 12px 4px; font-family: var(--k-round); font-weight: 800; font-size: clamp(2.1rem, 4.4vw, 3.1rem); line-height: 1; color: var(--k-navy); }
+.kday__time small { font-size: .45em; font-weight: 700; color: var(--p-soft); }
+.kday__what { margin: 0; padding: 8px 16px clamp(20px, 2.6vw, 28px); font-size: 1.08rem; color: var(--p-soft); }
+.kday__what b { color: var(--k-navy); font-weight: 800; }
+
 /* ---- equipe: foto com balões flutuando em volta ---- */
 .kteam { padding-top: clamp(120px, 14vw, 180px); }
 .kteam__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: clamp(44px, 6vw, 96px); }
@@ -2062,6 +2112,13 @@ html .kst.rv { transition: opacity .95s ease var(--rv-d, 0s), transform 1.25s va
   .kchips { justify-content: center; }
 }
 @media (max-width: 560px) {
+  .kages { gap: 10px; }
+  .kage { border-radius: 22px 22px 14px 14px; box-shadow: 5px 5px 0 var(--k-navy); padding-inline: 4px; }
+  .kage--p { --h: 150px; } .kage--k { --h: 190px; } .kage--j { --h: 230px; }
+  .kage__name { font-size: .95rem; padding: 6px 10px 7px; top: -15px; border-width: 2.5px; }
+  .kage__n { font-size: 2.6rem; }
+  .kage__unit { font-size: 11px; letter-spacing: .14em; }
+  .kagenda { grid-template-columns: 1fr; gap: 34px; }
   .kpola--back { left: -3%; top: 24%; width: 50%; rotate: -9deg; }
   .ktapes { height: 128px; }
   .kstage { gap: 38px 18px; }

@@ -117,70 +117,34 @@
 <main id="conteudo">
   <div class="view" data-view="home">
 
-  <!-- Carrossel de ministérios (passa sozinho).
-       Em cada slide, preencha data-instagram (ex.: "h3palavradavida") e data-whatsapp
-       (só números com DDD e 55, ex.: "5564999999999") do líder do ministério. -->
+  <!-- Carrossel de ministérios (passa sozinho): só as fotos, sem texto por cima.
+       Tocar na foto abre a página do ministério. -->
   <section class="mc" id="inicio" aria-roledescription="carrossel" aria-label="Ministérios da igreja" data-mc>
     <h1 class="sr">Palavra da Vida · uma família para pertencer</h1>
     <div class="mc__slides">
-      <article class="mc__slide mc__slide--banner is-active" aria-roledescription="slide" aria-label="1 de 4"
-               data-instagram="intenseonline_" data-whatsapp="" data-wa-msg="Olá! Vim pelo site da Palavra da Vida e quero saber mais sobre o Intense.">
-        <div class="mc__banner-bg" aria-hidden="true"></div>
+      <!-- o banner do Intense é mais largo que a tela: aparece inteiro, com ele mesmo desfocado em volta -->
+      <article class="mc__slide mc__slide--banner is-active" aria-roledescription="slide" aria-label="1 de 4">
+        <div class="mc__banner-bg" aria-hidden="true"><img src="img/intense-banner.jpg" alt=""></div>
         <img class="mc__banner" src="img/intense-banner.jpg" alt="Intense, Palavra da Vida. Adorar, conectar, pertencer. É uma família pra pertencer!">
-        <div class="wrap mc__content">
-          <p class="kicker kicker--mint">Ministério de adolescentes e jovens</p>
-          <div class="row-l">
-            <a class="pill pill--line" data-ig target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg> Instagram</a>
-            <a class="pill pill--mint" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp do líder</a>
-            <a class="mc__more" href="#intense">Conhecer o Intense <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
+        <a class="mc__link" href="#intense"><span class="sr">Conhecer o Intense, ministério de adolescentes e jovens</span></a>
       </article>
-      <article class="mc__slide" aria-roledescription="slide" aria-label="2 de 4" 
-               data-instagram="" data-whatsapp="" data-wa-msg="Olá! Vim pelo site da Palavra da Vida e quero saber mais sobre o Circuito Vida de Discipulado.">
+      <article class="mc__slide" aria-roledescription="slide" aria-label="2 de 4">
         <picture>
-          <img class="mc__img mc__img--circuito" loading="lazy" src="img/disc-hero.jpg" alt="">
+          <img class="mc__img mc__img--circuito" loading="lazy" src="img/disc-hero.jpg" alt="Sebastião Neto pregando, com as palavras Circuito Vida ao fundo">
         </picture>
-        <div class="wrap mc__content">
-          <p class="kicker kicker--gold">Discipulado · Sebastião Neto</p>
-          <h2 class="mc__title">Circuito Vida de <em>Discipulado</em></h2>
-          <p class="mc__text">Um caminho para conhecer Jesus de perto e crescer na fé passo a passo, com acompanhamento e cuidado. Liderado pelo Sebastião Neto.</p>
-          <div class="row-l">
-            <a class="pill pill--line" data-ig target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg> Instagram</a>
-            <a class="pill pill--gold" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp do líder</a>
-            <a class="mc__more" href="#discipulado">Conhecer o ministério <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
+        <a class="mc__link" href="#discipulado"><span class="sr">Conhecer o Circuito Vida de Discipulado</span></a>
       </article>
-      <article class="mc__slide" aria-roledescription="slide" aria-label="3 de 4" 
-               data-instagram="" data-whatsapp="" data-wa-msg="Olá! Vim pelo site da Palavra da Vida e quero saber mais sobre o Ministério de Homens H3.">
+      <article class="mc__slide" aria-roledescription="slide" aria-label="3 de 4">
         <picture>
-          <source media="(max-width: 760px)" srcset="img/min-h3.jpg">
-          <img class="mc__img" loading="lazy" src="img/car-h3.jpg" alt="">
+          <img class="mc__img mc__img--h3" loading="lazy" src="img/car-h3.jpg" alt="Homens em oração no culto">
         </picture>
-        <div class="wrap mc__content">
-          <p class="kicker kicker--gold">Ministério de homens</p>
-          <h2 class="mc__title">Ministério de Homens <em>H3</em></h2>
-          <p class="mc__text">Homens firmes na fé, presentes em casa e comprometidos com a igreja. Encontros para crescer juntos na Palavra, na oração e na amizade.</p>
-          <div class="row-l">
-            <a class="pill pill--line" data-ig target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg> Instagram</a>
-            <a class="pill pill--gold" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp do líder</a>
-            <a class="mc__more" href="#h3">Conhecer o ministério <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
+        <a class="mc__link" href="#h3"><span class="sr">Conhecer o Ministério de Homens H3</span></a>
       </article>
-      <article class="mc__slide mc__slide--banner mc__slide--elas" aria-roledescription="slide" aria-label="4 de 4"
-               data-instagram="elasonline_" data-whatsapp="556493360425" data-wa-msg="Olá, Pra. Luciana! Vim pelo site da Palavra da Vida e quero saber mais sobre o Ministério Elas.">
-        <div class="mc__banner-bg" aria-hidden="true"></div>
-        <img class="mc__banner" loading="lazy" src="img/hero-elas.jpg" alt="Pra. Luciana sorrindo, com a palavra elas ao fundo: Ministério Elas">
-        <div class="wrap mc__content">
-          <p class="kicker kicker--gold">Ministério de mulheres · 4 encontros</p>
-          <div class="row-l">
-            <a class="pill pill--line" data-ig target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg> Instagram</a>
-            <a class="pill pill--gold" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> WhatsApp da pastora</a>
-            <a class="mc__more" href="#elas">Conhecer o Elas <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
+      <article class="mc__slide mc__slide--elas" aria-roledescription="slide" aria-label="4 de 4">
+        <picture>
+          <img class="mc__img mc__img--elas" loading="lazy" src="img/hero-elas.jpg" alt="Pra. Luciana sorrindo, com a palavra elas ao fundo: Ministério Elas">
+        </picture>
+        <a class="mc__link" href="#elas"><span class="sr">Conhecer o Ministério Elas</span></a>
       </article>
     </div>
     <div class="wrap mc__bar">

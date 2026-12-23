@@ -731,21 +731,6 @@
     hGo(0); hSync();
   }
 
-  /* ---------- Banner do Intense no celular ----------
-     Se existir img/intense-banner-vertical.jpg (formato vertical, ex.: 1080x1920),
-     o celular usa essa versão preenchendo a tela inteira, como os outros slides. */
-  var bSlide = $('.mc__slide--banner');
-  if (bSlide) {
-    var vtest = new Image();
-    vtest.onload = function () {
-      var img = $('.mc__banner', bSlide), pic = document.createElement('picture'), src = document.createElement('source');
-      src.media = '(max-width: 760px)'; src.srcset = vtest.src;
-      img.parentNode.insertBefore(pic, img); pic.appendChild(src); pic.appendChild(img);
-      bSlide.classList.add('has-vertical');
-    };
-    vtest.src = 'img/intense-banner-vertical.jpg';
-  }
-
   /* ---------- Carrossel de ministérios (topo) ---------- */
   var mc = $('[data-mc]');
   if (mc) {
@@ -803,18 +788,13 @@
     mGo(0); syncPause();
     onReady(function () { mc.classList.remove('is-waiting'); mGo(mIndex); syncPause(); });
 
-    /* profundidade: ao rolar, o topo fica para trás devagar */
-    /* a barra de progresso desce junto com o conteúdo, senão os botões passam por cima dela */
-    var mcLayer = $('.mc__slides', mc), mcBar = $('.mc__bar', mc), visite = $('.visite'), collage = visite ? $('.visite__collage', visite) : null, parTick = false;
+    /* o topo rola junto com a página (sem efeito de profundidade: as fotos não somem
+       atrás da seção de baixo); só a colagem do "Visite" ainda se move devagar */
+    var visite = $('.visite'), collage = visite ? $('.visite__collage', visite) : null, parTick = false;
     function parallax() {
       parTick = false;
       if (current !== 'home') return;
-      var y = window.scrollY, h = mc.offsetHeight, vh = window.innerHeight;
-      if (y <= h) {
-        var tr = y > 0 ? 'translate3d(0,' + (y * .32).toFixed(1) + 'px,0)' : '';
-        var op = y > 0 ? (1 - Math.min(1, y / h) * .5).toFixed(3) : '';
-        [mcLayer, mcBar].forEach(function (el) { if (el) { el.style.transform = tr; el.style.opacity = op; } });
-      }
+      var vh = window.innerHeight;
       if (collage) {
         var r = visite.getBoundingClientRect();
         if (r.bottom > 0 && r.top < vh) {

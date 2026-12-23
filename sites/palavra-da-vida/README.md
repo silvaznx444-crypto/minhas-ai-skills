@@ -40,7 +40,10 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    Ao rolar para baixo, ele se recolhe dos lados para o centro; quando a rolagem para, fica
    só o ícone da igreja. Tocar no ícone abre o cabeçalho de novo.
 2. Carrossel no topo (passa sozinho): **Intense** (com o banner), Circuito Vida, H3 e **Elas**
-   (banner da Pra. Luciana com a palavra "elas"; o botão de WhatsApp vai para a pastora)
+   (banner da Pra. Luciana com a palavra "elas"). Só as fotos, sem texto nem botões por cima;
+   tocar na foto abre a página do ministério. O topo tem o formato das fotos (largo no
+   computador, 4:3 no celular), então elas aparecem inteiras, e rola junto com a página.
+   O banner do Intense, mais largo, aparece inteiro com ele mesmo desfocado em volta
 3. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
    pertencer." · 4. Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · faixa de versículos
 5. Ministérios: destaques Elas, H3, Circuito Vida, Intense, Intercessão, Ágape e MPV Kids (o Kids ocupa a linha
@@ -201,15 +204,9 @@ Espaço para os membros anunciarem produtos e objetos: venda, doação, troca, a
 - O prazo fica em `window.MPV_ANUNCIOS_DIAS` no começo de `js/anuncios.js`.
 - Os 5 anúncios de lá são **exemplos** (etiqueta "Exemplo"); apague quando entrarem os reais.
 
-## Banner vertical do Intense (celular)
-O banner do Intense é horizontal; no celular ele aparece inteiro no meio do topo. Para ele
-preencher a tela toda, como os outros slides, salve uma versão vertical do banner como
-`img/intense-banner-vertical.jpg` (ideal 1080x1920, com o "Intense" na metade de cima, porque
-os botões ficam embaixo). O site detecta o arquivo e passa a usá-lo só no celular.
-
 ## Para preencher
 - **Instagram e WhatsApp**: atributos `data-instagram="usuario"` e
-  `data-whatsapp="5564999999999"` em cada slide do carrossel, no bloco `page__cta` de cada
+  `data-whatsapp="5564999999999"` no bloco `page__cta` de cada
   página de ministério, na seção `#business` (coordenação) e na `#visitas` (Thaty).
   Vazios, o Instagram leva ao perfil da igreja e o WhatsApp leva a um formulário do site.
 - **WhatsApp da coordenação do MPV Business** (`data-whatsapp` da seção `#business`): é para

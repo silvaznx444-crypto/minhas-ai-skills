@@ -77,14 +77,15 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Carlos, 3ª Maturidade Cristã e Descoberta Ministerial: apóstolo, profeta, evangelista,
   pastor e mestre) e o carrossel de discipuladores: Sebastião Neto (líder da Base do
   Discipulado), Adiliaine Carneiro, Aryane, Carol Sales e Marcos Paulo.
-- `#intercessao` — Ministério de Intercessão, página simples nas cores do cartaz (vermelho dos
-  coletes e off-white, sobre o azul-noite do palco). No topo, a foto da equipe escurecida
-  (`img/int-hero.jpg`; no celular, `img/int-hero-m.jpg`) com "Ministério de Intercessão" e
-  "Orai uns pelos outros" (Tiago 5:16) no centro; no meio, a líder **Ariadna** (foto
-  `img/lider-ariadna-int.jpg`, (64) 9219-0050, botão de WhatsApp); depois, o **formulário de
-  pedido de oração** (nome e WhatsApp opcionais). Os pedidos **não aparecem no site**: só a
-  líder lê, na "Área da líder" do fim da página (link direto: `#lider-intercessao`), e a
-  lista recomeça toda segunda-feira. Veja "Pedidos de oração" abaixo para ligar.
+- `#intercessao` — Ministério de Intercessão, no mesmo formato das outras páginas, com as
+  cores do cartaz (o vermelho dos coletes e o off-white). O topo é igual ao do Discipulado:
+  o cartaz da equipe escurecido (`img/int-hero.jpg`, também no celular) com "intercessão" e
+  "orai uns pelos outros" no centro. Depois vem a líder **Ariadna** (foto
+  `img/lider-ariadna-int.jpg`, (64) 9219-0050, botão de WhatsApp) junto do **formulário de
+  pedido de oração**, no formato da seção Visitas da página inicial (nome e WhatsApp são
+  opcionais), e o versículo de Tiago 5:16. Os pedidos **não aparecem no site**: só a líder
+  lê, na "Área da líder" do fim da página (link direto: `#lider-intercessao`), e a lista
+  recomeça toda segunda-feira. Veja "Pedidos de oração" abaixo para ligar.
 - `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
   Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo
   horizontal (16:9) logo abaixo, "O que é?", faixa roxa "a força e a voz do presente",

@@ -1964,165 +1964,109 @@ html.is-loading .page--kids :is(.kword b, .khero__txt > *, .kpola--hero, .khero_
 .feat__card--kids:hover .feat__pics img:nth-child(3) { transform: rotate(5deg) translateX(8px); }
 @media (max-width: 860px) { .feat__pics { display: none; } }
 
-/* ---- Ministério de Intercessão: o vermelho dos coletes e o off-white do cartaz,
-   sobre o azul-noite do fundo do palco. Página simples: topo, líder e pedidos. ---- */
+/* ---- Ministério de Intercessão: mesmas fontes, formatos e blocos do resto do site
+   (topo do Discipulado, líder e formulário como na seção Visitas, versículo, cartões e
+   pílulas), com as cores do ministério: o vermelho dos coletes e o off-white do cartaz. ---- */
 .page--ore {
-  --o-red: #da1e30; --o-red-dk: #b01628; --o-red-lt: #ff6670; --o-cream: #fdf2e1; --o-navy: #0f121b; --o-ink: #1c1214;
-  --p-accent: var(--o-red-lt); --p-text: var(--o-cream); --p-soft: rgba(253, 242, 225, .74); --p-line: rgba(253, 242, 225, .14);
-  --p-glow: rgba(218, 30, 48, .4);
+  --o-red: #da1e30; --o-red-dk: #b01628; --o-red-lt: #ff6670; --o-cream: #fdf2e1;
+  --d-bg: var(--bg); --d-cream: var(--o-cream); --d-gold: var(--o-red); --d-gold-lt: var(--o-red-lt);
+  --p-accent: var(--o-red-lt); --p-glow: rgba(218, 30, 48, .4);
   background:
-    radial-gradient(ellipse 50% 26% at 100% 70%, rgba(218, 30, 48, .16), transparent 70%),
-    radial-gradient(ellipse 40% 22% at 0% 92%, rgba(218, 30, 48, .1), transparent 70%),
-    var(--o-navy);
+    radial-gradient(ellipse 42% 26% at 100% 42%, rgba(218, 30, 48, .14), transparent 70%),
+    radial-gradient(ellipse 40% 24% at 0% 70%, rgba(218, 30, 48, .1), transparent 70%),
+    var(--bg);
 }
-.page--ore em { font-family: var(--serif); font-style: italic; color: var(--o-red-lt); }
+.page--ore em { color: var(--o-red-lt); }
+.kicker--red { color: var(--o-red-lt); margin-bottom: 14px; }
 .pill--red { background: var(--o-red); color: var(--o-cream); }
 .pill--red:hover { background: var(--o-red-dk); }
-.olabel { font-size: 12px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--o-red-lt); }
 
-/* topo: foto de ponta a ponta, escurecida, com o texto no centro */
-.ohero {
-  position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; text-align: center;
-  margin-top: clamp(14px, 2vw, 22px); min-height: clamp(540px, calc(100svh - 150px), 860px);
-  padding: clamp(72px, 9vw, 120px) 0; background: #07080c;
-}
-.ohero picture { position: absolute; inset: 0; z-index: -2; }
-.ohero__bg {
-  display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%;
-  -webkit-user-drag: none; user-select: none; animation: dheroZoom 2.4s var(--ease-out) both;
-}
-html.is-loading .ohero__bg { animation-play-state: paused; }
+/* topo: o mesmo .dhero do Discipulado, com o vermelho no lugar do roxo */
 .ohero::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(ellipse 62% 52% at 50% 50%, rgba(7, 8, 12, .42), rgba(7, 8, 12, 0) 75%),
-    radial-gradient(ellipse 40% 36% at 100% 100%, rgba(218, 30, 48, .22), transparent 70%),
-    linear-gradient(0deg, var(--o-navy) 0%, rgba(7, 8, 12, 0) 26%),
-    rgba(7, 8, 12, .62);
+    radial-gradient(ellipse 60% 50% at 50% 52%, rgba(7, 6, 6, .38), rgba(7, 6, 6, 0) 75%),
+    radial-gradient(ellipse 45% 40% at 100% 100%, rgba(218, 30, 48, .24), transparent 70%),
+    linear-gradient(0deg, var(--bg) 0%, rgba(7, 6, 6, 0) 26%),
+    rgba(7, 6, 6, .68);
 }
-.ohero__inner { display: grid; justify-items: center; }
-.ohero__kicker {
-  display: flex; align-items: center; gap: clamp(12px, 2vw, 22px); padding-left: .5em;
-  font-size: clamp(12px, 1.2vw, 15px); font-weight: 600; letter-spacing: .5em; text-transform: uppercase; color: var(--o-cream);
-}
-.ohero__kicker i { width: clamp(32px, 8vw, 120px); height: 1px; background: currentColor; opacity: .7; }
-.ohero__title {
-  margin-top: clamp(8px, 1.4vw, 16px); font-family: var(--serif); font-weight: 400; font-size: clamp(3.3rem, 12.4vw, 11rem);
-  line-height: .9; letter-spacing: .01em; text-transform: uppercase; color: var(--o-cream); text-shadow: 0 12px 60px rgba(0, 0, 0, .5);
-}
-.ohero__verse { margin-top: clamp(14px, 2vw, 22px); font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 1.1; }
-.ohero__verse em { color: #ff4655; text-shadow: 0 6px 30px rgba(0, 0, 0, .6); }
-.ohero__verse span { display: block; margin-top: 8px; font-size: 12px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: rgba(253, 242, 225, .75); }
-.ohero .pill { margin-top: clamp(24px, 3vw, 34px); }
+.ohero .dhero__bg { object-position: 50% 40%; }
+.ohero__cta { margin-top: clamp(26px, 3.4vw, 40px); }
 
-/* a líder, no meio da página, numa faixa off-white */
-.olead { margin-top: clamp(56px, 8vw, 100px); background: var(--o-cream); color: var(--o-ink); }
-.olead__grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(24px, 6vw, 90px); align-items: center; }
-.olead__pic { margin: 0; align-self: end; }
-.olead__pic img {
-  display: block; width: 100%; max-width: 440px; height: auto; margin-inline: auto; mix-blend-mode: multiply;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%); mask-image: linear-gradient(90deg, transparent 0%, #000 9%);
-}
-.olead__txt { display: grid; justify-items: start; gap: 12px; padding: clamp(48px, 7vw, 96px) 0; }
-.olead .olabel { color: var(--o-red-dk); }
-.olead__name { font-family: var(--serif); font-weight: 400; font-size: clamp(3.4rem, 8vw, 6.4rem); line-height: .95; color: var(--o-ink); }
-.olead__role { font-weight: 700; color: var(--o-red-dk); }
-.olead__text { max-width: 40ch; color: rgba(28, 18, 20, .78); line-height: 1.7; }
-.olead__tel { font-size: 1.3rem; font-weight: 700; letter-spacing: .02em; }
-.olead .pill { margin-top: 6px; }
-
-/* pedidos de oração: o formulário num cartão off-white com a faixa vermelha */
-.opray { padding: clamp(72px, 10vw, 130px) 0 clamp(36px, 5vw, 64px); }
-.opray__grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
-.opray__title { margin-top: 14px; font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 5.4vw, 4.4rem); line-height: 1; color: var(--o-cream); text-wrap: balance; }
-.opray__intro > p:not(.olabel) { margin-top: 20px; max-width: 44ch; color: var(--p-soft); font-size: 1.05rem; line-height: 1.7; }
-.opray__notes { margin-top: 22px; display: grid; gap: 10px; }
-.opray__notes li { position: relative; padding-left: 22px; color: var(--p-soft); }
-.opray__notes li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--o-red); }
-.opray__box {
-  position: relative; background: var(--o-cream); color: var(--o-ink); border-radius: var(--radius); border-top: 6px solid var(--o-red);
-  padding: clamp(24px, 4vw, 40px); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .85);
-}
-.oform { display: grid; gap: 18px; }
-.oform__field { display: grid; gap: 8px; }
-.oform__field > span { font-size: 14px; font-weight: 700; color: var(--o-ink); }
-.oform__field > span small { font-weight: 500; color: rgba(28, 18, 20, .62); }
-.oform input, .oform textarea, .oarea__login input {
-  width: 100%; font: inherit; font-size: 16px; color: var(--o-ink); background: #fff;
-  border: 1.5px solid rgba(28, 18, 20, .2); border-radius: 12px; padding: 13px 14px; transition: border-color .2s, box-shadow .2s;
-}
-.oform textarea { min-height: 150px; resize: vertical; line-height: 1.6; }
-.oform input:focus, .oform textarea:focus, .oarea__login input:focus { outline: none; border-color: var(--o-red); box-shadow: 0 0 0 3px rgba(218, 30, 48, .2); }
-.oform__count { justify-self: end; font-size: 12px; color: rgba(28, 18, 20, .58); }
+/* a líder e o formulário: o mesmo formato da seção Visitas da página inicial */
+.olead { padding-top: clamp(80px, 10vw, 128px); }
+.olead .visitas__grid { align-items: start; }
+.page--ore .frame::before { border-color: rgba(255, 102, 112, .5); }
+/* a foto da Ariadna tem fundo branco: vira o off-white do ministério */
+.olead .visitas__photo { border-radius: var(--radius); background: var(--o-cream); }
+.olead .visitas__photo img.foto { mix-blend-mode: multiply; object-position: 50% 18%; }
+.page--ore .visitas__name span { color: var(--o-red-lt); }
+.olead__tel { align-self: center; font-weight: 600; letter-spacing: .02em; color: var(--text); }
+.oform { display: grid; gap: 20px; }
+.oform .pill { margin-top: 8px; }
+.page--ore .field span small { font-size: inherit; font-weight: 600; color: rgba(244, 237, 225, .42); }
+.page--ore .field span b { color: var(--o-red-lt); }
+.page--ore .field input:focus, .page--ore .field textarea:focus { border-bottom-color: var(--o-red); }
+.oform__count { justify-self: end; font-size: 12px; color: var(--text-soft); }
 .oform__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.oform__send { justify-self: start; }
-.oform__send[disabled] { opacity: .6; cursor: wait; }
-.oform__msg { min-height: 1.4em; font-size: 14px; line-height: 1.5; color: rgba(28, 18, 20, .78); }
-.oform__msg.is-error { color: var(--o-red-dk); font-weight: 600; }
-.oform__msg .pill { margin-top: 12px; }
-.oform__ok { display: grid; justify-items: start; gap: 10px; padding: 12px 0; outline: none; }
-.oform__ok-title { font-family: var(--serif); font-size: clamp(2.1rem, 4vw, 2.9rem); line-height: 1; color: var(--o-red-dk); }
-.oform__ok p:not(.oform__ok-title) { color: rgba(28, 18, 20, .78); }
-.oform__ok .pill { margin-top: 10px; background: transparent; cursor: pointer; }
+.oform .pill[disabled] { opacity: .6; cursor: wait; }
+.page--ore .form__status.is-error { color: var(--o-red-lt); font-weight: 600; }
+.page--ore .form__status .pill { margin-top: 14px; }
+.oform__ok { display: grid; justify-items: start; gap: 22px; outline: none; }
+.oform__ok .visitas__name { margin-top: 0; }
 
-/* área da líder: botão discreto; a lista só aparece depois de entrar */
-.oarea { padding: 0 0 clamp(80px, 10vw, 130px); }
+/* área da líder: link discreto; a lista só aparece depois de entrar */
+.oarea { padding: clamp(40px, 6vw, 72px) 0 clamp(80px, 10vw, 128px); }
 .oarea__open {
   display: block; min-height: 44px; margin: 0 auto; padding: 12px; background: none; border: 0; cursor: pointer;
-  font: inherit; font-size: 13px; color: rgba(253, 242, 225, .55); text-decoration: underline; text-underline-offset: 3px;
+  font-size: 13px; color: var(--text-soft); text-decoration: underline; text-underline-offset: 3px;
 }
-.oarea__open:hover, .oarea__open[aria-expanded="true"] { color: var(--o-cream); }
+.oarea__open:hover, .oarea__open[aria-expanded="true"] { color: var(--text); }
 .oarea__login {
-  display: grid; gap: 14px; max-width: 420px; margin: 10px auto 0; padding: 28px;
-  border-radius: var(--radius); background: rgba(253, 242, 225, .05); border: 1px solid var(--p-line);
+  display: grid; gap: 20px; max-width: 460px; margin: 16px auto 0; padding: clamp(24px, 4vw, 36px);
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2);
 }
-.oarea__login[hidden], .oarea__panel[hidden] { display: none; }
-.oarea__hint { font-size: 14px; color: var(--p-soft); }
-.oarea__login .oform__field > span { color: var(--o-cream); }
-.oarea__login .oform__msg { color: var(--p-soft); }
-.oarea__login .oform__msg.is-error { color: var(--o-red-lt); }
-.oarea__panel { padding: clamp(22px, 4vw, 40px); border-radius: var(--radius); background: rgba(253, 242, 225, .04); border: 1px solid var(--p-line); }
-.oarea__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--p-line); }
-.oarea__title { margin-top: 8px; font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4vw, 3rem); line-height: 1; color: var(--o-cream); }
-.oarea__meta { margin-top: 8px; font-size: 14px; color: var(--p-soft); }
-.oarea__tools { display: flex; flex-wrap: wrap; gap: 10px; }
-.oarea__tools .pill { background: transparent; cursor: pointer; }
-.oarea__tools .pill:hover { background: var(--o-cream); color: var(--o-ink); }
-.oarea__status { margin-top: 16px; color: var(--p-soft); }
+.oarea__login[hidden], .oarea__panel[hidden], .oarea__open[hidden] { display: none; }
+.oarea__login .kicker { margin-bottom: 0; }
+.oarea__hint { font-size: 15px; color: var(--text-2); }
+.oarea__panel { padding: clamp(22px, 4vw, 40px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+.oarea__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.oarea__head .kicker { margin-bottom: 10px; }
+.oarea__title { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
+.oarea__meta { margin-top: 10px; font-size: 14px; color: var(--text-2); }
+.oarea__head .pill { background: transparent; cursor: pointer; }
+.oarea__status { margin-top: 18px; color: var(--text-2); }
 .oarea__status:empty { display: none; }
-.oarea__list { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
-.oitem { display: grid; gap: 10px; padding: 18px 20px; border-radius: 16px; border-left: 5px solid var(--o-red); background: var(--o-cream); color: var(--o-ink); }
-.oitem.is-orado { border-left-color: rgba(28, 18, 20, .25); background: #e9e0d2; }
+.oarea__list { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.oitem { display: grid; gap: 12px; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-3); }
+.oitem.is-orado { opacity: .62; }
 .oitem__top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; }
-.oitem__who { font-weight: 700; }
-.oitem__when { font-size: 13px; color: rgba(28, 18, 20, .62); }
-.oitem__txt { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
-.oitem__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.oitem__who { font-family: var(--display); font-weight: 600; font-size: 1.1rem; letter-spacing: -.02em; }
+.oitem__when { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-soft); }
+.oitem__txt { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; color: var(--text-2); }
+.oitem__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .oitem__btn {
-  min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid rgba(28, 18, 20, .22); background: transparent;
-  color: var(--o-ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(244, 237, 225, .35); background: transparent; color: var(--text);
+  font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
 }
-.oitem__btn:hover { border-color: var(--o-ink); }
-.oitem__btn[aria-pressed="true"] { background: var(--o-ink); border-color: var(--o-ink); color: var(--o-cream); }
-.oitem__btn--del { color: var(--o-red-dk); border-color: rgba(176, 22, 40, .4); }
-.oitem__btn--del.is-armed { background: var(--o-red); border-color: var(--o-red); color: #fff; }
-.oitem__wa { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; font-size: 13px; font-weight: 700; color: var(--o-red-dk); text-decoration: underline; text-underline-offset: 3px; }
+.oitem__btn:hover { border-color: var(--text); }
+.oitem__btn[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--ink); }
+.oitem__btn--del { color: var(--o-red-lt); border-color: rgba(255, 102, 112, .45); }
+.oitem__btn--del.is-armed { background: var(--o-red); border-color: var(--o-red); color: var(--o-cream); }
+.oitem__wa {
+  display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--o-red-lt); text-decoration: underline; text-underline-offset: 3px;
+}
 
-/* cartão na lista de ministérios da home */
+/* cartão na lista de ministérios da home, no mesmo formato dos outros */
 .feat__card--ore {
   grid-column: 1 / -1; border-color: rgba(218, 30, 48, .5);
-  background: radial-gradient(ellipse 50% 100% at 0% 50%, rgba(218, 30, 48, .36), transparent 70%), #12141c;
+  background: radial-gradient(circle at 15% 50%, rgba(218, 30, 48, .3), transparent 60%), var(--bg-2);
 }
+.feat__card--ore i { color: #ff6670; }
 .feat__card--ore .feat__logo { object-position: 50% 50%; box-shadow: 0 0 0 2px #da1e30; }
-.feat__card--ore .feat__txt b { font-family: var(--serif); font-weight: 400; font-size: 1.9rem; line-height: 1.05; letter-spacing: .005em; color: #fdf2e1; }
-.feat__card--ore .feat__txt i { color: #ff6670; }
 
 @media (max-width: 760px) {
-  .ohero__kicker { letter-spacing: .36em; }
-  .olead__grid, .opray__grid { grid-template-columns: minmax(0, 1fr); }
-  .olead__txt { order: 1; justify-items: center; text-align: center; padding: 56px 0 4px; }
-  .olead__pic { order: 2; }
-  .olead__pic img { max-width: 300px; }
-  .oform__send { justify-self: stretch; }
+  .ohero .dhero__bg { object-position: 56% 50%; }
 }
-@media (prefers-reduced-motion: reduce) { .ohero__bg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dhero__bg { animation: none; } }

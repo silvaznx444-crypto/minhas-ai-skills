@@ -9,7 +9,7 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 - Logo colorido original no cabeçalho e no rodapé (`img/logo-cor.png`).
 - **Tipografia padronizada** no site inteiro:
   - **Poppins** nos títulos (a mesma do nome da igreja e dos slides do discipulado);
-  - **Mr Dafoe**, uma letra de assinatura (como uma assinatura de caneta grossa), nas palavras
+  - **Monsieur La Doulaise**, uma letra de assinatura escrita à mão, com floreios, nas palavras
     de destaque misturadas aos títulos ("da nossa *igreja*", "transferência de vida", os nomes
     das líderes do Elas). Ela entrou no lugar da serifada em itálico; para trocar, mude
     `--script` no começo do `css/style.css`;

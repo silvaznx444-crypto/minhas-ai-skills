@@ -66,7 +66,8 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    Elas, preto e branco no H3, roxo e dourado no Circuito Vida, roxo e verde no Intense,
    vermelho na Intercessão, rosa no Ágape). O botão "Conhecer" acende na cor do ministério ao
    passar o mouse. O Kids ocupa a linha inteira, claro e colorido, com três fotos. A logo da
-   Intercessão é `img/logo-intercessao.webp` (também no menu).
+   Intercessão é `img/logo-intercessao.webp` (também no menu): círculo preto com anel
+   dourado, para as letras claras aparecerem em qualquer fundo.
 6. Chamada do MPV Business (fundo claro)
 7. Visitas (Thaty Oliveira) · Venha como você está · Instagram · Contato
 

@@ -28,7 +28,7 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
   palavra** (cada palavra sobe de trás de uma máscara), **fotos abrindo** de dentro para
   fora com um leve zoom, textos e cartões subindo em sequência. Ao trocar de página
   (Elas, H3, Discipulado…) a tela faz uma transição suave e as animações recomeçam. O
-  topo do início e a colagem de Visitas têm parallax; troca dos pastores com foto e texto
+  a colagem de Visitas tem parallax; troca dos pastores com foto e texto
   deslizando. Tudo respeita a opção "reduzir movimento" do celular (aí o site aparece
   parado, só com um fade curto na abertura), e navegadores antigos mostram o site parado.
 
@@ -39,15 +39,34 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    domingos, às 19h30.
    Ao rolar para baixo, ele se recolhe dos lados para o centro; quando a rolagem para, fica
    só o ícone da igreja. Tocar no ícone abre o cabeçalho de novo.
-2. Carrossel no topo (passa sozinho): **Intense** (com o banner), Circuito Vida, H3 e **Elas**
-   (banner da Pra. Luciana com a palavra "elas"). Só as fotos, sem texto nem botões por cima;
-   tocar na foto abre a página do ministério. O topo tem o formato das fotos (largo no
-   computador, 4:3 no celular), então elas aparecem inteiras, e rola junto com a página.
-   O banner do Intense, mais largo, aparece inteiro com ele mesmo desfocado em volta
+2. Carrossel no topo (passa sozinho), em forma de **cartaz**, como o topo do Ágape: as fotos
+   são as dos cartazes **sem os textos**, e as palavras de cada arte voltam por cima, escritas
+   no site com a **mesma letra da arte original**, mais algumas informações pequenas no meio.
+   Ao aparecer, as letras sobem uma a uma e os textos pequenos entram depois.
+   - **Intense** (`img/car-topo-intense.jpg`): "Intense" em Montserrat preta em itálico, como no
+     banner, com "Adorar · Conectar · Pertencer", "É uma família pra pertencer!" e "Ministério
+     de adolescentes e jovens". A **logo do canto direito é animada**: as três barras entram uma
+     a uma, o raio cai piscando e, de tempos em tempos, pisca de novo com um brilho roxo.
+   - **Circuito Vida** (`img/car-topo-disc.jpg`): "CIRCUITO VIDA" alto e fino (Bodoni Moda,
+     estreitada até ocupar a largura) **atrás do Sebastião**, com "transferência de vida" escrito
+     à mão. No celular a palavra fica numa linha só por cima, e a cabeça dele passa por trás.
+   - **H3** (`img/car-topo-h3.jpg`, o Pr. Rodrigo pregando): **"HOMENS" atrás dele**, na letra de
+     cartaz do Ágape (Archivo pesada), com "Ministério H3 de homens" e "Be a man".
+   - **Elas** (`img/car-topo-elas.jpg`, a Pra. Luciana): "elas" em Bodoni Moda na frente dela,
+     como na arte, com "Ministério de mulheres" e "4 encontros com a Pra. Luciana".
+   As pessoas ficam na frente das letras porque cada foto tem uma cópia só com a pessoa
+   recortada (`img/car-topo-disc-frente.webp` e `img/car-topo-h3-frente.webp`), que precisa ser
+   da mesma foto. Tocar no cartaz abre a página do ministério. O topo tem o formato das fotos
+   no computador (largo) e fica em pé (4:5) no celular, com as palavras reorganizadas; ele
+   rola junto com a página, sem faixa preta e sem parallax.
 3. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
    pertencer." · 4. Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · faixa de versículos
-5. Ministérios: destaques Elas, H3, Circuito Vida, Intense, Intercessão, Ágape e MPV Kids (o Kids ocupa a linha
-   inteira, claro e colorido, com três fotos)
+5. Ministérios: destaques Elas, H3, Circuito Vida, Intense, Intercessão, Ágape e MPV Kids, em
+   cartões **gordinhos e bem arredondados**, cada um nas cores do seu ministério (dourado no
+   Elas, preto e branco no H3, roxo e dourado no Circuito Vida, roxo e verde no Intense,
+   vermelho na Intercessão, rosa no Ágape). O botão "Conhecer" acende na cor do ministério ao
+   passar o mouse. O Kids ocupa a linha inteira, claro e colorido, com três fotos. A logo da
+   Intercessão é `img/logo-intercessao.webp` (também no menu).
 6. Chamada do MPV Business (fundo claro)
 7. Visitas (Thaty Oliveira) · Venha como você está · Instagram · Contato
 
@@ -114,7 +133,8 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   "ministério de dança" escrito à mão no meio, como no cartaz: `img/agape-hero.jpg` é a foto
   escurecida e `img/agape-hero-frente.webp` é a mesma foto só com as pessoas recortadas, que
   fica por cima das letras (as duas precisam ser da mesma foto). As letras sobem por trás do
-  grupo e balançam; a frase se escreve; ao rolar, uma fita rosa e dourada se desenha em volta
+  grupo uma vez e ficam paradas; a tela do fundo, atrás delas, fica desfocada e escura para as
+  letras não parecerem soltas; a frase se escreve; ao rolar, uma fita rosa e dourada se desenha em volta
   da dançarina da logo (`img/agape-danca.png`). Depois vêm o texto "Quem somos" completo, duas
   fotos que balançam, **o cartaz com a foto dela dançando na igreja** (uma frase só, "Cada passo
   é adoração", em letra de cartaz rosa; os braços dela passam na frente das letras: `img/agape-cartaz.jpg`

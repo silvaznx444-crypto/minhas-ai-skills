@@ -493,40 +493,105 @@ p em { line-height: 1.15; -webkit-text-stroke: .012em currentColor; }
 /* =========================================================
    Carrossel de ministérios (topo)
    ========================================================= */
-/* o topo tem o formato das fotos (largas): elas aparecem inteiras, sem faixa preta e sem texto por cima */
+/* o topo tem o formato das fotos (largas): elas aparecem inteiras, sem faixa preta.
+   Cada slide é um cartaz: a foto, a palavra grande na letra da arte original e poucas
+   informações pequenas. As medidas usam o tamanho do slide (cqw/cqh), então tudo acompanha a foto. */
 .mc { position: relative; height: clamp(380px, min(46vw, calc(100svh - 92px)), 1100px); overflow: hidden; background: #0a0a0b; isolation: isolate; }
 .mc__slides { position: absolute; inset: 0; }
-.mc__slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility .9s; }
+.mc__slide { position: absolute; inset: 0; overflow: hidden; container-type: size; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility .9s; }
 .mc__slide.is-active { opacity: 1; visibility: visible; z-index: 1; }
-.mc__slide picture { position: absolute; inset: 0; z-index: -2; }
-.mc__img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 35%; transform: scale(1.06); transition: transform 7s ease-out; }
-.mc__slide.is-active .mc__img { transform: scale(1); }
-.mc__img--circuito { object-position: 50% 12%; }
-.mc__img--h3 { object-position: 60% 40%; }
-/* Elas: a palavra "elas" inteira; se precisar cortar, corta o alto do cabelo */
-.mc__img--elas { object-position: 50% 30%; }
-/* a foto inteira é o link para a página do ministério */
-.mc__link { position: absolute; inset: 0; z-index: 1; }
-/* só uma sombra leve embaixo, para a barrinha de progresso aparecer */
+.mc__scene { position: absolute; inset: 0; transform: scale(1.06); transition: transform 7s ease-out; }
+.mc__slide.is-active .mc__scene { transform: none; }
+.mc__bg, .mc__fg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--pos, 50% 50%); }
+.mc__bg { z-index: 0; }
+.mc__fg { z-index: 2; pointer-events: none; }
+.mc__art { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+/* o slide inteiro é o link para a página do ministério */
+.mc__link { position: absolute; inset: 0; z-index: 5; }
+/* sombra leve embaixo, para a barrinha de progresso aparecer */
 .mc__slide::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(0deg, rgba(11, 11, 12, .42) 0%, rgba(11, 11, 12, 0) 16%);
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: linear-gradient(0deg, rgba(11, 11, 12, .5) 0%, rgba(11, 11, 12, 0) 18%);
 }
 
-.mc__bar { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 3; display: flex; align-items: center; gap: 16px; }
-.mc__segs { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-/* slide do Intense: o banner é mais largo que o topo, então aparece inteiro no meio e em
-   volta fica ele mesmo, desfocado e escurecido (parece a continuação da foto, sem faixa preta) */
-.mc__slide--banner { background: #0a0a0b; }
-.mc__banner-bg { position: absolute; inset: -8%; z-index: -3; overflow: hidden; }
-.mc__banner-bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(26px) brightness(.62) saturate(1.15); }
-.mc__banner { position: absolute; z-index: -2; left: -3%; right: auto; top: 0; bottom: 0; margin: auto 0; width: 106%; max-width: none; height: auto;
-  -webkit-mask-image: linear-gradient(transparent 0%, #000 12%, #000 88%, transparent 100%);
-  mask-image: linear-gradient(transparent 0%, #000 12%, #000 88%, transparent 100%); }
-@media (max-width: 760px) {
-  /* no celular a palavra "Intense" fica grande; as letrinhas dos cantos podem sair */
-  .mc__banner { left: -16%; width: 132%; }
+/* a palavra grande: as letras sobem uma a uma quando o slide aparece */
+.mc__word { position: absolute; z-index: 1; margin: 0; white-space: nowrap; line-height: 1; pointer-events: none; }
+.mc__word span { display: inline-block; }
+.mc__word .mc__sp { width: .26em; }
+.dd-word .mc__sp { width: 1.15em; }
+.mc:not(.is-waiting) .mc__slide.is-active .mc__word [style*="--i"] {
+  animation: mcRise 1.3s cubic-bezier(.16, .84, .24, 1) both; animation-delay: calc(.3s + var(--i) * .07s);
 }
+@keyframes mcRise {
+  from { transform: translateY(42%); opacity: 0; filter: blur(6px); }
+  60% { opacity: 1; filter: blur(0); }
+  to { transform: none; opacity: 1; filter: none; }
+}
+/* textos pequenos */
+.mc__info {
+  position: absolute; margin: 0; font-family: var(--body); font-weight: 600; font-size: max(10px, .86cqw); line-height: 1.5;
+  letter-spacing: .26em; text-transform: uppercase; color: #f6efe5; text-shadow: 0 1px 14px rgba(0, 0, 0, .45);
+}
+.mc__info--l { left: 5.4cqw; bottom: 13cqh; }
+.mc__info--r { right: 5.4cqw; bottom: 13cqh; text-align: right; margin-right: -.26em; }
+.mc__script { position: absolute; margin: 0; font-family: var(--script); font-weight: 400; line-height: 1; color: var(--gold-soft); text-shadow: 0 2px 18px rgba(0, 0, 0, .5); }
+.mc__art > * { opacity: 0; }
+.mc:not(.is-waiting) .mc__slide.is-active .mc__art > * { animation: mcFade 1s ease both; animation-delay: var(--d, 1.1s); }
+@keyframes mcFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.mc__art > .mc__word { opacity: 1; }
+.mc:not(.is-waiting) .mc__slide.is-active .mc__art > .mc__word { animation: none; }
+
+/* Intense: como o banner (letra Montserrat), com a logo animada no canto */
+.mc__slide--intense .mc__bg { --pos: 50% 45%; }
+.ii-word { left: 50%; top: 47%; translate: -50% -52%; font-family: "Montserrat", var(--display); font-style: italic; font-weight: 900; font-size: 15.6cqw; letter-spacing: -.035em; color: #efe4d7; text-shadow: 0 10px 50px rgba(0, 0, 0, .35); }
+.ii-tl, .ii-right, .ii-bl {
+  position: absolute; margin: 0; display: grid; font-family: "Montserrat", var(--body); font-style: italic; font-weight: 300;
+  font-size: max(9px, .9cqw); line-height: 1.3; letter-spacing: .42em; text-transform: uppercase; color: #efe7dc;
+}
+.ii-tl { left: 5.4cqw; top: 15cqh; gap: .45em; --d: .7s; }
+.ii-right { right: 3.6cqw; top: 46cqh; gap: 1em; --d: 1.2s; }
+.ii-bl { left: 5.4cqw; bottom: 15cqh; gap: .3em; font-size: max(10px, 1.16cqw); --d: 1.4s; }
+.ii-bl b { font-weight: 700; }
+.ii-line { display: inline-block; vertical-align: middle; width: 11cqw; height: 1px; margin-left: .5em; background: currentColor; opacity: .7; }
+.ii-info { left: 50%; top: 70cqh; translate: -50% 0; color: #3ef7cd; --d: 1.6s; }
+.ii-logo { position: absolute; right: 4.2cqw; top: 10cqh; width: 6.6cqw; height: auto; overflow: visible; opacity: 1 !important; animation: none !important; }
+.ii-logo path { opacity: 0; }
+.mc:not(.is-waiting) .mc__slide.is-active .ii-bars path { animation: iiBar .7s cubic-bezier(.2, .8, .2, 1) both; }
+.mc:not(.is-waiting) .mc__slide.is-active .ii-b1 { animation-delay: .5s; }
+.mc:not(.is-waiting) .mc__slide.is-active .ii-b2 { animation-delay: .62s; }
+.mc:not(.is-waiting) .mc__slide.is-active .ii-b3 { animation-delay: .74s; }
+@keyframes iiBar { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+.mc:not(.is-waiting) .mc__slide.is-active :is(.ii-bolt, .ii-bolt-sh) { animation: iiBolt .5s steps(1, end) 1.15s both, iiFlick 4.2s ease-in-out 2.4s infinite; }
+@keyframes iiBolt {
+  0% { opacity: 0; } 20% { opacity: 1; } 40% { opacity: .15; } 60% { opacity: 1; } 80% { opacity: .4; } 100% { opacity: 1; }
+}
+@keyframes iiFlick { 0%, 86%, 100% { opacity: 1; } 89% { opacity: .2; } 92% { opacity: 1; } 95% { opacity: .35; } }
+.ii-bolt { filter: drop-shadow(0 0 0 rgba(169, 28, 224, 0)); }
+.mc:not(.is-waiting) .mc__slide.is-active .ii-bolt { animation: iiBolt .5s steps(1, end) 1.15s both, iiFlick 4.2s ease-in-out 2.4s infinite, iiGlow 4.2s ease-in-out 2.4s infinite; }
+@keyframes iiGlow { 0%, 84%, 100% { filter: drop-shadow(0 0 0 rgba(190, 60, 255, 0)); } 90% { filter: drop-shadow(0 0 6px rgba(190, 60, 255, .9)); } }
+
+/* Circuito Vida: letra alta e fina (Bodoni Moda estreitada), atrás do Sebastião */
+.mc__slide--disc { --pos: 50% 16%; }
+.dd-word { left: 50%; top: 7cqh; translate: -50% 0; font-family: "Bodoni Moda", serif; font-weight: 700; font-variation-settings: "opsz" 96; font-size: 104cqh; line-height: .72; letter-spacing: .02em; color: #f6e3d2; }
+.dd-in { display: inline-block; transform: scaleX(var(--sx, .17)); transform-origin: 50% 0; }
+.dd-script { left: 5.4cqw; bottom: 11cqh; font-size: max(30px, 3.9cqw); --d: 1.2s; }
+.mc__slide--disc .mc__info--r { --d: 1.4s; }
+
+/* H3: HOMENS (letra de cartaz, como o Ágape) atrás do Pr. Rodrigo */
+.mc__slide--h3 { --pos: 50% 28%; }
+.hh-word { left: 50%; top: 13cqh; translate: -50% 0; font-family: var(--poster); font-stretch: 88%; font-weight: 800; font-size: 23cqw; line-height: .78; letter-spacing: -.03em; color: #f1ede6; }
+.mc__slide--h3 .mc__info--l { --d: 1.2s; }
+.mc__slide--h3 .mc__info--r { --d: 1.35s; font-family: var(--poster); font-stretch: 88%; font-weight: 800; font-size: max(13px, 1.5cqw); letter-spacing: .18em; }
+
+/* Elas: "elas" (Bodoni Moda) na frente dela, como na arte */
+.mc__slide--elas { --pos: 50% 36%; }
+.ee-word { left: 50%; bottom: 13cqh; translate: -50% 0; font-family: "Bodoni Moda", serif; font-weight: 400; font-variation-settings: "opsz" 96; font-size: 41cqw; line-height: .62; letter-spacing: -.01em; color: #fde8d6; }
+.mc__slide--elas .mc__info--l { --d: 1.2s; top: 15cqh; bottom: auto; }
+.mc__slide--elas .mc__info--r { --d: 1.35s; top: 15cqh; bottom: auto; }
+.mc__slide--elas .mc__info { text-shadow: 0 1px 2px rgba(70, 35, 22, .55), 0 0 18px rgba(70, 35, 22, .45); }
+
+.mc__bar { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 6; display: flex; align-items: center; gap: 16px; }
+.mc__segs { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .mc__seg { height: 24px; padding: 10px 0; border: 0; background: none; cursor: pointer; }
 .mc__seg i { display: block; height: 3px; border-radius: 3px; background: rgba(244, 237, 225, .25); overflow: hidden; position: relative; }
 .mc__seg i::after { content: ""; position: absolute; inset: 0; background: var(--gold); transform: scaleX(0); transform-origin: left; }
@@ -541,11 +606,34 @@ p em { line-height: 1.15; -webkit-text-stroke: .012em currentColor; }
 .mc.is-paused .mc__pause .ico-play { display: block; }
 
 @media (max-width: 760px) {
-  /* no celular o topo fica no formato 4:3, para a foto do Elas caber com a palavra inteira */
-  .mc { height: 75vw; min-height: 0; }
-  .mc__slide::before { background: linear-gradient(0deg, rgba(11, 11, 12, .45) 0%, rgba(11, 11, 12, 0) 26%); }
+  /* no celular o topo fica em pé (4:5); as palavras e os textos se reorganizam */
+  .mc { height: min(125vw, calc(100svh - 150px)); min-height: 420px; }
+  .mc__slide::before { background: linear-gradient(0deg, rgba(11, 11, 12, .55) 0%, rgba(11, 11, 12, 0) 24%); }
   .mc__bar { bottom: 8px; }
   .mc__segs { gap: 4px; }
+  .mc__info { font-size: max(9px, 2.5cqw); letter-spacing: .2em; }
+  .mc__info--l { left: 6cqw; bottom: 15cqh; }
+  .mc__info--r { right: 6cqw; bottom: 15cqh; margin-right: -.2em; }
+  .ii-word { top: 44%; font-size: 21cqw; }
+  .ii-tl { left: 6cqw; top: 7cqh; font-size: 2.3cqw; }
+  .ii-logo { right: 6cqw; top: 6cqh; width: 14cqw; }
+  .ii-right { display: none; }
+  .ii-bl { left: 6cqw; bottom: 15cqh; font-size: 2.9cqw; }
+  .ii-line { width: 9cqw; }
+  .ii-info { top: 56cqh; font-size: 2.3cqw; letter-spacing: .18em; white-space: nowrap; }
+  /* no celular a foto do Sebastião desce um pouco (o fundo dela é preto) e o "CIRCUITO VIDA"
+     fica numa linha só por cima, com a cabeça dele passando por trás do pé das letras */
+  .mc__slide--disc :is(.mc__bg, .mc__fg) { top: auto; height: 80%; --pos: 62% 0%; }
+  .mc__slide--disc .mc__bg { -webkit-mask-image: linear-gradient(transparent, #000 14%); mask-image: linear-gradient(transparent, #000 14%); }
+  .dd-word { top: 8cqh; font-size: 31cqh; }
+  .dd-script { left: 6cqw; bottom: 22cqh; font-size: 9cqw; }
+  .mc__slide--h3 { --pos: 52% 20%; }
+  .hh-word { top: 19cqh; font-size: 24cqw; }
+  .mc__slide--elas { --pos: 50% 30%; }
+  .ee-word { bottom: 27cqh; font-size: 56cqw; }
+  .mc__slide--elas .mc__info--r { display: none; }
+  .mc__slide--elas .mc__info--l { top: auto; bottom: 12.5cqh; left: 50%; translate: -50% 0; text-align: center; white-space: nowrap; }
+  .mc__slide--elas .mc__info--l br { display: none; }
 }
 
 /* =========================================================
@@ -1539,11 +1627,9 @@ html.is-loading .loader {
 /* ---- o topo do site entra depois da abertura ---- */
 .topbar, .header { transition: opacity .9s ease .3s, transform 1.1s var(--ease-out) .3s; }
 .topbar.is-waiting, .header.is-waiting { opacity: 0; transform: translate3d(0, -16px, 0); }
-.mc.is-waiting .mc__slide .mc__img { transform: scale(1.14); transition: none; }
-.mc__banner { transition: opacity 1.4s ease .2s, transform 2.2s var(--ease-out) .2s; }
-.mc.is-waiting .mc__banner { opacity: 0; transform: scale(1.06); transition: none; }
 .mc__bar { transition: opacity 1s ease .9s; }
 .mc.is-waiting .mc__bar { opacity: 0; transition: none; }
+.mc.is-waiting .mc__slide .mc__scene { transform: scale(1.12); transition: none; }
 
 /* ---- informações entrando ao rolar ---- */
 html .rv { transition: opacity .95s ease var(--rv-d, 0s), transform 1.25s var(--ease-out) var(--rv-d, 0s); }
@@ -1579,7 +1665,8 @@ html .rv--img:not(.is-in) { clip-path: inset(16% 0 0 0 round var(--rv-r, 0px)); 
 @media (prefers-reduced-motion: reduce) {
   .loader__c, .loader.is-go .loader__c, .loader.is-out .loader__c { transform: none; transition: none; }
   .loader.is-lift { transform: none; opacity: 0; transition: opacity .4s ease; }
-  .topbar, .header, .mc__banner, .mc__bar { transition: none; }
+  .topbar, .header, .mc__bar, .mc__scene { transition: none; }
+  .mc__word [style*="--i"], .mc__art > *, .ii-logo path { animation: none !important; opacity: 1 !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
 
@@ -2221,7 +2308,7 @@ html .kage.rv { transition: opacity .95s ease var(--rv-d, 0s), transform 1.25s v
   background: radial-gradient(circle at 15% 50%, rgba(218, 30, 48, .3), transparent 60%), var(--bg-2);
 }
 .feat__card--ore i { color: #ff6670; }
-.feat__card--ore .feat__logo { object-position: 50% 50%; box-shadow: 0 0 0 2px #da1e30; }
+.feat__card--ore .feat__logo { object-position: 50% 50%; }
 
 @media (max-width: 760px) {
   .ohero .dhero__bg { object-position: 56% 50%; }
@@ -2263,26 +2350,32 @@ html .kage.rv { transition: opacity .95s ease var(--rv-d, 0s), transform 1.25s v
   -webkit-user-drag: none; user-select: none;
 }
 .ahero__bg { z-index: 0; }
+/* o fundo atrás das letras (o telão com o nome do ministério) fica desfocado e mais escuro,
+   para o "ÁGAPE" grande não brigar com ele; as dançarinas continuam nítidas por cima */
+.ahero__scene::before {
+  content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: var(--ah-base); pointer-events: none;
+  -webkit-backdrop-filter: blur(6px) brightness(.5); backdrop-filter: blur(6px) brightness(.5);
+  -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent);
+}
 .ahero__fg { z-index: 2; pointer-events: none; }
 .ahero__big {
   position: absolute; z-index: 1; left: 0; right: 0; top: var(--ah-base);
   margin: 0; text-align: center; white-space: nowrap; pointer-events: none;
   font-family: var(--poster); font-weight: 800; font-stretch: 88%; font-size: 24vw; line-height: 1; letter-spacing: -.035em;
-  color: var(--a-blush); text-shadow: 0 0 80px rgba(250, 4, 114, .35);
+  color: var(--a-blush); text-shadow: 0 2px 18px rgba(11, 2, 7, .35);
   transform: translateY(-.835em); transform-origin: 50% 100%;
 }
 .ahero__l { display: inline-block; animation: agRise 1.4s cubic-bezier(.16, .84, .24, 1) both; }
-.ahero__l i { display: inline-block; font-style: normal; animation: agSway 5.4s ease-in-out infinite; }
+/* as letras entram uma vez e ficam paradas, firmes atrás das dançarinas (sem flutuar) */
+.ahero__l i { display: inline-block; font-style: normal; }
 .ahero__l:nth-child(1) { --i: 0; } .ahero__l:nth-child(2) { --i: 1; } .ahero__l:nth-child(3) { --i: 2; }
 .ahero__l:nth-child(4) { --i: 3; } .ahero__l:nth-child(5) { --i: 4; }
 .ahero__l { animation-delay: calc(.2s + var(--i) * .09s); }
-.ahero__l i { animation-delay: calc(1.6s + var(--i) * .32s); }
 @keyframes agRise {
   from { transform: translateY(55%) rotate(-5deg); opacity: 0; filter: blur(8px); }
   60% { opacity: 1; filter: blur(0); }
   to { transform: none; opacity: 1; filter: none; }
 }
-@keyframes agSway { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3%) rotate(-1deg); } }
 .ahero::after {
   content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
   background:
@@ -2693,4 +2786,71 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
 @media (max-width: 440px) {
   .guia-teaser__quick { grid-template-columns: 1fr 1fr; }
   .guia-teaser__quick .is-sos { grid-column: 1 / -1; }
+}
+
+/* =========================================================
+   Cartões dos ministérios (página inicial): mais gordinhos e redondos,
+   cada um nas cores do seu ministério. --c1 é a cor principal, --c2 o fundo
+   escuro e --ca a cor de destaque (borda, anel da logo e "Conhecer").
+   ========================================================= */
+.feat { gap: clamp(16px, 2.2vw, 26px); }
+.feat__card {
+  --c1: #2b2b30; --c2: #111113; --ca: var(--gold-soft);
+  min-height: 150px; gap: 22px; padding: 26px 30px 26px 24px; border-radius: 36px;
+  border: 1.5px solid color-mix(in srgb, var(--ca) 42%, transparent);
+  background:
+    radial-gradient(90% 130% at 0% 50%, color-mix(in srgb, var(--c1) 90%, transparent), transparent 70%),
+    linear-gradient(120deg, var(--c1) 0%, var(--c2) 78%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 22px 44px -26px color-mix(in srgb, var(--c1) 90%, transparent);
+  transition: transform .4s cubic-bezier(.22, .61, .36, 1), box-shadow .4s, border-color .3s;
+}
+.feat__card:hover {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--ca) 75%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 28px 54px -24px color-mix(in srgb, var(--ca) 55%, transparent);
+}
+.feat__logo {
+  width: 98px; height: 98px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ca) 70%, transparent), 0 12px 26px -10px rgba(0, 0, 0, .7);
+}
+.feat__txt { gap: 4px; }
+.feat__txt small { color: color-mix(in srgb, var(--ca) 70%, #fff); opacity: .85; }
+.feat__txt b { font-size: 1.7rem; }
+.feat__txt i {
+  justify-self: start; margin-top: 10px; padding: 8px 16px; border-radius: 999px; color: var(--ca);
+  background: color-mix(in srgb, var(--ca) 14%, transparent); border: 1px solid color-mix(in srgb, var(--ca) 35%, transparent);
+}
+.feat__card:hover .feat__txt i { background: var(--ca); color: var(--c2); }
+
+.feat__card--elas { --c1: #3a2c12; --c2: #0c0a07; --ca: #e8cc8a; }
+.feat__card--h3 { --c1: #2e2e2e; --c2: #050505; --ca: #ffffff;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 9px),
+    linear-gradient(120deg, #2a2a2a 0%, #060606 78%); }
+.feat__card--disc { --c1: #4a1a55; --c2: #14081a; --ca: #e3c27e; }
+.feat__card--intense { --c1: #52106a; --c2: #0d0612; --ca: #3ef7cd;
+  background:
+    radial-gradient(60% 120% at 100% 50%, rgba(62, 247, 205, .12), transparent 70%),
+    radial-gradient(90% 130% at 0% 50%, rgba(151, 26, 157, .75), transparent 70%),
+    linear-gradient(120deg, #4a0f60 0%, #0d0612 78%); }
+.feat__card--intense b { font-family: "Montserrat", var(--display); font-style: italic; font-weight: 900; letter-spacing: -.03em; }
+.feat__card--ore { --c1: #6a1019; --c2: #170708; --ca: #ff7a83; }
+.feat__card--ore .feat__logo { box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .7); }
+.feat__card--ore .feat__txt b { color: #fbf3ec; }
+.feat__card--agape { --c1: #7a0a44; --c2: #1a030e; --ca: #ff5cb4; }
+.feat__card--kids { --c1: #fff7ea; --c2: #fff7ea; --ca: #e36028; border: 2px solid #1f3065;
+  background:
+    radial-gradient(circle, rgba(15, 87, 161, .16) 1.4px, transparent 1.8px) 0 0 / 16px 16px,
+    radial-gradient(ellipse 50% 80% at 0% 50%, rgba(255, 194, 26, .45), transparent 70%),
+    #fff7ea;
+  box-shadow: 6px 6px 0 #1f3065; }
+.feat__card--kids:hover { box-shadow: 8px 10px 0 #1f3065; border-color: #1f3065; }
+.feat__card--kids .feat__logo { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #1f3065; }
+.feat__card--kids .feat__txt small { color: #0f57a1; opacity: 1; }
+.feat__card--kids .feat__txt i { background: #e36028; color: #fff; border-color: #e36028; }
+.feat__card--kids:hover .feat__txt i { background: #1f3065; border-color: #1f3065; color: #fff; }
+@media (max-width: 760px) {
+  .feat__card { min-height: 128px; gap: 16px; padding: 20px 20px 20px 18px; border-radius: 30px; }
+  .feat__logo { width: 80px; height: 80px; }
+  .feat__txt b { font-size: 1.45rem; }
 }

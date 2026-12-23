@@ -1,7 +1,8 @@
 /* Ministério de Dança Ágape: movimentos da página (#agape)
    - "ÁGAPE" fica por trás das dançarinas: as letras são colocadas na altura do pescoço das
      mulheres de trás, em qualquer tamanho de tela (a foto é cortada pelo "cover")
-   - ao rolar: as letras sobem devagar, a fita se desenha e as fotos andam em velocidades diferentes
+   - as letras entram uma vez e ficam paradas (não flutuam); ao rolar, a fita se desenha e as
+     fotos andam em velocidades diferentes
    Quem pede menos movimento no celular vê tudo parado. */
 (function () {
   'use strict';
@@ -16,7 +17,7 @@
 
   // medidas da foto do topo (img/agape-hero.jpg): tamanho, linha do pescoço das mulheres
   // de trás e altura das letras, em pixels da foto original
-  var FOTO_L = 1280, FOTO_A = 960, PESCOCO = 398, LETRA = 250;
+  var FOTO_L = 1280, FOTO_A = 960, PESCOCO = 412, LETRA = 250;
   var CAP = 0.69, ESTICA = 1; // altura da maiúscula da Archivo (letra de cartaz); sem esticar
 
   // a fita tem um desenho para o computador e outro para o celular
@@ -59,11 +60,6 @@
       ribbon.style.setProperty('--rb', (1 - p).toFixed(4));
     }
     if (reduce) return;
-    if (hero && big) {
-      var h = hero.getBoundingClientRect();
-      var q = Math.min(1, Math.max(0, -h.top / h.height));
-      big.style.translate = '0 ' + (-q * 26).toFixed(1) + '%';
-    }
     photos.forEach(function (f) {
       var k = parseFloat(f.getAttribute('data-aphoto')) || 0;
       var fr = f.getBoundingClientRect();

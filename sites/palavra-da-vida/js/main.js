@@ -732,6 +732,23 @@
   }
 
   /* ---------- Carrossel de ministérios (topo) ---------- */
+  /* "CIRCUITO VIDA": a letra é estreitada até caber na largura do slide (como na arte) */
+  var mcFits = Array.prototype.slice.call(document.querySelectorAll('[data-mc-fit]'));
+  function mcFit() {
+    mcFits.forEach(function (p) {
+      var inner = p.firstElementChild, slide = p.closest('.mc__slide');
+      if (!inner || !slide || !inner.offsetWidth) return;
+      var alvo = slide.clientWidth * (slide.clientWidth < 761 ? 0.9 : 0.94);
+      inner.style.setProperty('--sx', (alvo / inner.offsetWidth).toFixed(4));
+    });
+  }
+  if (mcFits.length) {
+    mcFit();
+    window.addEventListener('resize', mcFit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(mcFit);
+    window.addEventListener('load', mcFit);
+  }
+
   var mc = $('[data-mc]');
   if (mc) {
     var mSlides = $$('.mc__slide', mc);

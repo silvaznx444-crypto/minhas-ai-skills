@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wdth,wght@62..125,400..900&family=Monsieur+La+Doulaise&family=Allura&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,700;1,800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wdth,wght@62..125,400..900&family=Monsieur+La+Doulaise&family=Allura&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,700;1,800&family=Bodoni+Moda:opsz,wght@6..96,400..800&family=Montserrat:ital,wght@1,300;1,700;1,900&display=swap" rel="stylesheet">
   <!-- Tom Select (caixa de categorias do cadastro do MPV Business) -->
   <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
@@ -53,7 +53,7 @@
             <a class="drop__item" href="#elas"><img src="img/logo-elas.png" alt=""><span><b>Ministério Elas</b><small>Mulheres · 4 encontros</small></span></a>
             <a class="drop__item" href="#h3"><img src="img/logo-h3.png" alt=""><span><b>Ministério H3</b><small>Homens · Governo, provisão e proteção</small></span></a>
             <a class="drop__item" href="#discipulado"><img src="img/logo-circuito.png" alt=""><span><b>Circuito Vida</b><small>Discipulado · Sebastião Neto</small></span></a>
-            <a class="drop__item" href="#intercessao"><img src="img/int-icone.jpg" alt=""><span><b>Intercessão</b><small>Pedidos de oração · Ariadna</small></span></a>
+            <a class="drop__item" href="#intercessao"><img src="img/logo-intercessao.webp" alt=""><span><b>Intercessão</b><small>Pedidos de oração · Ariadna</small></span></a>
             <a class="drop__item" href="#agape"><img src="img/logo-agape.jpg" alt=""><span><b>Ágape</b><small>Ministério de dança</small></span></a>
             <a class="drop__item" href="#intense"><img src="img/logo-intense.png" alt=""><span><b>Intense</b><small>Adolescentes e jovens</small></span></a>
             <a class="drop__item" href="#kids"><img src="img/logo-kids.png" alt=""><span><b>MPV Kids</b><small>Ministério infantil</small></span></a>
@@ -100,7 +100,7 @@
       <a href="#elas"><img src="img/logo-elas.png" alt="">Ministério Elas</a>
       <a href="#h3"><img src="img/logo-h3.png" alt="">Ministério H3</a>
       <a href="#discipulado"><img src="img/logo-circuito.png" alt="">Circuito Vida</a>
-      <a href="#intercessao"><img src="img/int-icone.jpg" alt="">Intercessão</a>
+      <a href="#intercessao"><img src="img/logo-intercessao.webp" alt="">Intercessão</a>
       <a href="#agape"><img src="img/logo-agape.jpg" alt="">Ágape</a>
       <a href="#intense"><img src="img/logo-intense.png" alt="">Intense</a>
       <a href="#kids"><img src="img/logo-kids.png" alt="">MPV Kids</a>
@@ -117,34 +117,72 @@
 <main id="conteudo">
   <div class="view" data-view="home">
 
-  <!-- Carrossel de ministérios (passa sozinho): só as fotos, sem texto por cima.
-       Tocar na foto abre a página do ministério. -->
+  <!-- Carrossel de ministérios (passa sozinho). Cada slide é um cartaz: a foto sem texto, a palavra
+       grande na letra da arte original (atrás da pessoa no Circuito Vida e no H3) e poucas
+       informações pequenas. Tocar no slide abre a página do ministério. -->
   <section class="mc" id="inicio" aria-roledescription="carrossel" aria-label="Ministérios da igreja" data-mc>
     <h1 class="sr">Palavra da Vida · uma família para pertencer</h1>
     <div class="mc__slides">
-      <!-- o banner do Intense é mais largo que a tela: aparece inteiro, com ele mesmo desfocado em volta -->
-      <article class="mc__slide mc__slide--banner is-active" aria-roledescription="slide" aria-label="1 de 4">
-        <div class="mc__banner-bg" aria-hidden="true"><img src="img/intense-banner.jpg" alt=""></div>
-        <img class="mc__banner" src="img/intense-banner.jpg" alt="Intense, Palavra da Vida. Adorar, conectar, pertencer. É uma família pra pertencer!">
-        <a class="mc__link" href="#intense"><span class="sr">Conhecer o Intense, ministério de adolescentes e jovens</span></a>
+      <!-- Intense: como o banner, com tudo animado (até a logo no canto) -->
+      <article class="mc__slide mc__slide--intense is-active" aria-roledescription="slide" aria-label="1 de 4">
+        <div class="mc__scene">
+          <img class="mc__bg" src="img/car-topo-intense.jpg" alt="Jovens do Intense abraçados em oração" width="1831" height="859">
+          <div class="mc__art" aria-hidden="true">
+            <p class="ii-tl"><span>Intense</span><span>Palavra da Vida <i class="ii-line"></i></span></p>
+            <svg class="ii-logo" viewBox="0 0 120 120">
+              <g class="ii-bars" fill="#f4ebe0">
+                <path class="ii-b1" d="M10 18h96v22H32z"/>
+                <path class="ii-b2" d="M10 50h76v20H30z"/>
+                <path class="ii-b3" d="M10 80h96v22H32z"/>
+              </g>
+              <path class="ii-bolt-sh" d="M86 4 46 60h19L37 118l45-66H63L86 4z" fill="#0b0b0c"/>
+              <path class="ii-bolt" d="M82 2 42 58h19L33 116l45-66H59L82 2z" fill="#a91ce0"/>
+            </svg>
+            <p class="mc__word ii-word"><span style="--i:0">I</span><span style="--i:1">n</span><span style="--i:2">t</span><span style="--i:3">e</span><span style="--i:4">n</span><span style="--i:5">s</span><span style="--i:6">e</span></p>
+            <p class="ii-right"><span>Adorar</span><span>Conectar</span><span>Pertencer</span></p>
+            <p class="ii-bl"><span>É uma família</span><span>pra <b>pertencer!</b> <i class="ii-line"></i></span></p>
+            <p class="mc__info ii-info">Ministério de adolescentes e jovens</p>
+          </div>
+        </div>
+        <a class="mc__link" href="#intense"><span class="sr">Intense, ministério de adolescentes e jovens: conhecer</span></a>
       </article>
-      <article class="mc__slide" aria-roledescription="slide" aria-label="2 de 4">
-        <picture>
-          <img class="mc__img mc__img--circuito" loading="lazy" src="img/disc-hero.jpg" alt="Sebastião Neto pregando, com as palavras Circuito Vida ao fundo">
-        </picture>
-        <a class="mc__link" href="#discipulado"><span class="sr">Conhecer o Circuito Vida de Discipulado</span></a>
+      <!-- Circuito Vida: as letras ficam atrás do Sebastião -->
+      <article class="mc__slide mc__slide--disc" aria-roledescription="slide" aria-label="2 de 4">
+        <div class="mc__scene">
+          <img class="mc__bg" loading="lazy" src="img/car-topo-disc.jpg" alt="Sebastião Neto pregando" width="1671" height="941">
+          <p class="mc__word dd-word" aria-hidden="true" data-mc-fit><span class="dd-in"><span style="--i:0">C</span><span style="--i:1">I</span><span style="--i:2">R</span><span style="--i:3">C</span><span style="--i:4">U</span><span style="--i:5">I</span><span style="--i:6">T</span><span style="--i:7">O</span><span class="mc__sp"> </span><span style="--i:9">V</span><span style="--i:10">I</span><span style="--i:11">D</span><span style="--i:12">A</span></span></p>
+          <img class="mc__fg" loading="lazy" src="img/car-topo-disc-frente.webp" alt="" aria-hidden="true">
+          <div class="mc__art" aria-hidden="true">
+            <p class="mc__script dd-script">transferência de vida</p>
+            <p class="mc__info mc__info--r">Discipulado<br>com Sebastião Neto</p>
+          </div>
+        </div>
+        <a class="mc__link" href="#discipulado"><span class="sr">Circuito Vida de Discipulado, com Sebastião Neto: conhecer</span></a>
       </article>
-      <article class="mc__slide" aria-roledescription="slide" aria-label="3 de 4">
-        <picture>
-          <img class="mc__img mc__img--h3" loading="lazy" src="img/car-h3.jpg" alt="Homens em oração no culto">
-        </picture>
-        <a class="mc__link" href="#h3"><span class="sr">Conhecer o Ministério de Homens H3</span></a>
+      <!-- H3: a palavra HOMENS atrás do Pr. Rodrigo -->
+      <article class="mc__slide mc__slide--h3" aria-roledescription="slide" aria-label="3 de 4">
+        <div class="mc__scene">
+          <img class="mc__bg" loading="lazy" src="img/car-topo-h3.jpg" alt="Pr. Rodrigo pregando" width="1672" height="941">
+          <p class="mc__word hh-word" aria-hidden="true"><span style="--i:0">H</span><span style="--i:1">O</span><span style="--i:2">M</span><span style="--i:3">E</span><span style="--i:4">N</span><span style="--i:5">S</span></p>
+          <img class="mc__fg" loading="lazy" src="img/car-topo-h3-frente.webp" alt="" aria-hidden="true">
+          <div class="mc__art" aria-hidden="true">
+            <p class="mc__info mc__info--l">Ministério H3<br>de homens</p>
+            <p class="mc__info mc__info--r">Be a man</p>
+          </div>
+        </div>
+        <a class="mc__link" href="#h3"><span class="sr">Ministério de Homens H3: conhecer</span></a>
       </article>
+      <!-- Elas: "elas" na frente dela, como na arte -->
       <article class="mc__slide mc__slide--elas" aria-roledescription="slide" aria-label="4 de 4">
-        <picture>
-          <img class="mc__img mc__img--elas" loading="lazy" src="img/hero-elas.jpg" alt="Pra. Luciana sorrindo, com a palavra elas ao fundo: Ministério Elas">
-        </picture>
-        <a class="mc__link" href="#elas"><span class="sr">Conhecer o Ministério Elas</span></a>
+        <div class="mc__scene">
+          <img class="mc__bg" loading="lazy" src="img/car-topo-elas.jpg" alt="Pra. Luciana sorrindo" width="1846" height="852">
+          <div class="mc__art" aria-hidden="true">
+            <p class="mc__word ee-word"><span style="--i:0">e</span><span style="--i:1">l</span><span style="--i:2">a</span><span style="--i:3">s</span></p>
+            <p class="mc__info mc__info--l">Ministério <br>de mulheres</p>
+            <p class="mc__info mc__info--r">4 encontros<br>com a Pra. Luciana</p>
+          </div>
+        </div>
+        <a class="mc__link" href="#elas"><span class="sr">Ministério Elas, de mulheres, com a Pra. Luciana: conhecer</span></a>
       </article>
     </div>
     <div class="wrap mc__bar">
@@ -284,7 +322,7 @@
           <span class="feat__txt"><small>Adolescentes e jovens</small><b>Intense</b><i>Conhecer <span aria-hidden="true">→</span></i></span>
         </a>
         <a class="feat__card feat__card--ore" href="#intercessao">
-          <img src="img/int-icone.jpg" alt="" class="feat__logo">
+          <img src="img/logo-intercessao.webp" alt="" class="feat__logo">
           <span class="feat__txt"><small>Pedidos de oração · Ariadna</small><b>Ministério de Intercessão</b><i>Deixar um pedido <span aria-hidden="true">→</span></i></span>
         </a>
         <a class="feat__card feat__card--agape" href="#agape">

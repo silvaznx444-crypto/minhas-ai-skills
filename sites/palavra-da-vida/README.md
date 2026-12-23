@@ -9,10 +9,12 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 - Logo colorido original no cabeçalho e no rodapé (`img/logo-cor.png`).
 - **Tipografia padronizada** no site inteiro:
   - **Poppins** nos títulos (a mesma do nome da igreja e dos slides do discipulado);
-  - **Instrument Serif em itálico** só nas palavras de destaque ("da nossa *igreja*");
+  - palavras de destaque ("da nossa *igreja*") na mesma letra do título, só em outra cor
+    (a serifada em itálico saiu: parecia artificial);
+  - **Archivo pesada e um pouco estreita** (letra de cartaz) nas palavras grandes: o "ÁGAPE" do
+    topo, o cartaz do Ágape e a linha abaixo dos títulos do Discipulado e da Intercessão;
   - **Inter** em todo o texto, botões e rótulos.
-  - Exceções de identidade: o Elas usa só a serifa (como o logo do ministério) e o H3 usa
-    Inter pesada em maiúsculas.
+  - Exceção de identidade: o H3 usa Inter pesada em maiúsculas.
 - Detalhes: aviso roxo no topo, sublinhado feito à mão, faixa de versículos rolando,
   colagem em preto e branco com cartão creme.
 - **Tela de abertura**: fundo preto com **PALAVRA DA VIDA** em Poppins pesada (VIDA em
@@ -94,10 +96,9 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   fica por cima das letras (as duas precisam ser da mesma foto). As letras sobem por trás do
   grupo e balançam; a frase se escreve; ao rolar, uma fita rosa e dourada se desenha em volta
   da dançarina da logo (`img/agape-danca.png`). Depois vêm o texto "Quem somos" completo, duas
-  fotos que balançam, **a dançarina que muda de pose conforme a pessoa rola** (a seção fica parada
-  na tela; a cada trecho ela troca de pose e para, e a palavra atrás dela muda: Celebração,
-  Entrega e Adoração, cada uma com uma frase; as poses foram recortadas do vídeo dela, em
-  `img/agape-pose-1.webp` a `3`), a faixa "Não
+  fotos que balançam, **o cartaz com a foto dela dançando na igreja** (uma frase só, "Cada passo
+  é adoração", em letra de cartaz rosa; os braços dela passam na frente das letras: `img/agape-cartaz.jpg`
+  é a foto e `img/agape-cartaz-frente.webp` é só ela recortada; no celular a frase fica acima das mãos), a faixa "Não
   buscamos aplausos…" e o fechamento com a logo (`img/logo-agape.jpg`). Os movimentos ficam em
   `js/agape.js`; quem pede menos movimento no celular vê tudo parado. Instagram:
   @agapeonline__. Falta o WhatsApp da liderança: preencha `data-whatsapp` no começo da página

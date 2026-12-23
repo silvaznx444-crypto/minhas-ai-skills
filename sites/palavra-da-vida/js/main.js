@@ -802,14 +802,16 @@
     onReady(function () { mc.classList.remove('is-waiting'); mGo(mIndex); syncPause(); });
 
     /* profundidade: ao rolar, o topo fica para trás devagar */
-    var mcLayer = $('.mc__slides', mc), visite = $('.visite'), collage = visite ? $('.visite__collage', visite) : null, parTick = false;
+    /* a barra de progresso desce junto com o conteúdo, senão os botões passam por cima dela */
+    var mcLayer = $('.mc__slides', mc), mcBar = $('.mc__bar', mc), visite = $('.visite'), collage = visite ? $('.visite__collage', visite) : null, parTick = false;
     function parallax() {
       parTick = false;
       if (current !== 'home') return;
       var y = window.scrollY, h = mc.offsetHeight, vh = window.innerHeight;
       if (y <= h) {
-        mcLayer.style.transform = y > 0 ? 'translate3d(0,' + (y * .32).toFixed(1) + 'px,0)' : '';
-        mcLayer.style.opacity = y > 0 ? (1 - Math.min(1, y / h) * .5).toFixed(3) : '';
+        var tr = y > 0 ? 'translate3d(0,' + (y * .32).toFixed(1) + 'px,0)' : '';
+        var op = y > 0 ? (1 - Math.min(1, y / h) * .5).toFixed(3) : '';
+        [mcLayer, mcBar].forEach(function (el) { if (el) { el.style.transform = tr; el.style.opacity = op; } });
       }
       if (collage) {
         var r = visite.getBoundingClientRect();

@@ -17,7 +17,7 @@
   // medidas da foto do topo (img/agape-hero.jpg): tamanho, linha do pescoço das mulheres
   // de trás e altura das letras, em pixels da foto original
   var FOTO_L = 1280, FOTO_A = 960, PESCOCO = 398, LETRA = 250;
-  var CAP = 0.7, ESTICA = 1.18; // altura da maiúscula da fonte e o "esticar" do CSS (scaleY)
+  var CAP = 0.69, ESTICA = 1; // altura da maiúscula da Archivo (letra de cartaz); sem esticar
 
   // a fita tem um desenho para o computador e outro para o celular
   var caminhos = ribbon ? Array.prototype.slice.call(ribbon.querySelectorAll('path[data-d-mob]')) : [];
@@ -71,53 +71,32 @@
       f.style.setProperty('--ap-y', (meio * k).toFixed(1) + 'px');
     });
   }
-  /* ---------- a dança ao rolar ----------
-     A seção fica presa na tela e a rolagem passa por três trechos. Em cada um a dançarina fica
-     parada numa pose (img/agape-pose-1..3.webp) e a palavra de trás é outra: Celebração,
-     Entrega e Adoração. Ao passar de um trecho para o outro, ela troca de pose e para de novo. */
-  var dance = page.querySelector('[data-adance]');
-  var danca = function () {};
-  var ajustarPalavras = function () {};
-  if (dance) (function () {
-    var words = Array.prototype.slice.call(dance.querySelectorAll('.adance__word'));
-    var caps = Array.prototype.slice.call(dance.querySelectorAll('.adance__cap'));
-    var bars = Array.prototype.slice.call(dance.querySelectorAll('.adance__bar span'));
-    var poses = Array.prototype.slice.call(dance.querySelectorAll('.adance__pose'));
-    var passo = 0;
-    if (reduce) dance.classList.add('adance--static');
-
-    function etapa(k) {
-      if (k === passo) return;
-      var antes = passo; passo = k;
-      dance.setAttribute('data-step', k);
-      [words, poses].forEach(function (lista) {
-        lista.forEach(function (el, j) { el.classList.toggle('is-on', j === k); el.classList.toggle('is-out', j === antes); });
-      });
-      caps.forEach(function (c, j) { c.classList.toggle('is-on', j === k); });
-      bars.forEach(function (b, j) { b.classList.toggle('is-on', j === k); });
+  /* ---------- o cartaz (a foto dela dançando com uma frase só) ----------
+     Quando o cartaz aparece, a frase sobe; enquanto ele passa pela tela, a foto se aproxima devagar. */
+  var cartaz = page.querySelector('[data-aposter]');
+  var cena = cartaz && cartaz.querySelector('[data-aposter-scene]');
+  var zoom = function () {};
+  if (cartaz && cena && !reduce) {
+    cartaz.classList.add('is-ready');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { cartaz.classList.add('is-in'); io.disconnect(); } });
+      }, { threshold: 0.28 });
+      io.observe(cartaz);
+    } else {
+      cartaz.classList.add('is-in');
     }
-    ajustarPalavras = function () {
-      // todas as palavras no mesmo tamanho: o da mais comprida que cabe na tela
-      var palco = dance.querySelector('.adance__stage');
-      var W = palco.clientWidth, H = palco.clientHeight;
-      if (!W) return;
-      var maior = 0;
-      words.forEach(function (w) { w.style.setProperty('--fs', '100px'); maior = Math.max(maior, w.scrollWidth); });
-      var fs = Math.min(100 * W * 0.9 / maior, H * 0.3);
-      words.forEach(function (w) { w.style.setProperty('--fs', fs.toFixed(1) + 'px'); });
+    zoom = function () {
+      if (!visivel()) return;
+      var r = cartaz.getBoundingClientRect(), vh = window.innerHeight;
+      if (r.bottom < 0 || r.top > vh) return;
+      var q = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+      cena.style.transform = 'scale(' + (1.07 - q * 0.07).toFixed(4) + ')';
     };
-    danca = function () {
-      if (reduce || !visivel()) return;
-      var r = dance.getBoundingClientRect(), vh = window.innerHeight;
-      var total = Math.max(1, r.height - vh);
-      var p = Math.min(1, Math.max(0, -r.top / total));
-      dance.classList.toggle('is-moving', p > 0.02);
-      etapa(Math.min(poses.length - 1, Math.floor(p * poses.length)));
-    };
-  })();
+  }
 
-  function agendar() { if (!pedido) pedido = requestAnimationFrame(function () { rolar(); danca(); }); }
-  function tudo() { fita(); layout(); ajustarPalavras(); rolar(); danca(); }
+  function agendar() { if (!pedido) pedido = requestAnimationFrame(function () { rolar(); zoom(); }); }
+  function tudo() { fita(); layout(); rolar(); zoom(); }
 
   window.addEventListener('scroll', agendar, { passive: true });
   window.addEventListener('resize', tudo);

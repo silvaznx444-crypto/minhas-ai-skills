@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=Allura&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,700;1,800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wdth,wght@62..125,400..900&family=Allura&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,700;1,800&display=swap" rel="stylesheet">
   <!-- Tom Select (caixa de categorias do cadastro do MPV Business) -->
   <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
@@ -1105,30 +1105,26 @@
       </section>
     </div>
 
-    <!-- A dança ao rolar: três poses da dançarina (recortadas do vídeo dela, img/agape-pose-1..3.webp).
-         A seção fica parada na tela; a cada trecho rolado ela troca de pose e para, e a palavra
-         grande atrás dela muda: Celebração, Entrega e Adoração. Para trocar as palavras ou as
-         frases, edite os textos abaixo (mantenha três, na mesma ordem das poses). -->
-    <section class="adance" data-adance aria-labelledby="adance-t">
-      <h2 class="sr" id="adance-t">A dança no Ágape: celebração, entrega e adoração</h2>
-      <div class="adance__stage">
-        <div class="adance__words" aria-hidden="true">
-          <p class="adance__word is-on">Celebração</p>
-          <p class="adance__word">Entrega</p>
-          <p class="adance__word">Adoração</p>
+    <!-- Cartaz do Ágape: a foto dela dançando na igreja (img/agape-cartaz.jpg) com uma frase só,
+         em letra de cartaz. O recorte dela (img/agape-cartaz-frente.webp, mesma foto só com ela)
+         fica na frente da frase, então os braços passam por cima das letras. Para trocar a frase,
+         edite o <h2>; cada <span> é uma linha. -->
+    <section class="aposter" data-aposter aria-labelledby="aposter-t">
+      <div class="aposter__scene" data-aposter-scene>
+        <img class="aposter__bg" src="img/agape-cartaz.jpg" alt="" width="1672" height="941" loading="lazy" decoding="async">
+        <div class="aposter__type">
+          <p class="aposter__oval">Ministério Ágape</p>
+          <h2 class="aposter__title" id="aposter-t"><span>Cada passo</span> <span>é adoração</span></h2>
+          <div class="aposter__row">
+            <p class="aposter__sub">Com alegria,<br>diante do Senhor</p>
+            <div class="aposter__right">
+              <span class="aposter__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span class="aposter__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg></span>
+              <p class="aposter__ref">2 Samuel<br>6:14</p>
+            </div>
+          </div>
         </div>
-        <div class="adance__girl" role="img" aria-label="Dançarina do Ágape, de vestido vinho, dançando com os braços erguidos">
-          <img class="adance__pose is-on" src="img/agape-pose-1.webp" alt="" width="510" height="891" decoding="async">
-          <img class="adance__pose" src="img/agape-pose-2.webp" alt="" width="510" height="891" loading="lazy" decoding="async">
-          <img class="adance__pose" src="img/agape-pose-3.webp" alt="" width="510" height="891" loading="lazy" decoding="async">
-        </div>
-        <div class="adance__caps">
-          <p class="adance__cap is-on"><b>Celebração</b> Assim como Davi, dançamos de alegria diante da presença de Deus. <cite>2 Samuel 6:14</cite></p>
-          <p class="adance__cap"><b>Entrega</b> Nosso corpo também é instrumento de louvor e serviço ao Senhor. <cite>Romanos 12:1</cite></p>
-          <p class="adance__cap"><b>Adoração</b> Cristo no centro de cada expressão. Não buscamos aplausos.</p>
-        </div>
-        <div class="adance__bar" aria-hidden="true"><span class="is-on"></span><span></span><span></span></div>
-        <p class="adance__hint" aria-hidden="true">Role para ver a dança</p>
+        <img class="aposter__fg" src="img/agape-cartaz-frente.webp" alt="Dançarina do Ágape, de vestido vinho, dançando no altar da igreja com os braços erguidos" width="1672" height="941" loading="lazy" decoding="async">
       </div>
     </section>
 

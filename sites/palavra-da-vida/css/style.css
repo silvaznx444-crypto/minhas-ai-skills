@@ -1996,9 +1996,7 @@ html.is-loading .page--kids :is(.kword b, .khero__txt > *, .kpola--hero, .khero_
 .olead { padding-top: clamp(80px, 10vw, 128px); }
 .olead .visitas__grid { align-items: start; }
 .page--ore .frame::before { border-color: rgba(255, 102, 112, .5); }
-/* a foto da Ariadna tem fundo branco: vira o off-white do ministério */
-.olead .visitas__photo { border-radius: var(--radius); background: var(--o-cream); }
-.olead .visitas__photo img.foto { mix-blend-mode: multiply; object-position: 50% 18%; }
+.olead .visitas__photo img.foto { object-position: 50% 18%; }
 .page--ore .visitas__name span { color: var(--o-red-lt); }
 .olead__tel { align-self: center; font-weight: 600; letter-spacing: .02em; color: var(--text); }
 .oform { display: grid; gap: 20px; }
@@ -2011,8 +2009,11 @@ html.is-loading .page--kids :is(.kword b, .khero__txt > *, .kpola--hero, .khero_
 .oform .pill[disabled] { opacity: .6; cursor: wait; }
 .page--ore .form__status.is-error { color: var(--o-red-lt); font-weight: 600; }
 .page--ore .form__status .pill { margin-top: 14px; }
-.oform__ok { display: grid; justify-items: start; gap: 22px; outline: none; }
-.oform__ok .visitas__name { margin-top: 0; }
+.oform__ok { display: grid; justify-items: start; gap: 22px; margin-top: 44px; padding-top: 36px; border-top: 1px solid var(--line); outline: none; }
+.oform__ok[hidden] { display: none; }
+.oform__ok-title { font-family: var(--display); font-weight: 600; letter-spacing: -.03em; font-size: 1.6rem; }
+.oform__ok-title span { display: block; margin-top: 4px; font-family: var(--body); font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--o-red-lt); }
+.oform__ok .pill { background: transparent; cursor: pointer; }
 
 /* área da líder: link discreto; a lista só aparece depois de entrar */
 .oarea { padding: clamp(40px, 6vw, 72px) 0 clamp(80px, 10vw, 128px); }
@@ -2031,7 +2032,7 @@ html.is-loading .page--kids :is(.kword b, .khero__txt > *, .kpola--hero, .khero_
 .oarea__panel { padding: clamp(22px, 4vw, 40px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
 .oarea__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
 .oarea__head .kicker { margin-bottom: 10px; }
-.oarea__title { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
+.oarea__title { font-family: var(--display); font-weight: 600; font-size: clamp(1.9rem, 3.6vw, 2.8rem); line-height: 1.04; letter-spacing: -.04em; }
 .oarea__meta { margin-top: 10px; font-size: 14px; color: var(--text-2); }
 .oarea__head .pill { background: transparent; cursor: pointer; }
 .oarea__status { margin-top: 18px; color: var(--text-2); }

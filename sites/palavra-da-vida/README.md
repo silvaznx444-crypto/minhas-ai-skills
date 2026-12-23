@@ -94,11 +94,13 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   fica por cima das letras (as duas precisam ser da mesma foto). As letras sobem por trás do
   grupo e balançam; a frase se escreve; ao rolar, uma fita rosa e dourada se desenha em volta
   da dançarina da logo (`img/agape-danca.png`). Depois vêm o texto "Quem somos" completo, duas
-  fotos que balançam, a faixa "Não buscamos aplausos…" e o fechamento com a logo
-  (`img/logo-agape.jpg`). Os movimentos ficam em `js/agape.js`; quem pede menos movimento no
-  celular vê tudo parado. Falta o contato da liderança: preencha `data-instagram` e
-  `data-whatsapp` no começo da página (até lá, Instagram leva ao da igreja e "Fale com a gente"
-  ao formulário de Visitas).
+  fotos que balançam, **a dançarina que dança conforme a pessoa rola** (a seção fica parada na
+  tela; atrás dela a palavra muda: Celebração, Entrega e Adoração, cada uma com uma frase; os
+  quadros vêm do vídeo dela, recortados, em `img/agape-danca-quadros.webp`), a faixa "Não
+  buscamos aplausos…" e o fechamento com a logo (`img/logo-agape.jpg`). Os movimentos ficam em
+  `js/agape.js`; quem pede menos movimento no celular vê tudo parado. Instagram:
+  @agapeonline__. Falta o WhatsApp da liderança: preencha `data-whatsapp` no começo da página
+  (até lá, "Fale com a gente" leva ao formulário de Visitas).
 - `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
   Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo
   horizontal (16:9) logo abaixo, "O que é?", faixa roxa "a força e a voz do presente",

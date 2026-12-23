@@ -2085,6 +2085,9 @@ html.is-loading .page--kids :is(.kword b, .khero__txt > *, .kpola--hero, .khero_
     radial-gradient(ellipse 45% 26% at 100% 62%, rgba(164, 1, 74, .2), transparent 70%),
     var(--bg);
 }
+/* "clip" corta o que sai pelos lados sem impedir as partes presas na tela (a dança e o Quem somos) */
+.page--agape { overflow: clip; }
+@supports not (overflow: clip) { .page--agape { overflow: visible; } }
 .page--agape em { color: var(--a-pink-lt); }
 .pill--pink { background: var(--a-mag); color: #fff; }
 .pill--pink:hover { background: var(--a-mag-dk); }
@@ -2244,6 +2247,92 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
 .feat__card--agape .feat__txt b { font-family: var(--serif); font-weight: 400; text-transform: uppercase; font-size: 2.2rem; line-height: .95; letter-spacing: .01em; color: #ffe6f3; }
 .feat__card--agape .feat__txt i { color: #ff5cb4; }
 
+/* a dança ao rolar: a seção fica parada na tela enquanto a pessoa rola; a dançarina dança e a
+   palavra de trás muda (Celebração em dourado, Entrega em rosa, Adoração em rosa-claro) */
+.adance { position: relative; height: 420vh; --ad-c: var(--a-gold); --ad-glow: rgba(226, 183, 94, .30); }
+.adance[data-step="1"] { --ad-c: var(--a-pink); --ad-glow: rgba(250, 4, 114, .42); }
+.adance[data-step="2"] { --ad-c: var(--a-blush); --ad-glow: rgba(255, 159, 208, .34); }
+.adance__stage {
+  position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; isolation: isolate;
+  display: grid; place-items: center;
+}
+.adance__stage::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background: radial-gradient(ellipse 38% 52% at 50% 62%, var(--ad-glow), transparent 72%);
+  transition: background .9s ease;
+}
+.adance__stage::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; z-index: 2; pointer-events: none;
+  background: linear-gradient(0deg, var(--bg) 8%, rgba(11, 11, 12, 0));
+}
+.adance__words {
+  position: absolute; inset: 0; z-index: -1; display: grid; justify-items: center; align-items: start;
+  padding-top: max(76px, 13svh); pointer-events: none;
+}
+.adance__word {
+  grid-area: 1 / 1; margin: 0; white-space: nowrap; text-align: center;
+  font-family: var(--serif); font-weight: 400; text-transform: uppercase; line-height: 1;
+  font-size: var(--fs, 16vw); color: var(--ad-c); letter-spacing: .01em;
+  transform: translateY(-12%) scaleY(1.16);
+  opacity: 0; filter: blur(10px); clip-path: inset(0 0 100% 0);
+  transition: opacity .7s ease, filter .7s ease, clip-path .9s cubic-bezier(.2, .8, .2, 1), color .9s ease;
+}
+.adance__word.is-on { opacity: .96; filter: none; clip-path: inset(-10% -5% -10% -5%); }
+.adance__word.is-out { opacity: 0; filter: blur(10px); clip-path: inset(0 0 0 0); transform: translateY(-30%) scaleY(1.16); transition-duration: .6s, .6s, .6s, .9s, .6s; }
+.adance__girl {
+  position: absolute; z-index: 1; left: 50%; bottom: 0; height: min(86svh, 820px); width: auto;
+  translate: -50% 0; transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 40px rgba(0, 0, 0, .55));
+}
+.adance__caps {
+  position: absolute; z-index: 3; left: max(24px, calc(50% - 600px)); bottom: max(40px, 12svh); width: min(30ch, 26vw);
+  display: grid; align-items: end;
+}
+.adance__cap {
+  grid-area: 1 / 1; margin: 0; color: var(--text-2); font-size: clamp(1rem, 1.25vw, 1.12rem); line-height: 1.7;
+  opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease;
+}
+.adance__cap.is-on { opacity: 1; transform: none; transition-delay: .15s; }
+.adance__cap b {
+  display: block; margin-bottom: 10px; font-family: var(--body); font-size: 12px; font-weight: 600;
+  letter-spacing: .26em; text-transform: uppercase; color: var(--ad-c); transition: color .9s ease;
+}
+.adance__cap cite { display: block; margin-top: 8px; font-style: normal; font-size: 13px; font-weight: 600; color: var(--a-pink); }
+.adance__bar {
+  position: absolute; z-index: 3; right: max(24px, calc(50% - 600px)); top: 50%; translate: 0 -50%;
+  display: grid; gap: 10px;
+}
+.adance__bar span { width: 3px; height: 38px; border-radius: 3px; background: rgba(255, 255, 255, .16); transition: background .5s ease, height .5s ease; }
+.adance__bar span.is-on { height: 64px; background: var(--ad-c); }
+.adance__hint {
+  position: absolute; z-index: 3; left: 50%; bottom: 22px; translate: -50% 0; margin: 0;
+  font-size: 11px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--text-soft);
+  transition: opacity .5s ease;
+}
+.adance[data-step]:not([data-step="0"]) .adance__hint, .adance.is-moving .adance__hint { opacity: 0; }
+
+@media (max-width: 860px) {
+  .adance { height: 380vh; }
+  .adance__girl { height: min(74svh, 640px); bottom: 0; }
+  .adance__caps { left: 20px; right: 20px; top: auto; bottom: 26px; width: auto; translate: none; text-align: center; }
+  .adance__cap { font-size: .98rem; line-height: 1.55; text-shadow: 0 2px 14px rgba(0, 0, 0, .8); }
+  .adance__cap b { margin-bottom: 6px; }
+  .adance__stage::after { height: 40%; background: linear-gradient(0deg, var(--bg) 22%, rgba(11, 11, 12, .6) 55%, rgba(11, 11, 12, 0)); }
+  .adance__bar { right: 12px; top: 46%; translate: none; }
+  .adance__bar span { height: 26px; } .adance__bar span.is-on { height: 44px; }
+  .adance__words { padding-top: 21svh; }
+  .adance__hint { display: none; }
+}
+/* quem pede menos movimento: sem rolagem presa; a dançarina parada e as três frases em lista */
+.adance--static { height: auto; }
+.adance--static .adance__stage { position: relative; height: auto; min-height: 0; display: block; padding: 40px 0 60px; overflow: visible; }
+.adance--static .adance__words { position: relative; inset: auto; padding-top: 0; }
+.adance--static .adance__word:not(:first-child) { display: none; }
+.adance--static .adance__girl { position: relative; left: auto; bottom: auto; translate: none; display: block; margin: -12vw auto 0; height: min(70svh, 600px); }
+.adance--static .adance__caps { position: relative; left: auto; top: auto; bottom: auto; translate: none; width: min(92%, 640px); margin: 28px auto 0; gap: 22px; text-align: center; }
+.adance--static .adance__cap { grid-area: auto; opacity: 1; transform: none; }
+.adance--static .adance__stage::after, .adance--static .adance__bar, .adance--static .adance__hint { display: none; }
+
 @media (max-width: 860px) {
   .aabout__grid { grid-template-columns: 1fr; gap: 26px; }
   .aabout__side { position: static; display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 16px; }
@@ -2260,5 +2349,6 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
 @media (prefers-reduced-motion: reduce) {
   .ahero__scene, .ahero__l, .ahero__l i, .ahero__script, .ahero__kicker, .ahero__down, .ahero__down span,
   .aabout__dancer, .aphoto img, .aband__dancer { animation: none; }
+  .adance__word, .adance__cap { transition: none; }
   .aribbon path { stroke-dashoffset: 0; }
 }

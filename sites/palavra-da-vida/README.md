@@ -9,10 +9,12 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 - Logo colorido original no cabeçalho e no rodapé (`img/logo-cor.png`).
 - **Tipografia padronizada** no site inteiro:
   - **Poppins** nos títulos (a mesma do nome da igreja e dos slides do discipulado);
-  - palavras de destaque ("da nossa *igreja*") na mesma letra do título, só em outra cor
-    (a serifada em itálico saiu: parecia artificial);
-  - **Archivo pesada e um pouco estreita** (letra de cartaz) nas palavras grandes: o "ÁGAPE" do
-    topo, o cartaz do Ágape e a linha abaixo dos títulos do Discipulado e da Intercessão;
+  - **Mr Dafoe**, uma letra de assinatura (como uma assinatura de caneta grossa), nas palavras
+    de destaque misturadas aos títulos ("da nossa *igreja*", "transferência de vida", os nomes
+    das líderes do Elas). Ela entrou no lugar da serifada em itálico; para trocar, mude
+    `--script` no começo do `css/style.css`;
+  - **Archivo pesada e um pouco estreita** (letra de cartaz) no "ÁGAPE" grande do topo e no
+    cartaz do Ágape;
   - **Inter** em todo o texto, botões e rótulos.
   - Exceção de identidade: o H3 usa Inter pesada em maiúsculas.
 - Detalhes: aviso roxo no topo, sublinhado feito à mão, faixa de versículos rolando,
@@ -88,6 +90,21 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   opcionais), e o versículo de Tiago 5:16. Os pedidos **não aparecem no site**: só a líder
   lê, na "Área da líder" do fim da página (link direto: `#lider-intercessao`), e a lista
   recomeça toda segunda-feira. Veja "Pedidos de oração" abaixo para ligar.
+- `#telefones` — **Lista telefônica da cidade** (o "Guia da cidade"), para evitar pedidos de
+  números no grupo da igreja. Feita para quem tem mais idade: fundo claro, letra grande, botão
+  verde **Ligar** em cada contato (e WhatsApp quando existe), os números de emergência (192, 193,
+  190) sempre no topo, busca que entende palavras do dia a dia ("remédio", "posto", "gás") e
+  botões "A A A" para aumentar a letra. O caminho é sempre o mesmo: área → tipo → contatos, com
+  "Voltar" grande (o voltar do celular também funciona). Dá para mandar o link direto de uma
+  área, por exemplo `#telefones/saude/farmacias`. Também está no menu ("Telefones"), no rodapé
+  e numa chamada na página inicial.
+  - **Para atualizar a lista**: abra `guia/contatos.csv` no Excel ou no Google Planilhas
+    (separado por ponto e vírgula, em UTF-8), edite e salve no mesmo formato. Cada linha é um
+    contato; a coluna `grupo` é a área (copie a grafia de uma que já existe) e `categoria` é o
+    tipo. `whatsapp` fica vazio ou com o link `https://wa.me/55DDDNUMERO`.
+  - Os contatos vieram de fontes públicas (perfis no mapa, prefeitura, órgãos do governo) em
+    dezembro de 2026 e não foram testados um a um. Notas internas como "confirme antes de
+    divulgar" não aparecem na página.
 - `#agape` — Ministério de Dança Ágape, nas cores da logo (o magenta do fundo, o rosa da
   dançarina e o vinho do canto escuro, com o dourado dos figurinos) e com mais movimento.
   No topo, a foto do grupo escurecida com **"ÁGAPE" escrito por trás das dançarinas** e
@@ -217,6 +234,8 @@ js/main.js         cabeçalho, menu, páginas, carrosséis, vídeos, catálogo e
 js/negocios.js     lista de negócios do MPV Business
 js/anuncios.js     anúncios do mural (30 dias cada)
 js/agape.js        movimentos da página do Ágape (letras, fita e fotos)
+js/guia.js         lista telefônica (#telefones): áreas, busca, botão Ligar, tamanho da letra
+guia/contatos.csv  os contatos da lista telefônica (abra no Excel ou Google Planilhas)
 js/intercessao.js  pedidos de oração (envio e área da líder) e onde colar a chave do Supabase
 supabase/          intercessao.sql: tabela e regras do banco dos pedidos (não vai no zip)
 img/               fotos, logos (igreja, Elas, H3, Intense, MPV Kids), favicon

@@ -317,6 +317,8 @@
   }
   function route() {
     var id = decodeURIComponent(location.hash.slice(1));
+    // caminhos dentro de uma página (ex.: #telefones/saude): a página é o que vem antes da "/"
+    if (id.indexOf('/') > 0) id = id.slice(0, id.indexOf('/'));
     var target = id ? document.getElementById(id) : null;
     var view = target ? target.closest('[data-view]') : null;
     var name = view ? view.getAttribute('data-view') : 'home';

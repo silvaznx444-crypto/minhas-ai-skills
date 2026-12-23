@@ -1105,9 +1105,10 @@
       </section>
     </div>
 
-    <!-- A dança ao rolar: a dançarina (recortada dos quadros do vídeo, em img/agape-danca-quadros.webp)
-         dança conforme a pessoa rola, e a palavra grande atrás dela muda: Celebração, Entrega e
-         Adoração. Para trocar as palavras ou as frases, edite os textos abaixo (mantenha três). -->
+    <!-- A dança ao rolar: três poses da dançarina (recortadas do vídeo dela, img/agape-pose-1..3.webp).
+         A seção fica parada na tela; a cada trecho rolado ela troca de pose e para, e a palavra
+         grande atrás dela muda: Celebração, Entrega e Adoração. Para trocar as palavras ou as
+         frases, edite os textos abaixo (mantenha três, na mesma ordem das poses). -->
     <section class="adance" data-adance aria-labelledby="adance-t">
       <h2 class="sr" id="adance-t">A dança no Ágape: celebração, entrega e adoração</h2>
       <div class="adance__stage">
@@ -1116,8 +1117,11 @@
           <p class="adance__word">Entrega</p>
           <p class="adance__word">Adoração</p>
         </div>
-        <canvas class="adance__girl" data-adance-canvas data-fw="510" data-fh="891" data-cols="6" data-n="30" data-still="15" data-src="img/agape-danca-quadros.webp" role="img"
-                aria-label="Dançarina do Ágape, de vestido vinho, dançando com os braços erguidos"></canvas>
+        <div class="adance__girl" role="img" aria-label="Dançarina do Ágape, de vestido vinho, dançando com os braços erguidos">
+          <img class="adance__pose is-on" src="img/agape-pose-1.webp" alt="" width="510" height="891" decoding="async">
+          <img class="adance__pose" src="img/agape-pose-2.webp" alt="" width="510" height="891" loading="lazy" decoding="async">
+          <img class="adance__pose" src="img/agape-pose-3.webp" alt="" width="510" height="891" loading="lazy" decoding="async">
+        </div>
         <div class="adance__caps">
           <p class="adance__cap is-on"><b>Celebração</b> Assim como Davi, dançamos de alegria diante da presença de Deus. <cite>2 Samuel 6:14</cite></p>
           <p class="adance__cap"><b>Entrega</b> Nosso corpo também é instrumento de louvor e serviço ao Senhor. <cite>Romanos 12:1</cite></p>

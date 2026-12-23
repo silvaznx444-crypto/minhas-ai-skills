@@ -72,53 +72,29 @@
     });
   }
   /* ---------- a dança ao rolar ----------
-     A seção fica presa na tela; a rolagem escolhe o quadro da dançarina (img/agape-danca-quadros.webp,
-     uma folha com todos os quadros) e a etapa: Celebração, Entrega e Adoração. A dança vai para a
-     frente na 1ª etapa, volta na 2ª e vai de novo na 3ª. */
+     A seção fica presa na tela e a rolagem passa por três trechos. Em cada um a dançarina fica
+     parada numa pose (img/agape-pose-1..3.webp) e a palavra de trás é outra: Celebração,
+     Entrega e Adoração. Ao passar de um trecho para o outro, ela troca de pose e para de novo. */
   var dance = page.querySelector('[data-adance]');
   var danca = function () {};
   var ajustarPalavras = function () {};
   if (dance) (function () {
-    var cv = dance.querySelector('[data-adance-canvas]');
-    var ctx = cv.getContext('2d');
     var words = Array.prototype.slice.call(dance.querySelectorAll('.adance__word'));
     var caps = Array.prototype.slice.call(dance.querySelectorAll('.adance__cap'));
     var bars = Array.prototype.slice.call(dance.querySelectorAll('.adance__bar span'));
-    var FW = +cv.getAttribute('data-fw'), FH = +cv.getAttribute('data-fh');
-    var COLS = +cv.getAttribute('data-cols'), N = +cv.getAttribute('data-n');
-    var PARADO = +cv.getAttribute('data-still') || 0;   // quadro usado com "reduzir movimento"
-    cv.width = FW; cv.height = FH;
-    var folha = null, alvo = 0, atual = 0, passo = -1, desenhado = -1, anim = 0;
+    var poses = Array.prototype.slice.call(dance.querySelectorAll('.adance__pose'));
+    var passo = 0;
     if (reduce) dance.classList.add('adance--static');
 
-    function carregar() {
-      if (folha) return;
-      folha = new Image();
-      folha.onload = function () { desenhado = -1; desenhar(reduce ? PARADO : Math.round(atual)); };
-      folha.src = cv.getAttribute('data-src');
-    }
-    function desenhar(i) {
-      if (!folha || !folha.naturalWidth || i === desenhado) return;
-      desenhado = i;
-      ctx.clearRect(0, 0, FW, FH);
-      ctx.drawImage(folha, (i % COLS) * FW, Math.floor(i / COLS) * FH, FW, FH, 0, 0, FW, FH);
-    }
     function etapa(k) {
       if (k === passo) return;
       var antes = passo; passo = k;
       dance.setAttribute('data-step', k);
-      words.forEach(function (w, j) { w.classList.toggle('is-on', j === k); w.classList.toggle('is-out', j === antes); });
+      [words, poses].forEach(function (lista) {
+        lista.forEach(function (el, j) { el.classList.toggle('is-on', j === k); el.classList.toggle('is-out', j === antes); });
+      });
       caps.forEach(function (c, j) { c.classList.toggle('is-on', j === k); });
       bars.forEach(function (b, j) { b.classList.toggle('is-on', j === k); });
-    }
-    function suave() {
-      anim = 0;
-      atual += (alvo - atual) * 0.2;
-      if (Math.abs(alvo - atual) < 0.05) atual = alvo; else anim = requestAnimationFrame(suave);
-      desenhar(Math.round(atual));
-      // um balanço leve do corpo junto com os braços (vai e volta com a dança)
-      var f = atual / Math.max(1, N - 1);
-      cv.style.transform = 'rotate(' + (Math.sin(f * Math.PI * 2) * 1.6).toFixed(2) + 'deg) translateX(' + (Math.sin(f * Math.PI) * 10 * (passo === 1 ? -1 : 1)).toFixed(1) + 'px)';
     }
     ajustarPalavras = function () {
       // todas as palavras no mesmo tamanho: o da mais comprida que cabe na tela
@@ -131,18 +107,12 @@
       words.forEach(function (w) { w.style.setProperty('--fs', fs.toFixed(1) + 'px'); });
     };
     danca = function () {
-      if (!visivel()) return;
+      if (reduce || !visivel()) return;
       var r = dance.getBoundingClientRect(), vh = window.innerHeight;
-      if (r.bottom < -vh || r.top > vh * 2.5) return;
-      carregar();
-      if (reduce) { desenhar(PARADO); return; }
       var total = Math.max(1, r.height - vh);
       var p = Math.min(1, Math.max(0, -r.top / total));
-      var t = p * 3, k = Math.min(2, Math.floor(t)), local = Math.min(1, t - k);
-      etapa(k);
       dance.classList.toggle('is-moving', p > 0.02);
-      alvo = (k % 2 === 0 ? local : 1 - local) * (N - 1);
-      if (!anim) anim = requestAnimationFrame(suave);
+      etapa(Math.min(poses.length - 1, Math.floor(p * poses.length)));
     };
   })();
 

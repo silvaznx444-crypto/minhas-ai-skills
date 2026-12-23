@@ -94,9 +94,10 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   fica por cima das letras (as duas precisam ser da mesma foto). As letras sobem por trás do
   grupo e balançam; a frase se escreve; ao rolar, uma fita rosa e dourada se desenha em volta
   da dançarina da logo (`img/agape-danca.png`). Depois vêm o texto "Quem somos" completo, duas
-  fotos que balançam, **a dançarina que dança conforme a pessoa rola** (a seção fica parada na
-  tela; atrás dela a palavra muda: Celebração, Entrega e Adoração, cada uma com uma frase; os
-  quadros vêm do vídeo dela, recortados, em `img/agape-danca-quadros.webp`), a faixa "Não
+  fotos que balançam, **a dançarina que muda de pose conforme a pessoa rola** (a seção fica parada
+  na tela; a cada trecho ela troca de pose e para, e a palavra atrás dela muda: Celebração,
+  Entrega e Adoração, cada uma com uma frase; as poses foram recortadas do vídeo dela, em
+  `img/agape-pose-1.webp` a `3`), a faixa "Não
   buscamos aplausos…" e o fechamento com a logo (`img/logo-agape.jpg`). Os movimentos ficam em
   `js/agape.js`; quem pede menos movimento no celular vê tudo parado. Instagram:
   @agapeonline__. Falta o WhatsApp da liderança: preencha `data-whatsapp` no começo da página

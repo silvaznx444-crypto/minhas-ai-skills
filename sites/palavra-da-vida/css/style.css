@@ -2247,9 +2247,10 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
 .feat__card--agape .feat__txt b { font-family: var(--serif); font-weight: 400; text-transform: uppercase; font-size: 2.2rem; line-height: .95; letter-spacing: .01em; color: #ffe6f3; }
 .feat__card--agape .feat__txt i { color: #ff5cb4; }
 
-/* a dança ao rolar: a seção fica parada na tela enquanto a pessoa rola; a dançarina dança e a
-   palavra de trás muda (Celebração em dourado, Entrega em rosa, Adoração em rosa-claro) */
-.adance { position: relative; height: 420vh; --ad-c: var(--a-gold); --ad-glow: rgba(226, 183, 94, .30); }
+/* a dança ao rolar: a seção fica parada na tela enquanto a pessoa rola; a cada trecho a dançarina
+   troca de pose e para, e a palavra de trás muda (Celebração em dourado, Entrega em rosa,
+   Adoração em rosa-claro) */
+.adance { position: relative; height: 340vh; --ad-c: var(--a-gold); --ad-glow: rgba(226, 183, 94, .30); }
 .adance[data-step="1"] { --ad-c: var(--a-pink); --ad-glow: rgba(250, 4, 114, .42); }
 .adance[data-step="2"] { --ad-c: var(--a-blush); --ad-glow: rgba(255, 159, 208, .34); }
 .adance__stage {
@@ -2280,10 +2281,17 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
 .adance__word.is-on { opacity: .96; filter: none; clip-path: inset(-10% -5% -10% -5%); }
 .adance__word.is-out { opacity: 0; filter: blur(10px); clip-path: inset(0 0 0 0); transform: translateY(-30%) scaleY(1.16); transition-duration: .6s, .6s, .6s, .9s, .6s; }
 .adance__girl {
-  position: absolute; z-index: 1; left: 50%; bottom: 0; height: min(86svh, 820px); width: auto;
-  translate: -50% 0; transform-origin: 50% 100%;
-  filter: drop-shadow(0 0 40px rgba(0, 0, 0, .55));
+  position: absolute; z-index: 1; left: 50%; bottom: 0; height: min(86svh, 820px); aspect-ratio: 510 / 891;
+  translate: -50% 0; filter: drop-shadow(0 0 40px rgba(0, 0, 0, .55));
 }
+/* a troca de pose: a que sai some girando de leve; a que entra cresce do giro contrário e para */
+.adance__pose {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+  transform-origin: 50% 100%; opacity: 0; transform: rotate(-4deg) scale(.94); filter: blur(10px);
+  transition: opacity .45s ease, transform .85s cubic-bezier(.2, .9, .25, 1.15), filter .45s ease;
+}
+.adance__pose.is-on { opacity: 1; transform: none; filter: blur(0); }
+.adance__pose.is-out { opacity: 0; transform: rotate(4deg) scale(.96); filter: blur(10px); transition-duration: .4s, .5s, .4s; }
 .adance__caps {
   position: absolute; z-index: 3; left: max(24px, calc(50% - 600px)); bottom: max(40px, 12svh); width: min(30ch, 26vw);
   display: grid; align-items: end;
@@ -2312,7 +2320,7 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
 .adance[data-step]:not([data-step="0"]) .adance__hint, .adance.is-moving .adance__hint { opacity: 0; }
 
 @media (max-width: 860px) {
-  .adance { height: 380vh; }
+  .adance { height: 320vh; }
   .adance__girl { height: min(74svh, 640px); bottom: 0; }
   .adance__caps { left: 20px; right: 20px; top: auto; bottom: 26px; width: auto; translate: none; text-align: center; }
   .adance__cap { font-size: .98rem; line-height: 1.55; text-shadow: 0 2px 14px rgba(0, 0, 0, .8); }
@@ -2329,6 +2337,7 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
 .adance--static .adance__words { position: relative; inset: auto; padding-top: 0; }
 .adance--static .adance__word:not(:first-child) { display: none; }
 .adance--static .adance__girl { position: relative; left: auto; bottom: auto; translate: none; display: block; margin: -12vw auto 0; height: min(70svh, 600px); }
+.adance--static .adance__pose:not(:first-child) { display: none; }
 .adance--static .adance__caps { position: relative; left: auto; top: auto; bottom: auto; translate: none; width: min(92%, 640px); margin: 28px auto 0; gap: 22px; text-align: center; }
 .adance--static .adance__cap { grid-area: auto; opacity: 1; transform: none; }
 .adance--static .adance__stage::after, .adance--static .adance__bar, .adance--static .adance__hint { display: none; }
@@ -2349,6 +2358,6 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
 @media (prefers-reduced-motion: reduce) {
   .ahero__scene, .ahero__l, .ahero__l i, .ahero__script, .ahero__kicker, .ahero__down, .ahero__down span,
   .aabout__dancer, .aphoto img, .aband__dancer { animation: none; }
-  .adance__word, .adance__cap { transition: none; }
+  .adance__word, .adance__cap, .adance__pose { transition: none; }
   .aribbon path { stroke-dashoffset: 0; }
 }

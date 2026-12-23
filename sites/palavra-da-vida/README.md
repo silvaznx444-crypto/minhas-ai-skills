@@ -19,10 +19,15 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
   - Exceção de identidade: o H3 usa Inter pesada em maiúsculas.
 - Detalhes: aviso roxo no topo, sublinhado feito à mão, faixa de versículos rolando,
   colagem em preto e branco com cartão creme.
-- **Tela de abertura**: fundo preto com **PALAVRA DA VIDA** em Poppins pesada (VIDA em
-  dourado). As letras sobem uma a uma, uma linha dourada mostra o carregamento e a tela se
-  levanta revelando o site. Fica no mínimo 1,5 s e no máximo cerca de 4 s (se a internet
-  estiver lenta, o site aparece mesmo assim). Ela aparece em toda visita à página.
+- **Tela de abertura**: fundo preto e o **logo da igreja sendo desenhado à mão**, traço por
+  traço em dourado e roxo: primeiro os dois arcos, depois as folhas do trigo de baixo para
+  cima, a cruz, a pomba e o livro. Em seguida as cores são "pintadas" por cima, da esquerda
+  para a direita, **PALAVRA DA VIDA** entra letra por letra (VIDA em dourado) com "Uma
+  família para pertencer", e a tela sobe revelando o site. Dura cerca de 4 s (se a internet
+  estiver lenta, o site aparece mesmo assim, no máximo uns 5 s). Os traços são os contornos
+  do próprio `img/logo-cor.png`, guardados no `index.html` (no `<svg class="loader__draw">`);
+  se o logo mudar, os contornos precisam ser refeitos. Com "reduzir movimento" o logo já
+  aparece pronto.
 - Movimento: o cabeçalho some enquanto a página rola e volta quando para (ou ao encostar o
   mouse no topo). As informações entram ao aparecer na tela: **títulos palavra por
   palavra** (cada palavra sobe de trás de uma máscara), **fotos abrindo** de dentro para

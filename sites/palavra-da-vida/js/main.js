@@ -9,9 +9,10 @@
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* ---------- Tela de abertura ----------
-     Fundo preto com "PALAVRA DA VIDA" entrando letra por letra. Quando a página
-     termina de carregar (ou depois de ~3 s), as letras sobem, a cortina preta sobe
-     e o topo do site entra. */
+     O logo da igreja é desenhado traço por traço e pintado (CSS), e "PALAVRA DA VIDA"
+     entra letra por letra. Ela fica pelo menos até o desenho terminar (~3,6 s) e, quando
+     a página termina de carregar (ou no máximo ~4,5 s), o logo e as letras sobem, a
+     cortina preta sobe e o topo do site entra. */
   var readyFns = [], isReady = false;
   function onReady(fn) { if (isReady) fn(); else readyFns.push(fn); }
   function setReady() {
@@ -22,7 +23,7 @@
   }
   var loader = $('[data-loader]');
   if (loader && root.classList.contains('is-loading')) {
-    var lWord = $('[data-loader-word]', loader), lBar = $('[data-loader-bar]', loader), lCount = 0;
+    var lWord = $('[data-loader-word]', loader), lCount = 0;
     (function split(el) {
       Array.prototype.slice.call(el.childNodes).forEach(function (nd) {
         if (nd.nodeType === 1) { split(nd); return; }
@@ -47,19 +48,16 @@
       if (goAt) return;
       goAt = Date.now();
       loader.classList.add('is-go');
-      lBar.style.transform = 'scaleX(.72)';
       check();
     };
     Promise.race([fontReady, new Promise(function (r) { setTimeout(r, 900); })]).then(go, go);
     window.addEventListener('load', function () { loaded = true; check(); });
-    setTimeout(function () { loaded = true; check(); }, 3000);
+    setTimeout(function () { loaded = true; check(); }, 4500);
     function check() {
       if (left || !goAt || !loaded) return;
-      var wait = Math.max(0, (reduceMotion ? 700 : 1500) - (Date.now() - goAt));
+      var wait = Math.max(0, (reduceMotion ? 900 : 3700) - (Date.now() - goAt));
       left = true;
-      lBar.style.transition = 'transform .35s ease';
-      lBar.style.transform = 'scaleX(1)';
-      setTimeout(leave, wait + 250);
+      setTimeout(leave, wait);
     }
     function leave() {
       if (reduceMotion) {
@@ -69,9 +67,9 @@
         return;
       }
       loader.classList.add('is-out');
-      setTimeout(function () { loader.classList.add('is-lift'); }, 380);
-      setTimeout(setReady, 620);
-      setTimeout(done, 1500);
+      setTimeout(function () { loader.classList.add('is-lift'); }, 450);
+      setTimeout(setReady, 690);
+      setTimeout(done, 1600);
     }
     function done() {
       root.classList.remove('is-loading');

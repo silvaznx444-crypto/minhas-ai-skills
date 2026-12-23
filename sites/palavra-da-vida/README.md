@@ -37,6 +37,9 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    Circuito Vida, Intercessão, Ágape, Intense, MPV Kids e "todos"), **MPV Business** | logo |
    Contato, redes, **Visitas**. A barra roxa do topo avisa: cultos às quintas e aos
    domingos, às 19h30.
+   Os botões ficam com uma folga larga dos dois lados do logo (o cabeçalho usa uma largura
+   maior que o resto da página); em notebooks pequenos (1081 a 1259 px) o centro mostra só
+   o símbolo da igreja, para os botões caberem sem apertar.
    Ao rolar para baixo, ele se recolhe dos lados para o centro; quando a rolagem para, fica
    só o ícone da igreja. Tocar no ícone abre o cabeçalho de novo.
 2. Carrossel no topo (passa sozinho), em forma de **cartaz**, como o topo do Ágape: as fotos

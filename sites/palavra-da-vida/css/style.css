@@ -994,6 +994,7 @@ html.is-loading .dhero__bg { animation-play-state: paused; }
 .page--disc .round { border-color: rgba(244, 237, 225, .32); color: var(--d-cream); }
 .page--disc .round:hover { background: var(--d-gold); border-color: var(--d-gold); color: var(--ink); }
 
+.dcta__logo { display: block; height: auto; margin: 0 auto 22px; box-shadow: 0 0 0 2px var(--d-gold-lt), 0 24px 60px -24px var(--p-glow); }
 .page--disc .page__cta-title { font-weight: 700; letter-spacing: -.05em; text-transform: lowercase; }
 @media (max-width: 760px) {
   .dwhat, .dverse__grid, .dhow__grid, .dorigin__grid, .dstep { grid-template-columns: 1fr; }

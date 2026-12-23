@@ -54,7 +54,8 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   que a página abre. Depois, o vídeo de depoimentos, a explicação do ministério e os
   encontros com a **foto da líder** no topo de cada um (como no Discipulado), um depoimento
   e a líder com telefone e botão de WhatsApp (fotos em `img/lider-*.jpg`). A chamada final
-  leva ao WhatsApp da pastora e ao Instagram do ministério.
+  ("Venha para um encontro") leva ao WhatsApp da secretária do Elas, Aryane
+  (64) 9325-5704, para saber que dia tem encontro, e ao Instagram do ministério.
   Líderes: Florescer · Cláudia, Enraizadas · Ariadna, Elas · Adiliane,
   Filhas do Rei · Micheli. O cartaz do Enraizadas (`img/enc-enraizadas.jpg`) e a descrição
   dele são provisórios; troque pelo cartaz oficial mantendo o nome do arquivo.
@@ -63,8 +64,9 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
 - `#discipulado` — Circuito Vida de Discipulado em estilo editorial, nas cores da igreja
   (preto, creme, dourado e roxo do logo). Junta os textos dos dois conjuntos de slides, sem
   deixar nada de fora: no topo, a foto da pregação no Circuito Vida (`img/disc-hero.jpg`)
-  de ponta a ponta, escurecida, com o título grande "discipulado" e "transferência de vida"
-  no centro; depois "O que é?",
+  de ponta a ponta, escurecida, com o título grande "discipulado" e "transferência de vida" no
+  centro. O logo do Circuito Vida (`img/logo-circuito.png`) fica na chamada final, no menu
+  e no cartão da home; depois "O que é?",
   "Qual a origem do discipulado? Onde tudo começou..." (o Pastor Rodrigo orou quase 4 anos;
   Deus mostrou a ele em oração), "Valorize o peso do discipulado em sua vida" (Pastor
   Rodrigo escreveu o discipulado, +1000 livros lidos, 22 anos de caminhada com Deus), faixa

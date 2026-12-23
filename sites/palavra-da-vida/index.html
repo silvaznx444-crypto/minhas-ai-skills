@@ -1243,6 +1243,8 @@
        Cores e letras da logo do MPV Kids (roxo, laranja, verde, azul, vermelho e amarelo).
        Vídeo: video/kids.mp4 (16:9) com a capa img/poster-kids.jpg, no mesmo modo cinema do Intense.
        Fotos (tiradas do vídeo do Dia das Crianças): img/kids-hero.jpg e img/kids-1.jpg a kids-6.jpg.
+       Fotos do palco e da equipe: img/kids-palco-*.jpg e img/kids-equipe.jpg (todas fora do repositório,
+       só na hospedagem, como as outras fotos de crianças).
        Preencha data-whatsapp (55 + DDD + número) da liderança do Kids no topo desta seção;
        enquanto estiver vazio, o botão do WhatsApp leva ao formulário de Visitas.
        Faixa etária e divisão das turmas: entra num bloco próprio, depois do "O que nos move",
@@ -1274,6 +1276,10 @@
           <span class="kshape kshape--ring" aria-hidden="true"></span>
           <span class="kshape kshape--squig" aria-hidden="true"><svg viewBox="0 0 80 24"><path d="M3 12c6-9 12-9 18 0s12 9 18 0 12-9 18 0 12 9 18 0"/></svg></span>
           <span class="kshape kshape--dot" aria-hidden="true"></span>
+          <figure class="kpola kpola--back">
+            <img src="img/kids-palco-turma.jpg" alt="Turma do MPV Kids no palco, batendo palmas ao lado do mascote" width="760" height="1006">
+            <figcaption>no palco</figcaption>
+          </figure>
           <figure class="kpola kpola--hero">
             <img src="img/kids-hero.jpg" alt="Menina com as mãos no rosto, surpresa, no Dia das Crianças do MPV Kids" width="574" height="718">
             <figcaption>Dia das Crianças</figcaption>
@@ -1281,7 +1287,52 @@
           <img class="khero__logo" src="img/logo-kids.png" alt="Logo do Ministério MPV Kids" width="320" height="320">
         </div>
       </header>
+    </div>
 
+    <!-- fitas coloridas cruzadas, correndo em sentidos opostos -->
+    <div class="ktapes" aria-hidden="true">
+      <div class="ktape ktape--a"><p class="ktape__track"><span>cantar</span><i></i><span>dançar</span><i></i><span>brincar</span><i></i><span>orar</span><i></i><span>aprender</span><i></i><span>sorrir</span><i></i><span>adorar</span><i></i><span>tocar</span><i></i><span>cantar</span><i></i><span>dançar</span><i></i><span>brincar</span><i></i><span>orar</span><i></i><span>aprender</span><i></i><span>sorrir</span><i></i><span>adorar</span><i></i><span>tocar</span><i></i></p></div>
+      <div class="ktape ktape--b"><p class="ktape__track"><span>recebendo crianças como se estivéssemos recebendo Jesus</span><i></i><span>MPV Kids</span><i></i><span>recebendo crianças como se estivéssemos recebendo Jesus</span><i></i><span>MPV Kids</span><i></i><span>recebendo crianças como se estivéssemos recebendo Jesus</span><i></i><span>MPV Kids</span><i></i><span>recebendo crianças como se estivéssemos recebendo Jesus</span><i></i><span>MPV Kids</span><i></i></p></div>
+    </div>
+
+    <!-- as crianças no palco: cada foto com a palavra num adesivo -->
+    <section class="kpalco" aria-labelledby="kids-palco">
+      <div class="wrap">
+        <div class="khead">
+          <p class="klabel">No palco</p>
+          <h2 class="ktitle" id="kids-palco">Pequenos <span class="kmark">adoradores</span></h2>
+          <p class="ksub">No MPV Kids as crianças não ficam só assistindo: elas cantam, dançam, tocam e falam de Jesus com o coração inteiro.</p>
+        </div>
+        <ul class="kstage">
+          <li class="kst kst--orange" style="--r:-3deg">
+            <figure><img src="img/kids-palco-adorar.jpg" alt="Meninas e meninos de vermelho no palco, uma menina de braços erguidos adorando" width="840" height="1120" loading="lazy"><figcaption class="kst__tag">adorar</figcaption></figure>
+            <span class="kst__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg></span>
+          </li>
+          <li class="kst kst--purple" style="--r:2.5deg">
+            <figure><img src="img/kids-palco-cantar.jpg" alt="Meninas de camiseta vermelha cantando no palco" width="840" height="1120" loading="lazy"><figcaption class="kst__tag">cantar</figcaption></figure>
+            <span class="kst__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="16.5" cy="15.5" r="2.6"/></svg></span>
+          </li>
+          <li class="kst kst--teal" style="--r:-2deg">
+            <figure><img src="img/kids-palco-dancar.jpg" alt="Menina e menino dançando no palco com lenços brancos" width="760" height="1007" loading="lazy"><figcaption class="kst__tag">dançar</figcaption></figure>
+            <span class="kst__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>
+          </li>
+          <li class="kst kst--blue" style="--r:3deg">
+            <figure><img src="img/kids-palco-tocar.jpg" alt="Menino de fone tocando bateria no palco" width="760" height="1010" loading="lazy"><figcaption class="kst__tag">tocar</figcaption></figure>
+            <span class="kst__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="11" rx="8" ry="3"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M6.5 3.5l4 5.5M17.5 3.5l-4 5.5"/></svg></span>
+          </li>
+          <li class="kst kst--red" style="--r:-2.5deg">
+            <figure><img src="img/kids-palco-louvar.jpg" alt="Menina cantando ao microfone no palco" width="760" height="1013" loading="lazy"><figcaption class="kst__tag">louvar</figcaption></figure>
+            <span class="kst__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span>
+          </li>
+          <li class="kst kst--yellow" style="--r:2deg">
+            <figure><img src="img/kids-palco-falar.jpg" alt="Menino de óculos falando ao microfone no púlpito" width="760" height="1010" loading="lazy"><figcaption class="kst__tag">falar de Jesus</figcaption></figure>
+            <span class="kst__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h8M8 12h5"/></svg></span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="wrap">
       <section class="ktv" aria-labelledby="kids-tv">
         <div class="khead">
           <p class="klabel">Assista</p>
@@ -1333,6 +1384,27 @@
             <p>Cada sorriso importa, e cada família faz parte da nossa casa.</p>
           </li>
         </ol>
+      </div>
+    </section>
+
+    <section class="kteam" aria-labelledby="kids-team">
+      <div class="wrap kteam__grid">
+        <div class="kteam__art">
+          <span class="kballoon" style="--bc:var(--k-purple);left:-4%;top:6%;--d:0s;--s:1"></span>
+          <span class="kballoon" style="--bc:var(--k-green);left:88%;top:-6%;--d:-1.4s;--s:.9"></span>
+          <span class="kballoon" style="--bc:var(--k-orange);left:94%;top:58%;--d:-2.8s;--s:.75"></span>
+          <span class="kballoon" style="--bc:var(--k-magenta);left:-7%;top:70%;--d:-4.2s;--s:.8"></span>
+          <span class="kballoon" style="--bc:var(--k-yellow);left:40%;top:-11%;--d:-3.4s;--s:.62"></span>
+          <figure class="kteam__pic">
+            <img src="img/kids-equipe.jpg" alt="Equipe do MPV Kids, de macacão colorido, sorrindo em frente ao arco de balões" width="1100" height="929" loading="lazy">
+          </figure>
+        </div>
+        <div class="kteam__txt">
+          <p class="klabel">Equipe</p>
+          <h2 class="ktitle" id="kids-team">Tios e tias que <span class="kmark">cuidam com amor</span></h2>
+          <p class="ksub">Por trás de cada culto e de cada festa existe uma equipe que ora, prepara tudo e recebe as crianças com carinho, para que cada pequeno se sinta em casa.</p>
+          <ul class="kchips"><li style="--kc:var(--k-blue)">ensinam a Palavra</li><li style="--kc:var(--k-orange)">cuidam de cada um</li><li style="--kc:var(--k-green)">brincam junto</li><li style="--kc:var(--k-purple)">oram pelas famílias</li></ul>
+        </div>
       </div>
     </section>
 

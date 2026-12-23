@@ -116,13 +116,18 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
 - `#kids` — MPV Kids (ministério infantil), fundo creme com as cores da logo (roxo, laranja,
   verde, azul, vermelho e amarelo) e letras arredondadas (Baloo 2 e Nunito). Abertura com o
   "MPV KIDS" colorido (as letras pulam ao abrir a página), o lema "Recebendo crianças como se
-  estivéssemos recebendo Jesus!" num balão, polaroide com a logo; vídeo do Dia das Crianças
-  numa "TV" com o mesmo **modo cinema** do Intense; faixa azul com uma frase do vídeo;
-  "vista, amada e importante"; varal de fotos balançando (no celular, desliza para o lado);
-  Mateus 18:5 e chamada final. Instagram: @mpvkidsonline.
+  estivéssemos recebendo Jesus!" num balão, duas polaroides em leque com a logo; duas fitas
+  coloridas cruzadas correndo em sentidos opostos ("cantar, dançar, brincar…" e o lema);
+  "Pequenos adoradores": seis fotos do palco como adesivos, cada uma com a sua palavra
+  (adorar, cantar, dançar, tocar, louvar, falar de Jesus); vídeo do Dia das Crianças numa "TV"
+  com o mesmo **modo cinema** do Intense; faixa azul com uma frase do vídeo; "vista, amada e
+  importante"; a equipe ("Tios e tias que cuidam com amor") com balões flutuando; varal de
+  fotos balançando (no celular, desliza para o lado); Mateus 18:5 e chamada final.
+  Instagram: @mpvkidsonline.
   **Vídeo:** `video/kids.mp4` (1280x720, ~12 MB) com a capa `img/poster-kids.jpg`.
-  **Fotos:** `img/kids-hero.jpg` e `img/kids-1.jpg` a `kids-6.jpg` (tiradas do vídeo; ficam
-  fora do git, como as fotos do culto). Logo: `img/logo-kids.png`.
+  **Fotos:** `img/kids-hero.jpg` e `img/kids-1.jpg` a `kids-6.jpg` (tiradas do vídeo), as do
+  palco `img/kids-palco-*.jpg` e a da equipe `img/kids-equipe.jpg` (ficam fora do git, como
+  as fotos do culto). Logo: `img/logo-kids.png`.
   **Falta:** o WhatsApp da liderança do Kids (`data-whatsapp` no topo da seção; enquanto
   estiver vazio, o botão leva ao formulário de Visitas) e o bloco de faixa etária e turmas.
 - `#business` — MPV Business com a identidade da igreja, fundo claro e letras maiores:

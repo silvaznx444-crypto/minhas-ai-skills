@@ -93,10 +93,10 @@
       '.encs__title', '.page__cta-title', '.page--h3 .page__title',
       '.dhero__title', '.dhero__script', '.dwhat__big', '.dorigin__title', '.dverse__title', '.dsteps__title',
       '.dstep__name', '.dside h3', '.team__title', '.iwhat__big', '.iband__title', '.iside h3', '.ipillars__list h3',
-      '.ktitle', '.kband__quote'
+      '.ktitle', '.kband__quote', '.aabout__title', '.aband__text', '.aend__text'
     ],
     img: [
-      '.trio img', '.visitas__photo', '.dorigin__pic img', '.cine__screen', '.ihero', '.page__media .vbox'
+      '.trio img', '.visitas__photo', '.dorigin__pic img', '.cine__screen', '.ihero', '.page__media .vbox', '.aphoto'
     ],
     up: [
       '.cremos .note', '.trio > article', '.pastores__head .kicker', '.pastores__lead', '.pc-arrows', '.pc',
@@ -111,6 +111,7 @@
       '.about__text > *', '.encs__lead', '.enc', '.page__verse p', '.page__verse cite', '.pillars > *',
       '.page__cta p', '.page__cta .row',
       '.ohero__cta', '.oarea__open',
+      '.aabout .alabel', '.aabout__lead', '.aabout__text > p:not(.aabout__lead)', '.aend .row',
       '.dhero__kicker', '.dwhat .dlabel', '.dwhat__small', '.dorigin .dlabel', '.dorigin__lead', '.dorigin__pic figcaption',
       '.dweight__title', '.dweight__list > li', '.dverse__kicker', '.dverse__text', '.dhow .dlabel', '.dside li',
       '.dsteps .dlabel', '.dstep__n', '.dstep__tag', '.dstep__body > :not(ul)', '.dstep__items > li', '.dstep__gifts > li',

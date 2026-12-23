@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,700;1,800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=Allura&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,700;1,800&display=swap" rel="stylesheet">
   <!-- Tom Select (caixa de categorias do cadastro do MPV Business) -->
   <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
@@ -54,6 +54,7 @@
             <a class="drop__item" href="#h3"><img src="img/logo-h3.png" alt=""><span><b>Ministério H3</b><small>Homens · Governo, provisão e proteção</small></span></a>
             <a class="drop__item" href="#discipulado"><img src="img/logo-circuito.png" alt=""><span><b>Circuito Vida</b><small>Discipulado · Sebastião Neto</small></span></a>
             <a class="drop__item" href="#intercessao"><img src="img/int-icone.jpg" alt=""><span><b>Intercessão</b><small>Pedidos de oração · Ariadna</small></span></a>
+            <a class="drop__item" href="#agape"><img src="img/logo-agape.jpg" alt=""><span><b>Ágape</b><small>Ministério de dança</small></span></a>
             <a class="drop__item" href="#intense"><img src="img/logo-intense.png" alt=""><span><b>Intense</b><small>Adolescentes e jovens</small></span></a>
             <a class="drop__item" href="#kids"><img src="img/logo-kids.png" alt=""><span><b>MPV Kids</b><small>Ministério infantil</small></span></a>
             <a class="drop__all" href="#ministerios">Ver todos os ministérios <span aria-hidden="true">→</span></a>
@@ -99,6 +100,7 @@
       <a href="#h3"><img src="img/logo-h3.png" alt="">Ministério H3</a>
       <a href="#discipulado"><img src="img/logo-circuito.png" alt="">Circuito Vida</a>
       <a href="#intercessao"><img src="img/int-icone.jpg" alt="">Intercessão</a>
+      <a href="#agape"><img src="img/logo-agape.jpg" alt="">Ágape</a>
       <a href="#intense"><img src="img/logo-intense.png" alt="">Intense</a>
       <a href="#kids"><img src="img/logo-kids.png" alt="">MPV Kids</a>
       <a href="#ministerios" class="mobile-menu__all">Todos os ministérios →</a>
@@ -318,6 +320,10 @@
         <a class="feat__card feat__card--ore" href="#intercessao">
           <img src="img/int-icone.jpg" alt="" class="feat__logo">
           <span class="feat__txt"><small>Pedidos de oração · Ariadna</small><b>Ministério de Intercessão</b><i>Deixar um pedido <span aria-hidden="true">→</span></i></span>
+        </a>
+        <a class="feat__card feat__card--agape" href="#agape">
+          <img src="img/logo-agape.jpg" alt="" class="feat__logo">
+          <span class="feat__txt"><small>Ministério de dança</small><b>Ágape</b><i>Conhecer <span aria-hidden="true">→</span></i></span>
         </a>
         <a class="feat__card feat__card--kids" href="#kids">
           <img src="img/logo-kids.png" alt="" class="feat__logo">
@@ -1030,6 +1036,94 @@
     </section>
   </section>
 
+  <!-- ================= PÁGINA: MINISTÉRIO DE DANÇA ÁGAPE =================
+       Cores da logo: o magenta do fundo, o rosa da dançarina e o vinho do canto escuro,
+       com o dourado dos figurinos. No topo, a foto do grupo escurecida com "ÁGAPE" escrito
+       por trás das dançarinas (img/agape-hero-frente.webp é a mesma foto só com as pessoas
+       recortadas, por cima das letras) e "ministério de dança" no meio, como no cartaz.
+       Movimento: letras que sobem e balançam, a frase escrita à mão, a dançarina da logo,
+       a fita que se desenha ao rolar e as fotos que balançam (js/agape.js).
+       Contato da líder: preencha data-instagram e data-whatsapp (55 + DDD + número) aqui. -->
+  <section class="page page--agape" data-view="agape" id="agape" hidden aria-labelledby="agape-title"
+           data-instagram="" data-whatsapp="" data-wa-msg="Olá! Vim pelo site da Palavra da Vida e quero conhecer o Ministério de Dança Ágape.">
+    <div class="wrap">
+      <a class="page__back" href="#ministerios"><span aria-hidden="true">←</span> Todos os ministérios</a>
+    </div>
+
+    <header class="ahero" data-ahero>
+      <div class="ahero__scene">
+        <img class="ahero__bg" src="img/agape-hero.jpg" alt="Mulheres e meninas do Ministério Ágape reunidas no altar, de figurino" loading="lazy">
+        <p class="ahero__big" aria-hidden="true" data-ahero-big><span class="ahero__l"><i>Á</i></span><span class="ahero__l"><i>G</i></span><span class="ahero__l"><i>A</i></span><span class="ahero__l"><i>P</i></span><span class="ahero__l"><i>E</i></span></p>
+        <img class="ahero__fg" src="img/agape-hero-frente.webp" alt="" aria-hidden="true" loading="lazy">
+      </div>
+      <div class="ahero__inner">
+        <h1 class="sr" id="agape-title">Ágape, Ministério de Dança da Palavra da Vida</h1>
+        <p class="ahero__script" aria-hidden="true">ministério de dança</p>
+        <p class="ahero__kicker">Palavra da Vida</p>
+      </div>
+      <a class="ahero__down" href="#agape-quem" aria-label="Conhecer o Ágape"><span></span></a>
+    </header>
+
+    <div class="agape__flow">
+      <svg class="aribbon" viewBox="0 0 1000 3000" preserveAspectRatio="none" aria-hidden="true" data-aribbon>
+        <defs>
+          <linearGradient id="aribbon-g" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff5cb4"/>
+            <stop offset=".45" stop-color="#fa0472"/>
+            <stop offset=".8" stop-color="#e2b75e"/>
+            <stop offset="1" stop-color="#ff5cb4"/>
+          </linearGradient>
+        </defs>
+        <!-- d: computador; data-d-mob: celular (a fita corre pelas bordas e cruza só entre os blocos) -->
+        <path pathLength="1" d="M 10 0 C -10 220, 10 440, 40 640 S 10 1060, 230 1280 S 980 1420, 860 1780 S 520 2160, 760 2380 S 1060 2700, 900 3000"
+              data-d-mob="M 1000 40 C 820 0, 640 160, 760 260 S 1010 330, 985 560 S 1000 1500, 990 1860 S 260 1880, 60 2000 S -20 2300, 60 2420 S 180 2700, 100 2900 S 260 3000, 520 3000"/>
+        <path pathLength="1" class="aribbon__2" d="M 30 0 C 10 230, 40 450, 70 660 S 40 1080, 260 1300 S 1000 1450, 880 1800 S 560 2170, 790 2400 S 1080 2720, 930 3000"
+              data-d-mob="M 1000 70 C 840 20, 670 180, 780 280 S 1000 350, 975 580 S 990 1500, 978 1875 S 280 1900, 80 2015 S 0 2310, 75 2440 S 200 2710, 120 2910 S 280 3000, 560 3000"/>
+      </svg>
+
+      <section class="aabout" id="agape-quem" aria-labelledby="agape-quem-t">
+        <div class="wrap aabout__grid">
+          <div class="aabout__side">
+            <p class="alabel">Quem somos</p>
+            <h2 class="aabout__title" id="agape-quem-t">Ágape</h2>
+            <div class="aabout__dancer" aria-hidden="true"><img src="img/agape-danca.png" alt="" loading="lazy"></div>
+          </div>
+          <div class="aabout__text">
+            <p class="aabout__lead">Somos mulheres e meninas que encontraram na adoração uma forma de expressar, além das palavras, a grandeza daquele a quem pertencem.</p>
+            <p>Nossa essência não está na dança em si, mas naquele que é digno de toda adoração. Cremos que a verdadeira adoração nasce de uma vida rendida a Deus e que o altar é apenas a extensão daquilo que vivemos em secreto.</p>
+            <p>Inspiradas pelas Escrituras, compreendemos que nosso corpo também pode ser instrumento de louvor e serviço ao Senhor <cite>(Romanos 12:1)</cite>. Assim como Davi se alegrou e dançou diante da presença de Deus <cite>(2 Samuel 6:14)</cite>, reconhecemos a dança como uma expressão de celebração, entrega e adoração.</p>
+            <p>Mais do que desenvolver técnicas e movimentos, desejamos formar mulheres e meninas que compreendam o peso e a responsabilidade de servir a Deus. Mulheres que entendam que <em>talento não substitui caráter</em>, que <em>habilidade não substitui intimidade</em> e que não existe verdadeira expressão no altar sem uma vida de compromisso com o Senhor.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="aphotos" aria-label="Fotos do Ministério Ágape">
+        <div class="wrap aphotos__grid">
+          <figure class="aphoto aphoto--a" data-aphoto="-0.06"><img src="img/agape-foto-mulheres.jpg" alt="Dançarinas do Ágape, de vestido vermelho e mangas douradas, em posição de dança no altar" loading="lazy"></figure>
+          <figure class="aphoto aphoto--b" data-aphoto="0.08"><img src="img/agape-foto-grupo.jpg" alt="Mulheres e meninas do Ágape no altar: as mulheres de vermelho e as meninas de azul" loading="lazy"></figure>
+        </div>
+      </section>
+    </div>
+
+    <section class="aband" aria-label="O que buscamos">
+      <img class="aband__dancer" src="img/agape-danca.png" alt="" aria-hidden="true" loading="lazy">
+      <div class="wrap">
+        <p class="aband__text"><em>Não buscamos aplausos, reconhecimento ou protagonismo.</em> Nosso desejo é que Cristo seja o centro, que Sua Palavra seja nossa direção e que cada expressão revele a grandeza daquele que nos chamou.</p>
+      </div>
+    </section>
+
+    <div class="aend">
+      <div class="wrap">
+        <img class="page__logo aend__logo" src="img/logo-agape.jpg" alt="Logo do Ministério de Dança Ágape" width="480" height="480" loading="lazy">
+        <p class="aend__text">Ágape é sobre <em>amar a Deus</em> acima de todas as coisas, servi-Lo com inteireza e fazer da própria vida uma expressão de adoração.</p>
+        <div class="row">
+          <a class="pill pill--line" data-ig target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg> Instagram</a>
+          <a class="pill pill--pink" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Fale com a gente</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= PÁGINA: INTENSE (adolescentes e jovens) =================
        Vídeo: video/intense.mp4 (horizontal, 16:9) com a capa img/poster-intense.jpg.
        Ao clicar em "Assistir", o site entra no modo cinema. Se a capa não existir,
@@ -1548,6 +1642,7 @@
       <a href="#h3">Ministério H3</a>
       <a href="#discipulado">Circuito Vida de Discipulado</a>
       <a href="#intercessao">Ministério de Intercessão</a>
+      <a href="#agape">Ministério de Dança Ágape</a>
       <a href="#intense">Intense</a>
       <a href="#kids">MPV Kids</a>
       <a href="#ministerios">Todos os ministérios</a>
@@ -1596,6 +1691,7 @@
 <script src="js/negocios.js"></script>
 <script src="js/anuncios.js"></script>
 <script src="js/intercessao.js"></script>
+  <script src="js/agape.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -10,3 +10,7 @@ video/
 img/poster-*.jpg
 # fotos do MPV Kids (crianças), tiradas do vídeo do Dia das Crianças
 img/kids-*.jpg
+# fotos do Ágape (mulheres e meninas), como as do MPV Kids: ficam só na hospedagem
+img/agape-hero.jpg
+img/agape-hero-frente.webp
+img/agape-foto-*.jpg

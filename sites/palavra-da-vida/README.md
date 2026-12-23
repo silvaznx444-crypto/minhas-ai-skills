@@ -30,7 +30,7 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 
 ## Seções da página inicial
 1. Cabeçalho: Início, Pastores, **Ministérios** (menu ao passar o mouse ou tocar: Elas, H3,
-   Circuito Vida, Intercessão, Intense, MPV Kids e "todos"), **MPV Business** | logo |
+   Circuito Vida, Intercessão, Ágape, Intense, MPV Kids e "todos"), **MPV Business** | logo |
    Contato, redes, **Visitas**. A barra roxa do topo avisa: cultos às quintas e aos
    domingos, às 19h30.
    Ao rolar para baixo, ele se recolhe dos lados para o centro; quando a rolagem para, fica
@@ -39,7 +39,7 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    (banner da Pra. Luciana com a palavra "elas"; o botão de WhatsApp vai para a pastora)
 3. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
    pertencer." · 4. Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · faixa de versículos
-5. Ministérios: destaques Elas, H3, Circuito Vida, Intense, Intercessão e MPV Kids (estes dois ocupam a linha
+5. Ministérios: destaques Elas, H3, Circuito Vida, Intense, Intercessão, Ágape e MPV Kids (o Kids ocupa a linha
    inteira, claro e colorido, com três fotos)
 6. Chamada do MPV Business (fundo claro)
 7. Visitas (Thaty Oliveira) · Venha como você está · Instagram · Contato
@@ -86,6 +86,19 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   opcionais), e o versículo de Tiago 5:16. Os pedidos **não aparecem no site**: só a líder
   lê, na "Área da líder" do fim da página (link direto: `#lider-intercessao`), e a lista
   recomeça toda segunda-feira. Veja "Pedidos de oração" abaixo para ligar.
+- `#agape` — Ministério de Dança Ágape, nas cores da logo (o magenta do fundo, o rosa da
+  dançarina e o vinho do canto escuro, com o dourado dos figurinos) e com mais movimento.
+  No topo, a foto do grupo escurecida com **"ÁGAPE" escrito por trás das dançarinas** e
+  "ministério de dança" escrito à mão no meio, como no cartaz: `img/agape-hero.jpg` é a foto
+  escurecida e `img/agape-hero-frente.webp` é a mesma foto só com as pessoas recortadas, que
+  fica por cima das letras (as duas precisam ser da mesma foto). As letras sobem por trás do
+  grupo e balançam; a frase se escreve; ao rolar, uma fita rosa e dourada se desenha em volta
+  da dançarina da logo (`img/agape-danca.png`). Depois vêm o texto "Quem somos" completo, duas
+  fotos que balançam, a faixa "Não buscamos aplausos…" e o fechamento com a logo
+  (`img/logo-agape.jpg`). Os movimentos ficam em `js/agape.js`; quem pede menos movimento no
+  celular vê tudo parado. Falta o contato da liderança: preencha `data-instagram` e
+  `data-whatsapp` no começo da página (até lá, Instagram leva ao da igreja e "Fale com a gente"
+  ao formulário de Visitas).
 - `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
   Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo
   horizontal (16:9) logo abaixo, "O que é?", faixa roxa "a força e a voz do presente",
@@ -192,6 +205,7 @@ css/style.css      cores e fontes no topo (:root)
 js/main.js         cabeçalho, menu, páginas, carrosséis, vídeos, catálogo e formulários
 js/negocios.js     lista de negócios do MPV Business
 js/anuncios.js     anúncios do mural (30 dias cada)
+js/agape.js        movimentos da página do Ágape (letras, fita e fotos)
 js/intercessao.js  pedidos de oração (envio e área da líder) e onde colar a chave do Supabase
 supabase/          intercessao.sql: tabela e regras do banco dos pedidos (não vai no zip)
 img/               fotos, logos (igreja, Elas, H3, Intense, MPV Kids), favicon

@@ -30,14 +30,16 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 
 ## Seções da página inicial
 1. Cabeçalho: Início, Pastores, **Ministérios** (menu ao passar o mouse ou tocar: Elas, H3,
-   Circuito Vida e "todos"), **MPV Business** | logo | Contato, redes, **Visitas**.
+   Circuito Vida, Intercessão, Intense, MPV Kids e "todos"), **MPV Business** | logo |
+   Contato, redes, **Visitas**. A barra roxa do topo avisa: cultos às quintas e aos
+   domingos, às 19h30.
    Ao rolar para baixo, ele se recolhe dos lados para o centro; quando a rolagem para, fica
    só o ícone da igreja. Tocar no ícone abre o cabeçalho de novo.
 2. Carrossel no topo (passa sozinho): **Intense** (com o banner), Circuito Vida, H3 e **Elas**
    (banner da Pra. Luciana com a palavra "elas"; o botão de WhatsApp vai para a pastora)
 3. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
    pertencer." · 4. Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · faixa de versículos
-5. Ministérios: destaques Elas, H3, Circuito Vida, Intense e MPV Kids (este ocupa a linha
+5. Ministérios: destaques Elas, H3, Circuito Vida, Intense, Intercessão e MPV Kids (estes dois ocupam a linha
    inteira, claro e colorido, com três fotos)
 6. Chamada do MPV Business (fundo claro)
 7. Visitas (Thaty Oliveira) · Venha como você está · Instagram · Contato
@@ -75,6 +77,14 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Carlos, 3ª Maturidade Cristã e Descoberta Ministerial: apóstolo, profeta, evangelista,
   pastor e mestre) e o carrossel de discipuladores: Sebastião Neto (líder da Base do
   Discipulado), Adiliaine Carneiro, Aryane, Carol Sales e Marcos Paulo.
+- `#intercessao` — Ministério de Intercessão, página simples nas cores do cartaz (vermelho dos
+  coletes e off-white, sobre o azul-noite do palco). No topo, a foto da equipe escurecida
+  (`img/int-hero.jpg`; no celular, `img/int-hero-m.jpg`) com "Ministério de Intercessão" e
+  "Orai uns pelos outros" (Tiago 5:16) no centro; no meio, a líder **Ariadna** (foto
+  `img/lider-ariadna-int.jpg`, (64) 9219-0050, botão de WhatsApp); depois, o **formulário de
+  pedido de oração** (nome e WhatsApp opcionais). Os pedidos **não aparecem no site**: só a
+  líder lê, na "Área da líder" do fim da página (link direto: `#lider-intercessao`), e a
+  lista recomeça toda segunda-feira. Veja "Pedidos de oração" abaixo para ligar.
 - `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
   Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo
   horizontal (16:9) logo abaixo, "O que é?", faixa roxa "a força e a voz do presente",
@@ -108,6 +118,31 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Se alguma não carregar, o formulário continua funcionando com a validação do navegador.
   Logo abaixo fica o **Mural de anúncios** (`#anuncios`) e o formulário para anunciar
   (`#anunciar`). Veja a seção "Mural de anúncios" abaixo.
+
+## Pedidos de oração (Intercessão)
+Os pedidos ficam num banco de dados gratuito do **Supabase**, nunca no código do site.
+O site só consegue **enviar**; só o e-mail da líder consegue **ler**, marcar "oração feita"
+e apagar. Toda segunda-feira à 0h (Brasília) os pedidos da semana anterior são apagados.
+Enquanto não estiver ligado, o formulário oferece mandar o pedido pelo WhatsApp da líder.
+
+Para ligar (uma vez só):
+1. Crie uma conta e um projeto em supabase.com (plano gratuito).
+2. Abra **SQL Editor → New query**, cole o arquivo `supabase/intercessao.sql`, troque
+   `LIDER@EXEMPLO.COM` pelo e-mail da líder e clique em **Run**.
+3. Em **Authentication → Users → Add user → Create new user**, crie a líder com esse
+   e-mail e uma senha (marque "Auto Confirm User").
+4. Em **Authentication → Sign In / Providers**, desligue "Allow new users to sign up"
+   (mesmo ligado, quem não é líder não vê nada; é só mais uma proteção).
+5. Em **Project Settings → API**, copie a **Project URL** e a chave pública
+   (**anon** ou **publishable**) e cole no topo de `js/intercessao.js` (`url` e `chave`).
+   Nunca use a chave **service_role** / **secret** no site.
+6. Gere o zip de novo e suba no Cloudflare. A líder entra pelo link
+   `.../#lider-intercessao` (ou "Área da líder", no fim da página) e fica conectada naquele
+   aparelho até tocar em "Sair".
+
+Outra líder: no SQL Editor, rode
+`insert into public.intercessao_lideres (email) values (lower('email@dela.com'));`
+e crie o usuário dela no passo 3.
 
 ## Mural de anúncios
 Espaço para os membros anunciarem produtos e objetos: venda, doação, troca, aluguel ou
@@ -156,6 +191,8 @@ css/style.css      cores e fontes no topo (:root)
 js/main.js         cabeçalho, menu, páginas, carrosséis, vídeos, catálogo e formulários
 js/negocios.js     lista de negócios do MPV Business
 js/anuncios.js     anúncios do mural (30 dias cada)
+js/intercessao.js  pedidos de oração (envio e área da líder) e onde colar a chave do Supabase
+supabase/          intercessao.sql: tabela e regras do banco dos pedidos (não vai no zip)
 img/               fotos, logos (igreja, Elas, H3, Intense, MPV Kids), favicon
 video/             vídeos do Elas, do H3, do Intense e do MPV Kids (fora do git por serem grandes; ficam no zip)
 ```

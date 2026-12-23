@@ -600,6 +600,37 @@ p em { line-height: 1.15; -webkit-text-stroke: .012em currentColor; }
 .mc__slide--elas .mc__info--r { --d: 1.35s; top: 15cqh; bottom: auto; }
 .mc__slide--elas .mc__info { text-shadow: 0 1px 2px rgba(70, 35, 22, .55), 0 0 18px rgba(70, 35, 22, .45); }
 
+/* botão em pílula de cada foto, na cor do ministério, que leva à página dele */
+.mc__cta { position: absolute; z-index: 6; left: 50%; bottom: 14cqh; translate: -50% 0; min-height: 48px; padding: 0 22px 0 26px; font-size: 12.5px; letter-spacing: .14em; box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .7); }
+.mc__cta-ico { width: 18px !important; height: 18px !important; fill: none !important; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
+.mc__cta:hover .mc__cta-ico { transform: translateX(4px); }
+.mc:not(.is-waiting) .mc__slide.is-active .mc__cta { animation: mcFade 1s ease 1.6s both; }
+.mc__cta--intense { background: #3ef7cd; color: #0a0a0b; }
+.mc__cta--intense:hover { background: #8ffbe2; }
+.mc__cta--disc { background: #e3c27e; color: #160a1b; }
+.mc__cta--disc:hover { background: #f1d9a3; }
+.mc__cta--h3 { background: #f4f1ec; color: #0a0a0a; }
+.mc__cta--h3:hover { background: #fff; }
+.mc__cta--elas { background: #140e0b; color: #e8cc8a; }
+.mc__cta--elas:hover { background: #000; color: #f6e2b0; }
+
+/* setinhas no meio dos lados */
+.mc__arrow {
+  position: absolute; top: 50%; z-index: 7; translate: 0 -50%;
+  width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  color: #f6efe5; background: rgba(11, 11, 12, .32); border: 1px solid rgba(244, 237, 225, .38);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: background-color .25s, color .25s, border-color .25s, scale .25s, opacity .4s;
+}
+.mc__arrow--prev { left: clamp(12px, 1.8vw, 32px); }
+.mc__arrow--next { right: clamp(12px, 1.8vw, 32px); }
+.mc__arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mc__arrow:hover { background: #f6efe5; color: #0b0b0c; border-color: #f6efe5; scale: 1.06; }
+.mc__arrow:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.mc.is-waiting .mc__arrow { opacity: 0; transition: none; }
+/* o "Adorar · Conectar · Pertencer" do Intense fica longe da setinha */
+.mc__slide--intense .ii-right { right: calc(clamp(12px, 1.8vw, 32px) + 76px); }
+
 .mc__bar { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 6; display: flex; align-items: center; gap: 16px; }
 .mc__segs { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .mc__seg { height: 24px; padding: 10px 0; border: 0; background: none; cursor: pointer; }
@@ -641,6 +672,21 @@ p em { line-height: 1.15; -webkit-text-stroke: .012em currentColor; }
   .hh-word { top: 19cqh; font-size: 24cqw; }
   .mc__slide--elas { --pos: 50% 30%; }
   .ee-word { bottom: 27cqh; font-size: 56cqw; }
+  /* celular: setinhas menores e o botão no centro, embaixo */
+  .mc__arrow { width: 42px; height: 42px; }
+  .mc__arrow svg { width: 18px; height: 18px; }
+  .mc__arrow--prev { left: 8px; }
+  .mc__arrow--next { right: 8px; }
+  .mc__cta { min-height: 44px; padding: 0 18px 0 22px; font-size: 11.5px; letter-spacing: .12em; }
+  .mc__cta { bottom: 12cqh; }
+  /* os textos pequenos sobem para dar lugar ao botão */
+  .ii-word { font-size: 19cqw; }
+  .ii-bl { bottom: 24cqh; }
+  .mc__slide--disc .dd-script { bottom: 31cqh; }
+  .mc__slide--disc .mc__info--r { bottom: 23cqh; }
+  .mc__slide--h3 :is(.mc__info--l, .mc__info--r) { bottom: 23cqh; }
+  .ee-word { bottom: 30cqh; }
+  .mc__slide--elas .mc__info--l { bottom: 23.5cqh; }
   .mc__slide--elas .mc__info--r { display: none; }
   .mc__slide--elas .mc__info--l { top: auto; bottom: 12.5cqh; left: 50%; translate: -50% 0; text-align: center; white-space: nowrap; }
   .mc__slide--elas .mc__info--l br { display: none; }

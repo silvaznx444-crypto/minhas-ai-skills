@@ -781,12 +781,16 @@
       $('i', b).addEventListener('animationend', function () { if (n === mIndex && !userPaused) mGo(mIndex + 1); });
     });
     pauseBtn.addEventListener('click', function () { userPaused = !userPaused; syncPause(); });
+    /* setinhas dos lados: foto anterior e próxima */
+    var mPrev = $('[data-mc-prev]', mc), mNext = $('[data-mc-next]', mc);
+    if (mPrev) mPrev.addEventListener('click', function () { mGo(mIndex - 1); });
+    if (mNext) mNext.addEventListener('click', function () { mGo(mIndex + 1); });
     mc.addEventListener('mouseenter', function () { hoverPaused = true; syncPause(); });
     mc.addEventListener('mouseleave', function () { hoverPaused = false; syncPause(); });
     mc.addEventListener('focusin', function () { hoverPaused = true; syncPause(); });
     mc.addEventListener('focusout', function () { hoverPaused = false; syncPause(); });
     var mx0 = null, my0 = null;
-    mc.addEventListener('pointerdown', function (e) { mx0 = e.clientX; my0 = e.clientY; });
+    mc.addEventListener('pointerdown', function (e) { if (e.target.closest('.mc__arrow, .mc__bar')) { mx0 = null; return; } mx0 = e.clientX; my0 = e.clientY; });
     mc.addEventListener('pointercancel', function () { mx0 = null; });
     mc.addEventListener('pointerup', function (e) {
       if (mx0 === null) return;

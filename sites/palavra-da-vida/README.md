@@ -59,11 +59,15 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
      como na arte, com "Ministério de mulheres" e "4 encontros com a Pra. Luciana".
    As pessoas ficam na frente das letras porque cada foto tem uma cópia só com a pessoa
    recortada (`img/car-topo-disc-frente.webp` e `img/car-topo-h3-frente.webp`), que precisa ser
-   da mesma foto. Tocar no cartaz abre a página do ministério. O topo tem o formato das fotos
+   da mesma foto. Cada foto tem, **no centro, um botão em pílula** na cor do ministério
+   ("Conhecer o Intense", "Conhecer o Circuito Vida", "Conhecer o H3", "Conhecer o Elas") que
+   leva à página dele, e há **setinhas no meio dos lados** (esquerda e direita) para trocar de
+   foto; no celular também dá para arrastar. Tocar no cartaz também abre a página do ministério. O topo tem o formato das fotos
    no computador (largo) e fica em pé (4:5) no celular, com as palavras reorganizadas; ele
    rola junto com a página, sem faixa preta e sem parallax.
 3. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
-   pertencer." · 4. Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · faixa de versículos
+   pertencer." Abaixo, três fotos: Palavra, Presença e **Família** (a igreja toda em oração,
+   de mãos levantadas: `img/cremos-familia.jpg`) · 4. Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · faixa de versículos
 5. Ministérios: destaques Elas, H3, Circuito Vida, Intense, Intercessão, Ágape e MPV Kids, em
    cartões **gordinhos e bem arredondados**, cada um nas cores do seu ministério (dourado no
    Elas, preto e branco no H3, roxo e dourado no Circuito Vida, roxo e verde no Intense,

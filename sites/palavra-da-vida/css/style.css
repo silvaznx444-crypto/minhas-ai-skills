@@ -3025,3 +3025,12 @@ html.is-loading .ahero__scene, html.is-loading .ahero__down { animation-play-sta
   /* no celular o pé do cartaz fica bem escuro: a frase impressa no cartaz não aparece por trás dos botões */
   .ehc__slide--enc::after { background: linear-gradient(0deg, #070606 0%, #070606 24%, rgba(7, 6, 6, .9) 40%, rgba(7, 6, 6, .35) 58%, rgba(7, 6, 6, 0) 70%); }
 }
+/* foto da pastora (fundo escuro): no computador ela fica à direita e o texto à esquerda;
+   no celular a foto em pé aparece de cima, com as letras "elas" inteiras */
+.ehc__slide--pastora .ehc__bg { object-position: 100% 30%; }
+@media (max-width: 760px) { .ehc__slide--pastora .ehc__bg { object-position: 50% 0%; } }
+@media (max-width: 760px) {
+  /* o texto começa abaixo do rosto da pastora, mesmo em celular pequeno (o queixo fica a 62,5% da largura) */
+  .ehc__slide--pastora { min-height: max(600px, calc(100svh - 130px), calc(62.5vw + 490px)); }
+}
+@media (max-width: 380px) { .ehc__slide--pastora .page__kicker { letter-spacing: .1em; } }

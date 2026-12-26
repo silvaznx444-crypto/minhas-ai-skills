@@ -98,7 +98,8 @@ Os botões de WhatsApp de ministérios ainda sem número abrem uma mensagem no I
 ## Páginas dentro do site
 Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outros arquivos HTML:
 - `#elas` — Ministério Elas, preto e dourado. O topo é um **carrossel de ponta a ponta**:
-  primeiro a Pra. Luciana (foto `img/hero-elas.jpg`, WhatsApp da pastora e Instagram
+  primeiro a Pra. Luciana (foto de fundo escuro: `img/hero-elas.jpg` é a versão larga, com ela
+  à direita, para o computador, e `img/hero-elas-m.jpg` a versão em pé para o celular; WhatsApp da pastora e Instagram
   @elasonline_), depois os **4 encontros**, nesta ordem: Florescer, Restauração, Elas e Filhas do Rei,
   cada um com o próprio cartaz preenchendo o topo (`img/enc-*.jpg`), a descrição, a líder e
   as pílulas de WhatsApp e Instagram dela (o Instagram de cada líder vai em
@@ -113,7 +114,8 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   (64) 9325-5704, para saber que dia tem encontro, e ao Instagram do ministério.
   Líderes: Florescer · Cláudia, Restauração · Ariadna, Elas · Adiliane,
   Filhas do Rei · Micheli. O encontro da Ariadna é o **Encontro Restauração**, com o cartaz
-  oficial `img/enc-restauracao.jpg` (o vaso restaurado com ouro).
+  oficial `img/enc-restauracao.jpg` (o vaso restaurado com ouro), recortado acima dos quadros de
+  data e endereço do cartaz, para não mostrar uma data que já passou.
 - `#h3` — Ministério H3: título e vídeo no centro; embaixo, o que é o H3 e os pilares
   Governo, Provisão e Proteção. Preto e branco.
 - `#discipulado` — Circuito Vida de Discipulado em estilo editorial, nas cores da igreja

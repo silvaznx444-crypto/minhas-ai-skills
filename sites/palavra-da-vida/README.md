@@ -70,18 +70,35 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    foto; no celular também dá para arrastar. Tocar no cartaz também abre a página do ministério. O topo tem o formato das fotos
    no computador (largo) e fica em pé (4:5) no celular, com as palavras reorganizadas; ele
    rola junto com a página, sem faixa preta e sem parallax.
-3. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
+3. **Como podemos te ajudar?** Logo depois do topo, o que é mais urgente, em quatro cartões
+   grandes, com letra grande e um ícone colorido (fácil para quem tem mais idade): **Preciso
+   de uma cesta básica** (vai para o Anjos da Guarda), **Preciso de oração** (vai direto ao
+   pedido de oração da Intercessão), **Quero receber uma visita** (Visitas em casa, com a
+   Thaty) e **Telefones úteis da cidade** (lista telefônica). Embaixo, o horário dos cultos,
+   o endereço e "Como chegar".
+4. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
    pertencer." Abaixo, três fotos: Palavra, Presença e **Família** (a igreja toda em oração,
-   de mãos levantadas: `img/cremos-familia.jpg`) · 4. Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · faixa de versículos
-5. Ministérios: destaques Elas, H3, Circuito Vida, Intense, Intercessão, Ágape e MPV Kids, em
+   de mãos levantadas: `img/cremos-familia.jpg`) · 5. Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · faixa de versículos
+6. Ministérios: destaques Elas, H3, Circuito Vida, Intense, Intercessão, Ágape, Anjos da Guarda e MPV Kids, em
    cartões **gordinhos e bem arredondados**, cada um nas cores do seu ministério (dourado no
    Elas, preto e branco no H3, roxo e dourado no Circuito Vida, roxo e verde no Intense,
    vermelho na Intercessão, rosa no Ágape). O botão "Conhecer" acende na cor do ministério ao
-   passar o mouse. O Kids ocupa a linha inteira, claro e colorido, com três fotos. A logo da
+   passar o mouse. O Anjos da Guarda ocupa a linha inteira (preto e dourado, com a foto da ação
+   social ao fundo e o selo `img/logo-anjos.webp`) e leva à seção dele aqui na página inicial.
+   O Kids também ocupa a linha inteira, claro e colorido, com três fotos. A logo da
    Intercessão é `img/logo-intercessao.webp` (também no menu): círculo preto com anel
    dourado, para as letras claras aparecerem em qualquer fundo.
-6. Chamada do MPV Business (fundo claro)
-7. Visitas (Thaty Oliveira) · Venha como você está · Instagram · Contato
+7. **Anjos da Guarda** (ação social, `#anjos-da-guarda`): não tem página própria, só esta
+   seção. A foto da equipe orando pelas cestas (`img/anjos-guarda.jpg`) cobre a seção, com o
+   selo do projeto, "Anjos da Guarda" grande e "A fome não é só no Natal. É o ano todo." no
+   meio, e dois botões que abrem o WhatsApp da líder **Cida** ((64) 99223-5084) com a mensagem
+   pronta: "Preciso de uma cesta básica" e "Quero doar alimentos". O número também liga direto.
+8. **Visitas em casa** (`#visitas`, Thaty Oliveira): só para quem quer receber uma visita em
+   casa. O formulário pede nome, telefone, bairro e endereço e o melhor dia, e abre o WhatsApp
+   da Thaty com tudo pronto. Pedido de oração não é aqui: é na Intercessão, com a Ariadna.
+9. Lista telefônica (chamada) · Venha como você está (endereço e cultos) · MPV Business ·
+   Instagram · Contato (o Contato não recebe pedido de oração: ele aponta para a Intercessão e
+   para as Visitas).
 
 ## Páginas dentro do site
 Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outros arquivos HTML:
@@ -155,7 +172,7 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   buscamos aplausos…" e o fechamento com a logo (`img/logo-agape.jpg`). Os movimentos ficam em
   `js/agape.js`; quem pede menos movimento no celular vê tudo parado. Instagram:
   @agapeonline__. Falta o WhatsApp da liderança: preencha `data-whatsapp` no começo da página
-  (até lá, "Fale com a gente" leva ao formulário de Visitas).
+  (até lá, "Fale com a gente" leva ao formulário de Contato).
 - `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
   Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo
   horizontal (16:9) logo abaixo, "O que é?", faixa roxa "a força e a voz do presente",
@@ -185,7 +202,7 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   palco `img/kids-palco-*.jpg` e a da equipe `img/kids-equipe.jpg` (ficam fora do git, como
   as fotos do culto). Logo: `img/logo-kids.png`.
   **Falta:** o WhatsApp da liderança do Kids (`data-whatsapp` no topo da seção; enquanto
-  estiver vazio, o botão leva ao formulário de Visitas).
+  estiver vazio, o botão leva ao formulário de Contato).
 - `#business` — MPV Business com a identidade da igreja, fundo claro e letras maiores:
   catálogo com busca e categorias e o **cadastro de profissionais em etapas** (uma pergunta
   por vez, barra de progresso, revisão antes de enviar). O cadastro usa três bibliotecas
@@ -247,7 +264,7 @@ Espaço para os membros anunciarem produtos e objetos: venda, doação, troca, a
 - **Negócios do catálogo**: em `js/negocios.js`. Os 8 que estão lá são **exemplos** (aparecem
   com a etiqueta "Exemplo"); troque pelos cadastros reais.
 - **Formulários**: com o WhatsApp preenchido (`data-whatsapp` da seção `#business` e da
-  `#visitas`), o cadastro e o de Visitas abrem o WhatsApp com a mensagem pronta. Para receber
+  `#visitas`), o cadastro e o de Visitas em casa abrem o WhatsApp com a mensagem pronta. Para receber
   por e-mail, preencha `data-endpoint` no `<form>` (Formspree).
 - **Facebook**: troque `https://www.facebook.com/` pelo link da página da igreja.
 

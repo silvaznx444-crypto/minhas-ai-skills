@@ -2938,3 +2938,92 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
   .feat__logo { width: 80px; height: 80px; }
   .feat__txt b { font-size: 1.45rem; }
 }
+
+/* =========================================================
+   "Como podemos te ajudar?" (logo depois do topo): o que é mais urgente,
+   em cartões grandes e com letra grande, fáceis de achar e de tocar
+   ========================================================= */
+.ajuda { padding: clamp(56px, 7vw, 96px) 0 clamp(48px, 6vw, 84px); background: linear-gradient(180deg, #0e0e10, var(--bg) 70%); border-bottom: 1px solid var(--line); }
+.ajuda__head { text-align: center; margin-bottom: clamp(26px, 3.6vw, 44px); }
+.ajuda__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.6vw, 20px); }
+.ajuda__card {
+  --ac: var(--gold-soft);
+  position: relative; display: flex; flex-direction: column; gap: 18px; min-height: 200px; padding: 26px 24px 24px; border-radius: 32px;
+  color: var(--text); background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 62%), #141416;
+  border: 1.5px solid color-mix(in srgb, var(--ac) 42%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
+  transition: transform .35s cubic-bezier(.22, .61, .36, 1), border-color .3s, box-shadow .35s;
+}
+.ajuda__card:hover, .ajuda__card:focus-visible { transform: translateY(-5px); border-color: var(--ac); box-shadow: 0 26px 50px -28px color-mix(in srgb, var(--ac) 70%, transparent); }
+.ajuda__ico { width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--ac); color: #0b0b0c; }
+.ajuda__ico svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ajuda__txt { display: grid; gap: 6px; }
+.ajuda__head .title em { padding-right: 0; margin-right: -.04em; }
+.ajuda__txt b { font-family: var(--display); font-weight: 700; font-size: clamp(1.2rem, 1.5vw, 1.42rem); line-height: 1.2; letter-spacing: -.02em; }
+.ajuda__txt small { font-size: 15px; line-height: 1.4; color: var(--text-soft); }
+.ajuda__go { position: absolute; right: 22px; top: 36px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; color: var(--ac); border: 1.5px solid color-mix(in srgb, var(--ac) 50%, transparent); transition: background-color .25s, color .25s; }
+.ajuda__card:hover .ajuda__go { background: var(--ac); color: #0b0b0c; }
+.ajuda__card--cesta { --ac: #f1c97c; }
+.ajuda__card--ora { --ac: #ff6f78; }
+.ajuda__card--casa { --ac: #c9a2ff; }
+.ajuda__card--tel { --ac: #5fe3a1; }
+.ajuda__cultos { margin-top: clamp(22px, 3vw, 32px); text-align: center; font-size: 15px; line-height: 1.6; color: var(--text-soft); }
+.ajuda__cultos b { color: var(--text); }
+.ajuda__cultos a { color: var(--gold-soft); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+@media (max-width: 1080px) { .ajuda__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) {
+  .ajuda__grid { grid-template-columns: 1fr; gap: 12px; }
+  .ajuda__card { flex-direction: row; align-items: center; min-height: 0; padding: 18px 18px 18px 16px; gap: 14px; border-radius: 26px; }
+  .ajuda__ico { width: 52px; height: 52px; }
+  .ajuda__txt { padding-right: 34px; }
+  .ajuda__txt b { font-size: 1.16rem; }
+  .ajuda__go { top: 50%; right: 14px; translate: 0 -50%; width: 34px; height: 34px; }
+}
+
+/* =========================================================
+   Anjos da Guarda (ação social): a foto cobre a seção, texto mínimo no meio
+   ========================================================= */
+.anjos {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; text-align: center;
+  min-height: clamp(560px, 84vh, 840px); padding: clamp(72px, 9vw, 120px) 20px; color: #f6efe5; background: #0a0a0b;
+}
+.anjos__bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 45%; }
+.anjos::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(58% 66% at 50% 52%, rgba(8, 8, 9, .8), rgba(8, 8, 9, .5) 72%, rgba(8, 8, 9, .72)),
+    linear-gradient(180deg, rgba(10, 10, 11, .92), transparent 20%, transparent 80%, rgba(10, 10, 11, .95));
+}
+.anjos__in { display: grid; justify-items: center; gap: 14px; max-width: 780px; }
+.anjos__selo { width: clamp(86px, 8.4vw, 116px); height: auto; margin-bottom: 4px; filter: drop-shadow(0 12px 30px rgba(0, 0, 0, .7)); }
+.anjos__kicker { margin: 0 -.42em 0 0; font-size: 12px; font-weight: 600; letter-spacing: .42em; text-transform: uppercase; color: var(--gold-soft); }
+.anjos__title { margin: 0; font-family: "Bodoni Moda", serif; font-variation-settings: "opsz" 96; font-weight: 500; font-size: clamp(3.1rem, 9vw, 7.6rem); line-height: .95; letter-spacing: -.012em; color: #fbf3e6; text-wrap: balance; }
+.anjos__txt { margin: 4px 0 0; font-size: clamp(1.08rem, 1.6vw, 1.32rem); letter-spacing: .02em; color: rgba(246, 239, 229, .88); }
+.anjos__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
+.anjos__lider { margin: 8px 0 0; font-size: 15px; color: rgba(246, 239, 229, .78); }
+.anjos__lider b { color: #fbf3e6; }
+.anjos__lider a { color: var(--gold-soft); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.anjos__btns .pill--line { background: rgba(11, 11, 12, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-color: rgba(246, 239, 229, .6); }
+.anjos__btns .pill--line:hover { background: #f6efe5; color: #0b0b0c; }
+@media (max-width: 560px) {
+  .anjos { min-height: 0; padding: 84px 18px; }
+  .anjos__bg { object-position: 32% 45%; }
+  .anjos::before { background: rgba(8, 8, 9, .66); }
+  .anjos__btns { flex-direction: column; align-self: stretch; }
+  .anjos__btns .pill { width: 100%; }
+}
+
+/* cartão do Anjos da Guarda nos ministérios: linha inteira, com a foto ao fundo */
+.feat__card--anjos {
+  grid-column: 1 / -1; --c1: #2a2110; --c2: #0b0906; --ca: #f1c97c;
+  background: linear-gradient(90deg, #0b0906 30%, rgba(11, 9, 6, .55) 56%, rgba(11, 9, 6, .1)), url("../img/anjos-guarda.jpg") right 34% / 64% auto no-repeat, #0b0906;
+}
+.feat__card--anjos .feat__logo { object-position: 50% 50%; box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .8); }
+.feat__card--anjos .feat__txt b { font-family: "Bodoni Moda", serif; font-variation-settings: "opsz" 96; font-weight: 600; font-size: 2.1rem; letter-spacing: -.01em; color: #fbf0dc; }
+@media (max-width: 760px) {
+  .feat__card--anjos { background: linear-gradient(90deg, rgba(11, 9, 6, .94) 40%, rgba(11, 9, 6, .7)), url("../img/anjos-guarda.jpg") 70% 40% / cover no-repeat, #0b0906; }
+  .feat__card--anjos .feat__txt b { font-size: 1.7rem; }
+}
+
+.contato__text--sm { margin-top: 12px; font-size: 14.5px; }
+.contato__text--sm a { color: var(--gold-soft); text-decoration: underline; text-underline-offset: 3px; }

@@ -342,7 +342,7 @@
      Cada bloco tem data-instagram (usuário) e data-whatsapp (55 + DDD + número).
      Enquanto não forem preenchidos: Instagram usa o do bloco de fora (ex.: a líder
      sem Instagram leva ao do ministério) ou o perfil da igreja, e WhatsApp leva ao
-     formulário de Visitas (ou ao data-wa-fallback do bloco). */
+     formulário de Contato (ou ao data-wa-fallback do bloco; nas Visitas, ao formulário delas). */
   $$('[data-ig]').forEach(function (a) {
     var box = a.closest('[data-instagram]'), user = '';
     while (box) {
@@ -358,7 +358,7 @@
     if (num) {
       a.href = waLink(num, box.getAttribute('data-wa-msg'));
     } else {
-      a.href = (box && box.getAttribute('data-wa-fallback')) || (box && box.id === 'visitas' ? '#v-nome' : '#visitas');
+      a.href = (box && box.getAttribute('data-wa-fallback')) || (box && box.id === 'visitas' ? '#v-nome' : '#contato');
       a.removeAttribute('target');
     }
   });

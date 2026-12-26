@@ -1,24 +1,16 @@
 /* Ministério de Dança Ágape: movimentos da página (#agape)
-   - "ÁGAPE" fica por trás das dançarinas: as letras são colocadas na altura do pescoço das
-     mulheres de trás, em qualquer tamanho de tela (a foto é cortada pelo "cover")
-   - as letras entram uma vez e ficam paradas (não flutuam); ao rolar, a fita se desenha e as
-     fotos andam em velocidades diferentes
+   - o topo é só a foto do grupo (sem letras por cima)
+   - ao rolar, a fita se desenha e as fotos andam em velocidades diferentes
    Quem pede menos movimento no celular vê tudo parado. */
 (function () {
   'use strict';
   var page = document.getElementById('agape');
   if (!page) return;
   var hero = page.querySelector('[data-ahero]');
-  var big = page.querySelector('[data-ahero-big]');
   var ribbon = page.querySelector('[data-aribbon]');
   var flow = page.querySelector('.agape__flow');
   var photos = Array.prototype.slice.call(page.querySelectorAll('[data-aphoto]'));
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // medidas da foto do topo (img/agape-hero.jpg): tamanho, linha do pescoço das mulheres
-  // de trás e altura das letras, em pixels da foto original
-  var FOTO_L = 1280, FOTO_A = 960, PESCOCO = 412, LETRA = 250;
-  var CAP = 0.69, ESTICA = 1; // altura da maiúscula da Archivo (letra de cartaz); sem esticar
 
   // a fita tem um desenho para o computador e outro para o celular
   var caminhos = ribbon ? Array.prototype.slice.call(ribbon.querySelectorAll('path[data-d-mob]')) : [];
@@ -31,23 +23,6 @@
   fita();
 
   function visivel() { return !page.hidden && page.offsetParent !== null; }
-
-  function layout() {
-    if (!visivel() || !hero || !big) return;
-    var W = hero.clientWidth, H = hero.clientHeight;
-    if (!W || !H) return;
-    var s = Math.max(W / FOTO_L, H / FOTO_A);
-    var posY = parseFloat(getComputedStyle(hero).getPropertyValue('--ah-y')) / 100;
-    if (isNaN(posY)) posY = 0.3;
-    var topo = (H - FOTO_A * s) * posY;
-    var fs = LETRA * s / (CAP * ESTICA);
-    big.style.fontSize = fs + 'px';
-    var ls = big.querySelectorAll('.ahero__l');
-    var a = ls[0], b = ls[ls.length - 1];
-    var largura = b.offsetLeft + b.offsetWidth - a.offsetLeft;
-    if (largura > W * 0.94) { fs *= W * 0.94 / largura; big.style.fontSize = fs + 'px'; }
-    hero.style.setProperty('--ah-base', Math.round(topo + PESCOCO * s) + 'px');
-  }
 
   var pedido = 0;
   function rolar() {
@@ -92,7 +67,7 @@
   }
 
   function agendar() { if (!pedido) pedido = requestAnimationFrame(function () { rolar(); zoom(); }); }
-  function tudo() { fita(); layout(); rolar(); zoom(); }
+  function tudo() { fita(); rolar(); zoom(); }
 
   window.addEventListener('scroll', agendar, { passive: true });
   window.addEventListener('resize', tudo);

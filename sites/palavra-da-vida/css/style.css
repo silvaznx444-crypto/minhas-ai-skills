@@ -2421,65 +2421,17 @@ html .kage.rv { transition: opacity .95s ease var(--rv-d, 0s), transform 1.25s v
 .page--agape .pill--line:hover { border-color: var(--a-pink); }
 .alabel { font-size: 12px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--a-pink); }
 
-/* topo: a foto escurecida, "ÁGAPE" por trás das dançarinas e "ministério de dança" no meio */
+/* topo: só a foto do grupo, inteira, sem letras por cima */
 .ahero {
-  --ah-y: 30%; --ah-base: 44%;
   position: relative; isolation: isolate; overflow: hidden;
-  margin-top: clamp(14px, 2vw, 22px); height: clamp(560px, 64vw, 960px); background: #0b0207;
+  margin-top: clamp(14px, 2vw, 22px); aspect-ratio: 4 / 3; max-height: calc(100svh - 120px); width: 100%; background: #0b0207;
 }
 .ahero__scene { position: absolute; inset: 0; animation: aheroZoom 2.8s var(--ease-out) both; }
-@keyframes aheroZoom { from { transform: scale(1.07); } to { transform: none; } }
-.ahero__bg, .ahero__fg {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--ah-y);
-  -webkit-user-drag: none; user-select: none;
-}
-.ahero__bg { z-index: 0; }
-/* o fundo atrás das letras (o telão com o nome do ministério) fica desfocado e mais escuro,
-   para o "ÁGAPE" grande não brigar com ele; as dançarinas continuam nítidas por cima */
-.ahero__scene::before {
-  content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: var(--ah-base); pointer-events: none;
-  -webkit-backdrop-filter: blur(6px) brightness(.5); backdrop-filter: blur(6px) brightness(.5);
-  -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent);
-}
-.ahero__fg { z-index: 2; pointer-events: none; }
-.ahero__big {
-  position: absolute; z-index: 1; left: 0; right: 0; top: var(--ah-base);
-  margin: 0; text-align: center; white-space: nowrap; pointer-events: none;
-  font-family: var(--poster); font-weight: 800; font-stretch: 88%; font-size: 24vw; line-height: 1; letter-spacing: -.035em;
-  color: var(--a-blush); text-shadow: 0 2px 18px rgba(11, 2, 7, .35);
-  transform: translateY(-.835em); transform-origin: 50% 100%;
-}
-.ahero__l { display: inline-block; animation: agRise 1.4s cubic-bezier(.16, .84, .24, 1) both; }
-/* as letras entram uma vez e ficam paradas, firmes atrás das dançarinas (sem flutuar) */
-.ahero__l i { display: inline-block; font-style: normal; }
-.ahero__l:nth-child(1) { --i: 0; } .ahero__l:nth-child(2) { --i: 1; } .ahero__l:nth-child(3) { --i: 2; }
-.ahero__l:nth-child(4) { --i: 3; } .ahero__l:nth-child(5) { --i: 4; }
-.ahero__l { animation-delay: calc(.2s + var(--i) * .09s); }
-@keyframes agRise {
-  from { transform: translateY(55%) rotate(-5deg); opacity: 0; filter: blur(8px); }
-  60% { opacity: 1; filter: blur(0); }
-  to { transform: none; opacity: 1; filter: none; }
-}
+@keyframes aheroZoom { from { transform: scale(1.05); } to { transform: none; } }
+.ahero__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; -webkit-user-drag: none; user-select: none; }
 .ahero::after {
   content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  background:
-    linear-gradient(0deg, var(--bg) 0%, rgba(11, 2, 7, .55) 16%, rgba(11, 2, 7, 0) 38%),
-    linear-gradient(180deg, rgba(11, 2, 7, .45) 0%, rgba(11, 2, 7, 0) 14%);
-}
-.ahero__inner {
-  position: absolute; z-index: 4; left: 0; right: 0; top: calc(var(--ah-base) + clamp(18px, 4vh, 54px));
-  display: grid; justify-items: center; gap: clamp(4px, 1vw, 12px); text-align: center; padding: 0 16px;
-}
-.ahero__script {
-  font-family: "Allura", cursive; font-weight: 400; line-height: 1.1;
-  font-size: clamp(3.2rem, 8.4vw, 7.6rem); color: #fff; padding: 0 .3em;
-  text-shadow: 0 6px 36px rgba(0, 0, 0, .55), 0 0 40px rgba(250, 4, 114, .25);
-  animation: agWrite 1.7s cubic-bezier(.45, .05, .3, 1) .85s both;
-}
-@keyframes agWrite { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
-.ahero__kicker {
-  font-size: 12px; font-weight: 600; letter-spacing: .52em; margin-right: -.52em; text-transform: uppercase; color: var(--a-pink);
-  animation: agFade 1s ease 2.1s both;
+  background: linear-gradient(0deg, var(--bg) 0%, rgba(11, 2, 7, 0) 18%);
 }
 @keyframes agFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .ahero__down {
@@ -2489,8 +2441,7 @@ html .kage.rv { transition: opacity .95s ease var(--rv-d, 0s), transform 1.25s v
 }
 .ahero__down span { width: 4px; height: 10px; border-radius: 4px; background: var(--a-pink); animation: agDown 1.8s ease-in-out infinite; }
 @keyframes agDown { 0%, 100% { transform: translateY(-5px); opacity: .4; } 50% { transform: translateY(5px); opacity: 1; } }
-html.is-loading .ahero__scene, html.is-loading .ahero__l, html.is-loading .ahero__script,
-html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-state: paused; }
+html.is-loading .ahero__scene, html.is-loading .ahero__down { animation-play-state: paused; }
 
 /* a fita: desenha-se pela página conforme a pessoa rola */
 .agape__flow { position: relative; isolation: isolate; }
@@ -2672,11 +2623,8 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
   .aphoto--a { width: 94%; }
   .aband__dancer { right: -12%; opacity: .12; }
 }
-@media (max-width: 760px) {
-  .ahero { height: clamp(560px, calc(100svh - 110px), 760px); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .ahero__scene, .ahero__l, .ahero__l i, .ahero__script, .ahero__kicker, .ahero__down, .ahero__down span,
+  .ahero__scene, .ahero__down, .ahero__down span,
   .aabout__dancer, .aphoto img, .aband__dancer { animation: none; }
   .aposter__title span, .aposter__oval, .aposter__row { transition: none; }
   .aribbon path { stroke-dashoffset: 0; }
@@ -3046,3 +2994,34 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
 .oarea__intro .oarea__hint[hidden] { display: none; }
 .page--lider .oarea__login { margin-inline: auto; }
 .oform__nota { margin-top: -6px; font-size: 14px; color: var(--text-2); }
+
+/* Topo do Elas: "Elas" na mesma letra de "Ministério" (dourada, sem a letra de assinatura,
+   que ficava exagerada) e o texto de descrição bem mais claro e legível, também sobre
+   fotos de fundo escuro */
+.page--elas .ehc__title .gold-text {
+  font-family: var(--display); font-weight: 600; font-size: 1em; line-height: inherit;
+  letter-spacing: -.02em; padding: 0 .04em 0 0; margin: 0;
+}
+.ehc__title { text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
+.ehc__text {
+  color: #fffaf0; font-weight: 500; font-size: clamp(1.04rem, 1.35vw, 1.2rem); line-height: 1.65;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 2px 18px rgba(0, 0, 0, .6);
+}
+.ehc .page__kicker, .ehc__count { color: #f6d98f; text-shadow: 0 1px 12px rgba(0, 0, 0, .6); }
+.ehc__slide--pastora::after {
+  background:
+    linear-gradient(0deg, rgba(7, 6, 6, .95) 0%, rgba(7, 6, 6, .66) 34%, rgba(7, 6, 6, 0) 64%),
+    linear-gradient(90deg, rgba(7, 6, 6, .78) 0%, rgba(7, 6, 6, .45) 34%, rgba(7, 6, 6, 0) 62%);
+}
+@media (max-width: 760px) {
+  .ehc__slide--pastora::after { background: linear-gradient(0deg, rgba(7, 6, 6, .97) 0%, rgba(7, 6, 6, .8) 40%, rgba(7, 6, 6, 0) 70%); }
+  .ehc__slide--enc .ehc__text { font-size: 1rem; }
+}
+/* nome da líder no topo do Elas em letra comum, legível sobre o cartaz ou a foto */
+.ehc__leader small { color: #f6d98f; text-shadow: 0 1px 10px rgba(0, 0, 0, .6); }
+.ehc__leader b { font-family: var(--display); font-weight: 600; font-size: 1.3rem; line-height: 1.25; color: #fffaf0; text-shadow: 0 1px 12px rgba(0, 0, 0, .6); }
+@media (max-width: 760px) { .ehc__leader b { font-size: 1.15rem; } }
+@media (max-width: 760px) {
+  /* no celular o pé do cartaz fica bem escuro: a frase impressa no cartaz não aparece por trás dos botões */
+  .ehc__slide--enc::after { background: linear-gradient(0deg, #070606 0%, #070606 24%, rgba(7, 6, 6, .9) 40%, rgba(7, 6, 6, .35) 58%, rgba(7, 6, 6, 0) 70%); }
+}

@@ -99,19 +99,21 @@ Os botões de WhatsApp de ministérios ainda sem número abrem uma mensagem no I
 Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outros arquivos HTML:
 - `#elas` — Ministério Elas, preto e dourado. O topo é um **carrossel de ponta a ponta**:
   primeiro a Pra. Luciana (foto `img/hero-elas.jpg`, WhatsApp da pastora e Instagram
-  @elasonline_), depois os **4 encontros**, nesta ordem: Florescer, Enraizadas, Elas e Filhas do Rei,
+  @elasonline_), depois os **4 encontros**, nesta ordem: Florescer, Restauração, Elas e Filhas do Rei,
   cada um com o próprio cartaz preenchendo o topo (`img/enc-*.jpg`), a descrição, a líder e
   as pílulas de WhatsApp e Instagram dela (o Instagram de cada líder vai em
-  `data-instagram` do slide; vazio, a pílula leva ao @elasonline_). Passa
+  `data-instagram` do slide; vazio, a pílula leva ao @elasonline_). "Ministério Elas" fica
+  todo na mesma letra (sem a letra de assinatura) e o texto de descrição é claro, com sombra,
+  para ler bem até sobre foto de fundo preto. Passa
   sozinho, troca pela barrinha, pelas setas ou arrastando, e recomeça pela pastora sempre
   que a página abre. Depois, o vídeo de depoimentos, a explicação do ministério e os
   encontros com a **foto da líder** no topo de cada um (como no Discipulado), um depoimento
   e a líder com telefone e botão de WhatsApp (fotos em `img/lider-*.jpg`). A chamada final
   ("Venha para um encontro") leva ao WhatsApp da secretária do Elas, Aryane
   (64) 9325-5704, para saber que dia tem encontro, e ao Instagram do ministério.
-  Líderes: Florescer · Cláudia, Enraizadas · Ariadna, Elas · Adiliane,
-  Filhas do Rei · Micheli. O cartaz do Enraizadas (`img/enc-enraizadas.jpg`) e a descrição
-  dele são provisórios; troque pelo cartaz oficial mantendo o nome do arquivo.
+  Líderes: Florescer · Cláudia, Restauração · Ariadna, Elas · Adiliane,
+  Filhas do Rei · Micheli. O encontro da Ariadna é o **Encontro Restauração**, com o cartaz
+  oficial `img/enc-restauracao.jpg` (o vaso restaurado com ouro).
 - `#h3` — Ministério H3: título e vídeo no centro; embaixo, o que é o H3 e os pilares
   Governo, Provisão e Proteção. Preto e branco.
 - `#discipulado` — Circuito Vida de Discipulado em estilo editorial, nas cores da igreja
@@ -160,12 +162,8 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
     divulgar" não aparecem na página.
 - `#agape` — Ministério de Dança Ágape, nas cores da logo (o magenta do fundo, o rosa da
   dançarina e o vinho do canto escuro, com o dourado dos figurinos) e com mais movimento.
-  No topo, a foto do grupo escurecida com **"ÁGAPE" escrito por trás das dançarinas** e
-  "ministério de dança" escrito à mão no meio, como no cartaz: `img/agape-hero.jpg` é a foto
-  escurecida e `img/agape-hero-frente.webp` é a mesma foto só com as pessoas recortadas, que
-  fica por cima das letras (as duas precisam ser da mesma foto). As letras sobem por trás do
-  grupo uma vez e ficam paradas; a tela do fundo, atrás delas, fica desfocada e escura para as
-  letras não parecerem soltas; a frase se escreve; ao rolar, uma fita rosa e dourada se desenha em volta
+  No topo, **só a foto do grupo** (`img/agape-hero.jpg`), inteira e sem letras por cima, para
+  não cortar a cabeça de ninguém. Ao rolar, uma fita rosa e dourada se desenha em volta
   da dançarina da logo (`img/agape-danca.png`). Depois vêm o texto "Quem somos" completo, duas
   fotos que balançam, **o cartaz com a foto dela dançando na igreja** (uma frase só, "Cada passo
   é adoração", em letra de cartaz rosa; os braços dela passam na frente das letras: `img/agape-cartaz.jpg`

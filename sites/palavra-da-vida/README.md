@@ -98,12 +98,15 @@ Os botões de WhatsApp de ministérios ainda sem número abrem uma mensagem no I
 ## Páginas dentro do site
 Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outros arquivos HTML:
 - `#elas` — Ministério Elas, preto e dourado. O topo é um **carrossel de ponta a ponta**:
-  primeiro a Pra. Luciana (foto de fundo escuro: `img/hero-elas.jpg` é a versão larga, com ela
-  à direita, para o computador, e `img/hero-elas-m.jpg` a versão em pé para o celular; WhatsApp da pastora e Instagram
+  primeiro a Pra. Luciana (foto de fundo escuro com "elas" atrás: `img/hero-elas.jpg` é a foto
+  deitada, 16:9, para o computador, e `img/hero-elas-m.jpg` a foto em pé para o celular; WhatsApp da pastora e Instagram
   @elasonline_), depois os **4 encontros**, nesta ordem: Florescer, Restauração, Elas e Filhas do Rei,
   cada um com o próprio cartaz preenchendo o topo (`img/enc-*.jpg`), a descrição, a líder e
   as pílulas de WhatsApp e Instagram dela (o Instagram de cada líder vai em
-  `data-instagram` do slide; vazio, a pílula leva ao @elasonline_). "Ministério Elas" fica
+  `data-instagram` do slide; vazio, a pílula leva ao @elasonline_). O texto da pastora é
+  "O Ministério Elas é uma família de mulheres onde Deus cura feridas, liberta, restaura vidas
+  e levanta mulheres para viverem o Seu propósito! Somos mulheres cuidando de mulheres! ❤️"
+  (no celular ele começa sempre abaixo do rosto dela). "Ministério Elas" fica
   todo na mesma letra (sem a letra de assinatura) e o texto de descrição é claro, com sombra,
   para ler bem até sobre foto de fundo preto. Passa
   sozinho, troca pela barrinha, pelas setas ou arrastando, e recomeça pela pastora sempre

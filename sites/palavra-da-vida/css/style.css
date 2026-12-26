@@ -3027,10 +3027,15 @@ html.is-loading .ahero__scene, html.is-loading .ahero__down { animation-play-sta
 }
 /* foto da pastora (fundo escuro): no computador ela fica à direita e o texto à esquerda;
    no celular a foto em pé aparece de cima, com as letras "elas" inteiras */
-.ehc__slide--pastora .ehc__bg { object-position: 100% 30%; }
+.ehc__slide--pastora .ehc__bg { object-position: 50% 30%; }
 @media (max-width: 760px) { .ehc__slide--pastora .ehc__bg { object-position: 50% 0%; } }
 @media (max-width: 760px) {
-  /* o texto começa abaixo do rosto da pastora, mesmo em celular pequeno (o queixo fica a 62,5% da largura) */
-  .ehc__slide--pastora { min-height: max(600px, calc(100svh - 130px), calc(62.5vw + 490px)); }
+  /* a foto fica presa no alto, na largura da tela, e o texto começa sempre abaixo do rosto
+     da pastora (o queixo fica a 62,5% da largura), por maior que o texto seja */
+  .ehc__slide--pastora { padding-top: calc(62.5vw + 14px); }
+  .ehc__slide--pastora .ehc__bg { inset: 0 0 auto 0; height: auto; aspect-ratio: 1024 / 1875; }
 }
 @media (max-width: 380px) { .ehc__slide--pastora .page__kicker { letter-spacing: .1em; } }
+/* segunda linha do texto do topo do Elas ("Somos mulheres cuidando de mulheres!") */
+.ehc__lema { display: block; margin-top: .5em; font-weight: 600; color: #f6d98f; }
+.ehc__nobr { white-space: nowrap; }

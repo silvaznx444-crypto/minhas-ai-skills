@@ -307,6 +307,7 @@
               <p class="pc-role">Pastor auxiliar</p>
               <h3>Pr. Carlos</h3>
               <p class="pc-bio">O Pr. Carlos serve no ensino da Palavra e no cuidado pastoral, ajudando a igreja a crescer firmada nas Escrituras, em oração e em comunhão.</p>
+              <a class="pill pill--line pc-ig" href="https://www.instagram.com/carlos.goncalves01/" target="_blank" rel="noopener" aria-label="Instagram do Pr. Carlos (@carlos.goncalves01)"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg> Instagram</a>
             </div>
           </article>
         </div>
@@ -1517,15 +1518,17 @@
         <div class="biz-form__intro">
           <p class="biz-kicker">Cadastro de profissionais</p>
           <h2 class="biz-title">Cadastre o seu <em>negócio</em></h2>
-          <p>São 6 perguntas rápidas. No fim, a coordenação do MPV Business confere os dados e coloca o seu negócio no catálogo.</p>
+          <p>São 6 perguntas rápidas. Nada entra no catálogo sozinho: a Pra. Luciana e o Sebastião conferem cada pedido e liberam o seu negócio.</p>
         </div>
 
         <!-- Formulário em etapas: Just-validate (validação), IMask (máscara do WhatsApp)
-             e Tom Select (categorias). Para receber por e-mail, preencha data-endpoint (Formspree). -->
-        <form class="wizard" data-wizard data-endpoint="" novalidate
-              data-wa-intro="Olá! Quero cadastrar meu negócio no MPV Business."
-              data-done-wa="Abrimos o WhatsApp da coordenação com os seus dados. É só tocar em enviar."
-              data-done-ok="Recebemos o seu cadastro. A coordenação confere os dados e coloca o seu negócio no catálogo.">
+             e Tom Select (categorias). Ninguém publica sozinho: o pedido vai para o WhatsApp
+             da Pra. Luciana (data-whatsapp do formulário), que confere com o Sebastião e libera;
+             o negócio liberado entra em js/negocios.js. -->
+        <form class="wizard" data-wizard data-endpoint="" novalidate data-whatsapp="556493360425"
+              data-wa-intro="Olá, Pra. Luciana! Vim pelo site e quero cadastrar meu negócio no MPV Business. Seguem os meus dados para a senhora conferir e liberar:"
+              data-done-wa="Abrimos o WhatsApp da Pra. Luciana com os seus dados. É só tocar em enviar. O seu negócio entra no catálogo depois que ela ou o Sebastião liberarem."
+              data-done-ok="Recebemos o seu cadastro. O seu negócio entra no catálogo depois que a Pra. Luciana ou o Sebastião liberarem.">
           <div class="wizard__top">
             <img src="img/logo-cor.png" alt="" class="wizard__logo">
             <div class="wizard__meta">
@@ -1611,9 +1614,9 @@
 
     <!-- ================= MURAL DE ANÚNCIOS =================
          Os anúncios ficam em js/anuncios.js. Cada um fica 30 dias no mural e sai sozinho
-         depois disso. O botão "Já vendi" manda o pedido de retirada para a coordenação
-         (data-whatsapp desta página). -->
-    <section class="mural" id="anuncios">
+         depois disso. O botão "Já vendi" manda o pedido de retirada para a Pra. Luciana
+         (data-whatsapp desta seção). -->
+    <section class="mural" id="anuncios" data-whatsapp="556493360425">
       <div class="wrap">
         <div class="mural__head">
           <div>
@@ -1626,9 +1629,9 @@
 
         <ol class="mural__rules">
           <li><span>01</span><b>Você envia</b><p>Preencha o formulário abaixo e mande uma foto do item pelo WhatsApp.</p></li>
-          <li><span>02</span><b>A coordenação aprova</b><p>O anúncio entra no mural em até 2 dias.</p></li>
+          <li><span>02</span><b>A Pra. Luciana ou o Sebastião liberam</b><p>Nada entra sozinho: eles conferem e o anúncio entra no mural em até 2 dias.</p></li>
           <li><span>03</span><b>Fica 30 dias no ar</b><p>Depois sai sozinho. Não vendeu? Peça para renovar por mais 30 dias, uma vez.</p></li>
-          <li><span>04</span><b>Vendeu? Tire do mural</b><p>Toque em “Já vendi” no seu anúncio e a coordenação retira.</p></li>
+          <li><span>04</span><b>Vendeu? Tire do mural</b><p>Toque em “Já vendi” no seu anúncio e a Pra. Luciana retira.</p></li>
         </ol>
         <p class="mural__note">Até 3 anúncios por pessoa ao mesmo tempo. Cada anúncio tem um código, que aparece no cartão.</p>
 
@@ -1648,13 +1651,13 @@
         <div class="biz-form__intro">
           <p class="biz-kicker">Anunciar no mural</p>
           <h2 class="biz-title">Coloque o seu <em>anúncio</em></h2>
-          <p>São 6 perguntas rápidas. No fim, abrimos o WhatsApp da coordenação com o seu anúncio pronto. É só enviar junto uma foto do item.</p>
+          <p>São 6 perguntas rápidas. No fim, abrimos o WhatsApp da Pra. Luciana com o seu anúncio pronto; mande junto uma foto do item. Nada entra no mural sozinho: ela ou o Sebastião conferem e liberam.</p>
         </div>
 
-        <form class="wizard" data-wizard data-endpoint="" novalidate
-              data-wa-intro="Olá! Quero anunciar no Mural de anúncios do MPV Business. Vou mandar a foto em seguida."
-              data-done-wa="Abrimos o WhatsApp da coordenação com o seu anúncio. Mande também uma foto do item por lá. Depois de aprovado, ele fica 30 dias no mural."
-              data-done-ok="Recebemos o seu anúncio. Depois de aprovado, ele fica 30 dias no mural.">
+        <form class="wizard" data-wizard data-endpoint="" novalidate data-whatsapp="556493360425"
+              data-wa-intro="Olá, Pra. Luciana! Quero anunciar no Mural de anúncios do MPV Business. Seguem os dados para a senhora conferir e liberar; vou mandar a foto em seguida:"
+              data-done-wa="Abrimos o WhatsApp da Pra. Luciana com o seu anúncio. Mande também uma foto do item por lá. Depois que ela ou o Sebastião liberarem, ele fica 30 dias no mural."
+              data-done-ok="Recebemos o seu anúncio. Depois que a Pra. Luciana ou o Sebastião liberarem, ele fica 30 dias no mural.">
           <div class="wizard__top">
             <img src="img/logo-cor.png" alt="" class="wizard__logo">
             <div class="wizard__meta">

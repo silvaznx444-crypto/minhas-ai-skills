@@ -75,7 +75,8 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    de mãos levantadas: `img/cremos-familia.jpg`). No celular as três fotos ficam lado a lado
    e passam com o dedo, em vez de uma embaixo da outra.
 4. **Nossos pastores** (Pr. Rodrigo, Pra. Luciana e Pr. Carlos), com setas e as fotos
-   pequenas embaixo para trocar.
+   pequenas embaixo para trocar, e o botão do Instagram de cada um (@rodrigogoveia_,
+   @pra.lucianagoveia e @carlos.goncalves01).
 5. **MPV Business**: chamada para o catálogo e o cadastro de negócios (fundo claro).
 6. **Lista telefônica**: "Precisa de um telefone?", com o botão que abre a lista e os atalhos
    Farmácias, Saúde e Emergência.
@@ -219,6 +220,10 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Se alguma não carregar, o formulário continua funcionando com a validação do navegador.
   Logo abaixo fica o **Mural de anúncios** (`#anuncios`) e o formulário para anunciar
   (`#anunciar`). Veja a seção "Mural de anúncios" abaixo.
+  **Ninguém publica sozinho:** o cadastro de negócio e o anúncio do mural abrem o WhatsApp da
+  **Pra. Luciana** (`data-whatsapp` de cada formulário) com o pedido pronto. Ela confere com o
+  **Sebastião** e, quando os dois liberam, o negócio entra em `js/negocios.js` (e o anúncio em
+  `js/anuncios.js`) e o site é publicado de novo.
 
 ## Pedidos de oração (Intercessão)
 Os pedidos ficam num banco de dados gratuito do **Supabase**, nunca no código do site.
@@ -249,15 +254,15 @@ e crie o usuário dela no passo 3.
 ## Mural de anúncios
 Espaço para os membros anunciarem produtos e objetos: venda, doação, troca, aluguel ou
 "procuro". Serviços e negócios continuam no catálogo.
-- **Regras (aparecem na página):** a coordenação aprova antes de entrar; cada anúncio fica
+- **Regras (aparecem na página):** a Pra. Luciana ou o Sebastião liberam antes de entrar; cada anúncio fica
   **30 dias** no mural e sai sozinho; pode ser renovado por mais 30 dias uma vez; até 3
   anúncios por pessoa; cada anúncio tem um código (A-001, A-002…).
 - **Como entra:** o membro preenche o formulário em etapas, que abre o WhatsApp da
-  coordenação com o anúncio pronto; a foto vai junto pelo WhatsApp. A coordenação copia o
+  Pra. Luciana com o anúncio pronto; a foto vai junto pelo WhatsApp. Depois de liberado, ele é copiado
   anúncio para `js/anuncios.js` (e a foto para `img/anuncios/`) e publica o site de novo.
 - **Como sai:** sozinho depois de 30 dias (o site compara a data com o dia de hoje), ou
   antes, quando o membro toca em **"Já vendi · tirar do mural"**: isso abre o WhatsApp da
-  coordenação com o código do anúncio, e a coordenação apaga o bloco dele.
+  Pra. Luciana (`data-whatsapp` da seção `#anuncios`) com o código do anúncio, e o bloco dele é apagado.
 - O prazo fica em `window.MPV_ANUNCIOS_DIAS` no começo de `js/anuncios.js`.
 - Os 5 anúncios de lá são **exemplos** (etiqueta "Exemplo"); apague quando entrarem os reais.
 
@@ -266,8 +271,9 @@ Espaço para os membros anunciarem produtos e objetos: venda, doação, troca, a
   `data-whatsapp="5564999999999"` no bloco `page__cta` de cada
   página de ministério, na seção `#business` (coordenação) e na `#visitas` (Thaty).
   Vazios, o Instagram leva ao perfil da igreja e o WhatsApp leva a um formulário do site.
-- **WhatsApp da coordenação do MPV Business** (`data-whatsapp` da seção `#business`): é para
-  ele que vão os cadastros, os anúncios e os pedidos de "Já vendi".
+- **WhatsApp da coordenação do MPV Business** (`data-whatsapp` da seção `#business`): é o do
+  botão de participar do encontro do MPV Business. Os cadastros, os anúncios e o "Já vendi"
+  vão para a Pra. Luciana (`data-whatsapp` dos dois formulários e da seção `#anuncios`).
 - **Negócios do catálogo**: em `js/negocios.js`. Os 8 que estão lá são **exemplos** (aparecem
   com a etiqueta "Exemplo"); troque pelos cadastros reais.
 - **Formulários**: com o WhatsApp preenchido (`data-whatsapp` da seção `#business` e da

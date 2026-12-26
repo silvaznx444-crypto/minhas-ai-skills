@@ -39,7 +39,7 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 
 ## Seções da página inicial
 1. Cabeçalho: Início, Pastores, **Ministérios** (menu ao passar o mouse ou tocar: Elas, H3,
-   Circuito Vida, Intercessão, Ágape, Intense, MPV Kids e "todos"), **MPV Business** | logo |
+   Circuito Vida, Intercessão, Ágape, Intense, Anjos da Guarda e MPV Kids), **MPV Business** | logo |
    Contato, redes, **Visitas**. A barra roxa do topo avisa: cultos às quintas e aos
    domingos, às 19h30.
    Os botões ficam com uma folga larga dos dois lados do logo (o cabeçalho usa uma largura
@@ -74,29 +74,26 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    pertencer." Abaixo, três fotos: Palavra, Presença e **Família** (a igreja toda em oração,
    de mãos levantadas: `img/cremos-familia.jpg`). No celular as três fotos ficam lado a lado
    e passam com o dedo, em vez de uma embaixo da outra.
-4. **Ministérios em carrossel**: os cartões (Elas, H3, Circuito Vida, Intense, Intercessão,
-   Ágape, Anjos da Guarda e MPV Kids) ficam numa fileira só, que passa para o lado com o dedo,
-   com as setas ao lado do título ou arrastando com o mouse; a barrinha dourada embaixo mostra
-   onde você está. Cada cartão é **gordinho e arredondado**, nas cores do seu ministério
-   (dourado no Elas, preto e branco no H3, roxo e dourado no Circuito Vida, roxo e verde no
-   Intense, vermelho na Intercessão, rosa no Ágape, preto e dourado com a foto da ação social
-   no Anjos da Guarda, claro e colorido no Kids). A logo da Intercessão é
-   `img/logo-intercessao.webp` e a do Anjos da Guarda é `img/logo-anjos.webp`.
-5. **Anjos da Guarda** (ação social, `#anjos-da-guarda`): não tem página própria, só esta
+4. **Nossos pastores** (Pr. Rodrigo, Pra. Luciana e Pr. Carlos), com setas e as fotos
+   pequenas embaixo para trocar.
+5. **MPV Business**: chamada para o catálogo e o cadastro de negócios (fundo claro).
+6. **Lista telefônica**: "Precisa de um telefone?", com o botão que abre a lista e os atalhos
+   Farmácias, Saúde e Emergência.
+7. **Anjos da Guarda** (ação social, `#anjos-da-guarda`): não tem página própria, só esta
    seção. A foto da equipe orando pelas cestas (`img/anjos-guarda.jpg`) cobre a seção, com o
    selo do projeto, "Anjos da Guarda" grande e "A fome não é só no Natal. É o ano todo." no
    meio, e dois botões que abrem o WhatsApp da líder **Cida** ((64) 99223-5084) com a mensagem
    pronta: "Preciso de uma cesta básica" e "Quero doar alimentos". O número também liga direto.
-6. **Visitas em casa** (`#visitas`, Thaty Oliveira): só para quem quer receber uma visita em
+8. **Visitas em casa** (`#visitas`, Thaty Oliveira): só para quem quer receber uma visita em
    casa. O formulário pede nome, telefone, bairro e endereço e o melhor dia, e abre o WhatsApp
    da Thaty com tudo pronto. Pedido de oração não é aqui: é na Intercessão, com a Ariadna.
-7. Faixa de versículos · Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · Venha como você
-   está (endereço e cultos) · MPV Business · Instagram · Contato (o Contato não recebe pedido
-   de oração: ele aponta para a Intercessão e para as Visitas).
+9. **Venha como você está** (endereço, cultos e "Como chegar").
+10. **Acompanhe no Instagram** (faixa de fotos).
 
-A página inicial foi encurtada (cerca de 20% a menos no computador e 30% no celular): menos
-espaço sobrando entre as seções, fotos menores e a chamada da lista telefônica saiu, porque
-os telefones já estão no menu "Telefones". O painel "Como podemos te ajudar?" também saiu.
+Só essas seções ficam na página inicial. Os ministérios ficam no topo (cartazes) e no menu
+"Ministérios"; cada página de ministério tem "← Voltar ao início". "Contato" (no menu) leva
+ao rodapé, onde fica "Fale com a gente" (mensagem no Instagram, Instagram e Facebook).
+Os botões de WhatsApp de ministérios ainda sem número abrem uma mensagem no Instagram da igreja.
 
 ## Páginas dentro do site
 Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outros arquivos HTML:
@@ -137,9 +134,15 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   "orai uns pelos outros" no centro. Depois vem a líder **Ariadna** (foto
   `img/lider-ariadna-int.jpg`, (64) 9219-0050, botão de WhatsApp) junto do **formulário de
   pedido de oração**, no formato da seção Visitas da página inicial (nome e WhatsApp são
-  opcionais), e o versículo de Tiago 5:16. Os pedidos **não aparecem no site**: só a líder
-  lê, na "Área da líder" do fim da página (link direto: `#lider-intercessao`), e a lista
-  recomeça toda segunda-feira. Veja "Pedidos de oração" abaixo para ligar.
+  opcionais), e o versículo de Tiago 5:16. Os pedidos **não aparecem no site para ninguém**:
+  - **Agora (banco ainda não ligado):** o botão "Enviar para a Ariadna" abre o WhatsApp dela
+    com o pedido já escrito (nome e WhatsApp da pessoa, se ela preencher). Só a Ariadna recebe.
+  - **Com o banco ligado:** o pedido vai para o banco de dados e só a Ariadna lê, na
+    **Área da Ariadna**, uma página particular sem botão nem link no site: o endereço é
+    `.../#area-ariadna`, e só ela recebe. Mesmo quem descobrir o endereço não vê nada sem o
+    e-mail e a senha dela, porque o banco só entrega os pedidos para a conta dela. Lá ela
+    marca "Oração feita", apaga e chama no WhatsApp quem deixou o número; a lista recomeça
+    toda segunda-feira. Veja "Pedidos de oração" abaixo para ligar.
 - `#telefones` — **Lista telefônica da cidade** (o "Guia da cidade"), para evitar pedidos de
   números no grupo da igreja. Feita para quem tem mais idade: fundo claro, letra grande, botão
   verde **Ligar** em cada contato (e WhatsApp quando existe), os números de emergência (192, 193,
@@ -170,7 +173,7 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   buscamos aplausos…" e o fechamento com a logo (`img/logo-agape.jpg`). Os movimentos ficam em
   `js/agape.js`; quem pede menos movimento no celular vê tudo parado. Instagram:
   @agapeonline__. Falta o WhatsApp da liderança: preencha `data-whatsapp` no começo da página
-  (até lá, "Fale com a gente" leva ao formulário de Contato).
+  (até lá, "Fale com a gente" abre uma mensagem no Instagram da igreja).
 - `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
   Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo
   horizontal (16:9) logo abaixo, "O que é?", faixa roxa "a força e a voz do presente",
@@ -202,7 +205,7 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   palco `img/kids-palco-*.jpg` e a da equipe `img/kids-equipe.jpg` (ficam fora do git, como
   as fotos do culto). Logo: `img/logo-kids.png`.
   **Falta:** o WhatsApp da liderança do Kids (`data-whatsapp` no topo da seção; enquanto
-  estiver vazio, o botão leva ao formulário de Contato).
+  estiver vazio, o botão abre uma mensagem no Instagram da igreja).
 - `#business` — MPV Business com a identidade da igreja, fundo claro e letras maiores:
   catálogo com busca e categorias e o **cadastro de profissionais em etapas** (uma pergunta
   por vez, barra de progresso, revisão antes de enviar). O cadastro usa três bibliotecas
@@ -231,9 +234,10 @@ Para ligar (uma vez só):
 5. Em **Project Settings → API**, copie a **Project URL** e a chave pública
    (**anon** ou **publishable**) e cole no topo de `js/intercessao.js` (`url` e `chave`).
    Nunca use a chave **service_role** / **secret** no site.
-6. Gere o zip de novo e suba no Cloudflare. A líder entra pelo link
-   `.../#lider-intercessao` (ou "Área da líder", no fim da página) e fica conectada naquele
-   aparelho até tocar em "Sair".
+6. Gere o zip de novo e suba no Cloudflare. Mande só para a Ariadna o link
+   `https://SEU-SITE/#area-ariadna` (não existe botão para ele no site). Ela entra com o
+   e-mail e a senha e fica conectada naquele aparelho até tocar em "Sair"; vale salvar o link
+   na tela inicial do celular dela. Em computador de outra pessoa, ela deve tocar em "Sair".
 
 Outra líder: no SQL Editor, rode
 `insert into public.intercessao_lideres (email) values (lower('email@dela.com'));`
@@ -283,7 +287,7 @@ js/anuncios.js     anúncios do mural (30 dias cada)
 js/agape.js        movimentos da página do Ágape (letras, fita e fotos)
 js/guia.js         lista telefônica (#telefones): áreas, busca, botão Ligar, tamanho da letra
 guia/contatos.csv  os contatos da lista telefônica (abra no Excel ou Google Planilhas)
-js/intercessao.js  pedidos de oração (envio e área da líder) e onde colar a chave do Supabase
+js/intercessao.js  pedidos de oração (envio e Área da Ariadna) e onde colar a chave do Supabase
 supabase/          intercessao.sql: tabela e regras do banco dos pedidos (não vai no zip)
 img/               fotos, logos (igreja, Elas, H3, Intense, MPV Kids), favicon
 video/             vídeos do Elas, do H3, do Intense e do MPV Kids (fora do git por serem grandes; ficam no zip)

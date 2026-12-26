@@ -2,9 +2,9 @@
    Ministério de Intercessão · pedidos de oração
    ---------------------------------------------------------
    Os pedidos NÃO ficam no site: vão para um banco de dados no Supabase
-   (gratuito). Qualquer pessoa só consegue ENVIAR um pedido; só a líder,
-   depois de entrar com e-mail e senha na "Área da líder" (fim da página
-   ou o link #lider-intercessao), consegue LER os pedidos da semana.
+   (gratuito). Qualquer pessoa só consegue ENVIAR um pedido; só a Ariadna,
+   depois de entrar com e-mail e senha na página particular #area-ariadna
+   (não tem botão nem link no site), consegue LER os pedidos da semana.
    Toda segunda-feira à 0h a lista recomeça (veja supabase/intercessao.sql).
 
    Para ligar (passo a passo no README):
@@ -14,8 +14,8 @@
    3. em Project Settings → API, copie a Project URL e a chave pública
       (anon / publishable) e cole abaixo.
       NUNCA cole aqui a chave service_role / secret.
-   Enquanto url e chave estiverem vazias, o formulário oferece mandar o
-   pedido direto para o WhatsApp da líder.
+   Enquanto url e chave estiverem vazias, o formulário manda o pedido
+   direto para o WhatsApp da Ariadna (só ela recebe).
    ========================================================= */
 window.MPV_INTERCESSAO = {
   url: '',     // ex.: 'https://abcdefghijkl.supabase.co'
@@ -26,7 +26,8 @@ window.MPV_INTERCESSAO = {
 (function () {
   'use strict';
   var page = document.getElementById('intercessao');
-  if (!page) return;
+  var area = document.getElementById('area-ariadna');
+  if (!page || !area) return;
 
   var cfg = window.MPV_INTERCESSAO || {};
   var BASE = String(cfg.url || '').trim().replace(/\/+$/, '');
@@ -36,7 +37,7 @@ window.MPV_INTERCESSAO = {
   var LS = 'mpv-intercessao-sessao';
   var MAX = 1500;
 
-  function $(sel) { return page.querySelector(sel); }
+  function $(sel) { return page.querySelector(sel) || area.querySelector(sel); }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -120,14 +121,21 @@ window.MPV_INTERCESSAO = {
     txt.focus();
   });
 
-  // banco ainda não ligado: oferece mandar direto para a líder
-  function semBanco(nome, pedido) {
-    setMsg(msg, 'O envio pelo site ainda está sendo ligado. Por enquanto, você pode mandar o seu pedido direto para a líder pelo WhatsApp.');
-    var a = el('a', 'pill pill--red', 'Mandar pelo WhatsApp');
-    a.href = waLink(cfg.whatsappLider || '556492190050',
-      'Olá, Ariadna! Tenho um pedido de oração' + (nome ? ' (' + nome + ')' : '') + ':\n\n' + pedido);
-    a.target = '_blank'; a.rel = 'noopener';
+  // banco ainda não ligado: o pedido vai direto para o WhatsApp da Ariadna (só ela recebe)
+  function semBanco(nome, contato, pedido) {
+    var url = waLink(cfg.whatsappLider || '556492190050',
+      'Olá, Ariadna! Tenho um pedido de oração' + (nome ? ' (' + nome + ')' : '') + ':\n\n' + pedido +
+      (contato ? '\n\nMeu WhatsApp: ' + contato : ''));
+    var w = window.open(url, '_blank', 'noopener');
+    setMsg(msg, 'Abrimos o WhatsApp da Ariadna com o seu pedido. É só tocar em enviar: só ela recebe.');
+    var a = el('a', 'pill pill--red', w ? 'Abrir o WhatsApp de novo' : 'Abrir o WhatsApp');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
     msg.appendChild(el('br')); msg.appendChild(a);
+  }
+  if (!LIGADO) {
+    var nota = el('p', 'oform__nota', 'O seu pedido vai direto para o WhatsApp da Ariadna. Só ela lê.');
+    send.parentNode.insertBefore(nota, send.nextSibling);
+    send.textContent = 'Enviar para a Ariadna';
   }
 
   form.addEventListener('submit', function (e) {
@@ -137,7 +145,7 @@ window.MPV_INTERCESSAO = {
     var pedido = txt.value.trim().slice(0, MAX);
     if (form.elements.site.value) { form.reset(); mostrarOk(); return; } // robô preencheu o campo escondido
     if (pedido.length < 3) { setMsg(msg, 'Escreva o seu pedido de oração.', true); txt.focus(); return; }
-    if (!LIGADO) { semBanco(nome, pedido); return; }
+    if (!LIGADO) { semBanco(nome, contato, pedido); return; }
     send.disabled = true; setMsg(msg, 'Enviando…');
     req(TABELA, { method: 'POST', prefer: 'return=minimal', body: { nome: nome || null, contato: contato || null, pedido: pedido } })
       .then(function (r) { if (!r.ok) throw r.status; form.reset(); count.textContent = '0 / ' + MAX; mostrarOk(); })
@@ -145,8 +153,8 @@ window.MPV_INTERCESSAO = {
       .then(function () { send.disabled = false; });
   });
 
-  /* ---------- área da líder ---------- */
-  var openBtn = $('[data-ore-open]');
+  /* ---------- área da Ariadna (página particular #area-ariadna) ---------- */
+  var hint = $('[data-ore-hint]');
   var login = $('[data-ore-login]');
   var loginMsg = $('[data-ore-login-msg]');
   var panel = $('[data-ore-panel]');
@@ -154,24 +162,17 @@ window.MPV_INTERCESSAO = {
   var meta = $('[data-ore-meta]');
   var status = $('[data-ore-status]');
 
+  var NAO_LIGADO = 'A área ainda não foi ligada. Enquanto isso, os pedidos de oração chegam direto no seu WhatsApp.';
   function mostrar(qual, aviso) {
     login.hidden = qual !== 'login';
     panel.hidden = qual !== 'lista';
-    openBtn.hidden = qual === 'lista';
-    openBtn.setAttribute('aria-expanded', String(qual === 'login'));
-    if (qual === 'login') setMsg(loginMsg, aviso || '', !!aviso);
+    hint.hidden = qual === 'lista';
+    if (qual === 'login') setMsg(loginMsg, aviso || (LIGADO ? '' : NAO_LIGADO), !!aviso);
   }
-
-  openBtn.addEventListener('click', function () {
-    if (!login.hidden) { mostrar('nada'); return; }
-    mostrar('login');
-    if (!LIGADO) setMsg(loginMsg, 'A área da líder ainda está sendo configurada.');
-    login.elements.email.focus();
-  });
 
   login.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!LIGADO) { setMsg(loginMsg, 'A área da líder ainda está sendo configurada.'); return; }
+    if (!LIGADO) { setMsg(loginMsg, NAO_LIGADO); return; }
     var email = login.elements.email.value.trim(), senha = login.elements.senha.value;
     if (!email || !senha) { setMsg(loginMsg, 'Preencha o e-mail e a senha.', true); return; }
     var btn = login.querySelector('[type="submit"]');
@@ -205,9 +206,9 @@ window.MPV_INTERCESSAO = {
     salvarSessao(null);
     list.textContent = '';
     if (s && s.token && LIGADO) req('/auth/v1/logout', { method: 'POST', token: s.token }).catch(function () {});
-    if (!quieto) mostrar('nada');
+    if (!quieto) mostrar('login');
   }
-  $('[data-ore-logout]').addEventListener('click', function () { sair(false); openBtn.focus(); });
+  $('[data-ore-logout]').addEventListener('click', function () { sair(false); login.elements.email.focus(); });
   $('[data-ore-refresh]').addEventListener('click', function () { carregar(); });
 
   // segunda-feira desta semana, à 0h no horário do aparelho
@@ -305,17 +306,11 @@ window.MPV_INTERCESSAO = {
     });
   }
 
-  // já entrou antes neste aparelho: mostra a lista direto
-  if (LIGADO && lerSessao()) { mostrar('lista'); carregar(); }
-  else mostrar('nada');
-
-  // link direto para a líder: ...#lider-intercessao abre o login
-  function pelaHash() {
-    if (location.hash === '#lider-intercessao' && panel.hidden && login.hidden) {
-      mostrar('login');
-      if (!LIGADO) setMsg(loginMsg, 'A área da líder ainda está sendo configurada.');
-    }
-  }
-  window.addEventListener('hashchange', pelaHash);
-  pelaHash();
+  // já entrou antes neste aparelho: a página particular abre direto na lista
+  if (LIGADO && lerSessao()) { mostrar('lista'); if (location.hash === '#area-ariadna') carregar(); }
+  else mostrar('login');
+  // ao abrir a página particular, atualiza a lista
+  window.addEventListener('hashchange', function () {
+    if (location.hash === '#area-ariadna' && !panel.hidden) carregar();
+  });
 })();

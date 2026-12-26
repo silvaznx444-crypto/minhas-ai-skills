@@ -98,7 +98,7 @@
     ],
     up: [
       '.cremos .note', '.trio > article', '.pastores__head .kicker', '.pastores__lead', '.pc-arrows', '.pc',
-      '.sec-head .kicker', '.sec-head__lead', '.rail', '.min-head .pc-arrows',
+      '.sec-head .kicker', '.sec-head__lead',
       '.biz-teaser .biz-brand', '.biz-teaser__txt', '.biz-teaser .row-l',
       '.visitas__text > .kicker', '.visitas__name', '.visitas__bio', '.visitas__text > .row-l', '.visitas__form .field', '.visitas__form > .pill',
       '.visite__info', '.visite__card > p:not(.visite__info)', '.visite__card .row',
@@ -341,8 +341,8 @@
   /* ---------- Botões de Instagram e WhatsApp ----------
      Cada bloco tem data-instagram (usuário) e data-whatsapp (55 + DDD + número).
      Enquanto não forem preenchidos: Instagram usa o do bloco de fora (ex.: a líder
-     sem Instagram leva ao do ministério) ou o perfil da igreja, e WhatsApp leva ao
-     formulário de Contato (ou ao data-wa-fallback do bloco; nas Visitas, ao formulário delas). */
+     sem Instagram leva ao do ministério) ou o perfil da igreja, e WhatsApp abre uma mensagem
+     no Instagram da igreja (ou o data-wa-fallback do bloco; nas Visitas, o formulário delas). */
   $$('[data-ig]').forEach(function (a) {
     var box = a.closest('[data-instagram]'), user = '';
     while (box) {
@@ -358,8 +358,9 @@
     if (num) {
       a.href = waLink(num, box.getAttribute('data-wa-msg'));
     } else {
-      a.href = (box && box.getAttribute('data-wa-fallback')) || (box && box.id === 'visitas' ? '#v-nome' : '#contato');
-      a.removeAttribute('target');
+      var fb = (box && box.getAttribute('data-wa-fallback')) || (box && box.id === 'visitas' ? '#v-nome' : '');
+      if (fb) { a.href = fb; a.removeAttribute('target'); }
+      else a.href = 'https://ig.me/m/palavradavidaonline'; // sem WhatsApp: mensagem no Instagram da igreja
     }
   });
 
@@ -1240,67 +1241,4 @@
         .finally(function () { btn.disabled = false; });
     });
   });
-})();
-
-/* Carrossel dos ministérios (página inicial): rola para o lado com o dedo, com as setas
-   ou arrastando com o mouse. A barrinha embaixo mostra onde você está. */
-(function () {
-  var rail = document.querySelector('[data-rail]');
-  if (!rail) return;
-  var track = rail.querySelector('[data-rail-track]'), sec = rail.closest('section');
-  var prev = sec.querySelector('[data-rail-prev]'), next = sec.querySelector('[data-rail-next]');
-  var thumb = sec.querySelector('[data-rail-thumb]');
-  var calmo = window.matchMedia('(prefers-reduced-motion: reduce)');
-  function passo() {
-    var c = track.querySelector('.feat__card');
-    if (!c) return track.clientWidth * .8;
-    var cs = getComputedStyle(track), gap = parseFloat(cs.columnGap) || 16;
-    var util = track.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    var n = Math.max(1, Math.floor((util + gap) / (c.offsetWidth + gap)));
-    return n * (c.offsetWidth + gap);
-  }
-  function ir(dir) { track.scrollBy({ left: dir * passo(), behavior: calmo.matches ? 'auto' : 'smooth' }); }
-  prev.addEventListener('click', function () { ir(-1); });
-  next.addEventListener('click', function () { ir(1); });
-  function atualiza() {
-    var max = track.scrollWidth - track.clientWidth, x = track.scrollLeft;
-    prev.disabled = x <= 4; next.disabled = x >= max - 4;
-    if (thumb) {
-      var w = Math.min(1, track.clientWidth / track.scrollWidth);
-      thumb.style.width = (w * 100) + '%';
-      thumb.style.transform = 'translateX(' + (max > 0 ? (x / max) * (1 - w) / w * 100 : 0) + '%)';
-    }
-  }
-  track.addEventListener('scroll', atualiza, { passive: true });
-  window.addEventListener('resize', atualiza);
-  window.addEventListener('hashchange', function () { setTimeout(atualiza, 60); });
-  atualiza();
-  // arrastar com o mouse (no celular o dedo já rola sozinho)
-  var ini = null, arrastou = false;
-  track.addEventListener('pointerdown', function (e) {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    ini = { x: e.clientX, s: track.scrollLeft }; arrastou = false;
-  });
-  window.addEventListener('pointermove', function (e) {
-    if (!ini) return;
-    var dx = e.clientX - ini.x;
-    if (!arrastou && Math.abs(dx) > 6) { arrastou = true; track.classList.add('is-drag'); }
-    if (arrastou) track.scrollLeft = ini.s - dx;
-  });
-  window.addEventListener('pointerup', function () {
-    if (!ini) return;
-    ini = null;
-    if (!arrastou) return;
-    // encaixa no cartão mais perto
-    var x = track.scrollLeft, pad = parseFloat(getComputedStyle(track).paddingLeft), alvo = x, melhor = 1e9;
-    Array.prototype.forEach.call(track.querySelectorAll('.feat__card'), function (c) {
-      var pos = c.offsetLeft - pad, d = Math.abs(pos - x);
-      if (d < melhor) { melhor = d; alvo = pos; }
-    });
-    track.scrollTo({ left: alvo, behavior: calmo.matches ? 'auto' : 'smooth' });
-    setTimeout(function () { track.classList.remove('is-drag'); }, 450);
-  });
-  // depois de arrastar, soltar o mouse em cima de um cartão não abre a página
-  track.addEventListener('click', function (e) { if (arrastou) { e.preventDefault(); e.stopPropagation(); arrastou = false; } }, true);
-  track.addEventListener('dragstart', function (e) { e.preventDefault(); });
 })();

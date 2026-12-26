@@ -257,11 +257,22 @@
 
   /* ---------- Cabeçalho: ao rolar para baixo recolhe dos lados para o centro.
      Enquanto rola, até o ícone se esconde; quando para, fica só o ícone.
-     Tocar no ícone abre o cabeçalho de novo. ---------- */
+     Tocar no ícone abre o cabeçalho de novo.
+     Em cima do topo da página (o carrossel da página inicial, o topo do Elas, do Ágape...)
+     o cabeçalho fica sempre inteiro: o ícone só aparece depois que o topo passou. ---------- */
   var header = $('[data-header]');
   var shell = header ? $('.header__shell', header) : null;
   var orb = $('[data-orb]');
   var collapsed = false, lastY = window.scrollY, anchorY = window.scrollY, idle = null, settle = null;
+  var TOPOS = '.mc, .ehc, .dhero, .ahero, .ihero, .khero, .biz-top, .guia__head, .page__head';
+  // até onde vai o topo da página aberta (em pixels da página): o ícone só aparece quando
+  // o topo já saiu inteiro da tela
+  function fimDoTopo() {
+    var aberta = $$('[data-view]').filter(function (v) { return !v.hidden; })[0];
+    var topo = aberta ? $(TOPOS, aberta) : null;
+    if (!topo || !topo.offsetHeight) return 60;
+    return Math.max(60, topo.getBoundingClientRect().bottom + window.scrollY);
+  }
   function setCollapsed(c) {
     collapsed = c;
     header.classList.toggle('is-collapsed', c);
@@ -276,7 +287,7 @@
   function onScroll() {
     var y = window.scrollY;
     if (root.classList.contains('menu-open')) { lastY = y; return; }
-    if (y < 60) { if (collapsed) setCollapsed(false); anchorY = y; lastY = y; return; }
+    if (y < fimDoTopo()) { if (collapsed) setCollapsed(false); anchorY = y; lastY = y; return; }
     if (!collapsed) {
       if (y > lastY && y - anchorY > 40) setCollapsed(true);
       else if (y < lastY) anchorY = y;
@@ -289,7 +300,7 @@
     lastY = y;
   }
   if (header && shell && orb) {
-    setCollapsed(window.scrollY >= 60);
+    setCollapsed(window.scrollY >= fimDoTopo());
     window.addEventListener('scroll', onScroll, { passive: true });
     orb.addEventListener('click', function (e) {
       anchorY = window.scrollY; setCollapsed(false);

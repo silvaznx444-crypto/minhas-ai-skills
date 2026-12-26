@@ -9,9 +9,9 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 - Logo colorido original no cabeçalho e no rodapé (`img/logo-cor.png`).
 - **Tipografia padronizada** no site inteiro:
   - **Poppins** nos títulos (a mesma do nome da igreja e dos slides do discipulado);
-  - **Monsieur La Doulaise**, uma letra de assinatura escrita à mão, com floreios, nas palavras
-    de destaque misturadas aos títulos ("da nossa *igreja*", "transferência de vida", os nomes
-    das líderes do Elas). Ela entrou no lugar da serifada em itálico; para trocar, mude
+  - **Ms Madi**, uma letra de assinatura minimalista, de traço fino e poucas voltas (sem
+    floreios exagerados), nas palavras de destaque misturadas aos títulos ("da nossa *igreja*",
+    "transferência de vida", os nomes das líderes nos encontros do Elas). Para trocar, mude
     `--script` no começo do `css/style.css`;
   - **Archivo pesada e um pouco estreita** (letra de cartaz) no "ÁGAPE" grande do topo e no
     cartaz do Ágape;

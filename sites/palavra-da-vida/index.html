@@ -236,37 +236,44 @@
     </div>
   </section>
 
-  <!-- Como podemos te ajudar? O que é mais urgente fica logo depois do topo, com letra grande:
-       cesta básica (Anjos da Guarda), oração (Intercessão), visita em casa (Thaty) e telefones. -->
+  <!-- Como podemos te ajudar? Logo depois do topo, num painel claro que salta aos olhos:
+       os quatro atalhos mais urgentes (cesta básica, oração, visita em casa e telefones),
+       o horário dos cultos e o endereço com "Como chegar". -->
   <section class="ajuda" id="ajuda" aria-labelledby="ajuda-t">
     <div class="wrap">
-      <div class="ajuda__head">
-        <p class="kicker kicker--gold">Estamos aqui por você</p>
-        <h2 class="title" id="ajuda-t">Como podemos te <em>ajudar</em>?</h2>
+      <div class="ajuda__panel">
+        <div class="ajuda__intro">
+          <p class="ajuda__kicker">Estamos aqui por você</p>
+          <h2 class="ajuda__title" id="ajuda-t">Como podemos te <em>ajudar</em>?</h2>
+          <p class="ajuda__lead">Toque no que você precisa e a gente leva você até lá.</p>
+          <ul class="ajuda__info">
+            <li><span class="ajuda__info-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><b>Cultos quinta e domingo</b> às 19h30</span></li>
+            <li><span class="ajuda__info-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><span>Rua Professora Ana Aguiar, Qd. 55, Lt. 23 · Bairro Brasil · <a href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Professora+Ana+Aguiar%2C+Quadra+55%2C+Lote+23%2C+Bairro+Brasil%2C+Santa+Helena+de+Goi%C3%A1s+-+GO" target="_blank" rel="noopener">Como chegar</a></span></li>
+          </ul>
+        </div>
+        <ul class="ajuda__list">
+          <li><a class="ajuda__item ajuda__item--cesta" href="#anjos-da-guarda">
+            <span class="ajuda__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10h17l-1.8 9.2a1 1 0 0 1-1 .8H6.3a1 1 0 0 1-1-.8z"/><path d="M8 10l3-5.5M16 10l-3-5.5M9 14v3M12 14v3M15 14v3"/></svg></span>
+            <span class="ajuda__txt"><b>Preciso de uma cesta básica</b><small>Anjos da Guarda · Cida</small></span>
+            <span class="ajuda__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a></li>
+          <li><a class="ajuda__item ajuda__item--ora" href="#pedido-de-oracao">
+            <span class="ajuda__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg></span>
+            <span class="ajuda__txt"><b>Preciso de oração</b><small>Intercessão · Ariadna</small></span>
+            <span class="ajuda__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a></li>
+          <li><a class="ajuda__item ajuda__item--casa" href="#visitas">
+            <span class="ajuda__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 11.5 12 4.5l8.5 7"/><path d="M5.8 10v10h12.4V10M10 20v-5.5h4V20"/></svg></span>
+            <span class="ajuda__txt"><b>Quero receber uma visita</b><small>Em casa · Thaty</small></span>
+            <span class="ajuda__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a></li>
+          <li><a class="ajuda__item ajuda__item--tel" href="#telefones">
+            <span class="ajuda__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.8l1.5 4.4-2 1.6a11.5 11.5 0 0 0 5.6 5.6l1.6-2 4.4 1.5v2.8a2 2 0 0 1-2.1 2A16 16 0 0 1 4.6 5.6a2 2 0 0 1 2-2.1z"/></svg></span>
+            <span class="ajuda__txt"><b>Telefones úteis</b><small>Farmácias, saúde e emergência</small></span>
+            <span class="ajuda__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a></li>
+        </ul>
       </div>
-      <div class="ajuda__grid">
-        <a class="ajuda__card ajuda__card--cesta" href="#anjos-da-guarda">
-          <span class="ajuda__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10h17l-1.8 9.2a1 1 0 0 1-1 .8H6.3a1 1 0 0 1-1-.8z"/><path d="M8 10l3-5.5M16 10l-3-5.5M9 14v3M12 14v3M15 14v3"/></svg></span>
-          <span class="ajuda__txt"><b>Preciso de uma cesta básica</b><small>Anjos da Guarda · fale com a Cida</small></span>
-          <span class="ajuda__go" aria-hidden="true">→</span>
-        </a>
-        <a class="ajuda__card ajuda__card--ora" href="#pedido-de-oracao">
-          <span class="ajuda__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg></span>
-          <span class="ajuda__txt"><b>Preciso de oração</b><small>Intercessão · Ariadna</small></span>
-          <span class="ajuda__go" aria-hidden="true">→</span>
-        </a>
-        <a class="ajuda__card ajuda__card--casa" href="#visitas">
-          <span class="ajuda__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 11.5 12 4.5l8.5 7"/><path d="M5.8 10v10h12.4V10M10 20v-5.5h4V20"/></svg></span>
-          <span class="ajuda__txt"><b>Quero receber uma visita</b><small>Em casa · Thaty</small></span>
-          <span class="ajuda__go" aria-hidden="true">→</span>
-        </a>
-        <a class="ajuda__card ajuda__card--tel" href="#telefones">
-          <span class="ajuda__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h2.8l1.5 4.4-2 1.6a11.5 11.5 0 0 0 5.6 5.6l1.6-2 4.4 1.5v2.8a2 2 0 0 1-2.1 2A16 16 0 0 1 4.6 5.6a2 2 0 0 1 2-2.1z"/></svg></span>
-          <span class="ajuda__txt"><b>Telefones úteis da cidade</b><small>Farmácias, saúde e emergência</small></span>
-          <span class="ajuda__go" aria-hidden="true">→</span>
-        </a>
-      </div>
-      <p class="ajuda__cultos"><b>Cultos quinta e domingo, às 19h30</b> · Rua Professora Ana Aguiar, Qd. 55, Lt. 23, Bairro Brasil · <a href="#visite">Como chegar</a></p>
     </div>
   </section>
 
@@ -297,6 +304,115 @@
       </div>
     </div>
   </section>
+
+  <!-- Ministérios: resumo. Elas, H3 e Circuito Vida têm página própria. -->
+  <section class="ministerios" id="ministerios">
+    <div class="wrap min-head">
+      <div class="sec-head">
+        <p class="kicker kicker--gold">Ministérios</p>
+        <h2 class="title">Tem lugar pra <em>você</em></h2>
+        <p class="sec-head__lead">Arraste para o lado ou use as setas. Toque em um ministério para ver a página dele.</p>
+      </div>
+      <div class="pc-arrows">
+        <button class="round" type="button" data-rail-prev aria-label="Ministérios anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="round" type="button" data-rail-next aria-label="Próximos ministérios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+
+    <div class="rail" data-rail>
+      <div class="feat" data-rail-track tabindex="0" role="region" aria-label="Ministérios da igreja (role para o lado)">
+        <a class="feat__card feat__card--elas" href="#elas">
+          <img src="img/logo-elas.png" alt="" class="feat__logo">
+          <span class="feat__txt"><small>Mulheres · 4 encontros</small><b>Ministério Elas</b><i>Conhecer <span aria-hidden="true">→</span></i></span>
+        </a>
+        <a class="feat__card feat__card--h3" href="#h3">
+          <img src="img/logo-h3.png" alt="" class="feat__logo">
+          <span class="feat__txt"><small>Homens · Be a man</small><b>Ministério H3</b><i>Conhecer <span aria-hidden="true">→</span></i></span>
+        </a>
+        <a class="feat__card feat__card--disc" href="#discipulado">
+          <img src="img/logo-circuito.png" alt="" class="feat__logo">
+          <span class="feat__txt"><small>Discipulado · Sebastião Neto</small><b>Circuito Vida</b><i>Conhecer <span aria-hidden="true">→</span></i></span>
+        </a>
+        <a class="feat__card feat__card--intense" href="#intense">
+          <img src="img/logo-intense.png" alt="" class="feat__logo">
+          <span class="feat__txt"><small>Adolescentes e jovens · Brener</small><b>Intense</b><i>Conhecer <span aria-hidden="true">→</span></i></span>
+        </a>
+        <a class="feat__card feat__card--ore" href="#intercessao">
+          <img src="img/logo-intercessao.webp" alt="" class="feat__logo">
+          <span class="feat__txt"><small>Pedidos de oração · Ariadna</small><b>Intercessão</b><i>Deixar um pedido <span aria-hidden="true">→</span></i></span>
+        </a>
+        <a class="feat__card feat__card--agape" href="#agape">
+          <img src="img/logo-agape.jpg" alt="" class="feat__logo">
+          <span class="feat__txt"><small>Ministério de dança</small><b>Ágape</b><i>Conhecer <span aria-hidden="true">→</span></i></span>
+        </a>
+        <a class="feat__card feat__card--anjos" href="#anjos-da-guarda">
+          <img src="img/logo-anjos.webp" alt="" class="feat__logo">
+          <span class="feat__txt"><small>Ação social · Cida</small><b>Anjos da Guarda</b><i>Pedir ou doar alimentos <span aria-hidden="true">→</span></i></span>
+        </a>
+        <a class="feat__card feat__card--kids" href="#kids">
+          <img src="img/logo-kids.png" alt="" class="feat__logo">
+          <span class="feat__txt"><small>Ministério infantil</small><b><span style="color:#b548a3">M</span><span style="color:#e36028">P</span><span style="color:#63ca43">V</span> <span style="color:#0f57a1">K</span><span style="color:#f11e27">i</span><span style="color:#0ba05e">d</span><span style="color:#e3a400">s</span></b><i>Conhecer <span aria-hidden="true">→</span></i></span>
+        </a>
+      </div>
+    </div>
+    <div class="wrap"><div class="rail__bar" aria-hidden="true"><span data-rail-thumb></span></div></div>
+  </section>
+
+  <!-- Ação social Anjos da Guarda: não tem página própria, só esta seção. Líder: Cida.
+       A foto (img/anjos-guarda.jpg) cobre a seção e o texto fica no meio. -->
+  <section class="anjos" id="anjos-da-guarda" aria-labelledby="anjos-t">
+    <img class="anjos__bg" src="img/anjos-guarda.jpg" alt="A equipe do Anjos da Guarda orando pelas cestas básicas, no palco da igreja" loading="lazy" width="1672" height="941">
+    <div class="anjos__in">
+      <img class="anjos__selo" src="img/logo-anjos.webp" alt="Selo do Projeto Anjos da Guarda" width="512" height="512" loading="lazy">
+      <p class="anjos__kicker">Ação social</p>
+      <h2 class="anjos__title" id="anjos-t">Anjos da Guarda</h2>
+      <p class="anjos__txt">A fome não é só no Natal. É o ano todo.</p>
+      <div class="anjos__btns">
+        <a class="pill pill--gold pill--big-text" href="https://wa.me/5564992235084?text=Ol%C3%A1%2C%20Cida%21%20Vim%20pelo%20site%20da%20Palavra%20da%20Vida%20e%20preciso%20de%20ajuda%20com%20uma%20cesta%20b%C3%A1sica." target="_blank" rel="noopener">Preciso de uma cesta básica</a>
+        <a class="pill pill--line pill--big-text" href="https://wa.me/5564992235084?text=Ol%C3%A1%2C%20Cida%21%20Vim%20pelo%20site%20da%20Palavra%20da%20Vida%20e%20quero%20doar%20alimentos%20para%20o%20Anjos%20da%20Guarda." target="_blank" rel="noopener">Quero doar alimentos</a>
+      </div>
+      <p class="anjos__lider">Fale com a <b>Cida</b>, líder do ministério · <a href="tel:+5564992235084">(64) 99223-5084</a></p>
+    </div>
+  </section>
+
+  <!-- Visitas em casa (só isso: pedido de oração é na Intercessão). Preencha data-whatsapp da Thaty. -->
+  <section class="visitas" id="visitas" data-instagram="" data-whatsapp="" data-wa-msg="Olá, Thaty! Vim pelo site da Palavra da Vida e quero receber uma visita em casa.">
+    <div class="wrap visitas__grid">
+      <figure class="frame visitas__photo">
+        <img class="foto" src="img/thaty-oliveira.jpg" alt="Thaty Oliveira" loading="lazy">
+      </figure>
+      <div class="visitas__text">
+        <p class="kicker kicker--gold">Visitas em casa</p>
+        <h2 class="title">Quer receber uma <em>visita</em> em casa?</h2>
+        <p class="visitas__name">Thaty Oliveira <span>Ministério de Visitas</span></p>
+        <p class="visitas__bio">A Thaty e a equipe de visitas vão até a sua casa para conhecer você e a sua família. Deixe o seu nome, o telefone e o bairro, e diga o melhor dia para a visita. Ela entra em contato para combinar.</p>
+        <div class="row-l">
+          <a class="pill pill--gold" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Pedir visita pelo WhatsApp</a>
+        </div>
+
+        <form class="form visitas__form" data-endpoint="" data-send-whatsapp data-wa-intro="Olá, Thaty! Vim pelo site da Palavra da Vida e quero receber uma visita em casa." novalidate>
+          <label class="field" for="v-nome"><span>Seu nome <b>*</b></span><input id="v-nome" name="nome" type="text" required autocomplete="name"></label>
+          <label class="field" for="v-numero"><span>WhatsApp ou telefone <b>*</b></span><input id="v-numero" name="numero" type="tel" inputmode="tel" required autocomplete="tel" placeholder="(64) 9 0000-0000"></label>
+          <label class="field" for="v-bairro"><span>Bairro e endereço <b>*</b></span><input id="v-bairro" name="endereco" type="text" required autocomplete="street-address" placeholder="Ex.: Bairro Brasil, Rua ..."></label>
+          <label class="field" for="v-dia"><span>Melhor dia e horário</span><input id="v-dia" name="dia" type="text" placeholder="Ex.: sábado à tarde"></label>
+          <button type="submit" class="pill pill--gold pill--big">Pedir uma visita</button>
+          <p class="form__status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Faixa de versículos -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>O Senhor é o meu pastor; nada me faltará. <b>Salmos 23:1</b></span><span class="star">✦</span>
+      <span>Nele estava a vida, e a vida era a luz dos homens. <b>João 1:4</b></span><span class="star">✦</span>
+      <span>Lâmpada para os meus pés é a tua palavra e luz para o meu caminho. <b>Salmos 119:105</b></span><span class="star">✦</span>
+      <span>O Senhor é o meu pastor; nada me faltará. <b>Salmos 23:1</b></span><span class="star">✦</span>
+      <span>Nele estava a vida, e a vida era a luz dos homens. <b>João 1:4</b></span><span class="star">✦</span>
+      <span>Lâmpada para os meus pés é a tua palavra e luz para o meu caminho. <b>Salmos 119:105</b></span><span class="star">✦</span>
+    </div>
+  </div>
 
   <!-- Pastores -->
   <section class="pastores" id="pastores">
@@ -349,129 +465,6 @@
           <button role="tab" class="pc-thumb is-active" aria-selected="true" data-pc-go="0"><img src="img/pastor-rodrigo.jpg" alt=""><span><b>Pr. Rodrigo</b><small>Pastor presidente</small></span></button>
           <button role="tab" class="pc-thumb" aria-selected="false" data-pc-go="1"><img src="img/pastora-luciana.jpg" alt=""><span><b>Pra. Luciana</b><small>Pastora</small></span></button>
           <button role="tab" class="pc-thumb" aria-selected="false" data-pc-go="2"><img src="img/pastor-carlos.jpg" alt=""><span><b>Pr. Carlos</b><small>Pastor auxiliar</small></span></button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Faixa de versículos -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__track">
-      <span>O Senhor é o meu pastor; nada me faltará. <b>Salmos 23:1</b></span><span class="star">✦</span>
-      <span>Nele estava a vida, e a vida era a luz dos homens. <b>João 1:4</b></span><span class="star">✦</span>
-      <span>Lâmpada para os meus pés é a tua palavra e luz para o meu caminho. <b>Salmos 119:105</b></span><span class="star">✦</span>
-      <span>O Senhor é o meu pastor; nada me faltará. <b>Salmos 23:1</b></span><span class="star">✦</span>
-      <span>Nele estava a vida, e a vida era a luz dos homens. <b>João 1:4</b></span><span class="star">✦</span>
-      <span>Lâmpada para os meus pés é a tua palavra e luz para o meu caminho. <b>Salmos 119:105</b></span><span class="star">✦</span>
-    </div>
-  </div>
-
-  <!-- Ministérios: resumo. Elas, H3 e Circuito Vida têm página própria. -->
-  <section class="ministerios" id="ministerios">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="kicker kicker--gold">Ministérios</p>
-        <h2 class="title">Tem lugar pra <em>você</em></h2>
-        <p class="sec-head__lead">Conheça os ministérios da Palavra da Vida. Toque em um destaque para ver a página completa.</p>
-      </div>
-
-      <div class="feat">
-        <a class="feat__card feat__card--elas" href="#elas">
-          <img src="img/logo-elas.png" alt="" class="feat__logo">
-          <span class="feat__txt"><small>Mulheres · 4 encontros</small><b>Ministério Elas</b><i>Conhecer <span aria-hidden="true">→</span></i></span>
-        </a>
-        <a class="feat__card feat__card--h3" href="#h3">
-          <img src="img/logo-h3.png" alt="" class="feat__logo">
-          <span class="feat__txt"><small>Homens · Be a man</small><b>Ministério H3</b><i>Conhecer <span aria-hidden="true">→</span></i></span>
-        </a>
-        <a class="feat__card feat__card--disc" href="#discipulado">
-          <img src="img/logo-circuito.png" alt="" class="feat__logo">
-          <span class="feat__txt"><small>Discipulado · Sebastião Neto</small><b>Circuito Vida</b><i>Conhecer <span aria-hidden="true">→</span></i></span>
-        </a>
-        <a class="feat__card feat__card--intense" href="#intense">
-          <img src="img/logo-intense.png" alt="" class="feat__logo">
-          <span class="feat__txt"><small>Adolescentes e jovens</small><b>Intense</b><i>Conhecer <span aria-hidden="true">→</span></i></span>
-        </a>
-        <a class="feat__card feat__card--ore" href="#intercessao">
-          <img src="img/logo-intercessao.webp" alt="" class="feat__logo">
-          <span class="feat__txt"><small>Pedidos de oração · Ariadna</small><b>Ministério de Intercessão</b><i>Deixar um pedido <span aria-hidden="true">→</span></i></span>
-        </a>
-        <a class="feat__card feat__card--agape" href="#agape">
-          <img src="img/logo-agape.jpg" alt="" class="feat__logo">
-          <span class="feat__txt"><small>Ministério de dança</small><b>Ágape</b><i>Conhecer <span aria-hidden="true">→</span></i></span>
-        </a>
-        <a class="feat__card feat__card--anjos" href="#anjos-da-guarda">
-          <img src="img/logo-anjos.webp" alt="" class="feat__logo">
-          <span class="feat__txt"><small>Ação social · Cida</small><b>Anjos da Guarda</b><i>Pedir ou doar alimentos <span aria-hidden="true">→</span></i></span>
-        </a>
-        <a class="feat__card feat__card--kids" href="#kids">
-          <img src="img/logo-kids.png" alt="" class="feat__logo">
-          <span class="feat__txt"><small>Ministério infantil</small><b><span style="color:#b548a3">M</span><span style="color:#e36028">P</span><span style="color:#63ca43">V</span> <span style="color:#0f57a1">K</span><span style="color:#f11e27">i</span><span style="color:#0ba05e">d</span><span style="color:#e3a400">s</span></b><i>Conhecer <span aria-hidden="true">→</span></i></span>
-          <span class="feat__pics" aria-hidden="true"><img src="img/kids-1.jpg" alt="" loading="lazy"><img src="img/kids-3.jpg" alt="" loading="lazy"><img src="img/kids-6.jpg" alt="" loading="lazy"></span>
-        </a>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- Ação social Anjos da Guarda: não tem página própria, só esta seção. Líder: Cida.
-       A foto (img/anjos-guarda.jpg) cobre a seção e o texto fica no meio. -->
-  <section class="anjos" id="anjos-da-guarda" aria-labelledby="anjos-t">
-    <img class="anjos__bg" src="img/anjos-guarda.jpg" alt="A equipe do Anjos da Guarda orando pelas cestas básicas, no palco da igreja" loading="lazy" width="1672" height="941">
-    <div class="anjos__in">
-      <img class="anjos__selo" src="img/logo-anjos.webp" alt="Selo do Projeto Anjos da Guarda" width="512" height="512" loading="lazy">
-      <p class="anjos__kicker">Ação social</p>
-      <h2 class="anjos__title" id="anjos-t">Anjos da Guarda</h2>
-      <p class="anjos__txt">A fome não é só no Natal. É o ano todo.</p>
-      <div class="anjos__btns">
-        <a class="pill pill--gold pill--big-text" href="https://wa.me/5564992235084?text=Ol%C3%A1%2C%20Cida%21%20Vim%20pelo%20site%20da%20Palavra%20da%20Vida%20e%20preciso%20de%20ajuda%20com%20uma%20cesta%20b%C3%A1sica." target="_blank" rel="noopener">Preciso de uma cesta básica</a>
-        <a class="pill pill--line pill--big-text" href="https://wa.me/5564992235084?text=Ol%C3%A1%2C%20Cida%21%20Vim%20pelo%20site%20da%20Palavra%20da%20Vida%20e%20quero%20doar%20alimentos%20para%20o%20Anjos%20da%20Guarda." target="_blank" rel="noopener">Quero doar alimentos</a>
-      </div>
-      <p class="anjos__lider">Fale com a <b>Cida</b>, líder do ministério · <a href="tel:+5564992235084">(64) 99223-5084</a></p>
-    </div>
-  </section>
-
-  <!-- Visitas em casa (só isso: pedido de oração é na Intercessão). Preencha data-whatsapp da Thaty. -->
-  <section class="visitas" id="visitas" data-instagram="" data-whatsapp="" data-wa-msg="Olá, Thaty! Vim pelo site da Palavra da Vida e quero receber uma visita em casa.">
-    <div class="wrap visitas__grid">
-      <figure class="frame visitas__photo">
-        <img class="foto" src="img/thaty-oliveira.jpg" alt="Thaty Oliveira" loading="lazy">
-      </figure>
-      <div class="visitas__text">
-        <p class="kicker kicker--gold">Visitas em casa</p>
-        <h2 class="title">Quer receber uma <em>visita</em> em casa?</h2>
-        <p class="visitas__name">Thaty Oliveira <span>Ministério de Visitas</span></p>
-        <p class="visitas__bio">A Thaty e a equipe de visitas vão até a sua casa para conhecer você e a sua família. Deixe o seu nome, o telefone e o bairro, e diga o melhor dia para a visita. Ela entra em contato para combinar.</p>
-        <div class="row-l">
-          <a class="pill pill--gold" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Pedir visita pelo WhatsApp</a>
-        </div>
-
-        <form class="form visitas__form" data-endpoint="" data-send-whatsapp data-wa-intro="Olá, Thaty! Vim pelo site da Palavra da Vida e quero receber uma visita em casa." novalidate>
-          <label class="field" for="v-nome"><span>Seu nome <b>*</b></span><input id="v-nome" name="nome" type="text" required autocomplete="name"></label>
-          <label class="field" for="v-numero"><span>WhatsApp ou telefone <b>*</b></span><input id="v-numero" name="numero" type="tel" inputmode="tel" required autocomplete="tel" placeholder="(64) 9 0000-0000"></label>
-          <label class="field" for="v-bairro"><span>Bairro e endereço <b>*</b></span><input id="v-bairro" name="endereco" type="text" required autocomplete="street-address" placeholder="Ex.: Bairro Brasil, Rua ..."></label>
-          <label class="field" for="v-dia"><span>Melhor dia e horário</span><input id="v-dia" name="dia" type="text" placeholder="Ex.: sábado à tarde"></label>
-          <button type="submit" class="pill pill--gold pill--big">Pedir uma visita</button>
-          <p class="form__status" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <!-- Lista telefônica da cidade: chamada para a página #telefones -->
-  <section class="guia-teaser" aria-labelledby="guia-teaser-t">
-    <div class="wrap guia-teaser__in">
-      <div>
-        <p class="guia-teaser__kicker">Lista telefônica</p>
-        <h2 class="guia-teaser__title" id="guia-teaser-t">Precisa de um <em>telefone</em>?</h2>
-        <p class="guia-teaser__txt">Farmácias, postos de saúde, gás, táxi, emergência e muito mais de Santa Helena de Goiás, num só lugar. É só tocar e ligar.</p>
-      </div>
-      <div class="guia-teaser__box">
-        <a class="guia-teaser__open" href="#telefones">Abrir a lista telefônica <span aria-hidden="true">→</span></a>
-        <div class="guia-teaser__quick">
-          <a href="#telefones/saude/farmacias">Farmácias</a>
-          <a href="#telefones/saude">Saúde</a>
-          <a class="is-sos" href="#telefones/emergencia-e-seguranca">Emergência</a>
         </div>
       </div>
     </div>
@@ -1338,14 +1331,15 @@
       </div>
     </section>
 
-    <div class="page__cta" data-instagram="intenseonline_" data-whatsapp="" data-wa-msg="Olá! Vim pelo site da Palavra da Vida e quero participar do Intense.">
+    <div class="page__cta" data-instagram="intenseonline_" data-whatsapp="5564992817974" data-wa-msg="Olá, Brener! Vim pelo site da Palavra da Vida e quero participar do Intense.">
       <div class="wrap">
         <h2 class="page__cta-title">vem pro <em>intense</em></h2>
-        <p>Chama a gente no Instagram ou no WhatsApp e descubra quando é o próximo encontro.</p>
+        <p>Chama a gente no Instagram ou fala com o <b>Brener</b>, líder do Intense, no WhatsApp e descubra quando é o próximo encontro.</p>
         <div class="row">
           <a class="pill pill--line" data-ig target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg> @intenseonline_</a>
-          <a class="pill pill--p" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Falar com a liderança</a>
+          <a class="pill pill--p" data-wa target="_blank" rel="noopener" aria-label="Falar com o Brener, líder do Intense, pelo WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Falar com o Brener</a>
         </div>
+        <p class="page__cta-lider">Líder do Intense: <b>Brener</b> · <a href="tel:+5564992817974">(64) 99281-7974</a></p>
       </div>
     </div>
   </section>

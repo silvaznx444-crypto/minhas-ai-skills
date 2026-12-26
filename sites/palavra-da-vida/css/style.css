@@ -2940,44 +2940,60 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
 }
 
 /* =========================================================
-   "Como podemos te ajudar?" (logo depois do topo): o que é mais urgente,
-   em cartões grandes e com letra grande, fáceis de achar e de tocar
+   "Como podemos te ajudar?" (logo depois do topo): um painel claro, que salta aos
+   olhos no fundo escuro, com os quatro atalhos mais urgentes em letra grande,
+   o horário dos cultos e o endereço
    ========================================================= */
-.ajuda { padding: clamp(56px, 7vw, 96px) 0 clamp(48px, 6vw, 84px); background: linear-gradient(180deg, #0e0e10, var(--bg) 70%); border-bottom: 1px solid var(--line); }
-.ajuda__head { text-align: center; margin-bottom: clamp(26px, 3.6vw, 44px); }
-.ajuda__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.6vw, 20px); }
-.ajuda__card {
-  --ac: var(--gold-soft);
-  position: relative; display: flex; flex-direction: column; gap: 18px; min-height: 200px; padding: 26px 24px 24px; border-radius: 32px;
-  color: var(--text); background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 62%), #141416;
-  border: 1.5px solid color-mix(in srgb, var(--ac) 42%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
-  transition: transform .35s cubic-bezier(.22, .61, .36, 1), border-color .3s, box-shadow .35s;
+.ajuda { padding: clamp(28px, 4vw, 56px) 0 clamp(36px, 5vw, 64px); }
+.ajuda__panel {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); align-items: center;
+  padding: clamp(28px, 3.6vw, 48px); border-radius: 36px; color: var(--ink);
+  background: radial-gradient(70% 120% at 0% 0%, #fffaf0, transparent 62%), var(--paper);
+  box-shadow: 0 40px 80px -50px rgba(0, 0, 0, .9);
 }
-.ajuda__card:hover, .ajuda__card:focus-visible { transform: translateY(-5px); border-color: var(--ac); box-shadow: 0 26px 50px -28px color-mix(in srgb, var(--ac) 70%, transparent); }
-.ajuda__ico { width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--ac); color: #0b0b0c; }
+.ajuda__kicker { font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #9a6a1c; }
+.ajuda__title { margin-top: 10px; font-size: clamp(2.1rem, 3.5vw, 3.1rem); line-height: 1.04; letter-spacing: -.04em; color: var(--ink); text-wrap: balance; }
+.ajuda__title em { color: #a8701a; }
+.ajuda__lead { margin-top: 24px; font-size: 1.06rem; line-height: 1.55; color: var(--ink-2); max-width: 34ch; }
+.ajuda__info { list-style: none; display: grid; gap: 10px; margin: 22px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(22, 22, 26, .12); font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.ajuda__info li { display: flex; align-items: flex-start; gap: 10px; }
+.ajuda__info-ico { flex: none; margin-top: 1px; }
+.ajuda__info-ico svg { display: block; width: 20px; height: 20px; fill: none; stroke: #a8701a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ajuda__info b { color: var(--ink); }
+.ajuda__info a { color: #8a5a12; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.ajuda__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ajuda__item {
+  --ac: #f0b54a; --ai: #2a1a02;
+  display: flex; align-items: center; gap: 14px; height: 100%; min-height: 100px; padding: 16px; border-radius: 24px;
+  color: var(--ink); background: #fffdf8; border: 1.5px solid rgba(22, 22, 26, .08);
+  box-shadow: 0 12px 26px -20px rgba(70, 46, 10, .55);
+  transition: transform .3s cubic-bezier(.22, .61, .36, 1), box-shadow .3s, border-color .3s;
+}
+.ajuda__item:hover, .ajuda__item:focus-visible { transform: translateY(-3px); border-color: var(--ac); box-shadow: 0 20px 36px -22px color-mix(in srgb, var(--ac) 85%, transparent); }
+.ajuda__ico { flex: none; width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--ac); color: var(--ai); }
 .ajuda__ico svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.ajuda__txt { display: grid; gap: 6px; }
-.ajuda__head .title em { padding-right: 0; margin-right: -.04em; }
-.ajuda__txt b { font-family: var(--display); font-weight: 700; font-size: clamp(1.2rem, 1.5vw, 1.42rem); line-height: 1.2; letter-spacing: -.02em; }
-.ajuda__txt small { font-size: 15px; line-height: 1.4; color: var(--text-soft); }
-.ajuda__go { position: absolute; right: 22px; top: 36px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; color: var(--ac); border: 1.5px solid color-mix(in srgb, var(--ac) 50%, transparent); transition: background-color .25s, color .25s; }
-.ajuda__card:hover .ajuda__go { background: var(--ac); color: #0b0b0c; }
-.ajuda__card--cesta { --ac: #f1c97c; }
-.ajuda__card--ora { --ac: #ff6f78; }
-.ajuda__card--casa { --ac: #c9a2ff; }
-.ajuda__card--tel { --ac: #5fe3a1; }
-.ajuda__cultos { margin-top: clamp(22px, 3vw, 32px); text-align: center; font-size: 15px; line-height: 1.6; color: var(--text-soft); }
-.ajuda__cultos b { color: var(--text); }
-.ajuda__cultos a { color: var(--gold-soft); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-@media (max-width: 1080px) { .ajuda__grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 560px) {
-  .ajuda__grid { grid-template-columns: 1fr; gap: 12px; }
-  .ajuda__card { flex-direction: row; align-items: center; min-height: 0; padding: 18px 18px 18px 16px; gap: 14px; border-radius: 26px; }
-  .ajuda__ico { width: 52px; height: 52px; }
-  .ajuda__txt { padding-right: 34px; }
-  .ajuda__txt b { font-size: 1.16rem; }
-  .ajuda__go { top: 50%; right: 14px; translate: 0 -50%; width: 34px; height: 34px; }
+.ajuda__txt { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.ajuda__txt b { font-family: var(--display); font-weight: 700; font-size: 1.12rem; line-height: 1.22; letter-spacing: -.02em; }
+.ajuda__txt small { font-size: 14px; line-height: 1.35; color: var(--ink-2); }
+.ajuda__go { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: rgba(22, 22, 26, .06); transition: background-color .25s, color .25s; }
+.ajuda__go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ajuda__item:hover .ajuda__go, .ajuda__item:focus-visible .ajuda__go { background: var(--ink); color: var(--paper); }
+.ajuda__item--cesta { --ac: #f0b54a; --ai: #2a1a02; }
+.ajuda__item--ora { --ac: #e0414d; --ai: #fff; }
+.ajuda__item--casa { --ac: #8b5cf0; --ai: #fff; }
+.ajuda__item--tel { --ac: #1f9d68; --ai: #fff; }
+@media (max-width: 980px) { .ajuda__panel { grid-template-columns: 1fr; } .ajuda__lead { max-width: none; } }
+@media (max-width: 600px) {
+  .ajuda { padding: 18px 0 36px; }
+  .ajuda__panel { gap: 20px; padding: 24px 14px 14px; border-radius: 28px; }
+  .ajuda__intro { padding-inline: 6px; }
+  .ajuda__title { font-size: 2.05rem; }
+  .ajuda__lead { font-size: 1rem; }
+  .ajuda__info { margin-top: 16px; padding-top: 14px; font-size: 14.5px; }
+  .ajuda__list { grid-template-columns: 1fr; gap: 8px; }
+  .ajuda__item { min-height: 78px; gap: 12px; padding: 12px; border-radius: 20px; }
+  .ajuda__ico { width: 50px; height: 50px; border-radius: 16px; }
+  .ajuda__txt b { font-size: 1.08rem; }
 }
 
 /* =========================================================
@@ -2985,7 +3001,7 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
    ========================================================= */
 .anjos {
   position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; text-align: center;
-  min-height: clamp(560px, 84vh, 840px); padding: clamp(72px, 9vw, 120px) 20px; color: #f6efe5; background: #0a0a0b;
+  min-height: clamp(520px, 72vh, 720px); padding: clamp(64px, 8vw, 100px) 20px; color: #f6efe5; background: #0a0a0b;
 }
 .anjos__bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 45%; }
 .anjos::before {
@@ -3027,3 +3043,90 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
 
 .contato__text--sm { margin-top: 12px; font-size: 14.5px; }
 .contato__text--sm a { color: var(--gold-soft); text-decoration: underline; text-underline-offset: 3px; }
+
+/* =========================================================
+   Ministérios em carrossel: uma fileira de cartões que rola para o lado
+   (dedo, setas ou arrastando com o mouse). A fileira começa alinhada ao texto
+   e vai até a borda da tela, mostrando a ponta do próximo cartão.
+   ========================================================= */
+.ministerios { background: var(--bg-2); padding: clamp(56px, 7vw, 96px) 0 clamp(44px, 5.5vw, 76px); }
+.min-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(22px, 3vw, 34px); }
+.min-head .sec-head { margin-bottom: 0; }
+.min-head .pc-arrows { flex: none; }
+.round:disabled { opacity: .3; cursor: default; pointer-events: none; }
+.rail .feat {
+  --edge: max(var(--gutter), (100% - var(--max)) / 2);
+  display: flex; gap: clamp(14px, 1.6vw, 20px); overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none;
+  padding: 14px var(--edge) 34px; margin: -14px 0 -34px; cursor: grab; outline: none;
+}
+.rail .feat::-webkit-scrollbar { display: none; }
+.rail .feat:focus-visible { box-shadow: inset 0 0 0 2px var(--gold-soft); border-radius: 12px; }
+.rail .feat.is-drag { cursor: grabbing; scroll-snap-type: none; }
+.rail .feat.is-drag .feat__card { transition: none; }
+.rail .feat__card { flex: 0 0 clamp(300px, 30vw, 392px); scroll-snap-align: start; min-height: 148px; gap: 18px; padding: 22px 24px 22px 20px; }
+.rail .feat__logo { width: 86px; height: 86px; }
+.rail .feat__txt b { font-size: 1.5rem; }
+.rail .feat__card--h3 .feat__txt b { font-size: 1.25rem; }
+.rail .feat__card--agape .feat__txt b, .rail .feat__card--anjos .feat__txt b { font-size: 1.85rem; }
+.rail .feat__card--kids .feat__txt b { font-size: 1.85rem; }
+.rail .feat__card--kids { box-shadow: 5px 5px 0 #1f3065; }
+.rail .feat__pics { display: none; }
+.rail .feat__card--anjos { background: linear-gradient(90deg, rgba(11, 9, 6, .95) 38%, rgba(11, 9, 6, .72)), url("../img/anjos-guarda.jpg") 70% 40% / cover no-repeat, #0b0906; }
+.rail__bar { margin-top: 18px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.rail__bar span { display: block; width: 30%; height: 100%; border-radius: inherit; background: var(--gold-soft); }
+@media (max-width: 600px) {
+  .min-head { gap: 14px; }
+  .min-head .sec-head__lead { font-size: 1rem; }
+  .rail .feat__card { flex-basis: min(84vw, 340px); min-height: 128px; gap: 14px; padding: 18px 18px 18px 16px; border-radius: 30px; }
+  .rail .feat__logo { width: 74px; height: 74px; }
+  .rail .feat__txt b { font-size: 1.35rem; }
+}
+
+/* =========================================================
+   Página inicial mais curta: menos espaço sobrando entre as seções e fotos
+   menores, para achar tudo rolando menos
+   ========================================================= */
+.cremos { padding: clamp(56px, 7vw, 96px) 0; }
+.trio { margin-top: clamp(32px, 4.5vw, 56px); }
+.trio img { aspect-ratio: 1 / 1; }
+.trio h3 { margin-top: 16px; }
+@media (max-width: 760px) {
+  .trio {
+    display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter) 6px; scroll-padding-inline: var(--gutter);
+  }
+  .trio::-webkit-scrollbar { display: none; }
+  .trio > article { flex: 0 0 72%; scroll-snap-align: start; }
+  .trio img { aspect-ratio: 4 / 5; }
+  .trio h3 { margin-top: 12px; font-size: 1.3rem; }
+  .trio p { margin-top: 4px; font-size: 14.5px; }
+}
+.pastores { background: var(--bg); padding: clamp(56px, 7vw, 100px) 0; }
+.pastores__head { padding-bottom: clamp(24px, 3vw, 36px); margin-bottom: clamp(28px, 4vw, 48px); }
+.pc-photo { max-width: 400px; }
+.pc-thumbs { margin-top: clamp(32px, 4vw, 52px); }
+@media (max-width: 860px) {
+  .pc-slide { gap: 30px; }
+  .pc-photo img { aspect-ratio: 5 / 4; }
+  .pc-bio { margin: 16px 0 20px; }
+}
+.visitas { padding: clamp(56px, 7vw, 100px) 0; }
+.visitas__photo { max-width: 420px; }
+.visitas__form { margin-top: 28px; padding-top: 28px; }
+@media (min-width: 861px) {
+  .visitas__form { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .visitas__form > .pill, .visitas__form > .form__status { grid-column: 1 / -1; }
+  .visitas__form > .pill { justify-self: start; min-width: 280px; }
+}
+@media (max-width: 860px) { .visitas__photo img.foto { aspect-ratio: 5 / 4; object-position: 50% 22%; } }
+.visite { padding: clamp(56px, 7vw, 96px) 0; }
+.visite__card { padding: clamp(28px, 4vw, 44px); }
+.biz-teaser { padding: clamp(48px, 6vw, 72px) 0; }
+.insta { padding: clamp(56px, 7vw, 88px) 0; }
+.insta__head { margin-bottom: 28px; }
+.photo-marquee img { width: clamp(150px, 16vw, 220px); }
+.photo-marquee img:nth-child(even) { margin-top: 20px; }
+.contato { padding: clamp(56px, 7vw, 96px) 0; }
+.page__cta-lider { font-size: 15px; }
+.page__cta-lider a { color: var(--p-accent); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }

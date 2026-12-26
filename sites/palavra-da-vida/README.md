@@ -70,35 +70,40 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    foto; no celular também dá para arrastar. Tocar no cartaz também abre a página do ministério. O topo tem o formato das fotos
    no computador (largo) e fica em pé (4:5) no celular, com as palavras reorganizadas; ele
    rola junto com a página, sem faixa preta e sem parallax.
-3. **Como podemos te ajudar?** Logo depois do topo, o que é mais urgente, em quatro cartões
-   grandes, com letra grande e um ícone colorido (fácil para quem tem mais idade): **Preciso
-   de uma cesta básica** (vai para o Anjos da Guarda), **Preciso de oração** (vai direto ao
-   pedido de oração da Intercessão), **Quero receber uma visita** (Visitas em casa, com a
-   Thaty) e **Telefones úteis da cidade** (lista telefônica). Embaixo, o horário dos cultos,
-   o endereço e "Como chegar".
+3. **Como podemos te ajudar?** Logo depois do topo, um **painel claro** que salta aos olhos
+   no fundo escuro. À esquerda, o título, o horário dos cultos (quinta e domingo, 19h30) e o
+   endereço com "Como chegar" (abre o mapa). À direita, os quatro atalhos mais urgentes, com
+   letra grande e ícone colorido (fácil para quem tem mais idade): **Preciso de uma cesta
+   básica** (Anjos da Guarda), **Preciso de oração** (direto ao pedido da Intercessão),
+   **Quero receber uma visita** (Thaty) e **Telefones úteis** (lista telefônica). No celular
+   os atalhos ficam um embaixo do outro.
 4. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
    pertencer." Abaixo, três fotos: Palavra, Presença e **Família** (a igreja toda em oração,
-   de mãos levantadas: `img/cremos-familia.jpg`) · 5. Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · faixa de versículos
-6. Ministérios: destaques Elas, H3, Circuito Vida, Intense, Intercessão, Ágape, Anjos da Guarda e MPV Kids, em
-   cartões **gordinhos e bem arredondados**, cada um nas cores do seu ministério (dourado no
-   Elas, preto e branco no H3, roxo e dourado no Circuito Vida, roxo e verde no Intense,
-   vermelho na Intercessão, rosa no Ágape). O botão "Conhecer" acende na cor do ministério ao
-   passar o mouse. O Anjos da Guarda ocupa a linha inteira (preto e dourado, com a foto da ação
-   social ao fundo e o selo `img/logo-anjos.webp`) e leva à seção dele aqui na página inicial.
-   O Kids também ocupa a linha inteira, claro e colorido, com três fotos. A logo da
-   Intercessão é `img/logo-intercessao.webp` (também no menu): círculo preto com anel
-   dourado, para as letras claras aparecerem em qualquer fundo.
-7. **Anjos da Guarda** (ação social, `#anjos-da-guarda`): não tem página própria, só esta
+   de mãos levantadas: `img/cremos-familia.jpg`). No celular as três fotos ficam lado a lado
+   e passam com o dedo, em vez de uma embaixo da outra.
+5. **Ministérios em carrossel**: os cartões (Elas, H3, Circuito Vida, Intense, Intercessão,
+   Ágape, Anjos da Guarda e MPV Kids) ficam numa fileira só, que passa para o lado com o dedo,
+   com as setas ao lado do título ou arrastando com o mouse; a barrinha dourada embaixo mostra
+   onde você está. Cada cartão é **gordinho e arredondado**, nas cores do seu ministério
+   (dourado no Elas, preto e branco no H3, roxo e dourado no Circuito Vida, roxo e verde no
+   Intense, vermelho na Intercessão, rosa no Ágape, preto e dourado com a foto da ação social
+   no Anjos da Guarda, claro e colorido no Kids). A logo da Intercessão é
+   `img/logo-intercessao.webp` e a do Anjos da Guarda é `img/logo-anjos.webp`.
+6. **Anjos da Guarda** (ação social, `#anjos-da-guarda`): não tem página própria, só esta
    seção. A foto da equipe orando pelas cestas (`img/anjos-guarda.jpg`) cobre a seção, com o
    selo do projeto, "Anjos da Guarda" grande e "A fome não é só no Natal. É o ano todo." no
    meio, e dois botões que abrem o WhatsApp da líder **Cida** ((64) 99223-5084) com a mensagem
    pronta: "Preciso de uma cesta básica" e "Quero doar alimentos". O número também liga direto.
-8. **Visitas em casa** (`#visitas`, Thaty Oliveira): só para quem quer receber uma visita em
+7. **Visitas em casa** (`#visitas`, Thaty Oliveira): só para quem quer receber uma visita em
    casa. O formulário pede nome, telefone, bairro e endereço e o melhor dia, e abre o WhatsApp
    da Thaty com tudo pronto. Pedido de oração não é aqui: é na Intercessão, com a Ariadna.
-9. Lista telefônica (chamada) · Venha como você está (endereço e cultos) · MPV Business ·
-   Instagram · Contato (o Contato não recebe pedido de oração: ele aponta para a Intercessão e
-   para as Visitas).
+8. Faixa de versículos · Pastores (Pr. Rodrigo, Pra. Luciana e Pr. Carlos) · Venha como você
+   está (endereço e cultos) · MPV Business · Instagram · Contato (o Contato não recebe pedido
+   de oração: ele aponta para a Intercessão e para as Visitas).
+
+A página inicial foi encurtada (cerca de 20% a menos no computador e 30% no celular): menos
+espaço sobrando entre as seções, fotos menores e a chamada da lista telefônica saiu, porque
+os telefones já estão no painel de ajuda e no menu "Telefones".
 
 ## Páginas dentro do site
 Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outros arquivos HTML:
@@ -177,6 +182,8 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo
   horizontal (16:9) logo abaixo, "O que é?", faixa roxa "a força e a voz do presente",
   Encontro Intense e Culto Voltz, e "adorar / conectar / pertencer". Instagram: @intenseonline_.
+  Líder: **Brener**, (64) 99281-7974: o botão "Falar com o Brener" no fim da página abre o
+  WhatsApp dele com a mensagem pronta, e o número embaixo liga direto.
   **Modo cinema:** ao tocar em "Assistir", a página escurece, as bordas ganham vinheta e o
   vídeo sai da tela pequena para o centro, já com som. Controles discretos (pausar, linha do
   tempo, som, tela cheia) somem sozinhos depois de alguns segundos. Fecha com "Fechar", Esc,

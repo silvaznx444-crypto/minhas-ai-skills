@@ -87,7 +87,7 @@
      Ao abrir uma página (Elas, H3...), a entrada acontece de novo. */
   var RV = {
     words: [
-      '.cremos .manifesto', '.visite .manifesto', '.title', '.ajuda__title', '.pastores__head h2', '.biz-title', '.about__title',
+      '.cremos .manifesto', '.visite .manifesto', '.title', '.pastores__head h2', '.biz-title', '.about__title',
       '.encs__title', '.page__cta-title', '.page--h3 .page__title',
       '.dhero__title', '.dhero__script', '.dwhat__big', '.dorigin__title', '.dverse__title', '.dsteps__title',
       '.dstep__name', '.dside h3', '.team__title', '.iwhat__big', '.iband__title', '.iside h3', '.ipillars__list h3',
@@ -99,7 +99,6 @@
     up: [
       '.cremos .note', '.trio > article', '.pastores__head .kicker', '.pastores__lead', '.pc-arrows', '.pc',
       '.sec-head .kicker', '.sec-head__lead', '.rail', '.min-head .pc-arrows',
-      '.ajuda__kicker', '.ajuda__lead', '.ajuda__info', '.ajuda__list > li',
       '.biz-teaser .biz-brand', '.biz-teaser__txt', '.biz-teaser .row-l',
       '.visitas__text > .kicker', '.visitas__name', '.visitas__bio', '.visitas__text > .row-l', '.visitas__form .field', '.visitas__form > .pill',
       '.visite__info', '.visite__card > p:not(.visite__info)', '.visite__card .row',

@@ -2940,63 +2940,6 @@ html.is-loading .ahero__kicker, html.is-loading .ahero__down { animation-play-st
 }
 
 /* =========================================================
-   "Como podemos te ajudar?" (logo depois do topo): um painel claro, que salta aos
-   olhos no fundo escuro, com os quatro atalhos mais urgentes em letra grande,
-   o horário dos cultos e o endereço
-   ========================================================= */
-.ajuda { padding: clamp(28px, 4vw, 56px) 0 clamp(36px, 5vw, 64px); }
-.ajuda__panel {
-  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); align-items: center;
-  padding: clamp(28px, 3.6vw, 48px); border-radius: 36px; color: var(--ink);
-  background: radial-gradient(70% 120% at 0% 0%, #fffaf0, transparent 62%), var(--paper);
-  box-shadow: 0 40px 80px -50px rgba(0, 0, 0, .9);
-}
-.ajuda__kicker { font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #9a6a1c; }
-.ajuda__title { margin-top: 10px; font-size: clamp(2.1rem, 3.5vw, 3.1rem); line-height: 1.04; letter-spacing: -.04em; color: var(--ink); text-wrap: balance; }
-.ajuda__title em { color: #a8701a; }
-.ajuda__lead { margin-top: 24px; font-size: 1.06rem; line-height: 1.55; color: var(--ink-2); max-width: 34ch; }
-.ajuda__info { list-style: none; display: grid; gap: 10px; margin: 22px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(22, 22, 26, .12); font-size: 15px; line-height: 1.45; color: var(--ink-2); }
-.ajuda__info li { display: flex; align-items: flex-start; gap: 10px; }
-.ajuda__info-ico { flex: none; margin-top: 1px; }
-.ajuda__info-ico svg { display: block; width: 20px; height: 20px; fill: none; stroke: #a8701a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ajuda__info b { color: var(--ink); }
-.ajuda__info a { color: #8a5a12; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-.ajuda__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.ajuda__item {
-  --ac: #f0b54a; --ai: #2a1a02;
-  display: flex; align-items: center; gap: 14px; height: 100%; min-height: 100px; padding: 16px; border-radius: 24px;
-  color: var(--ink); background: #fffdf8; border: 1.5px solid rgba(22, 22, 26, .08);
-  box-shadow: 0 12px 26px -20px rgba(70, 46, 10, .55);
-  transition: transform .3s cubic-bezier(.22, .61, .36, 1), box-shadow .3s, border-color .3s;
-}
-.ajuda__item:hover, .ajuda__item:focus-visible { transform: translateY(-3px); border-color: var(--ac); box-shadow: 0 20px 36px -22px color-mix(in srgb, var(--ac) 85%, transparent); }
-.ajuda__ico { flex: none; width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--ac); color: var(--ai); }
-.ajuda__ico svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.ajuda__txt { flex: 1; min-width: 0; display: grid; gap: 3px; }
-.ajuda__txt b { font-family: var(--display); font-weight: 700; font-size: 1.12rem; line-height: 1.22; letter-spacing: -.02em; }
-.ajuda__txt small { font-size: 14px; line-height: 1.35; color: var(--ink-2); }
-.ajuda__go { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: rgba(22, 22, 26, .06); transition: background-color .25s, color .25s; }
-.ajuda__go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ajuda__item:hover .ajuda__go, .ajuda__item:focus-visible .ajuda__go { background: var(--ink); color: var(--paper); }
-.ajuda__item--cesta { --ac: #f0b54a; --ai: #2a1a02; }
-.ajuda__item--ora { --ac: #e0414d; --ai: #fff; }
-.ajuda__item--casa { --ac: #8b5cf0; --ai: #fff; }
-.ajuda__item--tel { --ac: #1f9d68; --ai: #fff; }
-@media (max-width: 980px) { .ajuda__panel { grid-template-columns: 1fr; } .ajuda__lead { max-width: none; } }
-@media (max-width: 600px) {
-  .ajuda { padding: 18px 0 36px; }
-  .ajuda__panel { gap: 20px; padding: 24px 14px 14px; border-radius: 28px; }
-  .ajuda__intro { padding-inline: 6px; }
-  .ajuda__title { font-size: 2.05rem; }
-  .ajuda__lead { font-size: 1rem; }
-  .ajuda__info { margin-top: 16px; padding-top: 14px; font-size: 14.5px; }
-  .ajuda__list { grid-template-columns: 1fr; gap: 8px; }
-  .ajuda__item { min-height: 78px; gap: 12px; padding: 12px; border-radius: 20px; }
-  .ajuda__ico { width: 50px; height: 50px; border-radius: 16px; }
-  .ajuda__txt b { font-size: 1.08rem; }
-}
-
-/* =========================================================
    Anjos da Guarda (ação social): a foto cobre a seção, texto mínimo no meio
    ========================================================= */
 .anjos {

@@ -1,32 +1,36 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Ala 7</title>
-<meta name="claude:search" content="Jogo 3D curto de exploração e terror em terceira pessoa num corredor de hospital abandonado dos anos 80. A pessoa anda com Nico Faísca, um jovem radioamador original, usa a lanterna, encontra três válvulas de rádio, lê os bilhetes de cada uma e atravessa a Estática no fim do corredor. Tem pausa, progresso salvo no navegador, teclado, toque e controle.">
+<meta name="claude:search" content="Jogo 3D de terror e sobrevivência em terceira pessoa num corredor de hospital abandonado dos anos 80. A pessoa alterna entre quatro personagens originais (Nico, Íris, Caio e Zélia), procura três válvulas de rádio e foge do Chiado, uma criatura de fita magnética com televisor no lugar da cabeça. Dá para agachar, pular, golpear, defender, esconder-se em armários e derrubar estantes. Teclado, toque e controle.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="estilo.css"></head><body>
 <canvas id="c" tabindex="0" aria-label="Corredor 3D da Ala 7"></canvas>
 <header><h1>Ala 7</h1><p>Instituto Vale Cinza, 1986</p>
-<div id="hud" hidden><span id="pinos" aria-hidden="true"></span><p id="obj"></p></div></header>
+<div id="hud" hidden><span id="pinos" aria-hidden="true"></span><p id="obj"></p></div><div id="fol" hidden aria-hidden="true"><i></i></div></header>
+<div id="turma" role="group" aria-label="Turma" hidden></div>
 <button id="pau" aria-haspopup="dialog">Pausa</button>
 <div id="m" role="status">Abrindo o corredor…</div>
-<div id="k">WASD anda, arraste olha, E pega, Esc pausa</div>
+<div id="k">WASD anda, Shift corre, C agacha, E usa, 1 a 4 troca, Esc mostra tudo</div>
 <div id="j" aria-hidden="true"><i></i></div>
 <button id="acao" hidden><kbd id="tecla">E</kbd><span id="acaot"></span></button>
-<nav aria-label="Equipamento"><button id="lan" aria-pressed="true">Lanterna</button><button id="som" aria-pressed="false">Som</button></nav>
+<nav aria-label="Ações"><button id="ord">Turma: segue</button><button id="aga" class="so" aria-pressed="false">Agachar</button><button id="pul" class="so">Pular</button><button id="bat" class="so">Golpe</button><button id="lan" aria-pressed="true">Lanterna</button><button id="som" aria-pressed="false">Som</button></nav>
 <div id="clarao" aria-hidden="true"></div>
 <dialog id="dp" aria-labelledby="dpt"><h2 id="dpt">Pausa</h2>
 <button class="pri" data-fecha autofocus>Continuar</button>
-<dl class="tec"><dt>WASD ou setas</dt><dd>Andar</dd><dt>Shift</dt><dd>Correr</dd><dt>Arrastar o mouse</dt><dd>Olhar</dd><dt>Q e R</dt><dd>Girar a câmera</dd><dt>E</dt><dd>Pegar válvula</dd><dt>F</dt><dd>Lanterna</dd><dt>Esc</dt><dd>Pausar e voltar</dd></dl>
-<dl class="toq"><dt>Círculo à esquerda</dt><dd>Andar</dd><dt>Círculo além da borda</dt><dd>Correr</dd><dt>Arrastar a tela</dt><dd>Olhar</dd><dt>Botão que surge perto</dt><dd>Pegar válvula</dd></dl>
-<dl class="con"><dt>Analógicos</dt><dd>Andar e olhar</dd><dt>A / Cruz</dt><dd>Pegar válvula</dd><dt>X / Quadrado</dt><dd>Lanterna</dd><dt>Gatilho direito</dt><dd>Correr</dd><dt>Start / Options</dt><dd>Pausar e voltar</dd></dl>
+<dl class="tec"><dt>WASD ou setas</dt><dd>Andar</dd><dt>Shift</dt><dd>Correr</dd><dt>C ou Ctrl</dt><dd>Agachar</dd><dt>Espaço</dt><dd>Pular, saltar entulho</dd><dt>Arrastar o mouse</dt><dd>Olhar</dd><dt>Botão direito</dt><dd>Andar de lado</dd><dt>Clique ou J</dt><dd>Golpe</dd><dt>V (segurar)</dt><dd>Defender</dd><dt>1 a 4</dt><dd>Trocar de personagem</dd><dt>G</dt><dd>Turma segue ou espera</dd><dt>Q e R</dt><dd>Girar a câmera</dd><dt>E</dt><dd>Usar, esconder, socorrer</dd><dt>F</dt><dd>Lanterna</dd><dt>Esc</dt><dd>Pausar e voltar</dd></dl>
+<dl class="toq"><dt>Círculo à esquerda</dt><dd>Andar</dd><dt>Círculo além da borda</dt><dd>Correr</dd><dt>Arrastar a tela</dt><dd>Olhar</dd><dt>Botão que surge perto</dt><dd>Usar, esconder, socorrer</dd><dt>Retratos</dt><dd>Trocar de personagem</dd></dl>
+<dl class="con"><dt>Analógicos</dt><dd>Andar e olhar</dd><dt>A / Cruz</dt><dd>Usar, esconder, socorrer</dd><dt>B / Círculo</dt><dd>Agachar</dd><dt>Y / Triângulo</dt><dd>Pular</dd><dt>R1 e L1</dt><dd>Golpe e defesa</dd><dt>L2</dt><dd>Andar de lado</dd><dt>Direcional</dt><dd>Trocar e dar ordem</dd><dt>X / Quadrado</dt><dd>Lanterna</dd><dt>Gatilho direito</dt><dd>Correr</dd><dt>Start / Options</dt><dd>Pausar e voltar</dd></dl>
 <label for="sens">Sensibilidade da câmera <output id="sensv" for="sens"></output></label>
 <input id="sens" type="range" min="40" max="200" step="10">
-<button id="efe"></button>
+<button id="mon"></button><button id="efe"></button>
 <button id="rec">Recomeçar do início</button></dialog>
 <dialog id="df" aria-labelledby="dft"><h2 id="dft">A Ala 7 ficou em silêncio</h2>
-<p>Com as três válvulas na mesma frequência, a Estática se desfaz. No rádio de Nico sobra uma voz, a dele, gravada nesta mesma noite: “Se você está me ouvindo, já saiu.”</p>
+<p>Com as três válvulas na mesma frequência, a Estática se desfaz. O Chiado desaba em fita solta. No rádio de Nico sobra uma voz, a dele, gravada nesta mesma noite: “Se você está me ouvindo, já saiu.”</p>
 <button class="pri" id="dnv" autofocus>Jogar de novo</button><button data-fecha>Ficar no corredor</button></dialog>
+<dialog id="dd" aria-labelledby="ddt"><h2 id="ddt">A Estática levou a turma</h2>
+<p>No alto-falante da entrada, o Chiado repete quatro vozes. As válvulas que vocês acharam continuam com vocês.</p>
+<button class="pri" id="tent" autofocus>Tentar de novo</button></dialog>
 <div id="erro" role="alert" hidden><p id="errot"></p><button onclick="location.reload()">Recarregar a página</button></div>
 <script>
 const falha=t=>{const g=i=>document.getElementById(i);document.body.classList.add('falhou');g('m').textContent='';g('errot').textContent=t;g('erro').hidden=false};
@@ -39,7 +43,12 @@ addEventListener('error',e=>{if(window.pronto||document.body.classList.contains(
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="js/base.js"></script>
 <script src="js/cena.js"></script>
-<script src="js/nico.js"></script>
+<script src="js/movimento.js"></script>
+<script src="js/ia.js"></script>
+<script src="js/elenco.js"></script>
+<script src="js/animacao.js"></script>
+<script src="js/personagens.js"></script>
+<script src="js/objetos.js"></script>
 <script src="js/efeitos.js"></script>
 <script src="js/estado.js"></script>
 <script src="js/controles.js"></script>

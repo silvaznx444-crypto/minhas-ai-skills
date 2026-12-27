@@ -1,5 +1,6 @@
 let est=Estado.criar(),paz=0,relogio=0,avisoAte=0,aviso='',salvoEm=0,finalEm=0,sujo=true,andou=0,passo=0,camK=1,perdeu=0;
-window.claude?.hot?.snapshot?.(()=>({...P,estado:{...est,x:P.x,z:P.z}}));
+let A=TURMA[0],tempo=0,som=null,passeio=false,camAlt=1.42,camO=.42,olhaCam=0,pend=new Map(),susto=0;
+window.claude?.hot?.snapshot?.(()=>({...P,lider:TURMA.indexOf(A),estado:{...est,x:P.x,z:P.z}}));
 
 // ---------- válvulas ----------
 const CORES=[0xffa63d,0x63e08a,0xff5540],halo=tex(128,128,g=>{const q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'#fff');q.addColorStop(.25,'#ffffff70');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,128,128)});
@@ -17,13 +18,37 @@ const texto=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t};
 const avisa=(t,s=9)=>{aviso=t;avisoAte=relogio+s};
 const salva=()=>{est={...est,x:P.x,z:P.z};Estado.salvar(est);salvoEm=relogio};
 
-// ---------- ações, pausa e final ----------
-const agir=()=>{const p=!parado()&&Estado.perto(est,P.x,P.z);if(!p)return;est=Estado.coletar(est,p.id);sincroniza();avisa(p.texto,11);salva();if(document.activeElement==$('acao'))C.focus()};
+// ---------- turma: troca, dano, ações ----------
+const C_=()=>A.c,nome=e=>e.perfil.nome,barulho=(x,z,forca)=>{som={x,z,forca,t:MONSTRO.ia.t||0}};
+const botoes=TURMA.map((e,i)=>{const b=document.createElement('button'),n=document.createElement('span'),v=document.createElement('small');n.textContent=`${i+1} ${nome(e)}`;b.append(n,v);b.title=e.perfil.sobre;b.onclick=()=>{troca(i);C.focus()};$('turma').append(b);return{b,v,k:''}});
+const mostraTurma=()=>TURMA.forEach((e,i)=>{const c=e.c,q=botoes[i],k=[e===A,c.vida,c.estado=='caido',c.estado=='levado'].join();if(k===q.k)return;q.k=k;q.b.setAttribute('aria-pressed',e===A);q.b.className=c.estado=='caido'?'caiu':c.estado=='levado'?'fora':'';q.b.disabled=c.vida<=0;q.v.replaceChildren(...(c.vida>0?Array.from({length:e.perfil.vida},(_,n)=>{const x=document.createElement('i');x.className=n<c.vida?'ok':'';return x}):[c.estado=='caido'?'caiu':'levado']));q.b.setAttribute('aria-label',`${nome(e)}, ${c.vida>0?`${c.vida} de ${e.perfil.vida} de vida`:c.estado}`)});
+const troca=(i,passo=0)=>{let e=TURMA[i];for(let k=0;passo&&k<4&&e.c.vida<=0;k++)e=TURMA[i=(i+passo+4)%4];if(!e||e===A||e.c.vida<=0||!e.rig)return;const v=A;v.ia={t:0};A=e;A.ia={t:0};if(agachado!==A.c.agachado){agachado=A.c.agachado;$('aga').setAttribute('aria-pressed',agachado)}
+  camK=Math.min(camK,.6);espelha(A).catch(()=>{});for(const[,s]of espelhos)s.g.visible=false;avisa(`${nome(A)}: ${A.perfil.sobre}`,5);mostraTurma()};
+const caiu=e=>{if(e.c.estado!='caido')return;const o=TURMA.filter(q=>q.c.vida>0).sort((a,b)=>IA.dist(a.c,e.c)-IA.dist(b.c,e.c))[0];if(!o){derrota=relogio+2.4;return}if(e===A){troca(TURMA.indexOf(o));avisa(`${nome(e)} caiu. Agora você é ${nome(o)}: chegue perto e ajude.`,7)}else avisa(`${nome(e)} caiu e precisa de ajuda.`,6)};
+let derrota=0;
+const resultado=([r,e])=>{susto=1;if(r=='defendeu')avisa(`${nome(e)} segurou o golpe.`,3);else if(r=='caiu'){pend.delete(e);e.caiuEm=relogio;caiu(e)}else{pend.delete(e);if(e===A)avisa('O Chiado acertou você. Corra!',3)}};
+// o que dá para usar por perto: sair do armário, socorrer, válvula, armário, estante
+const alvoDe=()=>{const c=A.c;if(c.estado=='escondido')return{t:'sair',txt:'Sair do armário'};if(!['chao','pouso','defesa'].includes(c.estado))return null;
+  const f=TURMA.find(e=>e!==A&&e.c.estado=='caido'&&IA.dist(e.c,c)<1.35);if(f)return{t:'socorro',e:f,txt:'Ajudar '+nome(f),x:f.c.x,y:.35,z:f.c.z,d:2.4};
+  const v=Estado.perto(est,c.x,c.z);if(v)return{t:'valvula',v,txt:'Pegar '+v.nome.toLowerCase(),x:v.x,y:1.05,z:v.z,d:1.5/A.perfil.interagir};
+  const a=armarios.find(a=>Math.hypot(a.px-c.x,a.z-c.z)<.95);if(a)return{t:'armario',a,txt:'Esconder no armário'};
+  const s=estantes.find(s=>!s.caida&&Math.hypot(s.s*1.35-c.x,s.z-c.z)<1.25);if(s)return{t:'estante',s,txt:'Derrubar a estante',x:s.s*1.8,y:1.25,z:s.z,d:.55};return null};
+const comeca=(e,a)=>{const c=e.c;if(!Movimento.entra(c,'interagir',a.d))return;c.agachado=e===A?agachado:false;pend.set(e,a);c.r=Math.atan2(-(a.x-c.x),-(a.z-c.z))};
+const termina=(e,a)=>{const c=e.c;if(a.t=='valvula'){est=Estado.coletar(est,a.v.id);sincroniza();avisa(a.v.texto,10);salva();barulho(a.x,a.z,15);acorda()}
+  else if(a.t=='socorro'){if(a.e.c.estado=='caido'){Movimento.levanta(a.e.c);avisa(`${nome(a.e)} está de pé.`,3)}}
+  else if(a.t=='estante'&&!a.s.caida){a.s.caida=true;c.vx=-a.s.s*0;c.vz=(c.z>a.s.z?1:-1)*2;const m=MONSTRO.c;barulho(0,a.s.z,18);const lado=c.z>=a.s.z?1:-1;for(const q of[...TURMA,MONSTRO])if(Math.abs(q.c.z-a.s.z)<.85){if(q===MONSTRO){Movimento.entra(m,'atordoado',4,true);MONSTRO.ia.preso=null;avisa('A estante acertou o Chiado!',3);m.z=a.s.z-lado*1}else q.c.z=a.s.z+(q===e?lado:Math.sign(q.c.z-a.s.z)||lado)*.95}}};
+const agir=()=>{if(parado())return;const a=alvoDe(),c=A.c;if(!a)return;if(a.t=='sair'){c.estado='chao';c.te=0;return}if(a.t=='armario'){c.x=a.a.px;c.z=a.a.z;c.vx=c.vz=0;c.r=a.a.s*Math.PI/2;Movimento.entra(c,'escondido',0,true);A.arm=a.a;P.yaw=a.a.s*Math.PI/2;P.pit=0;return}comeca(A,a);if(document.activeElement==$('acao'))C.focus()};
+const acorda=()=>{if(MONSTRO.ia.modo=='dorme'||!MONSTRO.ia.modo){if(passeio)return;MONSTRO.ia.modo='ronda';avisoMonstro=relogio+3.5}};let avisoMonstro=0;
+const recolhe=()=>{TURMA.forEach((e,i)=>{Object.assign(e.c,Movimento.criar(Math.max(-1.5,Math.min(1.5,est.x+[0,-.9,.8,-.05][i])),est.z,e.perfil));let z=est.z+[0,.9,1.2,1.9][i];for(let k=0;k<16&&!livre(e.c.x,z);k++){z+=.25;if(z>2){z=est.z;e.c.x=0}}e.c.z=livre(e.c.x,z)?z:INI.z;e.ia={t:0};e.an={}});MONSTRO.c=Movimento.criar(0,est.z<-20?-1:-34.5,CHIADO);MONSTRO.ia={t:0,modo:'dorme'};MONSTRO.some=est.fim||passeio;pend.clear();som=null;derrota=0;tempo=0;restauraEstantes();const vivo=TURMA[0];if(A!==vivo&&vivo.rig)A=vivo;P.x=A.c.x;P.z=A.c.z;agachado=false;$('aga').setAttribute('aria-pressed',false);mostraTurma()};
+const rotM=()=>{$('mon').textContent=passeio?'Chiado: desligado (passeio)':'Chiado: ligado'};rotM();$('mon').onclick=()=>{passeio=!passeio;MONSTRO.some=passeio||est.fim;MONSTRO.ia={t:0,modo:'dorme'};if(!passeio&&est.itens.length)acorda();rotM();sujo=true};
+$('tent').onclick=()=>{est={...est,x:INI.x,z:INI.z};recolhe();if(est.itens.length)acorda();$('dd').close()};$('dd').addEventListener('cancel',e=>e.preventDefault());
+
+// ---------- pausa e final ----------
 const abre=d=>{if(parado())return;solta();salva();d.showModal();volume()};
 const pausar=()=>abre($('dp'));
 const armado=v=>{const b=$('rec');b.dataset.ok=v?1:'';texto('rec',v?'Apagar o progresso e recomeçar':'Recomeçar do início')};armado(false);
 const INI={x:P.x,z:P.z,r:P.r,yaw:P.yaw,pit:P.pit};
-const recomeca=()=>{Estado.apagar();est=Estado.criar();Object.assign(P,INI,{x:est.x,z:est.z});paz=finalEm=spd=0;aviso='';sincroniza();MODAIS.forEach(d=>d.open&&d.close())};
+const recomeca=()=>{Estado.apagar();est=Estado.criar();Object.assign(P,INI,{x:est.x,z:est.z});paz=finalEm=spd=0;aviso='';sincroniza();recolhe();MODAIS.forEach(d=>d.open&&d.close())};
 $('acao').onclick=agir;$('pau').onclick=pausar;$('dnv').onclick=recomeca;$('rec').onclick=()=>$('rec').dataset.ok?recomeca():armado(true);
 document.querySelectorAll('[data-fecha]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 MODAIS.forEach(d=>d.addEventListener('close',()=>{armado(false);volume();C.focus()}));
@@ -40,46 +65,72 @@ const livreAte=(o,d)=>{let k=1;const lim=[[-W/2+.2,W/2-.2],[.25,H-.3],[Z1+.5,Z0-
     for(let i=0;i<3;i++){if(Math.abs(d[i])<1e-6){if(o[i]<mn[i]||o[i]>mx[i])s=-1;continue}const q=(mn[i]-o[i])/d[i],r=(mx[i]-o[i])/d[i];e=Math.max(e,Math.min(q,r));s=Math.min(s,Math.max(q,r))}
     if(e<s)k=Math.min(k,e)}
   return Math.max(0,k-.02)};
-const free=(x,z)=>Math.abs(x)<W/2-.32&&z<Z0-.5&&z>(est.aberta?Z1+1.6:-36)&&!solids.some(([a,b,w,d])=>Math.abs(x-a)<w+.12&&Math.abs(z-b)<d+.12);
-const pose=(o,t)=>{const s=Math.sin(ph),k=Math.min(1,passo/1.5),run=Math.max(0,(passo-1.7)/1.6);o.g.position.set(P.x,0,P.z);o.g.rotation.y=P.r;
-  o.b.position.y=Math.abs(Math.cos(ph))*.022*k-.012*k;o.b.rotation.x=-.03*k-.1*run;o.b.scale.y=1+Math.sin(t*1.8)*.003;o.h.rotation.y=Math.sin(t*.5)*.22*(1-k);
-  [-1,1].forEach((q,i)=>{const w=s*q*k;o.leg[i][0].rotation.x=w*(.48+.25*run)+.02;o.leg[i][1].rotation.x=-Math.max(0,Math.cos(ph)*q)*(.7+.6*run)*k-.03;o.leg[i][0].rotation.z=q*.035;
-    const f=i==1&&P.on;o.arm[i][0].rotation.x=f?.38-w*.1:-w*(.42+.3*run)+.04;o.arm[i][1].rotation.x=f?1.15:.22+.35*run*k})};
+for(const a of armarios)solids.push([a.x,a.z,.3,.42,2.1]);
+const base=(x,z,f,m)=>Math.abs(x)<W/2-.2-f&&z<Z0-.5&&z>(m?-35.6:est.aberta?Z1+1.6:-36)&&!solids.some(([a,b,w,d])=>Math.abs(x-a)<w+f&&Math.abs(z-b)<d+f)&&!estantes.some(e=>!e.caida&&Math.abs(x-e.s*2)<.3+f&&Math.abs(z-e.z)<.47+f);
+const tomba=e=>e.caida&&!e.some;
+const livre=(x,z)=>base(x,z,.12)&&!estantes.some(e=>tomba(e)&&Math.abs(z-e.z)<.62);
+const livreN=(x,z)=>base(x,z,.14),livreM=(x,z)=>base(x,z,.2,true),free=livre;
+const barra=(x,z,dx,dz,d)=>estantes.find(e=>tomba(e)&&Math.abs(e.z-z)<d+.62&&(e.z-z)*dz>.02)||null;
+const ve=(a,b)=>livreAte([a.x,1.3,a.z],[b.x-a.x,(b.agachado?.75:1.35)-1.3,b.z-a.z])>.93&&!estantes.some(e=>tomba(e)&&b.agachado&&(e.z-a.z)*(e.z-b.z)<0);
+const mundo={livre,barreira:(x,z,dx,dz)=>{const e=estantes.find(e=>tomba(e)&&Math.abs(e.z-z)<1.25&&(e.z-z)*dz>.15);if(!e)return null;const Z=e.z+Math.sign(dz)*.85;for(const X of[x,x*.5,0,-x*.5])if(livre(X,Z))return{x:X,z:Z,h:.98};return null}},mundoM={livre:(x,z)=>livreM(x,z)&&livre(x,z),barreira:()=>null},mundoIA={livre:livreN,livreM,ve,barra,sorte:Math.random};
 let fx=null;try{fx=FX}catch{}
 const fit=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);fx?.size(w,h);cam.aspect=w/h;cam.fov=w<h?64:52;cam.updateProjectionMatrix();sujo=true};addEventListener('resize',fit);fit();
-let last=performance.now(),nTick=0;const look=new T.Vector3();
+let distC=2.75,last=performance.now(),nTick=0;const look=new T.Vector3();
 const frameFn=now=>{requestAnimationFrame(frameFn);const dt=Math.min(.05,(now-last)/1000),t=now/1000,real=Math.min(.25,(now-last)/1000);last=now;
   lePad(dt);if(perdeu||parado()&&!sujo)return;sujo=false;relogio+=real;
-  const px=P.x,pz=P.z;P.yaw+=((keys.q||0)-(keys.e||0))*1.9*sens*dt;
-  let mx=(keys.r||0)-(keys.l||0)+jx+gx,mz=(keys.d||0)-(keys.u||0)+jy+gy;const n=Math.hypot(mx,mz),go=n>.12;
-  spd+=((go?(keys.s||grun||jrun?3.3:1.55)*Math.min(1,n):0)-spd)*Math.min(1,dt*9);
-  if(go){mx/=n;mz/=n;const c=Math.cos(P.yaw),s=Math.sin(P.yaw),dx=mx*c+mz*s,dz=-mx*s+mz*c,want=Math.atan2(-dx,-dz);let d=want-P.r;d=Math.atan2(Math.sin(d),Math.cos(d));P.r+=d*Math.min(1,dt*9);
-    const nx=P.x+dx*spd*dt,nz=P.z+dz*spd*dt;if(nz<=-36&&!est.aberta)avisa(`A Estática empurra Nico de volta. ${est.itens.length==2?'Falta 1 válvula':`Faltam ${3-est.itens.length} válvulas`}.`,4);if(free(nx,P.z))P.x=nx;if(free(P.x,nz))P.z=nz}
-  const fez=Math.hypot(P.x-px,P.z-pz);ph+=fez*4.3;if(dt)passo+=(fez/dt-passo)*Math.min(1,dt*12);pose(N,t);pose(N2,t);animaNico(t);
+  tempo+=dt;P.yaw+=((keys.q||0)-(keys.e||0))*1.9*sens*dt;const c=A.c;
+  let mx=(keys.r||0)-(keys.l||0)+jx+gx,mz=(keys.d||0)-(keys.u||0)+jy+gy;const n=Math.hypot(mx,mz),go=n>.12,cs=Math.cos(P.yaw),sn=Math.sin(P.yaw);if(!go)mx=mz=0;
+  const q={dx:mx*cs+mz*sn,dz:-mx*sn+mz*cs,correr:!!(keys.s||grun||jrun),agachar:agachado,pular:pula,atacar:bate,defender:!!defende,mirar:!!mirar,encara:P.yaw};if((q.correr&&go||pula)&&agachado&&c.estado=='chao')agacha();pula=bate=false;if(derrota)q.dx=q.dz=0;
+  // física de todos, em passos curtos
+  const eventos=(e,ev)=>{for(const x of ev){if(x=='golpe'){if(e===MONSTRO){if(MONSTRO.ia.preso||MONSTRO.some)continue;IA.golpeia(MONSTRO,TURMA).forEach(resultado)}else{barulho(e.c.x,e.c.z,8);const m=MONSTRO.c,d=IA.dist(e.c,m);if(!MONSTRO.some&&d<1.8&&(-Math.sin(e.c.r)*(m.x-e.c.x)-Math.cos(e.c.r)*(m.z-e.c.z))/d>.3&&m.estado!='atordoado'&&relogio>(MONSTRO.imune||0)){Movimento.entra(m,'atordoado',e.perfil.atordoa,true);MONSTRO.imune=relogio+e.perfil.atordoa+4;MONSTRO.ia.preso=null;acorda();if(e===A)avisa('O Chiado cambaleou. Fuja!',2.5)}}}
+    if(x=='pouso'&&!e.perfil.monstro)barulho(e.c.x,e.c.z,6*e.perfil.ruido);if(x=='fim:interagir'){const a=pend.get(e);pend.delete(e);if(a)termina(e,a)}}};
+  if(c.estado!='escondido')eventos(A,Movimento.passo(c,q,mundo,dt));
+  for(const e of TURMA){if(e===A)continue;if(!e.rig)continue;const o=e.c.estado=='escondido'?(e.c.estado='chao',{}):IA.parceiro(e,A,TURMA,MONSTRO,mundoIA,ordem,dt);if(o.socorre&&e.c.estado=='chao')comeca(e,{t:'socorro',e:o.socorre,x:o.socorre.c.x,y:.35,z:o.socorre.c.z,d:2.8});eventos(e,Movimento.passo(e.c,o,mundo,dt))}
+  if(!MONSTRO.some&&MONSTRO.rig){const r_=IA.monstro(MONSTRO,TURMA,mundoIA,som,dt);for(const[k,x]of r_.ev){if(k=='quebrou'){x.some=true;x.k=1;avisa('O Chiado atravessou a barreira.',3)}if(k=='viu'&&relogio>(MONSTRO.gritou||0)){MONSTRO.gritou=relogio+9;avisa(x===A?'O Chiado viu você!':`O Chiado está atrás de ${nome(x)}.`,3)}if(k=='arrancou'){x.c.estado='chao';resultado([Movimento.ferir(x.c,-Math.sin(MONSTRO.c.r),-Math.cos(MONSTRO.c.r)),x]);MONSTRO.ia.modo='descansa';MONSTRO.ia.tm=0}}eventos(MONSTRO,Movimento.passo(MONSTRO.c,r_.q,mundoM,dt))}
+  IA.separa([...TURMA,MONSTRO],livre);estanteQueda(dt);
+  if(tempo>50&&!est.itens.length)acorda();if(avisoMonstro&&relogio>avisoMonstro){avisoMonstro=0;avisa('Algo se soltou da Estática. Ele imita vozes: é o Chiado.',6)}
+  for(const e of TURMA){if(e.c.estado=='caido'&&relogio-e.caiuEm>45&&TURMA.some(x=>x.c.vida>0)){Movimento.entra(e.c,'levado',0,true);avisa(`A Estática levou ${nome(e)}.`,6)}
+    if(e.c.vel>.6&&relogio>(e.ps||0)){e.ps=relogio+.45;const f=(e.c.agachado?0:e.c.vel>2.3?9:3.4)*e.perfil.ruido*(e===A?1:.55);if(f&&(!som||(MONSTRO.ia.t||0)-som.t>.4||f>som.forca))barulho(e.c.x,e.c.z,f)}}
+  if(!est.fim&&c.z<-35.95&&!est.aberta)avisa(`A Estática empurra você de volta. ${est.itens.length==2?'Falta 1 válvula':`Faltam ${3-est.itens.length} válvulas`}.`,4);
+  if(derrota&&relogio>derrota&&!parado()){derrota=0;abre($('dd'))}
+  P.x=c.x;P.z=c.z;P.r=c.r;N.g.position.set(c.x,c.y,c.z);N.g.rotation.y=c.r;torch.position.y=1.02-(c.agachado?.3:0);
+  const dM=MONSTRO.some?99:IA.dist(c,MONSTRO.c),acesa=P.on&&c.vida>0&&c.estado!='escondido';MONSTRO.g.visible=!MONSTRO.some;
+  for(const e of[...TURMA,MONSTRO]){if(e===MONSTRO&&MONSTRO.some){const s=espelhos.get(e);if(s)s.g.visible=false;continue}
+    e.luz=e.perfil.monstro?false:e===A?acesa:e.c.vida>0&&!e.c.agachado;const a=pend.get(e);if(a){const dx=a.x-e.c.x,dz=a.z-e.c.z,s=Math.sin(e.c.r),k=Math.cos(e.c.r);e.mao=v3(-k*dx+s*dz,a.y,-s*dx-k*dz)}else e.mao=null;
+    const m=MONSTRO.c;e.olha=e===MONSTRO?(e.ia.alvo&&e.ia.modo=='caca'?{x:e.ia.alvo.c.x,z:e.ia.alvo.c.z}:null):!MONSTRO.some&&MONSTRO.ia.modo!='dorme'&&IA.dist(e.c,m)<9?{x:m.x,z:m.z,y:1.9}:a?{x:a.x,z:a.z,y:a.y}:e===A?{x:c.x-Math.sin(P.yaw)*5,z:c.z-Math.cos(P.yaw)*5,y:1.6-P.pit*5}:null;
+    desenha(e,e===A,t,dt,e===A||e===MONSTRO||IA.dist(e.c,c)<3.5)}
+  mostraTurma();$('fol').hidden=c.folego>.985;$('fol').firstChild.style.transform=`scaleX(${c.folego.toFixed(3)})`;$('fol').className=c.arfando?'arf':'';
   if(go&&andou<7&&(andou+=real)>=7)$('k').hidden=true;
   // progresso: final, botão de ação e posição salva
   const e2=Estado.concluir(est,P.z);if(e2!==est){est=e2;aviso='';salva();finalEm=relogio+2.6;$('clarao').classList.remove('vai');void $('clarao').offsetWidth;$('clarao').classList.add('vai')}
-  if(est.fim)paz=calm?1:Math.min(1,paz+real/2.2);
+  if(est.fim&&!MONSTRO.some){MONSTRO.some=true}if(est.fim)paz=calm?1:Math.min(1,paz+real/2.2);
   if(relogio-salvoEm>3&&Math.hypot(P.x-est.x,P.z-est.z)>.3)salva();
-  const alvo=Estado.perto(est,P.x,P.z);$('acao').hidden=!alvo;if(alvo)texto('acaot','Pegar '+alvo.nome.toLowerCase());
+  const uso=alvoDe(),alvo=uso?.v;$('acao').hidden=!uso;if(uso)texto('acaot',uso.txt);
   for(const v of valvulas)if(v.g.visible){v.h.material.opacity=v.p===alvo?.85:.55;if(!calm){v.g.rotation.y=t*.6;v.g.position.y=1.05+Math.sin(t*1.4+v.p.z)*.03}}
-  texto('obj',Estado.objetivo(est,P.z));
-  const near=Math.max(0,Math.min(1,1-(P.z-Z1-1.6)/15))*(1-paz);
+  const rad=!MONSTRO.some&&MONSTRO.ia.modo!='dorme'&&TURMA[0].c.vida>0&&IA.dist(TURMA[0].c,c)<8;texto('obj',Estado.objetivo(est,P.z)+(rad?` Rádio do Nico: Chiado a ${Math.round(IA.dist(TURMA[0].c,MONSTRO.c))} m.`:''));
+  const near=Math.max(Math.max(0,Math.min(1,1-(P.z-Z1-1.6)/15)),MONSTRO.ia.modo=='dorme'?0:Math.max(0,1-dM/9)*.95)*(1-paz);susto=Math.max(0,susto-dt*1.6);
   // câmera sobre o ombro: um raio da cabeça até o ponto ideal encurta distância e ombro juntos
-  const D=2.75,cp=Math.cos(P.pit),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),tx=sy*D*cp,ty=Math.min(H-.3-1.42,Math.sin(P.pit)*D),tz=cy*D*cp,vai=[.42*cy+tx,ty,-.42*sy+tz];
-  const k1=livreAte([P.x,1.42,P.z],vai);camK=k1<camK?k1:Math.min(k1,camK+(k1-camK)*Math.min(1,dt*4));
-  cam.position.set(P.x+vai[0]*camK,1.42+ty*camK,P.z+vai[2]*camK);look.set(cam.position.x-tx,cam.position.y-ty-.1,cam.position.z-tz);cam.lookAt(look);
-  N.b.visible=Math.hypot(...vai)*camK>.9;   // só o corpo: esconder N.g apagaria também a lanterna
+  camAlt+=((c.agachado?.98:c.vida<=0?.7:1.42)+c.y*.6-camAlt)*Math.min(1,dt*7);const aim=mirar||defende;camO+=((aim?.62:c.agachado?.5:.42)-camO)*Math.min(1,dt*6);distC+=((aim?1.9:c.agachado?2.25:MONSTRO.ia.modo=='caca'&&dM<8?3.15:2.75)-distC)*Math.min(1,dt*3.5);
+  const D=distC,cp=Math.cos(P.pit),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),tx=sy*D*cp,ty=Math.min(H-.3-camAlt,Math.sin(P.pit)*D),tz=cy*D*cp,vai=[camO*cy+tx,ty,-camO*sy+tz];
+  const k1=livreAte([P.x,camAlt,P.z],vai);camK=k1<camK?k1:Math.min(k1,camK+(k1-camK)*Math.min(1,dt*4));
+  cam.position.set(P.x+vai[0]*camK,camAlt+ty*camK,P.z+vai[2]*camK);look.set(cam.position.x-tx,cam.position.y-ty-.1,cam.position.z-tz);cam.lookAt(look);
+  if(A.rig&&c.estado!='escondido')A.g.visible=Math.hypot(...vai)*camK>.8;
+  if(c.estado=='escondido'){const a=A.arm;cam.position.set(a.px+a.s*.12,1.56,a.z);P.yaw=a.s*Math.PI/2+Math.max(-1.1,Math.min(1.1,Movimento.ang(P.yaw-a.s*Math.PI/2)));cam.lookAt(cam.position.x-Math.sin(P.yaw),1.56-P.pit,cam.position.z-Math.cos(P.yaw))}
+  // parceiro colado na câmera some, para não tapar a visão
+  for(const e of TURMA)if(e!==A&&Math.hypot(e.c.x-cam.position.x,e.c.z-cam.position.z)<1.05)e.g.visible=false;
+  const fv=(innerWidth<innerHeight?64:52)+(calm?0:c.correndo*(c.vel>2?7:0))-(aim?6:0);if(Math.abs(cam.fov-fv)>.05){cam.fov+=(fv-cam.fov)*Math.min(1,dt*5);cam.updateProjectionMatrix()}
+  if(!calm&&susto>0){cam.rotation.z+=Math.sin(t*47)*.022*susto;cam.rotation.x+=Math.sin(t*39)*.014*susto}
+  document.body.classList.toggle('fresta',c.estado=='escondido');
   if(!calm&&near>.5)cam.rotation.z+=Math.sin(t*31)*.003*near;
   // luzes
   let best=lamps[0];for(const l of lamps){let v=l.broken?(calm?.35:(Math.sin(t*3+l.z)+Math.sin(t*17.3+l.z*2)>.7?.9:.1)):1;const dd=Math.abs(l.z-P.z);if(near>.25&&l.z<P.z+4)v*=1-near*.85;l.v+=(v-l.v)*Math.min(1,dt*22);l.p.intensity=l.v*.85;l.mat.emissiveIntensity=.05+l.v*2.2;if(dd<Math.abs(best.z-P.z))best=l}
-  over.position.set(0,H-.15,best.z);over.target.position.set(P.x*.6,0,P.z);over.intensity=best.v*1.9;torch.intensity=P.on?3.2-near*1.6:0;N.bulb.material.emissiveIntensity=N2.bulb.material.emissiveIntensity=P.on?3:0;
+  over.position.set(0,H-.15,best.z);over.target.position.set(P.x*.6,0,P.z);over.intensity=best.v*1.9;torch.intensity=acesa?3.2-near*1.4:0;
   glow.emissiveIntensity=1.2+near*3;sl.intensity=(.7+near*.35)*(1-paz*.9);if(tela)tela.material.color.copy(telaCor).multiplyScalar(1-paz*.92);
   if(!calm&&paz<1&&(nTick+=dt)>.09){nTick=0;noise()}
   for(const s of stat){s.m.visible=paz<1;s.m.scale.setScalar(Math.max(.001,1-paz))}
   if(!calm)for(const s of stat){s.m.position.y=s.y+Math.sin(t*.7+s.k)*.13;s.m.rotation.set(t*.13+s.k,t*.2+s.k,0)}
-  if(hiss)hiss.gain.value=(.004+near*near*.09)*(1-paz);
-  say(relogio<avisoAte&&aviso?aviso:est.fim?'':near>.4?'As luzes da mochila acenderam sozinhas.':P.z<-12&&!est.itens.length?'Tem alguma coisa chiando no fim do corredor.':'');
+  if(hiss)hiss.gain.value=(.004+near*near*.11)*(1-paz);
+  say(relogio<avisoAte&&aviso?aviso:est.fim?'':P.z<-24&&near>.4?'As luzes da mochila acenderam sozinhas.':P.z<-12&&!est.itens.length?'Tem alguma coisa chiando no fim do corredor.':'');
   fx?fx.render(dt,t,near):R.render(S,cam);if(finalEm&&relogio>finalEm&&!parado()){finalEm=0;abre($('df'))}};
 C.addEventListener('webglcontextlost',e=>{e.preventDefault();solta();salva();perdeu=setTimeout(()=>falha('O navegador encerrou a imagem 3D. Seu progresso está salvo.'),6000);say('A imagem 3D caiu. Tentando recuperar…')});
 C.addEventListener('webglcontextrestored',()=>{clearTimeout(perdeu);perdeu=0;$('erro').hidden=true;document.body.classList.remove('falhou');if(fx)fx.quality(fx.high);fit()});
@@ -88,7 +139,11 @@ const rotulo=()=>texto('efe','Efeitos: '+(fx.high?'altos':'leves'));
 if(fx&&window.POSTPROCESSING){try{const q=localStorage.getItem('ala7:efeitos');if(q&&(q=='altos')!=fx.high)fx.quality(q=='altos')}catch{}
   rotulo();$('efe').onclick=()=>{fx.quality(!fx.high);rotulo();sujo=true;try{localStorage.setItem('ala7:efeitos',fx.high?'altos':'leves')}catch{}}}else $('efe').hidden=true;
 const tela=S.children.find(o=>o.isMesh&&o.material.map===nt&&!stat.some(s=>s.m===o)),telaCor=tela?.material.color.clone();
-const start=d=>{const{estado,...p}=d||{};est=estado?Estado.criar(estado):Estado.carregar();P.x=est.x;P.z=est.z;Object.assign(P,p);if(!free(P.x,P.z)){P.x=INI.x;P.z=INI.z}
-  $('lan').setAttribute('aria-pressed',P.on);$('hud').hidden=false;sincroniza();if(est.fim){paz=1;if(!d)abre($('df'))}else if(est.itens.length&&!d)avisa('Progresso retomado de onde você parou.',5);requestAnimationFrame(frameFn)};
+const start=d=>{const{estado,lider,...p}=d||{};est=estado?Estado.criar(estado):Estado.carregar();if(!livre(est.x,est.z)){est.x=INI.x;est.z=INI.z}recolhe();for(const k of['yaw','pit','on'])if(p[k]!==undefined)P[k]=p[k];
+  $('lan').setAttribute('aria-pressed',P.on);$('hud').hidden=$('turma').hidden=false;sincroniza();if(est.itens.length&&!est.fim)MONSTRO.ia.modo='ronda';
+  if(est.fim){paz=1;if(!d)abre($('df'))}else if(est.itens.length&&!d)avisa('Progresso retomado de onde você parou.',5);
+  // quem você controla chega primeiro; os outros entram conforme carregam
+  carrega(TURMA[0]).then(async()=>{espelha(TURMA[0]);if(lider)carrega(TURMA[lider]).then(()=>troca(lider));for(const e of[...TURMA.slice(1),MONSTRO])if(!e.rig&&!(lider&&e===TURMA[lider]))await carrega(e);espelha(MONSTRO);window.todos=true}).catch(e=>{console.error('Modelo não carregou:',e);falha('Um personagem não carregou. Verifique a conexão e tente de novo.')});
+  requestAnimationFrame(frameFn)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 window.pronto=true;

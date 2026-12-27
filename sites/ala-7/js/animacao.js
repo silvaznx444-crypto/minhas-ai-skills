@@ -76,14 +76,12 @@ const anima=(e,c,t,dt)=>{   // e = {rig, perfil, an, olha, alvoMao, luz}
     let th=fz*mist(.40,.78,cor)*Math.max(.25,Math.abs(uz)),co=mist(.20,1.45,cor)+Math.max(0,fz)*.30+ag*.35,ab=(p.abre||.15)+cor*.05+ag*.08;
     if(m){th+=.35+Math.sin(t*1.3+q)*.06;co=.45+cor*.25;if(cor>.2){th+=cor*.75;ab+=.12}}
     if(d&&luz){th=mist(th*.2-.02,.12,.6)+cor*.1;co=mist(.98,1.15,ag)}
-    if(ar>.01){th=mist(th,.35+q*.25,ar*(d&&luz?.3:1));ab=mist(ab,.75,ar*(d&&luz?.3:1));co=mist(co,.7,ar)}
+    if(ar>.01){th=mist(th,.22+q*.12,ar*(d&&luz?.3:1));ab=mist(ab,.34,ar*(d&&luz?.3:1));co=mist(co,.75,ar)}
     if(df>.01){th=mist(th,1.15,df);co=mist(co,1.55,df);ab=mist(ab,-.12,df)}
-    if(hit>.01){th=mist(th,.75,hit);co=mist(co,1.3,hit)}if(at>.01){th=mist(th,.2,at);co=mist(co,.5,at);ab=mist(ab,.6,at)}
+    if(hit>.01){th=mist(th,.45,hit);co=mist(co,.95,hit)}if(at>.01){th=mist(th,.2,at);co=mist(co,.5,at);ab=mist(ab,.3,at)}
     if(golpe>=0){if(m){th=mist(1.4,2.5,-Math.min(0,arma))-Math.max(0,arma)*.55;co=mist(.35,1.2,-Math.min(0,arma));ab=.25}else if(!d){th=mist(.7,.25,Math.max(0,arma));co=1.2}else{th=mist(1.05,1.35,Math.max(0,arma));co=mist(1.75,.25,suave(-.4,.7,arma));ab=mist(1.0,.05,suave(-1,1,arma))}}
     if(ca>.01){th=mist(th,s==='L'?.9:.15,ca);ab=mist(ab,s==='L'?.9:.5,ca);co=mist(co,.8,ca)}
     pd[s]=[k('th'+s,th,golpe>=0?26:14),k('co'+s,co,golpe>=0?26:14),k('ab'+s,ab,12)]}
-  // gestos de quem está parado: cada pessoa tem o seu, de tempos em tempos
-  const cg=(t+(p.base||1)*7)%11,ges=k('ges',st==='chao'&&w<.1&&ag<.1&&cg<3.2&&!e.mao?1:0,4.5);
   for(const s of'LR'){const q=s==='L'?1:-1,[th,co,ab]=pd[s],esp=k('esp'+s,m?.55+.45*Math.max(df,hit,at,golpe>=0?1:0,ca):Math.max(ar,df,hit,at,ca,tr,golpe>=0?1:0,s==='R'&&luz?.88:0),13),up=g.braco[s].a,fo=g.braco[s].b,al=(d,x)=>q4().setFromUnitVectors(d.clone().normalize(),x.normalize());
     const R=dP.clone().slerp(q4(),m?.55:.35).multiply(qx(-th)).multiply(qz(q*ab)),UA=R.clone().multiply(al(up,v3(0,-1,0))),F=R.clone().multiply(qz(-q*Math.min(.5,ab*.8+.08))).multiply(qx(-co)),UF=F.clone().multiply(al(fo,v3(0,-1,0)));
     {const eixoT=v3(q,0,0),ba=al(up,eixoT.clone()),bb=al(fo,eixoT.clone()),i0=s==='L'?6:10,mv=mov.clone().multiply(qx(extra*.5));UA.copy(mv.clone().multiply(QM(i0)).multiply(ba).slerp(UA,esp));UF.copy(mv.multiply(QM(i0+1)).multiply(bb).slerp(UF,esp))}
@@ -92,9 +90,6 @@ const anima=(e,c,t,dt)=>{   // e = {rig, perfil, an, olha, alvoMao, luz}
     let alvo=null,peso_=0;
     if(e.mao&&(s==='L'||!luz)){alvo=e.mao.clone();alvo.x+=q*.05;peso_=A['mao'+s]=mist(A['mao'+s]||0,1,1-Math.exp(-9*dt));A.alvo=alvo}else A['mao'+s]=Math.max(0,(A['mao'+s]||0)-dt*4);
     if(!alvo&&A['mao'+s]>.02&&A.alvo){alvo=A.alvo;peso_=A['mao'+s]}
-    if(!alvo&&s==='L'&&p.gesto){const H=g.junta('cabeca'),Pq=g.junta('peito'),Q=g.J.quadril;
-      const lug={oculos:v3(.09,.13,.13).add(H),alca:v3(.03,.02,.17).applyQuaternion(dP).add(Pq),ombros:v3(-.02,.03,-.03).add(H),cinto:v3(.21,.06,.03).add(Q)}[p.gesto],sempre={alca:.0,cinto:.0}[p.gesto]||0;
-      const f=Math.max(ges,sempre);if(f>.02){alvo=lug;if(p.gesto==='oculos')alvo.x+=Math.sin(t*6)*.008*ges;peso_=f}}
     if(alvo&&peso_>.02){const H=g.junta('braco_'+s),livre_=g.junta('mao_'+s);const X=livre_.lerp(alvo,suave(0,1,peso_));const a=g.D['braco_'+s].clone(),b=g.D['antebraco_'+s].clone();
       g.ik('braco_'+s,'antebraco_'+s,g.braco[s],H,X,v3(q*.6,-.8,-.55),v3(q*.35,-.3,-1).normalize());g.poe('braco_'+s,a.slerp(g.D['braco_'+s],Math.min(1,peso_*1.6)));g.poe('antebraco_'+s,b.slerp(g.D['antebraco_'+s],Math.min(1,peso_*1.6)));mao=g.D['antebraco_'+s].clone();cu=.5}
     const segura=s==='R'&&!m;if(segura){cu=1.12;if(luz&&golpe<0&&df<.3){const f=Math.min(1,k('lz',1,10));mao=mao.slerp(q4().setFromUnitVectors(v3(...p.luz).normalize(),v3(-ux*.05+(A.cy||0)*.35,-.06-ag*.05+res*.006,1).normalize()),f)}else A.lz=0}

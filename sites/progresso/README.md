@@ -71,12 +71,13 @@ Se algo não chegar: `select * from cron.job_run_details order by start_time des
 Supabase pausa projetos sem uso, e pausado não envia lembretes.
 
 ## Widget do iPhone
-Um app da web não pode criar widgets no iPhone, então o widget roda no Scriptable (gratuito). Em Configurações >
-Widget no iPhone, o app gera o texto para colar lá, com uma chave própria: ela lê só métricas e hábitos, marca
-hábito e registra check-in, e pode ser cancelada a qualquer momento. O iOS decide quando atualizar o widget (a
-partir de 15 minutos), então ele pode demorar um pouco para refletir o que foi feito no app.
+Um app da web não pode criar widgets no iPhone, então o widget roda no app Scripting, que aceita botões que
+funcionam na própria Tela de Início. Em Configurações > Widget no iPhone, o app importa o widget e o conecta com
+uma chave própria: ela lê só métricas e hábitos, marca hábito e registra check-in, e pode ser cancelada a qualquer
+momento. O check-in em andamento fica no aparelho e só é enviado depois da sétima resposta.
 
-- `src/widget/progresso.scriptable.js` é o widget; `supabase/migrations/20261228000000_widget.sql`, o acesso.
+- `widget/` é o widget (o build gera `widget/PROGRESSO.zip`, sem nenhuma chave dentro).
+- `supabase/migrations/20261228000000_widget.sql` é o acesso.
 
 ## Organização
 - `src/paginas` telas, `src/componentes` peças, `src/lib` dados, datas, salvamento automático, push e indicadores.

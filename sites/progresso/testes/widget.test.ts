@@ -1,9 +1,14 @@
-// Banco do widget e o próprio script, rodando com uma imitação do Scriptable ligada ao banco de teste.
+// Banco do widget e o próprio widget, rodando com uma imitação do app Scripting ligada ao banco de teste.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { zipDoWidget } from "../local/zip.ts";
 import { before, test } from "node:test";
 import type { PGlite } from "@electric-sql/pglite";
 import { abrirBanco, comoUsuario } from "../local/banco.ts";
+import { type Aparelho, abrirWidget, criarAparelho, tocar } from "./scripting.ts";
 
 let db: PGlite;
 let ana: string;
@@ -69,82 +74,108 @@ test("check-in pelo widget conta na sequência, preserva a reflexão e exige as 
   assert.deepEqual([c.percebi, c.carinho], ["SEGREDO", "parcial"]);
 });
 
-// ---------- o script ----------
-type Mundo = { familia?: string; query?: Record<string, string>; respostas?: number[]; rede?: boolean; chave?: string; disco?: Map<string, string> };
-async function rodar(m: Mundo) {
-  const saida = { textos: [] as string[], links: [] as string[], alertas: [] as string[], pronto: false };
-  const fila = [...(m.respostas ?? [])];
-  const pilha = (): object => new Proxy({} as Record<string, unknown>, {
-    get: (_t, k) => k === "addText" ? (t: string) => (saida.textos.push(t), pilha()) : k === "addStack" || k === "addImage" ? pilha : () => undefined,
-    set: (_t, k, v) => (k === "url" && saida.links.push(v as string), true),
+// ---------- o widget ----------
+const servidor = async (f: string, corpo: Record<string, unknown>) => {
+  try {
+    return { ok: true, d: await anon(f, Object.values(corpo)) };
+  } catch (e) {
+    return { ok: false, d: { code: (e as { code: string }).code, message: (e as Error).message } };
+  }
+};
+const aparelho = (c: string): Aparelho =>
+  criarAparelho(servidor, { url: "https://api", api: "k", chave: c, site: "https://site" });
+const nova = async (nome: string) => {
+  const { rows } = await db.query<{ id: string }>("insert into auth.users (email) values ($1) returning id", [nome]);
+  const c = await novaChave(rows[0].id);
+  return { chave: c, tel: aparelho(c), ler: () => anon("widget_resumo", [c]) };
+};
+
+test("desenha em todos os tamanhos, conectado, sem conta e com chave cancelada", async () => {
+  for (const f of ["systemSmall", "systemMedium", "systemLarge", "systemExtraLarge", "accessoryCircular", "accessoryRectangular", "accessoryInline"]) {
+    const s = await abrirWidget(aparelho(chave), f);
+    assert.ok(s.textos.length > 0 && !s.textos.some((t) => /undefined|null|NaN|\[object/.test(t)), f);
+  }
+  const solto = aparelho(chave);
+  solto.disco.clear();
+  assert.ok((await abrirWidget(solto, "systemMedium")).textos.some((t) => t.includes("toque em Conectar")));
+  assert.ok((await abrirWidget(aparelho("x"), "systemMedium")).textos.some((t) => t.startsWith("Widget desconectado")));
+});
+
+for (const familia of ["systemSmall", "systemMedium", "systemLarge"]) {
+  test(`check-in inteiro na Tela de Início: ${familia}`, async () => {
+    const { tel, ler } = await nova(`c-${familia}@x.com`);
+    await tocar(tel, familia, "Fazer check-in");
+    for (let i = 0; i < 7; i++) {
+      assert.equal((await ler()).checkin, false);
+      await tocar(tel, familia, ["Sim", "Parcialmente", "Não"][i % 3]);
+    }
+    assert.deepEqual([(await ler()).checkin, (await ler()).sequencia], [true, 1]);
+    const s = await abrirWidget(tel, familia);
+    assert.ok(s.textos.includes("Check-in feito") && !s.textos.includes("Fazer check-in"));
   });
-  const disco = m.disco ?? new Map<string, string>();
-  const globais = {
-    Color: Object.assign(class {}, { white: () => ({}) }), Font: new Proxy({}, { get: () => () => ({}) }), Size: class {},
-    SFSymbol: { named: () => ({ image: {} }) },
-    ListWidget: function () { return pilha(); },
-    FileManager: { local: () => ({ cacheDirectory: () => "/c", joinPath: (a: string, b: string) => `${a}/${b}`, writeString: (p: string, s: string) => disco.set(p, s), readString: (p: string) => disco.get(p), fileExists: (p: string) => disco.has(p) }) },
-    Request: class {
-      url: string; body = "";
-      constructor(u: string) { this.url = u; }
-      async loadJSON() {
-        if (m.rede === false) throw new Error("offline");
-        const c = JSON.parse(this.body);
-        try {
-          return await anon(this.url.split("/").pop()!, Object.values(c));
-        } catch (e) {
-          return { code: (e as { code: string }).code, message: (e as Error).message };
-        }
-      }
-    },
-    Alert: class {
-      title = ""; addAction() {} addCancelAction() {}
-      async presentAlert() { saida.alertas.push(this.title); return fila.shift() ?? -1; }
-    },
-    Script: { name: () => "PROGRESSO", setWidget: () => {}, complete: () => { saida.pronto = true; } },
-    Safari: { open: (u: string) => saida.links.push(u) },
-    config: { runsInWidget: !!m.familia, runsInAccessoryWidget: false, widgetFamily: m.familia },
-    args: { queryParameters: m.query ?? {} },
-  };
-  const js = readFileSync(new URL("../src/widget/progresso.scriptable.js", import.meta.url), "utf8")
-    .replace("__CHAVE_WIDGET__", m.chave ?? chave).replace("__SITE__", "https://site").replace("__URL__", "https://api");
-  const Assincrona = (async () => {}).constructor as new (...a: string[]) => (...a: unknown[]) => Promise<void>;
-  await new Assincrona(...Object.keys(globais), js)(...Object.values(globais));
-  assert.ok(saida.pronto);
-  return saida;
 }
 
-test("desenha em todos os tamanhos; os três primeiros hábitos têm toque no médio", async () => {
-  for (const f of ["small", "medium", "large", "extraLarge", "accessoryCircular", "accessoryRectangular", "accessoryInline"]) {
-    const s = await rodar({ familia: f });
-    assert.ok(s.textos.length > 0 && !s.textos.some((t) => /undefined|null|NaN/.test(t)), f);
-  }
-  const m = await rodar({ familia: "medium" });
-  assert.equal(m.links.filter((l) => l.startsWith("scriptable:///run/PROGRESSO?acao=habito&id=")).length, 3);
+test("toque repetido não responde a pergunta seguinte; voltar e cancelar funcionam", async () => {
+  const { tel, ler } = await nova("dois@x.com");
+  await tocar(tel, "systemMedium", "Fazer check-in");
+  const antes = await abrirWidget(tel, "systemMedium");
+  const sim = antes.botoes.find((b) => b.rotulo === "Sim")!;
+  await sim.tocar();
+  await sim.tocar();
+  assert.ok((await abrirWidget(tel, "systemMedium")).textos.includes("2 de 7"));
+  await tocar(tel, "systemMedium", "Pergunta anterior");
+  assert.ok((await abrirWidget(tel, "systemMedium")).textos.includes("1 de 7"));
+  await tocar(tel, "systemMedium", "Cancelar check-in");
+  assert.ok((await abrirWidget(tel, "systemMedium")).textos.includes("Fazer check-in"));
+  assert.equal((await ler()).checkin, false);
 });
 
-test("tocar num hábito marca; desfazer desmarca", async () => {
-  const h = (await anon("widget_resumo", [chave])).habitos[3];
-  const feito = async () => (await anon("widget_resumo", [chave])).habitos.find((x) => x.id === h.id)!.feito;
-  await rodar({ query: { acao: "habito", id: h.id } });
-  assert.equal(await feito(), true);
-  await rodar({ query: { acao: "habito", id: h.id }, respostas: [0] });
-  assert.equal(await feito(), false);
+test("sem internet na última resposta: guarda tudo e salva depois", async () => {
+  const { tel, ler } = await nova("off@x.com");
+  await tocar(tel, "systemMedium", "Fazer check-in");
+  for (let i = 0; i < 6; i++) await tocar(tel, "systemMedium", "Sim");
+  tel.rede = false;
+  await tocar(tel, "systemMedium", "Sim");
+  assert.ok((await abrirWidget(tel, "systemMedium")).textos.includes("O check-in ainda não foi salvo"));
+  tel.rede = true;
+  await tocar(tel, "systemMedium", "Tentar de novo");
+  assert.equal((await ler()).checkin, true);
 });
 
-test("check-in pelo toque grava as respostas; cancelar no meio não grava nada", async () => {
-  const c2 = await novaChave(bia);
-  await rodar({ chave: c2, query: { acao: "checkin" }, respostas: [0, 1, 2] });
-  assert.equal((await anon("widget_resumo", [c2])).checkin, false);
-  const s = await rodar({ chave: c2, query: { acao: "checkin" }, respostas: [0, 1, 2, 0, 0, 0, 0, -1] });
-  assert.equal(s.alertas.at(-1), "Check-in registrado");
-  assert.equal((await anon("widget_resumo", [c2])).checkin, true);
+test("hábito marca no lugar, desfaz no mesmo lugar e os outros não pulam", async () => {
+  const { tel, ler } = await nova("hab@x.com");
+  const ver = async () => (await abrirWidget(tel, "systemMedium")).botoes.filter((b) => b.rotulo !== "Fazer check-in").map((b) => b.rotulo);
+  const inicio = await ver();
+  assert.equal(inicio.length, 3);
+  const feito = async (t: string) => (await ler()).habitos.find((h) => h.titulo === t)!.feito;
+  await tocar(tel, "systemMedium", inicio[1]);
+  assert.equal(await feito(inicio[1]), true);
+  assert.deepEqual(await ver(), inicio);
+  await tocar(tel, "systemMedium", inicio[1]);
+  assert.equal(await feito(inicio[1]), false);
+  await tocar(tel, "systemMedium", inicio[1]);
+  await tocar(tel, "systemMedium", inicio[0]);
+  const depois = await ver();
+  assert.deepEqual([depois[0], depois[2]], [inicio[0], inicio[2]]);
+  assert.ok(!inicio.includes(depois[1]));
+  tel.rede = false;
+  await tocar(tel, "systemMedium", depois[2]);
+  assert.ok((await abrirWidget(tel, "systemMedium")).textos.includes("Sem conexão, tente de novo"));
 });
 
-test("sem internet usa a cópia do dia; chave cancelada avisa", async () => {
-  const disco = new Map<string, string>();
-  const vazio = await rodar({ familia: "small", rede: false, disco });
-  assert.ok(vazio.textos.includes("Sem conexão agora."));
-  const cancelada = await rodar({ familia: "small", chave: "x", disco });
-  assert.ok(cancelada.textos.some((t) => t.startsWith("Widget desconectado")));
+test("conectar guarda a conta; trocar de conta pede confirmação", async () => {
+  const q = { url: "https://api", api: "k", chave, site: "https://site" };
+  const tel = aparelho(chave);
+  tel.disco.clear();
+  await tel.conectar(q, true);
+  assert.ok(tel.avisos.at(-1)!.startsWith("Widget conectado"));
+  await tel.conectar({ ...q, chave: "outra" }, false);
+  assert.equal((tel.disco.get("conexao") as { chave: string }).chave, chave);
+});
+
+test("o zip abre e traz os arquivos do widget, sem chave", () => {
+  const f = join(mkdtempSync(join(tmpdir(), "w-")), "w.zip");
+  writeFileSync(f, zipDoWidget());
+  const nomes = execFileSync("python3", ["-I", "-c", "import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);assert z.testzip() is None;print(*z.namelist())", f]).toString().trim().split(" ");
+  assert.deepEqual(nomes, ["app_intents.tsx", "index.tsx", "nucleo.ts", "script.json", "widget.tsx"]);
 });

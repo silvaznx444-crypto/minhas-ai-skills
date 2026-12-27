@@ -21,17 +21,17 @@ test('PISTAS: três, únicas e alcançáveis a partir do início',()=>{
   while(fila.length){const[i,k]=fila.pop();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const c=[i+a,k+b],id=c.join();if(!visto.has(id)&&livre(c[0]/10,c[1]/10)){visto.add(id);fila.push(c)}}}
   for(const p of E.PISTAS){assert.ok(p.nome&&p.texto&&Math.abs(p.x)<=1.9&&p.z<=2&&p.z>=-36);assert.ok(visto.has([Math.round(p.x*10),Math.round(p.z*10)].join()),p.id)}
   assert.ok([...visto].some(s=>+s.split(',')[1]<-360),'fim inalcançável')});
-test('perto: raio de 1.3 m e ignora coletadas',()=>{const e=E.criar();
-  for(const p of E.PISTAS){assert.equal(E.perto(e,p.x,p.z+1.29),p);assert.equal(E.perto(e,p.x,p.z+1.31),null);assert.equal(E.perto(E.coletar(e,p.id),p.x,p.z),null)}
+test('perto: raio de 1.3 m e só a válvula em sintonia',()=>{let e=E.criar();
+  E.PISTAS.forEach((p,i)=>{const d=E.PISTAS[i+1];if(d)assert.equal(E.perto(e,d.x,d.z),null);assert.equal(E.perto(e,p.x,p.z+1.29),p);assert.equal(E.perto(e,p.x,p.z+1.31),null);e=E.coletar(e,p.id);assert.equal(E.perto(e,p.x,p.z),null)});e=E.criar();
   assert.equal(E.perto(e,NaN,0),null)});
-test('coletar: imutável, idempotente e abre com três',()=>{const e=Object.freeze({...E.criar(),itens:Object.freeze([])}),a=E.coletar(e,'v3');
-  assert.deepEqual(e.itens,[]);assert.deepEqual(a.itens,['v3']);assert.equal(a.aberta,false);
-  assert.deepEqual(E.coletar(a,'v3'),a);assert.deepEqual(E.coletar(a,'xx'),a);assert.equal(E.coletar(E.coletar(a,'v1'),'v2').aberta,true)});
+test('coletar: imutável, idempotente e abre com três',()=>{const e=Object.freeze({...E.criar(),itens:Object.freeze([])}),a=E.coletar(e,'v1');assert.deepEqual(E.coletar(e,'v3'),e);
+  assert.deepEqual(e.itens,[]);assert.deepEqual(a.itens,['v1']);assert.equal(a.aberta,false);
+  assert.deepEqual(E.coletar(a,'v1'),a);assert.deepEqual(E.coletar(a,'xx'),a);assert.equal(E.coletar(E.coletar(a,'v2'),'v3').aberta,true)});
 test('concluir: exige aberta e z < -36',()=>{const e=todas();
   assert.equal(E.concluir(E.criar(),-37).fim,false);assert.equal(E.concluir(e,-36).fim,false);
   assert.equal(E.concluir(e,-36.1).fim,true);assert.equal(e.fim,false);assert.equal(E.concluir(E.concluir(e,-37),0).fim,true)});
 test('objetivo: acompanha o progresso',()=>{const e=E.criar(),t=todas();
-  assert.match(E.objetivo(e,2),/0\/3.*fundo/);assert.match(E.objetivo(e,-5),/por perto/);assert.match(E.objetivo(e,-36),/entrada/);
+  assert.match(E.objetivo(e,2),/âmbar.*0 de 3.*fundo/);assert.match(E.objetivo(e,-5),/por perto/);assert.match(E.objetivo(e,-36),/entrada/);
   assert.match(E.objetivo(t,-10),/porta do fim/);assert.match(E.objetivo(t,-35),/Atravesse/);assert.match(E.objetivo(E.concluir(t,-37),-37),/silêncio/)});
 test('salvar, carregar e apagar',()=>comStorage({value:memoria()},()=>{const e={...E.concluir(todas(),-37),x:1,z:-37};
   assert.deepEqual(E.carregar(),NOVO);assert.equal(E.salvar(e),true);assert.deepEqual(E.carregar(),e);

@@ -45,7 +45,7 @@ const anima=(e,c,t,dt)=>{   // e = {rig, perfil, an, olha, alvoMao, luz}
   const ES=esc,pes={},py0=g.altura+O[J0+1]*Lp-ag*mist(.10,.17,w)-agacha*.20-df*.06-at*.06-hit*.06-(m?.04:0),px0=O[J0]*Lp,pz0=O[J0+2]*Lp-ag*.05-agacha*.04;
   ['L','R'].forEach((s,i)=>{const q=i?-1:1,rep=g.o['pe_'+s].p,j=J0+3+i*3,P=v3(O[j]*Lp+q*(ag*.05+df*.03),rep.y+O[j+1]*Lp,O[j+2]*Lp+(i?-.14:.16)*df),D=QM(i?18:15);
     if(ar>.01){P.y=mist(P.y,rep.y+(i?.10:.26)*(c.vy>0?1:.5),ar);P.z=mist(P.z,(i?-.24:.20),ar)}
-    if(tr>.01){const f=Math.min(1,c.te/c.dur),sobe=Math.sin(Math.PI*Math.min(1,f*(i?.95:1.15)));P.y=mist(P.y,rep.y+.42*sobe,tr);P.z=mist(P.z,mist(i?-.35:.30,i?.12:.05,f),tr);P.x=mist(P.x,rep.x+(i?-.02:.16)*sobe,tr)}
+    if(tr>.01){const f=c.dur?Math.min(1,c.te/c.dur):1,sobe=Math.sin(Math.PI*Math.min(1,f*(i?.95:1.15)));P.y=mist(P.y,rep.y+.42*sobe,tr);P.z=mist(P.z,mist(i?-.35:.30,i?.12:.05,f),tr);P.x=mist(P.x,rep.x+(i?-.02:.16)*sobe,tr)}
     // trava: compara a ponta do pé com o lugar onde ela pousou
     const F=A['f'+s]||(A['f'+s]={x:0,z:0,r:0,cx:0,cz:0,cr:0,on:false,passo:0}),bola=v3(0,-rep.y+.02,.13).applyQuaternion(D).add(P),wx=c.x+(-cr*bola.x-sr*bola.z)*ES,wz=c.z+(sr*bola.x-cr*bola.z)*ES;
     const O2=A['f'+(i?'L':'R')],gira_=Math.abs(c.giro),mexe=w>.35&&!(gira_>2&&v<1.25),DP=gira_>2?.24:.34,vale=ar<.1&&tr<.1&&ca<.1;let on=vale&&(mexe?O[J0+9+i]>.5:F.passo<=0);

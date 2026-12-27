@@ -21,9 +21,10 @@ const Estado=(()=>{
     return{v:1,noite,tempo,fitas,lugares,itens,aberta,fim:aberta&&s.fim===true,x:ok?s.x:INICIO.x,z:ok?s.z:INICIO.z};
   };
   const lugar=(e,p)=>{const l=e.lugares?.[p.id];return l?{...p,x:l[0],z:l[1]}:p};
-  const faltam=e=>PISTAS.filter(p=>!e.itens.includes(p.id)).map(p=>lugar(e,p));
-  // espalha as válvulas: uma em cada terço do mapa, de preferência em salas diferentes
-  const sortear=(e,pontos,sorte=Math.random)=>{const l={},usadas=new Set();PISTAS.forEach((p,i)=>{const a=2-i*13,b=a-13,no=pontos.filter(q=>q.z<=a&&q.z>b),c=no.filter(q=>q.sala!=='corredor'&&!usadas.has(q.sala)),op=c.length&&sorte()<.75?c:no;if(op.length){const q=op[Math.floor(sorte()*op.length)];usadas.add(q.sala);l[p.id]=[q.x,q.z]}});return criar({...e,lugares:l})};
+  // uma válvula por vez entra em sintonia: é ela que se procura agora
+  const faltam=e=>PISTAS.filter(p=>!e.itens.includes(p.id)).slice(0,1).map(p=>lugar(e,p));
+  // fundo, entrada, meio: cada válvula fica num terço diferente e obriga a cruzar a ala; dentro de sala sempre que houver
+  const sortear=(e,pontos,sorte=Math.random)=>{const l={},usadas=new Set();PISTAS.forEach((p,i)=>{const a=2-[2,0,1][i]*13,b=a-13,no=pontos.filter(q=>q.z<=a&&q.z>b),c=no.filter(q=>q.sala!=='corredor'&&!usadas.has(q.sala)),op=c.length?c:no;if(op.length){const q=op[Math.floor(sorte()*op.length)];usadas.add(q.sala);l[p.id]=[q.x,q.z]}});return criar({...e,lugares:l})};
   const perto=(e,x,z)=>{
     let melhor=null,d=RAIO;
     for(const p of faltam(e)){const q=Math.hypot(p.x-x,p.z-z);if(q<d){d=q;melhor=p}}
@@ -34,9 +35,9 @@ const Estado=(()=>{
   const objetivo=(e,z)=>{
     if(e.fim)return'Você atravessou a Estática. A Ala 7 ficou em silêncio.';
     if(e.aberta)return z<FIM_Z+8?'A Estática cedeu. Atravesse a porta do fim.':'As três válvulas estão em sintonia. Siga até a porta do fim.';
-    const f=faltam(e),d=p=>Math.abs(p.z-z),alvo=f.reduce((a,b)=>d(b)<d(a)?b:a);
-    const onde=!num(z)||d(alvo)<3?'Há uma por perto.':alvo.z<z?'O sinal vem mais do fundo.':'O sinal vem do lado da entrada.';
-    return`Encontre as válvulas de rádio (${e.itens.length}/${PISTAS.length}). ${onde}`;
+    const alvo=faltam(e)[0],d=p=>Math.abs(p.z-z);
+    const onde=!num(z)||d(alvo)<3?'Está por perto.':alvo.z<z?'O sinal vem mais do fundo.':'O sinal vem do lado da entrada.';
+    return`Encontre a ${alvo.nome.toLowerCase()} (${e.itens.length} de ${PISTAS.length}). ${onde}`;
   };
 
   // Só acessar localStorage já pode lançar (navegação privada, iframe), por isso fica dentro do try.

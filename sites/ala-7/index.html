@@ -9,17 +9,18 @@
 <header><h1>Ala 7</h1><p>Instituto Vale Cinza, 1986</p>
 <div id="hud" hidden><span id="pinos" aria-hidden="true"></span><p id="obj"></p></div><div id="fol" hidden aria-hidden="true"><i></i></div></header>
 <div id="turma" role="group" aria-label="Turma" hidden></div>
+<button id="onl" aria-haspopup="dialog">Online</button>
 <button id="pau" aria-haspopup="dialog">Pausa</button>
 <div id="m" role="status">Abrindo o corredor…</div>
 <p id="fala" aria-live="polite" hidden><b></b><span></span></p>
 <div id="k">WASD anda, Shift corre, C agacha, E usa, X habilidade, 1 a 4 troca, Esc mostra tudo</div>
 <div id="j" aria-hidden="true"><i></i></div>
 <button id="acao" hidden><kbd id="tecla">E</kbd><span id="acaot"></span></button>
-<nav aria-label="Ações"><button id="pod"></button><button id="ord">Turma: segue</button><button id="aga" class="so" aria-pressed="false">Agachar</button><button id="pul" class="so">Pular</button><button id="bat" class="so">Golpe</button><button id="lan" aria-pressed="true">Lanterna</button><button id="som" aria-pressed="false">Som</button></nav>
+<nav aria-label="Ações"><button id="pod"></button><button id="ord">Turma: segue</button><button id="aga" class="so" aria-pressed="false">Agachar</button><button id="pul" class="so">Pular</button><button id="bat" class="so">Golpe</button><button id="def" class="so">Defesa</button><button id="lan" aria-pressed="true">Lanterna</button><button id="som" aria-pressed="false">Som</button></nav>
 <div id="clarao" aria-hidden="true"></div>
 <dialog id="dp" aria-labelledby="dpt"><h2 id="dpt">Pausa</h2>
-<button class="pri" data-fecha autofocus>Continuar</button>
-<dl class="tec"><dt>WASD ou setas</dt><dd>Andar</dd><dt>Shift</dt><dd>Correr</dd><dt>C ou Ctrl</dt><dd>Agachar</dd><dt>Espaço</dt><dd>Pular, saltar entulho</dd><dt>Arrastar o mouse</dt><dd>Olhar</dd><dt>Botão direito</dt><dd>Andar de lado</dd><dt>Clique ou J</dt><dd>Golpe</dd><dt>V (segurar)</dt><dd>Defender</dd><dt>1 a 4</dt><dd>Trocar de personagem</dd><dt>X</dt><dd>Habilidade do personagem</dd><dt>G</dt><dd>Turma segue ou espera</dd><dt>Q e R</dt><dd>Girar a câmera</dd><dt>E</dt><dd>Usar, abrir porta, socorrer</dd><dt>F</dt><dd>Lanterna</dd><dt>Esc</dt><dd>Pausar e voltar</dd></dl>
+<button class="pri" data-fecha autofocus>Continuar</button><button id="dnp" hidden></button>
+<dl class="tec"><dt>WASD ou setas</dt><dd>Andar</dd><dt>Shift</dt><dd>Correr</dd><dt>C</dt><dd>Agachar</dd><dt>Espaço</dt><dd>Pular, saltar entulho</dd><dt>Arrastar o mouse</dt><dd>Olhar</dd><dt>Botão direito</dt><dd>Andar de lado</dd><dt>Clique ou J</dt><dd>Golpe</dd><dt>V (segurar)</dt><dd>Defender</dd><dt>1 a 4</dt><dd>Trocar de personagem</dd><dt>X</dt><dd>Habilidade do personagem</dd><dt>G</dt><dd>Turma segue ou espera</dd><dt>Q e R</dt><dd>Girar a câmera</dd><dt>E</dt><dd>Usar, abrir porta, socorrer</dd><dt>F</dt><dd>Lanterna</dd><dt>Esc</dt><dd>Pausar e voltar</dd></dl>
 <dl class="toq"><dt>Círculo à esquerda</dt><dd>Andar</dd><dt>Círculo além da borda</dt><dd>Correr</dd><dt>Arrastar a tela</dt><dd>Olhar</dd><dt>Botão que surge perto</dt><dd>Usar, abrir porta, socorrer</dd><dt>Retratos</dt><dd>Trocar de personagem</dd></dl>
 <dl class="con"><dt>Analógicos</dt><dd>Andar e olhar</dd><dt>A / Cruz</dt><dd>Usar, abrir porta, socorrer</dd><dt>B / Círculo</dt><dd>Agachar</dd><dt>Y / Triângulo</dt><dd>Pular</dd><dt>R1 e L1</dt><dd>Golpe e defesa</dd><dt>L2</dt><dd>Andar de lado</dd><dt>Direcional</dt><dd>Trocar e dar ordem</dd><dt>Cima ou R3</dt><dd>Habilidade</dd><dt>X / Quadrado</dt><dd>Lanterna</dd><dt>Gatilho direito</dt><dd>Correr</dd><dt>Start / Options</dt><dd>Pausar e voltar</dd></dl>
 <details class="fit"><summary id="fitasn"></summary><ul id="fitas"></ul></details>
@@ -27,6 +28,9 @@
 <input id="sens" type="range" min="40" max="200" step="10">
 <button id="mon"></button><button id="efe"></button>
 <button id="rec">Recomeçar do início</button><p class="cred">Movimento: The 100STYLE Dataset, Ian Mason, CC BY 4.0. Corpos: MakeHuman, CC0.</p></dialog>
+<dialog id="do" aria-labelledby="doh"><h2 id="doh">Jogar com amigos</h2>
+<p id="dot" role="status"></p><div id="dol"></div>
+<button class="pri" id="doc">Criar sala</button><button id="dos" hidden>Sair da sala</button><button data-fecha>Voltar ao jogo</button></dialog>
 <dialog id="df" aria-labelledby="dft"><h2 id="dft">A Ala 7 ficou em silêncio</h2>
 <p>Com as três válvulas na mesma frequência, a Estática se desfaz. O Chiado desaba em fita solta. No rádio de Nico sobra uma voz, a dele, gravada nesta mesma noite: “Se você está me ouvindo, já saiu.”</p>
 <p id="conta"></p>
@@ -64,6 +68,8 @@ addEventListener('error',e=>{if(window.pronto||document.body.classList.contains(
 <script src="js/estado.js"></script>
 <script src="js/fitas.js"></script>
 <script src="js/som.js"></script>
+<script src="js/rede.js"></script>
 <script src="js/controles.js"></script>
 <script src="js/jogo.js"></script>
+<script src="js/online.js"></script>
 </body></html>

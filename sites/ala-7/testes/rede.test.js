@@ -1,0 +1,6 @@
+const t=require('node:test'),a=require('node:assert'),R=require('../js/rede.js'),M=require('../js/movimento.js');
+t('corpo vai e volta',()=>{const c=M.criar(1.234,-5,{vida:3});c.vel=0;const k=R.leCorpo(JSON.parse(JSON.stringify(R.corpo(c))));a.equal(k.x,1.23);a.equal(k.estado,'chao');a.equal(k.vida,3)});
+t('corpo adulterado é recusado',()=>{const b=R.corpo(M.criar(0,-5));a.equal(R.leCorpo(null),null);a.equal(R.leCorpo([]),null);a.equal(R.leCorpo(b.map((v,i)=>i==0?500:v)),null);a.equal(R.leCorpo(b.map((v,i)=>i==1?NaN:v)),null);a.equal(R.leCorpo(b.map((v,i)=>i==6?99:v)),null);a.equal(R.leCorpo(b.map((v,i)=>i==0?'<b>':v)),null)});
+t('atos: só os novos, em ordem, de tipos conhecidos',()=>{a.deepEqual(R.leAtos([[3,'golpe'],[2,'poder'],[1,'golpe'],[4,'apaga'],['5','golpe'],7],1).map(x=>x[0]),[2,3]);a.deepEqual(R.leAtos('x',0),[])});
+t('vagas: mantém, solta e distribui; nunca a do anfitrião',()=>{const s=()=>true;let d=R.vagas(['','','',''],['a','b'],0,s);a.deepEqual(d,['','a','b','']);d=R.vagas(d,['b','c','d','e'],0,s);a.deepEqual(d,['','c','b','d']);a.deepEqual(R.vagas(['','','',''],['a'],1,i=>i!=2),['','','','a'])});
+t('mundo inválido é recusado',()=>{a.equal(R.leMundo(null),null);a.equal(R.leMundo({n:1,t:[1,2,3,4],m:[],e:{}}),null)});

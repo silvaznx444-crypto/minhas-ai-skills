@@ -29,6 +29,8 @@ const Movimento=(()=>{
     let v=c.agachado?VEL.agachado:corre?VEL.trote+(VEL.correr-VEL.trote)*c.correndo:VEL.andar;
     if(q.v)v=q.v;if(q.mirar)v=Math.min(v,1.05);if(c.estado==='defesa')v=1;if(c.estado==='pouso')v*=c.impacto>.6?.25:.8;if(c.vida===1&&(p.vida||2)>1)v*=.93;
     const anda=LIVRES.has(c.estado);let tx=anda?mx*v*rapidez:0,tz=anda?mz*v*rapidez:0;
+    // sem mira, primeiro vira e depois acelera: ninguém dá meia-volta deslizando de lado
+    if(anda&&n>.1&&!(q.encara!==undefined&&(q.mirar||c.estado==='defesa'))){const k=lim((-Math.sin(c.r)*mx-Math.cos(c.r)*mz)/n*.75+.35,.08,1);tx*=k;tz*=k}
     if(c.estado==='ataque'&&c.te>(p.golpeEm||.28)-.14&&c.te<(p.golpeEm||.28)+.06){tx=-Math.sin(c.r)*1.5;tz=-Math.cos(c.r)*1.5}
     if(c.estado!=='ar'&&c.estado!=='transpor'){const ex=tx-c.vx,ez=tz-c.vz,e=Math.hypot(ex,ez),freia=n<.1||!anda,a=(freia?(anda?7:11):corre?6:5.5)*(p.agil||1)*dt,k=e>a?a/e:1;c.vx+=ex*k;c.vz+=ez*k}
     // corpo gira para onde vai; com mira ou defesa, encara a câmera e anda de lado
@@ -55,8 +57,11 @@ const Movimento=(()=>{
     entra(c,'atingido',.55,true);c.impulsoAte=2.2;c.folego=Math.max(c.folego,.5);return'ferido'};
   const levanta=c=>{c.vida=1;c.folego=.6;c.estado='levantar';c.te=0;c.dur=1.1};
   // campo de distâncias numa grade: cada agente desce o campo até o destino, contornando os móveis
-  const campo=(ax,az,livre,o={})=>{const P=.22,X0=-2.2,Z0=2.6,NX=21,NZ=184,d=new Int16Array(NX*NZ).fill(-1),cel=(x,z)=>[lim(Math.round((x-X0)/P),0,NX-1),lim(Math.round((Z0-z)/P),0,NZ-1)],ok=(i,j)=>livre(X0+i*P,Z0-j*P);
-    let[gi,gj]=cel(ax,az);if(!ok(gi,gj)){let m=1e9,bi=gi,bj=gj;for(let j=Math.max(0,gj-6);j<=Math.min(NZ-1,gj+6);j++)for(let i=0;i<NX;i++)if(ok(i,j)){const q=(i-gi)**2+(j-gj)**2;if(q<m){m=q;bi=i;bj=j}}gi=bi;gj=bj}
+  // `livre.lim` dá os limites do mapa e `livre.versao` avisa quando algo mudou; assim a grade de obstáculos é calculada uma vez só
+  const campo=(ax,az,livre)=>{const P=.22,L=livre.lim||{x0:-2.2,x1:2.2,z0:-37.6,z1:2.6},X0=L.x0,Z0=L.z1,NX=Math.ceil((L.x1-L.x0)/P)+1,NZ=Math.ceil((L.z1-L.z0)/P)+1,d=new Int16Array(NX*NZ).fill(-1),cel=(x,z)=>[lim(Math.round((x-X0)/P),0,NX-1),lim(Math.round((Z0-z)/P),0,NZ-1)];
+    let gr=livre.grade;if(!gr||gr.v!==livre.versao||gr.m.length!==NX*NZ||livre.versao===undefined){gr={v:livre.versao,m:new Int8Array(NX*NZ)};livre.grade=gr}
+    const ok=(i,j)=>{if(i<0||j<0||i>=NX||j>=NZ)return false;const n=j*NX+i;if(!gr.m[n])gr.m[n]=livre(X0+i*P,Z0-j*P)?1:2;return gr.m[n]===1};
+    let[gi,gj]=cel(ax,az);if(!ok(gi,gj)){let m=1e9,bi=gi,bj=gj;for(let j=Math.max(0,gj-6);j<=Math.min(NZ-1,gj+6);j++)for(let i=Math.max(0,gi-12);i<=Math.min(NX-1,gi+12);i++)if(ok(i,j)){const q=(i-gi)**2+(j-gj)**2;if(q<m){m=q;bi=i;bj=j}}gi=bi;gj=bj}
     const fila=new Int32Array(NX*NZ);let a=0,b=1;fila[0]=gj*NX+gi;d[fila[0]]=0;
     while(a<b){const k=fila[a++],i=k%NX,j=(k/NX)|0;for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+u,y=j+v;if(x<0||y<0||x>=NX||y>=NZ)continue;const m=y*NX+x;if(d[m]<0&&ok(x,y)){d[m]=d[k]+1;fila[b++]=m}}}
     return{dist:(x,z)=>{const[i,j]=cel(x,z);return d[j*NX+i]*P},

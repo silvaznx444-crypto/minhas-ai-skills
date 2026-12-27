@@ -48,14 +48,14 @@ const anima=(e,c,t,dt)=>{   // e = {rig, perfil, an, olha, alvoMao, luz}
     if(tr>.01){const f=Math.min(1,c.te/c.dur),sobe=Math.sin(Math.PI*Math.min(1,f*(i?.95:1.15)));P.y=mist(P.y,rep.y+.42*sobe,tr);P.z=mist(P.z,mist(i?-.35:.30,i?.12:.05,f),tr);P.x=mist(P.x,rep.x+(i?-.02:.16)*sobe,tr)}
     // trava: compara a ponta do pé com o lugar onde ela pousou
     const F=A['f'+s]||(A['f'+s]={x:0,z:0,r:0,cx:0,cz:0,cr:0,on:false,passo:0}),bola=v3(0,-rep.y+.02,.13).applyQuaternion(D).add(P),wx=c.x+(-cr*bola.x-sr*bola.z)*ES,wz=c.z+(sr*bola.x-cr*bola.z)*ES;
-    const O2=A['f'+(i?'L':'R')],mexe=w>.35,vale=ar<.1&&tr<.1&&ca<.1;let on=vale&&(mexe?O[J0+9+i]>.5:F.passo<=0);
-    if(!mexe&&vale&&F.on&&F.passo<=0&&!(O2&&O2.passo>0)){const e=Math.hypot(F.x-wx,F.z-wz),g_=Math.abs(Movimento.ang(F.r-c.r));if(e>.13||g_>.45){F.passo=.34;on=false}}
+    const O2=A['f'+(i?'L':'R')],gira_=Math.abs(c.giro),mexe=w>.35&&!(gira_>2&&v<1.25),DP=gira_>2?.24:.34,vale=ar<.1&&tr<.1&&ca<.1;let on=vale&&(mexe?O[J0+9+i]>.5:F.passo<=0);
+    if(!mexe&&vale&&F.on&&F.passo<=0&&!(O2&&O2.passo>0)){const e=Math.hypot(F.x-wx,F.z-wz),g_=Math.abs(Movimento.ang(F.r-c.r));if(e>.13||g_>.45){F.passo=F.dp=DP;on=false}}
     if(on&&!F.on){F.x=wx+F.cx;F.z=wz+F.cz;F.r=c.r+F.cr}
-    if(on){F.cx=F.x-wx;F.cz=F.z-wz;F.cr=Movimento.ang(F.r-c.r);const e=Math.hypot(F.cx,F.cz),mx=mexe?.20:.32;if(e>mx||Math.abs(F.cr)>1.1){const f=mx/Math.max(e,mx);F.cx*=f;F.cz*=f;F.cr=Math.max(-1.1,Math.min(1.1,F.cr));F.x=wx+F.cx;F.z=wz+F.cz;F.r=c.r+F.cr}}
-    else{const f=Math.exp(-(F.passo>0?9:11)*dt);F.cx*=f;F.cz*=f;F.cr*=f}
+    if(on){F.cx=F.x-wx;F.cz=F.z-wz;F.cr=Movimento.ang(F.r-c.r);const e=Math.hypot(F.cx,F.cz),mx=mexe?.22:.42;if(e>mx||Math.abs(F.cr)>1.1){const f=mx/Math.max(e,mx);F.cx*=f;F.cz*=f;F.cr=Math.max(-1.1,Math.min(1.1,F.cr));F.x=wx+F.cx;F.z=wz+F.cz;F.r=c.r+F.cr}}
+    else{const f=Math.exp(-(F.passo>0?(F.dp<.3?16:11):11)*dt);F.cx*=f;F.cz*=f;F.cr*=f}
     P.y+=k('ar_'+s,mexe&&vale&&!on?1:0,14)*(.014+.02*ag);
-    F.on=on;if(F.passo>0){F.passo-=dt;P.y+=Math.sin(Math.PI*Math.min(1,Math.max(0,1-F.passo/.34)))*.075}
-    P.x+=(-cr*F.cx+sr*F.cz)/ES;P.z+=(-sr*F.cx-cr*F.cz)/ES;const DF=qy(F.cr).multiply(D);
+    F.on=on;if(F.passo>0){F.passo-=dt;P.y+=Math.sin(Math.PI*Math.min(1,Math.max(0,1-F.passo/(F.dp||.34))))*(F.dp<.3?.06:.075)}
+    P.x+=(-cr*F.cx+sr*F.cz)/ES;P.z+=(-sr*F.cx-cr*F.cz)/ES;const DF=qy(F.cr).multiply(D);P.add(v3(0,-rep.y+.02,.13).applyQuaternion(D)).sub(v3(0,-rep.y+.02,.13).applyQuaternion(DF));
     // perna de trás curta demais para o passo: o calcanhar sobe rolando sobre a ponta do pé
     if(w>.05&&ar<.1&&tr<.1&&ca<.1){const H=g.o['coxa_'+s].p.clone().sub(g.o.quadril.p).applyQuaternion(DQ).add(v3(px0,py0-.012,pz0)),B0=v3(0,-rep.y+.02,.13).applyQuaternion(DF),mx=Lp*.99;let a=0;if(P.z<H.z)for(;a<.75&&P.distanceTo(H)>mx;a+=.05){const R1=qx(.05),v_=B0.clone();P.add(v_);B0.applyQuaternion(R1);P.sub(B0);DF.premultiply(R1)}}
     // a sola nunca entra no piso

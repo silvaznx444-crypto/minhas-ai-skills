@@ -1,6 +1,6 @@
 // ---------- regras e progresso (sem DOM nem THREE; roda também em Node) ----------
 const Estado=(()=>{
-  const CHAVE='ala7:v1',INICIO={x:.35,z:-3.4},LIM={x:1.98,zMin:-37.4,zMax:2.5},RAIO=1.3,FIM_Z=-36;
+  const CHAVE='ala7:v1',INICIO={x:.35,z:-3.4},LIM={x:9,zMin:-37.4,zMax:2.5},RAIO=1.3,FIM_Z=-36;
   const PISTAS=Object.freeze([
     {id:'v1',nome:'Válvula âmbar',x:-1.5,z:-5,texto:'Etiqueta do Instituto Vale Cinza: “Turno da noite. Não responda se o chiado disser o seu nome.”'},
     {id:'v2',nome:'Válvula verde',x:1.6,z:-15.5,texto:'Ficha da sala de escuta: “A Estática não vem de fora. Ela começou quando ligamos os receptores.”'},
@@ -14,9 +14,14 @@ const Estado=(()=>{
     const itens=Array.isArray(s.itens)?PISTAS.map(p=>p.id).filter(id=>s.itens.includes(id)):[];
     const aberta=itens.length===PISTAS.length;
     const ok=num(s.x)&&num(s.z)&&Math.abs(s.x)<LIM.x&&s.z>LIM.zMin&&s.z<LIM.zMax;
-    return{v:1,itens,aberta,fim:aberta&&s.fim===true,x:ok?s.x:INICIO.x,z:ok?s.z:INICIO.z};
+    // lugar sorteado de cada válvula nesta partida; sem sorteio valem os lugares de PISTAS
+    const lugares={};for(const p of PISTAS){const l=s.lugares?.[p.id];if(Array.isArray(l)&&l.length===2&&l.every(num)&&Math.abs(l[0])<LIM.x&&l[1]>LIM.zMin&&l[1]<LIM.zMax)lugares[p.id]=[l[0],l[1]]}
+    return{v:1,lugares,itens,aberta,fim:aberta&&s.fim===true,x:ok?s.x:INICIO.x,z:ok?s.z:INICIO.z};
   };
-  const faltam=e=>PISTAS.filter(p=>!e.itens.includes(p.id));
+  const lugar=(e,p)=>{const l=e.lugares?.[p.id];return l?{...p,x:l[0],z:l[1]}:p};
+  const faltam=e=>PISTAS.filter(p=>!e.itens.includes(p.id)).map(p=>lugar(e,p));
+  // espalha as válvulas: uma em cada terço do mapa, de preferência em salas diferentes
+  const sortear=(e,pontos,sorte=Math.random)=>{const l={},usadas=new Set();PISTAS.forEach((p,i)=>{const a=2-i*13,b=a-13,no=pontos.filter(q=>q.z<=a&&q.z>b),c=no.filter(q=>q.sala!=='corredor'&&!usadas.has(q.sala)),op=c.length&&sorte()<.75?c:no;if(op.length){const q=op[Math.floor(sorte()*op.length)];usadas.add(q.sala);l[p.id]=[q.x,q.z]}});return criar({...e,lugares:l})};
   const perto=(e,x,z)=>{
     let melhor=null,d=RAIO;
     for(const p of faltam(e)){const q=Math.hypot(p.x-x,p.z-z);if(q<d){d=q;melhor=p}}
@@ -36,6 +41,6 @@ const Estado=(()=>{
   const salvar=e=>{try{localStorage.setItem(CHAVE,JSON.stringify(criar(e)));return true}catch{return false}};
   const carregar=()=>{try{return criar(JSON.parse(localStorage.getItem(CHAVE)))}catch{return criar()}};
   const apagar=()=>{try{localStorage.removeItem(CHAVE);return true}catch{return false}};
-  return Object.freeze({PISTAS,criar,perto,coletar,objetivo,concluir,salvar,carregar,apagar});
+  return Object.freeze({PISTAS,criar,lugar,sortear,perto,coletar,objetivo,concluir,salvar,carregar,apagar});
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Estado;

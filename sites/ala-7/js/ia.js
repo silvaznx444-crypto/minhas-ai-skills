@@ -5,7 +5,7 @@ const IA=(()=>{
   // ouve: {x,z,forca} é o último barulho feito pela turma
   const nota=(m,alvo,mundo)=>{const c=alvo.c;if(c.vida<=0||c.estado==='escondido'||c.estado==='levado')return 0;const d=dist(m.c,c);
     let raio=c.agachado?3.2:alvo.luz?11:7.5;raio*=alvo.perfil.ruido<1?.75:1;const dx=c.x-m.c.x,dz=c.z-m.c.z,frente=(-Math.sin(m.c.r)*dx-Math.cos(m.c.r)*dz)/(d||1);
-    if(d<1.5)return 3;if(frente<-.15||d>raio||!mundo.ve(m.c,c))return 0;return 1+1/d};
+    raio*=mundo.vista||1;if(d<1.5&&mundo.ve(m.c,c))return 3;if(frente<-.15||d>raio||!mundo.ve(m.c,c))return 0;return 1+1/d};
   const monstro=(e,turma,mundo,som,dt)=>{const i=e.ia,c=e.c;i.t=(i.t||0)+dt;i.modo=i.modo||'dorme';i.tm=(i.tm||0)+dt;const muda=m=>{if(i.modo!==m){i.modo=m;i.tm=0;i.campo=null}},q={},ev=[];
     if(i.modo==='dorme')return{q,ev};
     if(c.estado==='atordoado'){i.preso=null;return{q,ev}}
@@ -17,12 +17,15 @@ const IA=(()=>{
     else if(som&&som.t>(i.ouviu||-1)&&dist(c,som)<som.forca&&i.modo!=='caca'){i.ouviu=som.t;i.sx=som.x;i.sz=som.z;muda('investiga')}
     if(i.modo==='caca'){const a=i.alvo.c;if(a.estado==='escondido'&&i.t-i.visto<.9&&dist(c,a)<3){/* viu entrar */i.ux=a.x;i.uz=a.z;if(dist(c,a)<1.35){ev.push(['arrancou',i.alvo]);i.visto=i.t}}
       if(i.t-i.visto>4||a.vida<=0){muda('investiga');i.sx=i.ux;i.sz=i.uz}
-      else{const d=dist(c,{x:i.ux,z:i.uz});if(d>.9){const[x,z]=vai(e,i.ux,i.uz,mundo.livreM,.3);q.dx=x;q.dz=z}q.v=2.85;
+      else{const d=dist(c,{x:i.ux,z:i.uz});if(d>.9){const[x,z]=vai(e,i.ux,i.uz,mundo.livreM,.3);q.dx=x;q.dz=z}q.v=2.85*(mundo.passo||1);
         if(best&&dist(c,a)<1.55&&c.estado==='chao'){entra(c,'ataque',1.15);c.r=Math.atan2(-(a.x-c.x),-(a.z-c.z));c.bateu=false}}}
     if(i.modo==='investiga'){const d=dist(c,{x:i.sx,z:i.sz});if(d<1||i.tm>9){if(i.tm>1.5&&(i.olhou=(i.olhou||0)+dt)>2){i.olhou=0;muda('ronda')}}else{const[x,z]=vai(e,i.sx,i.sz,mundo.livreM);q.dx=x;q.dz=z}q.v=1.7}
-    if(i.modo==='ronda'){if(i.rx===undefined||dist(c,{x:i.rx,z:i.rz})<.9||i.tm>14){const v=turma.filter(a=>a.c.vida>0),a=v[Math.floor(mundo.sorte()*v.length)];i.rx=(mundo.sorte()-.5)*2;i.rz=Math.max(-35,Math.min(1,(a?a.c.z:-18)+(mundo.sorte()-.5)*16));i.tm=0}const[x,z]=vai(e,i.rx,i.rz,mundo.livreM);q.dx=x;q.dz=z;q.v=1.15}
+    if(i.modo==='ronda'){if(i.rx===undefined||dist(c,{x:i.rx,z:i.rz})<.9||i.tm>18){const p=mundo.ponto?mundo.ponto(c):{x:(mundo.sorte()-.5)*2,z:1-mundo.sorte()*36};i.rx=p.x;i.rz=p.z;i.tm=0;i.para=mundo.sorte()*1.6}
+      if((i.para=(i.para||0)-dt)<=0){const[x,z]=vai(e,i.rx,i.rz,mundo.livreM);q.dx=x;q.dz=z}q.v=1.15}
     if((q.dx||q.dz)){const b=mundo.barra(c.x,c.z,q.dx,q.dz,.75);if(b){i.preso=b;i.quebra=0}}
     return{q,ev}};
+  // o diretor fala com o monstro só por aqui: uma região vaga para rondar, ou "vá para longe"
+  const dica=(m,d,mundo)=>{const i=m.ia;if(!d||i.modo==='caca'||i.modo==='dorme'||i.preso)return;i.modo='ronda';i.tm=0;i.para=0;i.campo=null;if(d.longe){const p=mundo.longe();i.rx=p.x;i.rz=p.z}else{i.rx=d.x;i.rz=d.z}};
   const golpeia=(m,turma)=>{const c=m.c,ev=[];for(const a of turma){const d=dist(c,a.c);if(d>1.75||a.c.vida<=0||['escondido','caido','levado','transpor','levantar'].includes(a.c.estado))continue;const dx=(a.c.x-c.x)/(d||1),dz=(a.c.z-c.z)/(d||1);if(-Math.sin(c.r)*dx-Math.cos(c.r)*dz<.35)continue;
       const r=ferir(a.c,dx,dz);ev.push([r,a]);if(r==='defendeu')entra(c,'atordoado',1.1,true);else{m.ia.modo='descansa';m.ia.tm=0;m.ia.alvo=null;m.ia.preso=null}break}return ev};
   const parceiro=(e,lider,turma,m,mundo,ordem,dt)=>{const i=e.ia,c=e.c,q={};i.t=(i.t||0)+dt;if(c.vida<=0||c.estado==='levado')return q;const n=turma.indexOf(e),dm=m.some?99:dist(c,m.c),caca=m.ia.modo==='caca'&&!m.some;
@@ -39,6 +42,6 @@ const IA=(()=>{
     return q};
   // empurra corpos que se sobrepõem
   const separa=(l,livre)=>{for(let a=0;a<l.length;a++)for(let b=a+1;b<l.length;b++){const p=l[a],q=l[b];if([p,q].some(e=>['escondido','levado','caido','transpor'].includes(e.c.estado)||e.some))continue;const r=p.perfil.monstro||q.perfil.monstro?.78:.52,dx=q.c.x-p.c.x,dz=q.c.z-p.c.z,d=Math.hypot(dx,dz)||.01;if(d<r){const f=(r-d)/2/d,A=q.perfil.monstro?2:p.perfil.monstro?0:1;for(const[e,s]of[[p,-A],[q,2-A]]){const x=e.c.x+dx*f*s,z=e.c.z+dz*f*s;if(livre(x,e.c.z))e.c.x=x;if(livre(e.c.x,z))e.c.z=z}}}};
-  return Object.freeze({monstro,golpeia,parceiro,separa,dist});
+  return Object.freeze({monstro,golpeia,dica,parceiro,separa,dist});
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=IA;

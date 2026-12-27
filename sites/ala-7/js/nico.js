@@ -1,42 +1,51 @@
 // ---------- Nico Faísca ----------
-const fab=(c,n)=>tex(256,256,(g,w,h)=>{g.fillStyle=c;g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=rnd()>.5?'#ffffff0d':'#00000018';g.fillRect(rnd()*w,rnd()*h,n,1)}grime(g,w,h,7,.3)});
-const jk=M(0xffffff,.62,0,{map:fab('#d8a13a',5)}),nv=M(0xffffff,.8,0,{map:fab('#5b2f45',3)}),pn=M(0xffffff,.95,0,{map:fab('#4c5a4a',2)}),skin=M(0x9a6242,.62),hair=M(0x17120f,.75),cream=M(0xe6dcc0,.7),sole=M(0x2b2521,.9),pack=M(0xffffff,.9,0,{map:fab('#35504f',4)}),brass=M(0xb58b45,.35,.8),glow=M(0x331008,.3,0,{emissive:0xff6a30,emissiveIntensity:1.6});
-const limb=(p,a,b,len,m)=>{add(p,cyl(a,b,len),m,0,-len/2,0);add(p,sph(a,18),m);add(p,sph(b,18),m,0,-len,0)};
-const lathe=(pts)=>new T.LatheGeometry(pts.map(q=>new T.Vector2(...q)),36);
-const nico=()=>{const g=new T.Group(),b=new T.Group();g.add(b);const o={g,b};
-  // tronco: jaqueta de cadarço alto com ombros cor de vinho
-  add(b,lathe([[0,.84],[.165,.84],[.19,.88],[.182,.95],[.185,1.08],[.205,1.24],[.2,1.35],[.15,1.43],[.07,1.47],[0,1.47]]),jk,0,0,0,0,0,0,1,1,.68);
-  add(b,lathe([[.209,1.25],[.206,1.35],[.156,1.437],[.075,1.475]]),nv,0,0,0,0,0,0,1.01,1,.7);
-  add(b,lathe([[.17,.83],[.197,.84],[.2,.9],[.187,.91]]),nv,0,0,0,0,0,0,1,1,.7);
-  add(b,new T.TorusGeometry(.082,.034,12,28),nv,0,1.475,0,Math.PI/2+.12,0,0,1,1,1.3);
-  add(b,box(.012,.5,.012),brass,0,1.12,-.134);for(const s of[-1,1])add(b,box(.1,.12,.02),nv,s*.1,1.0,-.125);
-  add(b,sph(.17),pn,0,.85,0,0,0,0,1,.6,.7);add(b,cyl(.05,.057,.12),skin,0,1.51,0);
-  // cabeça
-  const h=o.h=new T.Group();h.position.y=1.655;b.add(h);
-  add(h,sph(.108,32),skin,0,.012,0,0,0,0,.93,1.1,1.02);add(h,sph(.078),skin,0,-.052,-.022,0,0,0,.94,.92,1);
-  add(h,sph(.0165,14),skin,0,-.018,-.112,0,0,0,.95,1.25,1.1);
-  for(const s of[-1,1]){add(h,sph(.0175,16),cream,s*.038,.014,-.092,0,0,0,1.05,.72,.7);add(h,sph(.009,12),hair,s*.037,.014,-.103);add(h,box(.04,.0085,.012),hair,s*.039,.039,-.102,0,s*-.3,s*-.12);add(h,sph(.026,14),skin,s*.1,0,.004,0,0,0,.4,1.15,.75)}
-  add(h,box(.042,.007,.008),M(0x5f3127,.8),0,-.063,-.094);
-  // cabelo raspado dos lados com topete alto, óculos de solda na testa
-  add(h,new T.SphereGeometry(.112,32,18,0,6.29,0,1.45),hair,0,.02,.012,.32,0,0,.95,1.08,1.02);
-  for(let i=0;i<26;i++){const u=(i%5-2)/2,v=Math.floor(i/5)/5;add(h,new T.ConeGeometry(.026,.085,7),hair,u*.058,.135+.012*Math.cos(u*2)-v*v*.035,-.066+v*.15,-.75+v*.9,0,-u*.45)}
-  add(h,new T.TorusGeometry(.108,.009,8,36),sole,0,.072,0,Math.PI/2+.12,0,0,.97,1.04,1.6);
-  for(const s of[-1,1]){add(h,cyl(.027,.03,.03),brass,s*.034,.082,-.108,Math.PI/2-.25);add(h,cyl(.022,.022,.034),M(0x284b49,.1,.3),s*.034,.083,-.11,Math.PI/2-.25)}
-  // mochila-rádio artesanal
-  add(b,box(.31,.4,.15),pack,0,1.17,.205);add(b,box(.32,.1,.17),nv,0,1.36,.205);add(b,box(.23,.15,.05),pack,0,1.05,.3);
-  add(b,box(.2,.1,.03),brass,0,1.23,.29);add(b,sph(.018),glow,-.055,1.24,.31);add(b,sph(.018),glow,0,1.24,.31);add(b,cyl(.022,.022,.02),dark,.06,1.24,.31,Math.PI/2);
-  add(b,new T.TorusGeometry(.12,.007,8,36),brass,-.15,1.55,.24,0,.35,0);add(b,cyl(.006,.006,.12),brass,-.13,1.42,.23);
-  add(b,cyl(.055,.055,.34),cream,0,.93,.21,0,0,Math.PI/2);
-  for(const s of[-1,1])add(b,new T.TorusGeometry(.13,.017,8,24,Math.PI*1.1),pack,s*.115,1.28,.02,0,Math.PI/2,-.1,1,1.2,1.4);
-  // braços e pernas articulados
-  o.arm=[];o.leg=[];for(const s of[-1,1]){
-    const a=new T.Group();a.position.set(s*.212,1.355,0);a.rotation.z=s*.13;b.add(a);limb(a,.066,.052,.27,nv);const e=new T.Group();e.position.y=-.27;a.add(e);limb(e,.053,.041,.22,jk);add(e,cyl(.046,.046,.045),nv,0,-.225,0);
-    add(e,sph(.04,16),skin,0,-.29,0,0,0,0,.62,1.15,.95);for(let f=0;f<4;f++)add(e,new T.CapsuleGeometry(.0095,.045,3,8),skin,0,-.34,-.026+f*.017,.12);add(e,new T.CapsuleGeometry(.011,.035,3,8),skin,-s*.012,-.295,-.04,-.5);
-    if(s>0){add(e,cyl(.021,.021,.17),steel,0,-.36,-.035);add(e,cyl(.024,.036,.055),steel,0,-.465,-.035);o.bulb=add(e,sph(.029,14),M(0xffffff,.2,0,{emissive:0xfff0c4}),0,-.49,-.035,0,0,0,1,.35,1)}
-    o.arm.push([a,e]);
-    const l=new T.Group();l.position.set(s*.088,.82,0);b.add(l);limb(l,.092,.066,.38,pn);const k=new T.Group();k.position.y=-.38;l.add(k);limb(k,.066,.058,.27,pn);add(k,cyl(.066,.068,.055),pn,0,-.29,0);add(k,box(.012,.15,.12),pn,s*.08,.12,0);
-    add(k,cyl(.052,.056,.1),cream,0,-.335,.005);add(k,sph(.066,20),cream,0,-.375,.01,0,0,0,.88,.85,1.05);add(k,new T.CapsuleGeometry(.05,.13,8,18),cream,0,-.388,-.06,Math.PI/2,0,0,1.02,1,.86);add(k,new T.CapsuleGeometry(.056,.15,6,18),sole,0,-.424,-.045,Math.PI/2,0,0,1,1,.32);add(k,new T.CapsuleGeometry(.045,.05,6,14),nv,0,-.366,-.045,Math.PI/2+.25,0,0,.8,1,.8);o.leg.push([l,k])}
-  return o};
-const N=nico(),N2=nico();S.add(N.g);const under=new T.Group();under.scale.y=-1;under.add(N2.g);S.add(under);N2.g.traverse(o=>o.castShadow=false);
-const torch=new T.SpotLight(0xffe2ae,5,20,.42,.55,1.1);torch.position.set(.25,1.2,-.5);const tt=new T.Object3D();tt.position.set(.1,.75,-7);torch.target=tt;N.g.add(torch,tt);
+// Modelo original feito no Blender (ver blender/), sobre base humana CC0 do MakeHuman.
+// pose() em jogo.js gira articulações simples; aqui elas viram rotações dos ossos do modelo.
+const brass=M(0xb58b45,.35,.8),glow=M(0x331008,.3,0,{emissive:0xff6a30,emissiveIntensity:1.6});
+const bulbM=M(0xffffff,.2,0,{emissive:0xfff0c4});
+const nico=()=>{const g=new T.Group(),b=new T.Group(),j=()=>new T.Object3D();g.add(b);
+  return{g,b,h:j(),arm:[[j(),j()],[j(),j()]],leg:[[j(),j()],[j(),j()]],bulb:{material:bulbM}}};
+const N=nico(),N2=nico();S.add(N.g);const under=new T.Group();under.scale.y=-1;under.add(N2.g);S.add(under);
+const torch=new T.SpotLight(0xffe2ae,5,20,.42,.55,1.1);torch.position.set(.23,1.02,-.5);const tt=new T.Object3D();tt.position.set(.1,.72,-7);torch.target=tt;N.g.add(torch,tt);
 
+const veste=(o,raiz,mats,sombra)=>{
+  raiz.rotation.y=Math.PI;o.b.add(raiz);raiz.updateMatrixWorld(true);
+  const osso={},piscam=[],inv=new T.Matrix4().copy(raiz.matrixWorld).invert(),V=(x,y,z)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion();
+  raiz.traverse(m=>{
+    if(m.isBone){const w=new T.Matrix4().multiplyMatrices(inv,m.matrixWorld),q=Q(),p=V();w.decompose(p,q,V());osso[m.name]={m,p,q}}
+    if(!m.isMesh)return;const n=m.material.name;m.frustumCulled=false;m.castShadow=sombra;m.receiveShadow=sombra;
+    if(n=='valvula')m.material=glow;else if(n=='facho')m.material=bulbM;else if(mats[n])m.material=mats[n];
+    else{const k=mats[n]=m.material;if(['cabelo','cilios','sobrancelha','olhos'].includes(n)){k.transparent=n=='cilios';k.alphaTest=n=='cilios'?.05:.38;k.depthWrite=n!='cilios';k.side=n=='olhos'?T.FrontSide:T.DoubleSide}}
+    const i=m.morphTargetDictionary?.piscar;if(i!==undefined)piscam.push([m,i])});
+  for(const k in osso){const p=osso[k].m.parent;osso[k].pi=(osso[p.name]?.q||Q()).clone().invert()}
+  // gira o osso k por r, expresso nos eixos do corpo (x para o lado, y para cima, z para a frente)
+  const gira=(k,r)=>{const o=osso[k];if(o)o.m.quaternion.copy(o.pi).multiply(r).multiply(o.q)};
+  const X=V(1,0,0),Y=V(0,1,0),Zz=V(0,0,1),rx=a=>Q().setFromAxisAngle(X,a),ry=a=>Q().setFromAxisAngle(Y,a),rz=a=>Q().setFromAxisAngle(Zz,a);
+  const alinha=(a,c,d)=>Q().setFromUnitVectors(osso[c].p.clone().sub(osso[a].p).normalize(),d.normalize());
+  const luz=V(.3852,.4449,.8085).normalize(),dobra={L:V(.4671,-.5418,-.6988).normalize(),R:V(.4671,.5418,.6988).normalize()};
+  const lado={};for(const s of'LR'){const q=s=='L'?1:-1;lado[s]={up:alinha('braco_'+s,'antebraco_'+s,V(q*.17,-1,0)),fo:alinha('antebraco_'+s,'mao_'+s,V(q*.05,-1,.06))}}
+  const perna={};for(const s of'LR'){const q=s=='L'?1:-1;perna[s]={co:alinha('coxa_'+s,'canela_'+s,V(q*.035,-1,.02)),ca:alinha('canela_'+s,'pe_'+s,V(q*.02,-1,-.03))}}
+  let piscar=0,prox=2;
+  return t=>{const acesa=P.on;
+    ['R','L'].forEach((s,n)=>{   // no modelo antigo o índice 1 é a mão direita, a da lanterna
+      const i=s=='R'?1:0,a=o.arm[i],l=o.leg[i],L=lado[s],G=perna[s],seg=s=='R'&&acesa;
+      const A=rx(seg?-.12-a[0].rotation.x*.25:-a[0].rotation.x).multiply(L.up),F=rx(seg?-.98:-a[1].rotation.x);
+      gira('braco_'+s,A);
+      // antebraço: desfaz o giro do braço no repouso e dobra o cotovelo em torno do eixo do corpo
+      const f=L.up.clone().invert().multiply(F).multiply(L.fo);gira('antebraco_'+s,f);
+      if(seg){const w=A.clone().multiply(f);gira('mao_'+s,w.invert().multiply(Q().setFromUnitVectors(luz,V(.03,-.05,1).normalize())))}else gira('mao_'+s,Q());
+      const c=seg?1.15:.3;gira('dedos_'+s,Q().setFromAxisAngle(dobra[s],c));gira('pontas_'+s,Q().setFromAxisAngle(dobra[s],c*1.2));
+      gira('coxa_'+s,rx(-l[0].rotation.x).multiply(G.co));gira('canela_'+s,G.co.clone().invert().multiply(rx(-l[1].rotation.x)).multiply(G.ca));
+      gira('pe_'+s,G.ca.clone().invert().multiply(rx(l[1].rotation.x*.35+l[0].rotation.x*.5)))});
+    const sw=o.leg[1][0].rotation.x,r=Math.sin(t*1.7)*.012;
+    gira('quadril',ry(sw*.09));gira('tronco',ry(-sw*.16).multiply(rx(.03+r)));gira('peito',rx(-r*.6));
+    gira('pescoco',rx(.02));gira('cabeca',ry(o.h.rotation.y+sw*.05).multiply(rx(-.03-r)));
+    const e=ry(Math.sin(t*.7)*Math.sin(t*.23)*.16);gira('olho_L',e);gira('olho_R',e);
+    if(t>prox){piscar=t;prox=t+2.2+Math.abs(Math.sin(t*7.7))*3.4}
+    const f=Math.max(0,1-Math.abs(t-piscar-.08)/.08);for(const[m,i]of piscam)m.morphTargetInfluences[i]=f}};
+
+let animaNico=()=>{};
+fetch('modelos/nico.glb').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(buf=>{
+  const L=new T.GLTFLoader(),le=()=>new Promise((ok,no)=>L.parse(buf,'',ok,no));
+  return Promise.all([le(),le()])}).then(([a,b])=>{const mats={},x=veste(N,a.scene,mats,true),y=veste(N2,b.scene,mats,false);animaNico=t=>{x(t);y(t)}})
+  .catch(e=>{console.error('Nico não carregou:',e);falha('O personagem não carregou. Verifique a conexão e tente de novo.')});

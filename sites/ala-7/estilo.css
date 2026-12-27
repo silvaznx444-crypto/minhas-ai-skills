@@ -1,16 +1,38 @@
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{height:100%;margin:0;background:#0b1211;color:#efe6cd;font:500 17px/1.4 "Saira Condensed","Arial Narrow",sans-serif;overflow:hidden}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-3px}
-#v{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 45%,#050908d9 115%)}
-header{position:fixed;left:20px;top:16px;pointer-events:none;text-shadow:0 1px 6px #000}
+header{position:fixed;left:20px;right:112px;top:16px;pointer-events:none;text-shadow:0 1px 6px #000}
 h1{margin:0;font-size:38px;line-height:1.05;font-weight:700}header p{margin:2px 0 0}
-#m{position:fixed;left:16px;right:16px;bottom:92px;text-align:center;font-size:20px;text-shadow:0 1px 6px #000;pointer-events:none}
+#m{position:fixed;left:16px;right:16px;bottom:142px;max-width:640px;margin:0 auto;text-align:center;font-size:20px;text-wrap:balance;text-shadow:0 1px 6px #000;pointer-events:none}
 nav{position:fixed;right:16px;bottom:20px;display:flex;gap:8px}
 button{min-height:46px;padding:0 16px;border:1px solid #efe6cd66;border-radius:4px;background:#14211fdd;color:inherit;font:inherit;cursor:pointer}
 button[aria-pressed=true]{background:#e2694a;border-color:#e2694a;color:#160b07}
 button:focus-visible{outline:3px solid #fff}
-#k{position:fixed;left:20px;bottom:30px;text-shadow:0 1px 6px #000}
+[hidden]{display:none!important}
+#hud{display:flex;align-items:center;gap:12px;margin-top:10px;max-width:340px}#hud p{margin:0;line-height:1.25}
+#pinos{display:flex;gap:5px;flex:none}#pinos i{width:11px;height:24px;border:2px solid var(--cor);border-radius:6px 6px 2px 2px;background:#0b1211aa}#pinos i.ok{background:var(--cor)}
+#pau{position:fixed;right:16px;top:16px}
+#k{position:fixed;left:20px;bottom:30px;white-space:nowrap;text-shadow:0 1px 6px #000;pointer-events:none}
+#acao{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap;background:#efe6cd;border-color:#efe6cd;color:#14211f;font-weight:700}
+kbd{font:inherit;min-width:26px;padding:0 6px;border:2px solid;border-radius:4px;line-height:1.3}
 #j{display:none;position:fixed;left:18px;bottom:18px;width:116px;height:116px;border-radius:50%;border:2px solid #efe6cd77;background:#14211f88;touch-action:none}
 #j i{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:#efe6cdcc}
-@media(pointer:coarse){#j{display:block}#k{display:none}#m{bottom:150px}}
-@media(max-width:620px){#k{bottom:74px}#m{bottom:150px}}
+#clarao{position:fixed;inset:0;background:#dff3e6;opacity:0;pointer-events:none}
+#clarao.vai{animation:clarao 2.6s ease-out}@keyframes clarao{0%,100%{opacity:0}30%{opacity:.75}}
+dialog{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border:1px solid #efe6cd66;border-radius:6px;background:#14211f;color:inherit}
+dialog::backdrop{background:#050908b8}
+h2{margin:0 0 14px;font-size:30px;line-height:1.1;text-wrap:balance}dialog p{margin:0 0 18px;font-size:18px}
+dialog button{display:block;width:100%;margin-top:8px}.pri{background:#e2694a;border-color:#e2694a;color:#160b07;font-weight:700}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:18px 0}dt{font-weight:700}dd{margin:0;text-align:right}
+label{display:flex;justify-content:space-between}
+input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:#e2694a;cursor:pointer}
+canvas:focus-visible,input:focus-visible{outline:3px solid #fff}
+.toq,.con,.toque .tec,.toque #k,.toque #tecla{display:none}.toque .toq,.pad .con{display:grid}.pad .tec,.pad .toq{display:none}
+.toque #j{display:block}.toque #m{bottom:152px}
+.toque #acao{left:auto;right:16px;bottom:78px;transform:none}
+@media(max-width:620px){#k{left:16px;bottom:76px;font-size:16px}#acao{bottom:108px}#m{bottom:166px;font-size:18px}.toque #m{bottom:148px}h1{font-size:32px}}
+@media(max-width:359px){.toque #acao{bottom:142px}.toque #m{bottom:198px}}
+@media(max-height:480px){#m,.toque #m{left:auto;right:16px;top:74px;bottom:auto;width:220px;margin:0;text-align:right;font-size:17px;line-height:1.25}#hud{max-width:230px}h1{font-size:30px}}
+#erro{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;font-size:20px;background:#0b1211}#erro p{margin:0;max-width:420px}
+.falhou #pau,.falhou nav,.falhou #j,.falhou #k,.falhou #hud,.falhou #acao{display:none}
+@media(prefers-reduced-motion:reduce){#clarao.vai{animation:none}}

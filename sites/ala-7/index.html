@@ -1,20 +1,47 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Ala 7</title>
-<meta name="claude:search" content="Cena 3D de terror em terceira pessoa num corredor de hospital abandonado dos anos 80. A pessoa anda com Nico Faísca, um jovem radioamador original, usa a lanterna e se aproxima da estática no fim do corredor. Visual sombrio, azulejos ocre e verdes, luzes falhando. Jogo de exploração curto.">
+<meta name="claude:search" content="Jogo 3D curto de exploração e terror em terceira pessoa num corredor de hospital abandonado dos anos 80. A pessoa anda com Nico Faísca, um jovem radioamador original, usa a lanterna, encontra três válvulas de rádio, lê os bilhetes de cada uma e atravessa a Estática no fim do corredor. Tem pausa, progresso salvo no navegador, teclado, toque e controle.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&display=swap">
 <link rel="stylesheet" href="estilo.css"></head><body>
-<canvas id="c" tabindex="0" aria-label="Corredor 3D da Ala 7"></canvas><div id="v"></div>
-<header><h1>Ala 7</h1><p>Instituto Vale Cinza, 1986</p></header>
+<canvas id="c" tabindex="0" aria-label="Corredor 3D da Ala 7"></canvas>
+<header><h1>Ala 7</h1><p>Instituto Vale Cinza, 1986</p>
+<div id="hud" hidden><span id="pinos" aria-hidden="true"></span><p id="obj"></p></div></header>
+<button id="pau" aria-haspopup="dialog">Pausa</button>
 <div id="m" role="status">Abrindo o corredor…</div>
-<div id="k">WASD ou setas para andar, Shift para correr, arraste para olhar</div>
+<div id="k">WASD anda, arraste olha, E pega, Esc pausa</div>
 <div id="j" aria-hidden="true"><i></i></div>
-<nav><button id="lan" aria-pressed="true">Lanterna</button><button id="som" aria-pressed="false">Som</button></nav>
+<button id="acao" hidden><kbd id="tecla">E</kbd><span id="acaot"></span></button>
+<nav aria-label="Equipamento"><button id="lan" aria-pressed="true">Lanterna</button><button id="som" aria-pressed="false">Som</button></nav>
+<div id="clarao" aria-hidden="true"></div>
+<dialog id="dp" aria-labelledby="dpt"><h2 id="dpt">Pausa</h2>
+<button class="pri" data-fecha autofocus>Continuar</button>
+<dl class="tec"><dt>WASD ou setas</dt><dd>Andar</dd><dt>Shift</dt><dd>Correr</dd><dt>Arrastar o mouse</dt><dd>Olhar</dd><dt>Q e R</dt><dd>Girar a câmera</dd><dt>E</dt><dd>Pegar válvula</dd><dt>F</dt><dd>Lanterna</dd><dt>Esc</dt><dd>Pausar e voltar</dd></dl>
+<dl class="toq"><dt>Círculo à esquerda</dt><dd>Andar</dd><dt>Círculo além da borda</dt><dd>Correr</dd><dt>Arrastar a tela</dt><dd>Olhar</dd><dt>Botão que surge perto</dt><dd>Pegar válvula</dd></dl>
+<dl class="con"><dt>Analógicos</dt><dd>Andar e olhar</dd><dt>A / Cruz</dt><dd>Pegar válvula</dd><dt>X / Quadrado</dt><dd>Lanterna</dd><dt>Gatilho direito</dt><dd>Correr</dd><dt>Start / Options</dt><dd>Pausar e voltar</dd></dl>
+<label for="sens">Sensibilidade da câmera <output id="sensv" for="sens"></output></label>
+<input id="sens" type="range" min="40" max="200" step="10">
+<button id="efe"></button>
+<button id="rec">Recomeçar do início</button></dialog>
+<dialog id="df" aria-labelledby="dft"><h2 id="dft">A Ala 7 ficou em silêncio</h2>
+<p>Com as três válvulas na mesma frequência, a Estática se desfaz. No rádio de Nico sobra uma voz, a dele, gravada nesta mesma noite: “Se você está me ouvindo, já saiu.”</p>
+<button class="pri" id="dnv" autofocus>Jogar de novo</button><button data-fecha>Ficar no corredor</button></dialog>
+<div id="erro" role="alert" hidden><p id="errot"></p><button onclick="location.reload()">Recarregar a página</button></div>
+<script>
+const falha=t=>{const g=i=>document.getElementById(i);document.body.classList.add('falhou');g('m').textContent='';g('errot').textContent=t;g('erro').hidden=false};
+addEventListener('error',e=>{if(window.pronto||document.body.classList.contains('falhou'))return;const u=e.target.src;
+  if(u&&/postprocessing/.test(u)||!u&&e.target!==window)return;const m=document.getElementById('m').textContent;
+  falha(u?'Uma parte do jogo não carregou. Verifique a conexão e tente de novo.':/WebGL/.test(m)?m:'O corredor não abriu. Recarregue para tentar de novo.')},true);
+</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/postprocessing@6.30.2/build/postprocessing.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="js/base.js"></script>
 <script src="js/cena.js"></script>
 <script src="js/nico.js"></script>
+<script src="js/efeitos.js"></script>
+<script src="js/estado.js"></script>
 <script src="js/controles.js"></script>
 <script src="js/jogo.js"></script>
 </body></html>

@@ -22,7 +22,7 @@ Crie um projeto **só para o PROGRESSO** no Supabase (região São Paulo). Depoi
 npx supabase link --project-ref SEU-PROJETO
 npx supabase db push
 ```
-Sem a CLI: rode os três arquivos de `supabase/migrations/`, em ordem, no SQL Editor.
+Sem a CLI: rode os arquivos de `supabase/migrations/`, em ordem, no SQL Editor.
 
 ### 2. Chaves das notificações
 ```bash
@@ -69,6 +69,14 @@ entrega; falha é tentada até 3 vezes.
 Se algo não chegar: `select * from cron.job_run_details order by start_time desc limit 5;`,
 `select * from net._http_response order by created desc limit 5;` e os logs da função. No plano gratuito, o
 Supabase pausa projetos sem uso, e pausado não envia lembretes.
+
+## Widget do iPhone
+Um app da web não pode criar widgets no iPhone, então o widget roda no Scriptable (gratuito). Em Configurações >
+Widget no iPhone, o app gera o texto para colar lá, com uma chave própria: ela lê só métricas e hábitos, marca
+hábito e registra check-in, e pode ser cancelada a qualquer momento. O iOS decide quando atualizar o widget (a
+partir de 15 minutos), então ele pode demorar um pouco para refletir o que foi feito no app.
+
+- `src/widget/progresso.scriptable.js` é o widget; `supabase/migrations/20261228000000_widget.sql`, o acesso.
 
 ## Organização
 - `src/paginas` telas, `src/componentes` peças, `src/lib` dados, datas, salvamento automático, push e indicadores.

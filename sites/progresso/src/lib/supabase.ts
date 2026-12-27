@@ -4,6 +4,8 @@ const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const chave = import.meta.env.VITE_SUPABASE_CHAVE as string | undefined;
 export const VAPID_PUBLICA = (import.meta.env.VITE_VAPID_PUBLICA as string | undefined) ?? "";
 
+export const urlApi = url ?? "";
+export const chaveApi = chave ?? "";
 export const configurado = Boolean(url && chave);
 export const supabase = createClient(url || "http://localhost", chave || "x", { auth: { storageKey: "progresso-sessao" } });
 

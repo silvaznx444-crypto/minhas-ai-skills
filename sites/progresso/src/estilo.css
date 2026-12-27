@@ -360,6 +360,8 @@ i.nao { background: var(--nao); }
 .lembretes input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
 .passos { list-style: decimal; padding-left: 1.3em; }
 .passos li { padding: 4px 0; }
+.passos .em-linha { margin: 8px 0; }
+.passos .codigo { font-size: 0.75rem; field-sizing: fixed; }
 .passos svg { vertical-align: -2px; }
 .assinatura { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--linha); color: var(--texto-2); }
 

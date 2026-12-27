@@ -1,6 +1,6 @@
 // Postgres de verdade (PGlite) com o mínimo do Supabase: papéis, auth.users e auth.uid().
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 const IMITACAO = `
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
@@ -24,10 +24,17 @@ export async function abrirBanco(pasta?: string) {
     parsers: { 1082: (v: string) => v, 1184: (v: string) => new Date(v).toISOString() },
   });
   const { rows } = await db.query("select 1 from pg_namespace where nspname = 'auth'");
-  if (!rows.length) {
-    await db.exec(IMITACAO);
-    const sql = new URL("../supabase/migrations/20261227000000_progresso.sql", import.meta.url);
-    await db.exec(readFileSync(sql, "utf8"));
+  if (!rows.length) await db.exec(IMITACAO);
+  await db.exec("create schema if not exists local; create table if not exists local.migracoes (nome text primary key)");
+  const migracoes = new URL("../supabase/migrations/", import.meta.url);
+  for (const nome of readdirSync(migracoes).sort()) {
+    const sql = readFileSync(new URL(nome, migracoes), "utf8");
+    // pg_cron e Vault só existem no Supabase; no modo local quem agenda é o servidor.
+    if (/cron\./.test(sql) || (await db.query("select 1 from local.migracoes where nome = $1", [nome])).rows.length) continue;
+    await db.transaction(async (tx) => {
+      await tx.exec(sql);
+      await tx.query("insert into local.migracoes values ($1)", [nome]);
+    });
   }
   return db;
 }

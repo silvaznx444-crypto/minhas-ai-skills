@@ -102,12 +102,13 @@ async function auth(rota: string, metodo: string, q: URLSearchParams, corpo: any
 const nome = (s: string) => { if (!/^[a-z_][a-z0-9_]*$/.test(s)) throw new Falha(400, "nome_invalido", s); return s; };
 const OPS: Record<string, string> = { eq: "=", gte: ">=", lte: "<=", gt: ">", lt: "<", neq: "<>" };
 
-async function tabela(t: string, metodo: string, q: URLSearchParams, corpo: any, uid: string | null) {
+async function tabela(t: string, metodo: string, q: URLSearchParams, corpo: any, uid: string | null, prefere: boolean) {
   nome(t);
   const params: unknown[] = [];
   const filtros: string[] = [];
   for (const [k, v] of q) {
     if (["select", "order", "limit", "offset", "on_conflict", "columns"].includes(k)) continue;
+    if (v === "not.is.null") { filtros.push(`${nome(k)} is not null`); continue; }
     if (v === "is.null") { filtros.push(`${nome(k)} is null`); continue; }
     const i = v.indexOf(".");
     const op = OPS[v.slice(0, i)];
@@ -118,9 +119,9 @@ async function tabela(t: string, metodo: string, q: URLSearchParams, corpo: any,
   const onde = filtros.length ? ` where ${filtros.join(" and ")}` : "";
   if (metodo === "GET") {
     const ordem = q.get("order")?.split(",").map((o) => { const [c, d] = o.split("."); return `${nome(c)} ${d === "desc" ? "desc" : "asc"}`; }).join(", ");
-    return comoUsuario(db, uid, `select * from ${t}${onde}${ordem ? ` order by ${ordem}` : ""} limit ${Number(q.get("limit") ?? 1000)} offset ${Number(q.get("offset") ?? 0)}`, params);
+    return comoUsuario(db, uid, `select ${(q.get("select") ?? "*").split(",").map((c) => (c === "*" ? c : nome(c)))} from ${t}${onde}${ordem ? ` order by ${ordem}` : ""} limit ${Number(q.get("limit") ?? 1000)} offset ${Number(q.get("offset") ?? 0)}`, params);
   }
-  if (metodo === "DELETE") return comoUsuario(db, uid, `delete from ${t}${onde} returning *`, params);
+  if (metodo === "DELETE") return comoUsuario(db, uid, `delete from ${t}${onde}${prefere ? " returning *" : ""}`, params);
   const linhas = Array.isArray(corpo) ? corpo : [corpo];
   const cols = Object.keys(linhas[0]).map(nome);
   if (metodo === "PATCH") {
@@ -135,8 +136,8 @@ async function tabela(t: string, metodo: string, q: URLSearchParams, corpo: any,
 
 async function rpc(f: string, corpo: Record<string, unknown>, uid: string | null) {
   const nomes = Object.keys(corpo ?? {}).map(nome);
-  await comoUsuario(db, uid, `select ${nome(f)}(${nomes.map((n, i) => `${n} => $${i + 1}`)})`, Object.values(corpo ?? {}));
-  return null;
+  const [l] = await comoUsuario<{ r: unknown }>(db, uid, `select ${nome(f)}(${nomes.map((n, i) => `${n} => $${i + 1}`)}) r`, Object.values(corpo ?? {}));
+  return l.r === "" ? null : l.r;
 }
 
 // ---------- http ----------
@@ -170,7 +171,7 @@ createServer(async (req, res) => {
       r = { enviados: await enviarPara(deps, uid, TESTE) };
     } else if (c === "rpc") r = await rpc(url.pathname.split("/")[4], corpo, uid);
     else {
-      const linhas = await tabela(c, metodo, url.searchParams, corpo, uid);
+      const linhas = await tabela(c, metodo, url.searchParams, corpo, uid, /return=representation/.test(String(req.headers.prefer)));
       r = req.headers.accept?.includes("pgrst.object") ? linhas[0] : linhas;
     }
     res.writeHead(r === null ? 204 : 200, { "content-type": "application/json" });

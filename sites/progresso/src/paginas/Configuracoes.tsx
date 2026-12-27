@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Download, LogOut, Share, SquarePlus } from "lucide-react";
 import { useState } from "react";
 import { Acao, Cabecalho, Carregar, EstadoSalvo, Linha, Marcar } from "../componentes/Base.tsx";
+import { Widget } from "../componentes/Widget.tsx";
 import { limparRascunhos, reenviarRascunhos, useAutosalvar } from "../lib/autosalvar.ts";
 import { buscarTudo, type NomeTabela, useHoje, useTabela, useUsuario } from "../lib/dados.ts";
 import { media } from "../lib/datas.ts";
@@ -141,6 +142,8 @@ export function Configuracoes() {
             </ol>
           ) : <p>No menu do navegador, escolha “Instalar app” ou “Adicionar à tela inicial”.</p>}
         </section>
+
+        <Widget />
 
         <section>
           <h2>Você</h2>

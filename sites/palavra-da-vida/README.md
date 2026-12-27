@@ -143,9 +143,11 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   `img/lider-ariadna-int.jpg`, (64) 9219-0050, botão de WhatsApp) junto do **formulário de
   pedido de oração**, no formato da seção Visitas da página inicial (nome e WhatsApp são
   opcionais), e o versículo de Tiago 5:16. Os pedidos **não aparecem no site para ninguém**:
-  - **Agora (banco ainda não ligado):** o botão "Enviar para a Ariadna" abre o WhatsApp dela
-    com o pedido já escrito (nome e WhatsApp da pessoa, se ela preencher). Só a Ariadna recebe.
-  - **Com o banco ligado:** o pedido vai para o banco de dados e só a Ariadna lê, na
+  - **Enquanto a Ariadna não tiver acesso ao banco:** o botão "Enviar para a Ariadna" abre o
+    WhatsApp dela com o pedido já escrito (nome e WhatsApp da pessoa, se ela preencher). Só a
+    Ariadna recebe.
+  - **Depois que o e-mail dela entrar no banco** (troca sozinho, sem publicar de novo): o
+    pedido vai para o banco de dados e só a Ariadna lê, na
     **Área da Ariadna**, uma página particular sem botão nem link no site: o endereço é
     `.../#area-ariadna`, e só ela recebe. Mesmo quem descobrir o endereço não vê nada sem o
     e-mail e a senha dela, porque o banco só entrega os pedidos para a conta dela. Lá ela
@@ -220,18 +222,55 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Se alguma não carregar, o formulário continua funcionando com a validação do navegador.
   Logo abaixo fica o **Mural de anúncios** (`#anuncios`) e o formulário para anunciar
   (`#anunciar`). Veja a seção "Mural de anúncios" abaixo.
-  **Ninguém publica sozinho:** o cadastro de negócio e o anúncio do mural abrem o WhatsApp da
-  **Pra. Luciana** (`data-whatsapp` de cada formulário) com o pedido pronto. Ela confere com o
-  **Sebastião** e, quando os dois liberam, o negócio entra em `js/negocios.js` (e o anúncio em
-  `js/anuncios.js`) e o site é publicado de novo.
+  **Ninguém publica sozinho:** veja "Liberação do MPV Business" abaixo.
+
+## Liberação do MPV Business (Pra. Luciana e Sebastião)
+O cadastro de negócio e o anúncio do mural vão para o banco do **Supabase** (projeto
+"Palavra da vida", `supabase/mpv-business.sql`) e entram como **aguardando**: não aparecem
+no site. A Pra. Luciana e o Sebastião abrem a página particular
+`https://palavra-da-vida.pages.dev/#area-mpv` (sem botão nem link no site), entram com
+e-mail e senha e veem três abas:
+- **Aguardando:** cada pedido com os dados da pessoa e os botões **Liberar**, **Recusar**
+  (dois toques, para não recusar sem querer) e **Falar no WhatsApp**.
+- **No site:** o que já foi liberado, com **Tirar do site**, **Renovar por mais 30 dias**
+  (anúncios) e **Avisar no WhatsApp** (mensagem pronta dizendo que já está no site).
+- **Recusados e vencidos:** **Liberar mesmo assim** ou **Apagar de vez**.
+Fica gravado quem liberou e quando. O que é liberado aparece no catálogo e no mural na hora,
+junto com o que estiver em `js/negocios.js` e `js/anuncios.js` (os exemplos somem assim que
+entrar o primeiro de verdade). Os anúncios saem sozinhos depois de 30 dias. Todo dia 1 o
+banco apaga os recusados com mais de 30 dias e os anúncios vencidos há mais de 30 dias.
+Proteções do banco: o site só consegue **enviar** pedidos (nunca liberar); o público só lê o
+que foi liberado; só os e-mails da tabela `mpv_admins` veem os pendentes e liberam; cada
+WhatsApp pode ter até 2 cadastros aguardando e até 3 anúncios no ar ou aguardando.
+**Enquanto ninguém tiver acesso** (tabela `mpv_admins` vazia), os formulários continuam
+abrindo o WhatsApp da Pra. Luciana; quando o primeiro e-mail entra, passam a usar o banco
+sozinhos. Se o banco falhar, a pessoa recebe um botão para mandar pelo WhatsApp.
+Anúncios pelo banco ainda não têm foto (aparece o ícone do tipo de anúncio).
+
+## Dar acesso a alguém (Ariadna, Pra. Luciana, Sebastião)
+No painel do Supabase (projeto "Palavra da vida"):
+1. **Table Editor →** tabela `mpv_admins` (Pra. Luciana e Sebastião) ou
+   `intercessao_lideres` (Ariadna) **→ Insert row**, e escreva o e-mail **em letras
+   minúsculas**.
+2. **Authentication → Users → Add user → Create new user**: o mesmo e-mail e uma senha
+   provisória (pelo menos 8 letras ou números), com **Auto Confirm User** marcado.
+   (O "Send invitation" por e-mail só chega para quem é da equipe do Supabase, por isso
+   é melhor criar com senha.)
+3. Passe para a pessoa o link da área dela e a senha provisória. Lá dentro, em
+   **"Trocar minha senha"**, ela escolhe a senha dela.
+Esqueceu a senha: apague o usuário em Authentication → Users e crie de novo (passo 2).
+Tirar o acesso: apague o e-mail da tabela e o usuário.
+O cadastro aberto de contas está desligado: ninguém cria conta pelo site.
 
 ## Pedidos de oração (Intercessão)
 Os pedidos ficam num banco de dados gratuito do **Supabase**, nunca no código do site.
 O site só consegue **enviar**; só o e-mail da líder consegue **ler**, marcar "oração feita"
 e apagar. Toda segunda-feira à 0h (Brasília) os pedidos da semana anterior são apagados.
-Enquanto não estiver ligado, o formulário oferece mandar o pedido pelo WhatsApp da líder.
+Enquanto nenhuma líder tiver acesso, o formulário manda o pedido pelo WhatsApp da Ariadna.
 
-Para ligar (uma vez só):
+**Já está ligado** ao projeto "Palavra da vida" (`url` e `chave` no topo de
+`js/intercessao.js` e `js/mpv-business.js`). Para dar acesso, veja "Dar acesso a alguém".
+O passo a passo abaixo é só para montar tudo num projeto novo:
 1. Crie uma conta e um projeto em supabase.com (plano gratuito).
 2. Abra **SQL Editor → New query**, cole o arquivo `supabase/intercessao.sql`, troque
    `LIDER@EXEMPLO.COM` pelo e-mail da líder e clique em **Run**.
@@ -257,12 +296,13 @@ Espaço para os membros anunciarem produtos e objetos: venda, doação, troca, a
 - **Regras (aparecem na página):** a Pra. Luciana ou o Sebastião liberam antes de entrar; cada anúncio fica
   **30 dias** no mural e sai sozinho; pode ser renovado por mais 30 dias uma vez; até 3
   anúncios por pessoa; cada anúncio tem um código (A-001, A-002…).
-- **Como entra:** o membro preenche o formulário em etapas, que abre o WhatsApp da
-  Pra. Luciana com o anúncio pronto; a foto vai junto pelo WhatsApp. Depois de liberado, ele é copiado
-  anúncio para `js/anuncios.js` (e a foto para `img/anuncios/`) e publica o site de novo.
+- **Como entra:** o membro preenche o formulário em etapas e o anúncio vai para a área de
+  liberação (veja "Liberação do MPV Business"). Anúncio com foto ainda é feito à mão em
+  `js/anuncios.js` (com a foto em `img/anuncios/`).
 - **Como sai:** sozinho depois de 30 dias (o site compara a data com o dia de hoje), ou
   antes, quando o membro toca em **"Já vendi · tirar do mural"**: isso abre o WhatsApp da
-  Pra. Luciana (`data-whatsapp` da seção `#anuncios`) com o código do anúncio, e o bloco dele é apagado.
+  Pra. Luciana (`data-whatsapp` da seção `#anuncios`) com o código do anúncio, e ela toca em
+  **Tirar do site** na área de liberação (ou apaga o bloco em `js/anuncios.js`, se o anúncio foi feito à mão).
 - O prazo fica em `window.MPV_ANUNCIOS_DIAS` no começo de `js/anuncios.js`.
 - Os 5 anúncios de lá são **exemplos** (etiqueta "Exemplo"); apague quando entrarem os reais.
 
@@ -296,8 +336,9 @@ js/anuncios.js     anúncios do mural (30 dias cada)
 js/agape.js        movimentos da página do Ágape (letras, fita e fotos)
 js/guia.js         lista telefônica (#telefones): áreas, busca, botão Ligar, tamanho da letra
 guia/contatos.csv  os contatos da lista telefônica (abra no Excel ou Google Planilhas)
-js/intercessao.js  pedidos de oração (envio e Área da Ariadna) e onde colar a chave do Supabase
-supabase/          intercessao.sql: tabela e regras do banco dos pedidos (não vai no zip)
+js/intercessao.js  pedidos de oração (envio e Área da Ariadna) e a chave pública do Supabase
+js/mpv-business.js cadastros e anúncios pelo banco, área de liberação (#area-mpv) e criar senha
+supabase/          intercessao.sql e mpv-business.sql: tabelas e regras do banco (não vão no zip)
 img/               fotos, logos (igreja, Elas, H3, Intense, MPV Kids), favicon
 video/             vídeos do Elas, do H3, do Intense e do MPV Kids (fora do git por serem grandes; ficam no zip)
 ```

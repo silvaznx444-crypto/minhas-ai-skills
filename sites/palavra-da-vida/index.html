@@ -1038,6 +1038,96 @@
           </div>
           <p class="oarea__status" data-ore-status role="status" aria-live="polite"></p>
           <ol class="oarea__list" data-ore-list></ol>
+          <details class="oarea__senha">
+            <summary>Trocar minha senha</summary>
+            <form data-ore-senha novalidate>
+              <label class="field" for="ore-nova"><span>Nova senha</span><input id="ore-nova" name="senha" type="password" autocomplete="new-password" minlength="8" required></label>
+              <label class="field" for="ore-nova2"><span>Repita a nova senha</span><input id="ore-nova2" name="senha2" type="password" autocomplete="new-password" minlength="8" required></label>
+              <button class="pill pill--red" type="submit">Salvar nova senha</button>
+              <p class="form__status" data-ore-senha-msg role="status" aria-live="polite"></p>
+            </form>
+          </details>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= PÁGINA PARTICULAR: LIBERAÇÃO DO MPV BUSINESS =================
+       Sem link no site: a Pra. Luciana e o Sebastião abrem palavra-da-vida.pages.dev/#area-mpv
+       e entram com e-mail e senha. Só os e-mails da tabela mpv_admins veem os pedidos e
+       liberam (supabase/mpv-business.sql e js/mpv-business.js). -->
+  <section class="page page--lider page--mpvadm" data-view="area-mpv" id="area-mpv" hidden aria-labelledby="mpv-area">
+    <section class="oarea">
+      <div class="wrap">
+        <div class="oarea__intro">
+          <img class="oarea__logo oarea__logo--mpv" src="img/logo-cor.png" alt="" width="88" height="88">
+          <p class="kicker">MPV Business</p>
+          <h1 class="oarea__h" id="mpv-area">Área de <em>liberação</em></h1>
+          <p class="oarea__hint" data-adm-hint>Aqui a Pra. Luciana e o Sebastião conferem os cadastros de negócios e os anúncios do mural antes de aparecerem no site. Só eles entram, com o e-mail e a senha de cada um.</p>
+        </div>
+        <form class="oarea__login" data-adm-login novalidate>
+          <label class="field" for="adm-email"><span>E-mail</span><input id="adm-email" name="email" type="email" autocomplete="username" required></label>
+          <label class="field" for="adm-senha"><span>Senha</span><input id="adm-senha" name="senha" type="password" autocomplete="current-password" required></label>
+          <button class="pill pill--gold pill--big" type="submit">Entrar</button>
+          <p class="form__status" data-adm-login-msg role="status" aria-live="polite"></p>
+        </form>
+        <div class="oarea__panel" data-adm-panel hidden>
+          <div class="oarea__head">
+            <div>
+              <p class="kicker">Área de liberação</p>
+              <h2 class="oarea__title">Pedidos do <em>MPV Business</em></h2>
+              <p class="oarea__meta" data-adm-meta></p>
+            </div>
+            <div class="row-l">
+              <button class="pill pill--line" type="button" data-adm-refresh>Atualizar</button>
+              <button class="pill pill--line" type="button" data-adm-logout>Sair</button>
+            </div>
+          </div>
+          <div class="adm-tabs" data-adm-tabs>
+            <button type="button" class="adm-tab" data-adm-tab="pendente" aria-pressed="true">Aguardando <small>0</small></button>
+            <button type="button" class="adm-tab" data-adm-tab="site" aria-pressed="false">No site <small>0</small></button>
+            <button type="button" class="adm-tab" data-adm-tab="fora" aria-pressed="false">Recusados e vencidos <small>0</small></button>
+          </div>
+          <p class="oarea__status" data-adm-status role="status" aria-live="polite"></p>
+          <ol class="oarea__list" data-adm-list></ol>
+          <details class="oarea__senha">
+            <summary>Trocar minha senha</summary>
+            <form data-senha-form novalidate>
+              <label class="field" for="adm-nova"><span>Nova senha</span><input id="adm-nova" name="senha" type="password" autocomplete="new-password" minlength="8" required></label>
+              <label class="field" for="adm-nova2"><span>Repita a nova senha</span><input id="adm-nova2" name="senha2" type="password" autocomplete="new-password" minlength="8" required></label>
+              <button class="pill pill--gold" type="submit">Salvar nova senha</button>
+              <p class="form__status" data-senha-msg role="status" aria-live="polite"></p>
+            </form>
+          </details>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= PÁGINA PARTICULAR: CRIAR A SENHA =================
+       Só abre pelo link que o Supabase manda por e-mail (convite ou "esqueci a senha").
+       js/mpv-business.js lê o link, mostra este formulário e salva a senha nova. -->
+  <section class="page page--lider page--mpvadm" data-view="definir-senha" id="definir-senha" hidden aria-labelledby="def-senha">
+    <section class="oarea">
+      <div class="wrap">
+        <div class="oarea__intro">
+          <img class="oarea__logo oarea__logo--mpv" src="img/logo-cor.png" alt="" width="88" height="88">
+          <p class="kicker">Palavra da Vida</p>
+          <h1 class="oarea__h" id="def-senha" data-def-h>Crie a sua <em>senha</em></h1>
+          <p class="oarea__hint" data-def-sem>Esta página só funciona pelo link que chega no seu e-mail.</p>
+        </div>
+        <form class="oarea__login" data-def-form novalidate hidden>
+          <p class="oarea__hint">Escolha uma senha com pelo menos 8 letras ou números. É com ela e com o seu e-mail que você entra na sua área.</p>
+          <label class="field" for="def-nova"><span>Nova senha</span><input id="def-nova" name="senha" type="password" autocomplete="new-password" minlength="8" required></label>
+          <label class="field" for="def-nova2"><span>Repita a senha</span><input id="def-nova2" name="senha2" type="password" autocomplete="new-password" minlength="8" required></label>
+          <button class="pill pill--gold pill--big" type="submit">Salvar senha</button>
+          <p class="form__status" data-def-msg role="status" aria-live="polite"></p>
+        </form>
+        <div class="oarea__login" data-def-fim hidden>
+          <p class="oarea__hint">Pronto, a sua senha foi salva! Agora é só entrar com o seu e-mail e a senha nova.</p>
+          <a class="pill pill--gold pill--big" href="#area-mpv" data-def-mpv hidden>Entrar na liberação do MPV Business</a>
+          <a class="pill pill--red pill--big" href="#area-ariadna" data-def-ore hidden>Entrar na área dos pedidos de oração</a>
+          <a class="pill pill--line" href="#inicio">Ir para o início do site</a>
         </div>
       </div>
     </section>
@@ -1522,13 +1612,17 @@
         </div>
 
         <!-- Formulário em etapas: Just-validate (validação), IMask (máscara do WhatsApp)
-             e Tom Select (categorias). Ninguém publica sozinho: o pedido vai para o WhatsApp
-             da Pra. Luciana (data-whatsapp do formulário), que confere com o Sebastião e libera;
-             o negócio liberado entra em js/negocios.js. -->
+             e Tom Select (categorias). Ninguém publica sozinho: o pedido vai para o banco
+             (data-tabela, js/mpv-business.js) como "aguardando", e a Pra. Luciana ou o Sebastião
+             liberam na página particular #area-mpv. Se o banco falhar, vai pelo WhatsApp da
+             Pra. Luciana (data-whatsapp do formulário). -->
         <form class="wizard" data-wizard data-endpoint="" novalidate data-whatsapp="556493360425"
               data-wa-intro="Olá, Pra. Luciana! Vim pelo site e quero cadastrar meu negócio no MPV Business. Seguem os meus dados para a senhora conferir e liberar:"
               data-done-wa="Abrimos o WhatsApp da Pra. Luciana com os seus dados. É só tocar em enviar. O seu negócio entra no catálogo depois que ela ou o Sebastião liberarem."
-              data-done-ok="Recebemos o seu cadastro. O seu negócio entra no catálogo depois que a Pra. Luciana ou o Sebastião liberarem.">
+              data-done-ok="Recebemos o seu cadastro. O seu negócio entra no catálogo depois que a Pra. Luciana ou o Sebastião liberarem."
+              data-tabela="mpv_negocios"
+              data-done-db="Recebemos o seu cadastro! A Pra. Luciana ou o Sebastião vão conferir e, assim que liberarem, o seu negócio aparece no catálogo."
+              data-limite="Este WhatsApp já tem cadastros aguardando liberação. Assim que a Pra. Luciana ou o Sebastião conferirem, eles aparecem no catálogo.">
           <div class="wizard__top">
             <img src="img/logo-cor.png" alt="" class="wizard__logo">
             <div class="wizard__meta">
@@ -1628,7 +1722,7 @@
         </div>
 
         <ol class="mural__rules">
-          <li><span>01</span><b>Você envia</b><p>Preencha o formulário abaixo e mande uma foto do item pelo WhatsApp.</p></li>
+          <li><span>01</span><b>Você envia</b><p>Preencha o formulário abaixo. Leva um minutinho.</p></li>
           <li><span>02</span><b>A Pra. Luciana ou o Sebastião liberam</b><p>Nada entra sozinho: eles conferem e o anúncio entra no mural em até 2 dias.</p></li>
           <li><span>03</span><b>Fica 30 dias no ar</b><p>Depois sai sozinho. Não vendeu? Peça para renovar por mais 30 dias, uma vez.</p></li>
           <li><span>04</span><b>Vendeu? Tire do mural</b><p>Toque em “Já vendi” no seu anúncio e a Pra. Luciana retira.</p></li>
@@ -1651,13 +1745,16 @@
         <div class="biz-form__intro">
           <p class="biz-kicker">Anunciar no mural</p>
           <h2 class="biz-title">Coloque o seu <em>anúncio</em></h2>
-          <p>São 6 perguntas rápidas. No fim, abrimos o WhatsApp da Pra. Luciana com o seu anúncio pronto; mande junto uma foto do item. Nada entra no mural sozinho: ela ou o Sebastião conferem e liberam.</p>
+          <p>São 6 perguntas rápidas. Nada entra no mural sozinho: a Pra. Luciana ou o Sebastião conferem cada anúncio e liberam.</p>
         </div>
 
         <form class="wizard" data-wizard data-endpoint="" novalidate data-whatsapp="556493360425"
               data-wa-intro="Olá, Pra. Luciana! Quero anunciar no Mural de anúncios do MPV Business. Seguem os dados para a senhora conferir e liberar; vou mandar a foto em seguida:"
               data-done-wa="Abrimos o WhatsApp da Pra. Luciana com o seu anúncio. Mande também uma foto do item por lá. Depois que ela ou o Sebastião liberarem, ele fica 30 dias no mural."
-              data-done-ok="Recebemos o seu anúncio. Depois que a Pra. Luciana ou o Sebastião liberarem, ele fica 30 dias no mural.">
+              data-done-ok="Recebemos o seu anúncio. Depois que a Pra. Luciana ou o Sebastião liberarem, ele fica 30 dias no mural."
+              data-tabela="mpv_anuncios"
+              data-done-db="Recebemos o seu anúncio! Assim que a Pra. Luciana ou o Sebastião liberarem, ele fica 30 dias no mural."
+              data-limite="Você já tem 3 anúncios no mural ou aguardando liberação. Quando um deles sair, você pode anunciar de novo.">
           <div class="wizard__top">
             <img src="img/logo-cor.png" alt="" class="wizard__logo">
             <div class="wizard__meta">
@@ -1902,6 +1999,7 @@
 <script src="js/negocios.js"></script>
 <script src="js/anuncios.js"></script>
 <script src="js/intercessao.js"></script>
+<script src="js/mpv-business.js"></script>
 <script src="js/guia.js"></script>
   <script src="js/agape.js"></script>
 <script src="js/main.js"></script>

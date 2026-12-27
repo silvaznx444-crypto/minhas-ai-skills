@@ -7,19 +7,16 @@
    (não tem botão nem link no site), consegue LER os pedidos da semana.
    Toda segunda-feira à 0h a lista recomeça (veja supabase/intercessao.sql).
 
-   Para ligar (passo a passo no README):
-   1. crie um projeto em supabase.com e rode supabase/intercessao.sql no
-      SQL Editor, com o e-mail da líder no lugar indicado;
-   2. em Authentication → Users, crie o usuário da líder (e-mail e senha);
-   3. em Project Settings → API, copie a Project URL e a chave pública
-      (anon / publishable) e cole abaixo.
-      NUNCA cole aqui a chave service_role / secret.
+   Já está ligado ao projeto "Palavra da vida" do Supabase. Para dar acesso
+   (passo a passo no README): coloque o e-mail da líder na tabela
+   intercessao_lideres e crie a conta dela em Authentication → Users.
+   NUNCA cole aqui a chave service_role / secret.
    Enquanto url e chave estiverem vazias, o formulário manda o pedido
    direto para o WhatsApp da Ariadna (só ela recebe).
    ========================================================= */
 window.MPV_INTERCESSAO = {
-  url: '',     // ex.: 'https://abcdefghijkl.supabase.co'
-  chave: '',   // chave pública anon / publishable
+  url: 'https://eihnnqvsrnywntddsjkm.supabase.co',
+  chave: 'sb_publishable_EjZi6-j6qaHOTSVYxC1F2A_ggEOKtkG',   // chave pública (publishable)
   whatsappLider: '556492190050'
 };
 
@@ -132,10 +129,21 @@ window.MPV_INTERCESSAO = {
     a.href = url; a.target = '_blank'; a.rel = 'noopener';
     msg.appendChild(el('br')); msg.appendChild(a);
   }
-  if (!LIGADO) {
-    var nota = el('p', 'oform__nota', 'O seu pedido vai direto para o WhatsApp da Ariadna. Só ela lê.');
-    send.parentNode.insertBefore(nota, send.nextSibling);
-    send.textContent = 'Enviar para a Ariadna';
+  // enquanto a Ariadna não tiver acesso ao banco (o e-mail dela na lista intercessao_lideres),
+  // os pedidos continuam indo para o WhatsApp dela; quando tiver, passam a ir para o banco sozinhos
+  var PRONTA = false;
+  var textoBotao = send.textContent;
+  var nota = el('p', 'oform__nota', 'O seu pedido vai direto para o WhatsApp da Ariadna. Só ela lê.');
+  send.parentNode.insertBefore(nota, send.nextSibling);
+  send.textContent = 'Enviar para a Ariadna';
+  if (LIGADO) {
+    req('/rest/v1/rpc/intercessao_pronta', { method: 'POST', body: {} })
+      .then(function (r) { return r.ok ? r.json() : false; })
+      .then(function (v) {
+        if (v !== true) return;
+        PRONTA = true; nota.remove(); send.textContent = textoBotao;
+      })
+      .catch(function () {});
   }
 
   form.addEventListener('submit', function (e) {
@@ -145,7 +153,7 @@ window.MPV_INTERCESSAO = {
     var pedido = txt.value.trim().slice(0, MAX);
     if (form.elements.site.value) { form.reset(); mostrarOk(); return; } // robô preencheu o campo escondido
     if (pedido.length < 3) { setMsg(msg, 'Escreva o seu pedido de oração.', true); txt.focus(); return; }
-    if (!LIGADO) { semBanco(nome, contato, pedido); return; }
+    if (!PRONTA) { semBanco(nome, contato, pedido); return; }
     send.disabled = true; setMsg(msg, 'Enviando…');
     req(TABELA, { method: 'POST', prefer: 'return=minimal', body: { nome: nome || null, contato: contato || null, pedido: pedido } })
       .then(function (r) { if (!r.ok) throw r.status; form.reset(); count.textContent = '0 / ' + MAX; mostrarOk(); })
@@ -305,6 +313,29 @@ window.MPV_INTERCESSAO = {
       list.appendChild(li);
     });
   }
+
+  /* ---------- trocar a senha (dentro da área) ---------- */
+  var senhaForm = $('[data-ore-senha]');
+  var senhaMsg = $('[data-ore-senha-msg]');
+  if (senhaForm) senhaForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var s1 = senhaForm.elements.senha.value, s2 = senhaForm.elements.senha2.value;
+    if (s1.length < 8) { setMsg(senhaMsg, 'A senha precisa ter pelo menos 8 letras ou números.', true); return; }
+    if (s1 !== s2) { setMsg(senhaMsg, 'As duas senhas não estão iguais. Digite de novo.', true); return; }
+    var btn = senhaForm.querySelector('[type="submit"]');
+    btn.disabled = true; setMsg(senhaMsg, 'Salvando…');
+    comLider('/auth/v1/user', { method: 'PUT', body: { password: s1 } })
+      .then(function (r) {
+        if (r.status === 422) throw 'fraca';
+        if (!r.ok) throw 'rede';
+        senhaForm.reset(); setMsg(senhaMsg, 'Pronto! A sua senha nova já vale na próxima vez que entrar.');
+      })
+      .catch(function (err) {
+        if (err === 'sem' || err === 'expirou') { mostrar('login', 'Sua sessão terminou. Entre de novo.'); return; }
+        setMsg(senhaMsg, err === 'fraca' ? 'Essa senha é muito fácil ou igual à antiga. Escolha outra.' : 'Não deu para salvar agora. Tente de novo.', true);
+      })
+      .then(function () { btn.disabled = false; });
+  });
 
   // já entrou antes neste aparelho: a página particular abre direto na lista
   if (LIGADO && lerSessao()) { mostrar('lista'); if (location.hash === '#area-ariadna') carregar(); }

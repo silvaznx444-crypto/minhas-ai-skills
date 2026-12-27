@@ -45,6 +45,18 @@ $$;
 revoke all on function public.eh_lider_intercessao() from public;
 grant execute on function public.eh_lider_intercessao() to anon, authenticated;
 
+-- o site só manda os pedidos para o banco quando já existe uma líder com acesso;
+-- antes disso, eles continuam indo para o WhatsApp da Ariadna
+create or replace function public.intercessao_pronta()
+returns boolean
+language sql stable security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.intercessao_lideres);
+$$;
+revoke all on function public.intercessao_pronta() from public;
+grant execute on function public.intercessao_pronta() to anon, authenticated;
+
 -- 3. permissões: o site só insere; a líder lê, marca e apaga
 alter table public.pedidos_oracao enable row level security;
 alter table public.intercessao_lideres enable row level security;

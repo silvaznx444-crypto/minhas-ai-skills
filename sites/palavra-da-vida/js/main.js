@@ -941,12 +941,23 @@
     var IG_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg>';
     function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
     function initials(n) { return String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
-    var cats = ['Todos'].concat(ORDER.filter(function (c) { return data.some(function (d) { return d.categoria === c; }); }));
-    data.forEach(function (d) { if (d.categoria && cats.indexOf(d.categoria) < 0) cats.push(d.categoria); });
-    catsBox.innerHTML = cats.map(function (c) {
-      var n = c === 'Todos' ? data.length : data.filter(function (d) { return d.categoria === c; }).length;
-      return '<button type="button" class="biz-cat" data-cat="' + esc(c) + '" aria-pressed="false">' + esc(c) + ' <small>' + n + '</small></button>';
-    }).join('');
+    function montarCats() {
+      var cats = ['Todos'].concat(ORDER.filter(function (c) { return data.some(function (d) { return d.categoria === c; }); }));
+      data.forEach(function (d) { if (d.categoria && cats.indexOf(d.categoria) < 0) cats.push(d.categoria); });
+      if (cats.indexOf(state.cat) < 0) state.cat = 'Todos';
+      catsBox.innerHTML = cats.map(function (c) {
+        var n = c === 'Todos' ? data.length : data.filter(function (d) { return d.categoria === c; }).length;
+        return '<button type="button" class="biz-cat" data-cat="' + esc(c) + '" aria-pressed="false">' + esc(c) + ' <small>' + n + '</small></button>';
+      }).join('');
+    }
+    montarCats();
+    // negócios liberados pela Pra. Luciana ou pelo Sebastião (js/mpv-business.js): entram no
+    // catálogo junto com os de js/negocios.js; havendo negócios de verdade, os exemplos saem
+    window.MPV_CATALOGO_JUNTAR = function (novos) {
+      if (!novos || !novos.length) return;
+      data = data.filter(function (d) { return !d.exemplo; }).concat(novos);
+      montarCats(); render();
+    };
     catsBox.addEventListener('click', function (e) {
       var b = e.target.closest('[data-cat]'); if (!b) return;
       state.cat = b.getAttribute('data-cat'); render();
@@ -1121,6 +1132,30 @@
         wsteps.slice(0, wtotal).forEach(function (st) { var f = fieldOf(st), v = valueOf(f); if (v) lines.push(f.name + ': ' + v); });
         var endpoint = wiz.getAttribute('data-endpoint');
         var box = wiz.closest('[data-whatsapp]'), num = box ? digits(box.getAttribute('data-whatsapp')) : '';
+        function abrirWa() {
+          var link = document.createElement('a');
+          link.href = waLink(num, lines.join('\n')); link.target = '_blank'; link.rel = 'noopener';
+          document.body.appendChild(link); link.click(); link.remove();
+        }
+        // com o banco do MPV Business pronto (js/mpv-business.js), o pedido entra como "aguardando
+        // liberação"; se o banco falhar, a pessoa manda pelo WhatsApp para não se perder
+        var tabela = wiz.getAttribute('data-tabela'), banco = window.MPV_BUSINESS;
+        if (tabela && banco && banco.pronto) {
+          var campos = {};
+          wsteps.slice(0, wtotal).forEach(function (st) { var f = fieldOf(st); campos[f.name] = valueOf(f); });
+          wsend.disabled = true;
+          banco.enviar(tabela, campos)
+            .then(function () { wFinish(esc(wiz.getAttribute('data-done-db') || 'Recebemos! Agora é só aguardar a liberação.')); })
+            .catch(function (err) {
+              if (err === 'limite') { wFinish(esc(wiz.getAttribute('data-limite') || 'Você já tem pedidos aguardando liberação.')); return; }
+              // o WhatsApp abre pelo toque da pessoa (abrir sozinho depois da espera seria bloqueado)
+              if (num) wFinish('Não deu para enviar pelo site agora, mas você pode mandar pelo WhatsApp da Pra. Luciana: ' +
+                '<a class="pill pill--gold" href="' + esc(waLink(num, lines.join('\n'))) + '" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>');
+              else wFinish('Não foi possível enviar agora. Tente de novo em instantes ou fale com a gente no <a href="' + DM + '" target="_blank" rel="noopener">Direct do Instagram</a>.');
+            })
+            .then(function () { wsend.disabled = false; });
+          return;
+        }
         if (endpoint) {
           wsend.disabled = true;
           fetch(endpoint, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(wiz) })
@@ -1128,9 +1163,7 @@
             .catch(function () { wFinish('Não foi possível enviar agora. Tente de novo em instantes ou fale com a gente no <a href="' + DM + '" target="_blank" rel="noopener">Direct do Instagram</a>.'); })
             .finally(function () { wsend.disabled = false; });
         } else if (num) {
-          var link = document.createElement('a');
-          link.href = waLink(num, lines.join('\n')); link.target = '_blank'; link.rel = 'noopener';
-          document.body.appendChild(link); link.click(); link.remove();
+          abrirWa();
           wFinish(esc(wiz.getAttribute('data-done-wa') || 'Abrimos o WhatsApp com a sua mensagem. É só tocar em enviar.'));
         } else {
           wFinish('O envio automático ainda está sendo configurado. Por enquanto, mande os seus dados para a coordenação pelo <a href="' + DM + '" target="_blank" rel="noopener">Direct do Instagram</a>.');
@@ -1148,12 +1181,22 @@
     var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
     var coordBox = mGrid.closest('[data-whatsapp]'), coord = coordBox ? digits(coordBox.getAttribute('data-whatsapp')) : '';
     function dataDe(v) { var p = String(v || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null; }
-    var ads = (window.MPV_ANUNCIOS || []).map(function (d) {
-      var ini = d.diasAtras != null ? new Date(hoje - d.diasAtras * DIA) : dataDe(d.renovado) || dataDe(d.publicado);
-      var resta = ini ? Math.ceil((ini.getTime() + LIMITE * DIA - hoje) / DIA) : LIMITE;
-      return Object.assign({}, d, { _ini: ini, _resta: resta });
-    }).filter(function (d) { return d._resta > 0; })
-      .sort(function (a, b) { return (b._ini || 0) - (a._ini || 0); });
+    function prepAds(lista) {
+      return lista.map(function (d) {
+        var ini = d.diasAtras != null ? new Date(hoje - d.diasAtras * DIA) : dataDe(d.renovado) || dataDe(d.publicado);
+        var resta = ini ? Math.ceil((ini.getTime() + LIMITE * DIA - hoje) / DIA) : LIMITE;
+        return Object.assign({}, d, { _ini: ini, _resta: resta });
+      }).filter(function (d) { return d._resta > 0; })
+        .sort(function (a, b) { return (b._ini || 0) - (a._ini || 0); });
+    }
+    var ads = prepAds(window.MPV_ANUNCIOS || []);
+    // anúncios liberados no banco (js/mpv-business.js); havendo anúncios de verdade, os exemplos saem
+    window.MPV_MURAL_JUNTAR = function (novos) {
+      if (!novos || !novos.length) return;
+      ads = prepAds(ads.filter(function (d) { return !d.exemplo; }).concat(novos));
+      if (mState !== 'Todos' && !ads.some(function (d) { return d.tipo === mState; })) mState = 'Todos';
+      mRender();
+    };
     var TIPOS = ['Vendo', 'Doo', 'Troco', 'Alugo', 'Procuro'];
     var mState = 'Todos', tiposBox = $('[data-mural-tipos]');
     var I = {

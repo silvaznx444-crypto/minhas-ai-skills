@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "PROGRESSO",
+  "short_name": "PROGRESSO",
+  "description": "Acompanhamento pessoal e privado.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F3ED",
+  "theme_color": "#F5F3ED",
+  "icons": [
+    { "src": "/icones/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icones/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icones/512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Fazer check-in", "url": "/checkin", "icons": [{ "src": "/icones/192.png", "sizes": "192x192" }] },
+    { "name": "Escrever no diário", "url": "/diario/novo", "icons": [{ "src": "/icones/192.png", "sizes": "192x192" }] }
+  ]
+}

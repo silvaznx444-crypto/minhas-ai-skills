@@ -1,0 +1,5 @@
+project_id = "progresso"
+
+# A própria função confere o segredo do agendador ou a sessão da pessoa.
+[functions.lembretes]
+verify_jwt = false

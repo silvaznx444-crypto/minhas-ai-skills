@@ -22,7 +22,7 @@ Crie um projeto **só para o PROGRESSO** no Supabase (região São Paulo). Depoi
 npx supabase link --project-ref SEU-PROJETO
 npx supabase db push
 ```
-Sem a CLI: rode os dois arquivos de `supabase/migrations/`, em ordem, no SQL Editor.
+Sem a CLI: rode os três arquivos de `supabase/migrations/`, em ordem, no SQL Editor.
 
 ### 2. Chaves das notificações
 ```bash

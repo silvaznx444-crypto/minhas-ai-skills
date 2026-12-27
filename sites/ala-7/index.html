@@ -11,23 +11,26 @@
 <div id="turma" role="group" aria-label="Turma" hidden></div>
 <button id="pau" aria-haspopup="dialog">Pausa</button>
 <div id="m" role="status">Abrindo o corredor…</div>
-<div id="k">WASD anda, Shift corre, C agacha, E usa, 1 a 4 troca, Esc mostra tudo</div>
+<p id="fala" aria-live="polite" hidden><b></b><span></span></p>
+<div id="k">WASD anda, Shift corre, C agacha, E usa, X habilidade, 1 a 4 troca, Esc mostra tudo</div>
 <div id="j" aria-hidden="true"><i></i></div>
 <button id="acao" hidden><kbd id="tecla">E</kbd><span id="acaot"></span></button>
-<nav aria-label="Ações"><button id="ord">Turma: segue</button><button id="aga" class="so" aria-pressed="false">Agachar</button><button id="pul" class="so">Pular</button><button id="bat" class="so">Golpe</button><button id="lan" aria-pressed="true">Lanterna</button><button id="som" aria-pressed="false">Som</button></nav>
+<nav aria-label="Ações"><button id="pod"></button><button id="ord">Turma: segue</button><button id="aga" class="so" aria-pressed="false">Agachar</button><button id="pul" class="so">Pular</button><button id="bat" class="so">Golpe</button><button id="lan" aria-pressed="true">Lanterna</button><button id="som" aria-pressed="false">Som</button></nav>
 <div id="clarao" aria-hidden="true"></div>
 <dialog id="dp" aria-labelledby="dpt"><h2 id="dpt">Pausa</h2>
 <button class="pri" data-fecha autofocus>Continuar</button>
-<dl class="tec"><dt>WASD ou setas</dt><dd>Andar</dd><dt>Shift</dt><dd>Correr</dd><dt>C ou Ctrl</dt><dd>Agachar</dd><dt>Espaço</dt><dd>Pular, saltar entulho</dd><dt>Arrastar o mouse</dt><dd>Olhar</dd><dt>Botão direito</dt><dd>Andar de lado</dd><dt>Clique ou J</dt><dd>Golpe</dd><dt>V (segurar)</dt><dd>Defender</dd><dt>1 a 4</dt><dd>Trocar de personagem</dd><dt>G</dt><dd>Turma segue ou espera</dd><dt>Q e R</dt><dd>Girar a câmera</dd><dt>E</dt><dd>Usar, esconder, socorrer</dd><dt>F</dt><dd>Lanterna</dd><dt>Esc</dt><dd>Pausar e voltar</dd></dl>
-<dl class="toq"><dt>Círculo à esquerda</dt><dd>Andar</dd><dt>Círculo além da borda</dt><dd>Correr</dd><dt>Arrastar a tela</dt><dd>Olhar</dd><dt>Botão que surge perto</dt><dd>Usar, esconder, socorrer</dd><dt>Retratos</dt><dd>Trocar de personagem</dd></dl>
-<dl class="con"><dt>Analógicos</dt><dd>Andar e olhar</dd><dt>A / Cruz</dt><dd>Usar, esconder, socorrer</dd><dt>B / Círculo</dt><dd>Agachar</dd><dt>Y / Triângulo</dt><dd>Pular</dd><dt>R1 e L1</dt><dd>Golpe e defesa</dd><dt>L2</dt><dd>Andar de lado</dd><dt>Direcional</dt><dd>Trocar e dar ordem</dd><dt>X / Quadrado</dt><dd>Lanterna</dd><dt>Gatilho direito</dt><dd>Correr</dd><dt>Start / Options</dt><dd>Pausar e voltar</dd></dl>
+<dl class="tec"><dt>WASD ou setas</dt><dd>Andar</dd><dt>Shift</dt><dd>Correr</dd><dt>C ou Ctrl</dt><dd>Agachar</dd><dt>Espaço</dt><dd>Pular, saltar entulho</dd><dt>Arrastar o mouse</dt><dd>Olhar</dd><dt>Botão direito</dt><dd>Andar de lado</dd><dt>Clique ou J</dt><dd>Golpe</dd><dt>V (segurar)</dt><dd>Defender</dd><dt>1 a 4</dt><dd>Trocar de personagem</dd><dt>X</dt><dd>Habilidade do personagem</dd><dt>G</dt><dd>Turma segue ou espera</dd><dt>Q e R</dt><dd>Girar a câmera</dd><dt>E</dt><dd>Usar, abrir porta, socorrer</dd><dt>F</dt><dd>Lanterna</dd><dt>Esc</dt><dd>Pausar e voltar</dd></dl>
+<dl class="toq"><dt>Círculo à esquerda</dt><dd>Andar</dd><dt>Círculo além da borda</dt><dd>Correr</dd><dt>Arrastar a tela</dt><dd>Olhar</dd><dt>Botão que surge perto</dt><dd>Usar, abrir porta, socorrer</dd><dt>Retratos</dt><dd>Trocar de personagem</dd></dl>
+<dl class="con"><dt>Analógicos</dt><dd>Andar e olhar</dd><dt>A / Cruz</dt><dd>Usar, abrir porta, socorrer</dd><dt>B / Círculo</dt><dd>Agachar</dd><dt>Y / Triângulo</dt><dd>Pular</dd><dt>R1 e L1</dt><dd>Golpe e defesa</dd><dt>L2</dt><dd>Andar de lado</dd><dt>Direcional</dt><dd>Trocar e dar ordem</dd><dt>Cima ou R3</dt><dd>Habilidade</dd><dt>X / Quadrado</dt><dd>Lanterna</dd><dt>Gatilho direito</dt><dd>Correr</dd><dt>Start / Options</dt><dd>Pausar e voltar</dd></dl>
+<details class="fit"><summary id="fitasn"></summary><ul id="fitas"></ul></details>
 <label for="sens">Sensibilidade da câmera <output id="sensv" for="sens"></output></label>
 <input id="sens" type="range" min="40" max="200" step="10">
 <button id="mon"></button><button id="efe"></button>
 <button id="rec">Recomeçar do início</button><p class="cred">Movimento: The 100STYLE Dataset, Ian Mason, CC BY 4.0. Corpos: MakeHuman, CC0.</p></dialog>
 <dialog id="df" aria-labelledby="dft"><h2 id="dft">A Ala 7 ficou em silêncio</h2>
 <p>Com as três válvulas na mesma frequência, a Estática se desfaz. O Chiado desaba em fita solta. No rádio de Nico sobra uma voz, a dele, gravada nesta mesma noite: “Se você está me ouvindo, já saiu.”</p>
-<button class="pri" id="dnv" autofocus>Jogar de novo</button><button data-fecha>Ficar no corredor</button></dialog>
+<p id="conta"></p>
+<button class="pri" id="dnv" autofocus></button><button data-fecha>Ficar no corredor</button></dialog>
 <dialog id="dd" aria-labelledby="ddt"><h2 id="ddt">A Estática levou a turma</h2>
 <p>No alto-falante da entrada, o Chiado repete quatro vozes. As válvulas que vocês acharam continuam com vocês.</p>
 <button class="pri" id="tent" autofocus>Tentar de novo</button></dialog>
@@ -42,9 +45,14 @@ addEventListener('error',e=>{if(window.pronto||document.body.classList.contains(
 <script src="https://cdn.jsdelivr.net/npm/postprocessing@6.30.2/build/postprocessing.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="js/base.js"></script>
+<script src="js/mapa.js"></script>
 <script src="js/cena.js"></script>
+<script src="js/salas.js"></script>
 <script src="js/movimento.js"></script>
 <script src="js/ia.js"></script>
+<script src="js/diretor.js"></script>
+<script src="js/falas.js"></script>
+<script src="js/poderes.js"></script>
 <script src="js/elenco.js"></script>
 <script src="js/passadas.js"></script>
 <script src="js/marcha.js"></script>
@@ -53,6 +61,8 @@ addEventListener('error',e=>{if(window.pronto||document.body.classList.contains(
 <script src="js/objetos.js"></script>
 <script src="js/efeitos.js"></script>
 <script src="js/estado.js"></script>
+<script src="js/fitas.js"></script>
+<script src="js/som.js"></script>
 <script src="js/controles.js"></script>
 <script src="js/jogo.js"></script>
 </body></html>

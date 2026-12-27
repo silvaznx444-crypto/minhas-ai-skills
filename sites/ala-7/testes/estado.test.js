@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const js=f=>path.join(__dirname,'../js',f),E=require(js('estado.js'));
-const NOVO={v:1,lugares:{},itens:[],aberta:false,fim:false,x:.35,z:-3.4};
+const NOVO={v:1,noite:1,tempo:0,fitas:[],lugares:{},itens:[],aberta:false,fim:false,x:.35,z:-3.4};
 const todas=()=>E.PISTAS.reduce((e,p)=>E.coletar(e,p.id),E.criar());
 const comStorage=(desc,fn)=>{const antes=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
   Object.defineProperty(globalThis,'localStorage',{configurable:true,...desc});
@@ -11,7 +11,7 @@ test('criar: estado novo é JSON simples',()=>{assert.deepEqual(E.criar(),NOVO);
 test('criar: descarta salvos corrompidos',()=>{
   for(const s of[null,undefined,7,'x',[],{},{v:2,itens:['v1']},{v:1,itens:'v1',x:'1',z:null},{v:1,x:NaN,z:-5},{v:1,x:0,z:-999},{v:1,x:50,z:-5},{v:1,itens:[null,{},'nada'],aberta:true,fim:true}])
     assert.deepEqual(E.criar(s),NOVO,JSON.stringify(s));
-  assert.deepEqual(E.criar({v:1,itens:['v2','v2','zz'],aberta:true,fim:true,x:1,z:-9,lixo:1}),{v:1,lugares:{},itens:['v2'],aberta:false,fim:false,x:1,z:-9})});
+  assert.deepEqual(E.criar({v:1,itens:['v2','v2','zz'],aberta:true,fim:true,x:1,z:-9,lixo:1}),{v:1,noite:1,tempo:0,fitas:[],lugares:{},itens:['v2'],aberta:false,fim:false,x:1,z:-9})});
 test('PISTAS: três, únicas e alcançáveis a partir do início',()=>{
   assert.equal(E.PISTAS.length,3);assert.equal(new Set(E.PISTAS.map(p=>p.id)).size,3);
   const fonte=['controles.js','jogo.js'].map(f=>fs.readFileSync(js(f),'utf8')).join('\n'),m=fonte.match(/solids=(\[\[[\d.,\-\[\]\s]+\]\])/);

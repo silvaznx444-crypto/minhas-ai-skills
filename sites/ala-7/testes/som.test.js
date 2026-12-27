@@ -1,0 +1,5 @@
+const t=require('node:test'),a=require('node:assert');const Som=require('../js/som.js');
+t('sem AudioContext nada quebra e nada liga',()=>{a.equal(Som.ligar(),false);a.equal(Som.ligado,false);a.equal(Som.toca('passo',{x:0,z:0,id:'nico'}),false);Som.volume(.5);Som.pausa(true);Som.quadro(.016,{ouvinte:{x:0,z:0,yaw:0},monstro:null});a.ok(Object.isFrozen(Som))});
+t('toda onda é finita, audível, sem estouro e termina em zero',()=>{for(const n of Som.nomes)for(const id of['nico','iris','caio','zelia']){const d=Som.onda(n,id);let p=0,e=0;for(const v of d){a.ok(Number.isFinite(v),n);p=Math.max(p,Math.abs(v));e+=v*v}a.ok(p>.9&&p<=.951,`${n} pico ${p}`);a.ok(Math.sqrt(e/d.length)>.01,n);a.ok(Math.abs(d.at(-1))<1e-3,n);if(!n.startsWith('passo'))break}});
+t('dois passos nunca saem iguais',()=>{const x=Som.onda('passo','nico'),y=Som.onda('passo','nico');a.ok(x.some((v,i)=>Math.abs(v-y[i])>.01))});
+t('nome desconhecido não quebra',()=>{a.equal(Som.onda('nada'),null);a.equal(Som.toca('nada'),false)});

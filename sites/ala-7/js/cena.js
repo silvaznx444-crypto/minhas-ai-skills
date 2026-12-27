@@ -67,12 +67,26 @@ const poca=(()=>{const w=256,h=2304,q=document.createElement('canvas');q.width=w
 // ---------- corredor ----------
 cam.near=.15;cam.updateProjectionMatrix(); // com pós-processamento a profundidade tem 16 bits: near maior evita listras ao longe
 const steel=M(0x737c77,.75,.7,metalP),dark=M(0x1d2422,.7),doorM=M(0x64857a,1,.15,metalP),frame=M(0x424f49,1,.3,metalP),wallM=gasta(M(0xffffff,1,0,wallP));
-for(const s of[-1,1])add(hall,new T.PlaneGeometry(L,H),wallM,s*W/2,H/2,mid,0,-s*Math.PI/2,0);
-const ceil=add(hall,new T.PlaneGeometry(W,L),M(0xffffff,.95,0,{map:ceilT}),0,H,mid,Math.PI/2);ceil.castShadow=false;
+// parede de A a B no plano do chão (a frente é a normal (-dz, dx)), recortada em vãos
+// [início, fim, altura] medidos a partir de A. A textura corre em metros: um azulejo tem o mesmo tamanho em qualquer parede.
+// luz(u, y) opcional devolve [r,g,b] por vértice e subdivide a malha.
+const parede=(p,mat,ax,az,bx,bz,vaos=[],o={})=>{const c=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/c,dz=(bz-az)/c,P3=[],N3=[],U2=[],C3=[],I=[],des=o.des||0,
+    trecho=(a,b,y0,y1)=>{if(b-a<.001)return;const nx=o.luz?Math.max(1,Math.round((b-a)/.45)):1,ny=o.luz?Math.max(1,Math.round((y1-y0)/.45)):1,v=P3.length/3;
+      for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const u=a+(b-a)*i/nx,y=y0+(y1-y0)*j/ny;P3.push(ax+dx*u,y,az+dz*u);N3.push(-dz,0,dx);U2.push((des+u)/L,y/H);if(o.luz)C3.push(...o.luz(u,y,c))}
+      for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=v+j*(nx+1)+i;I.push(k,k+1,k+nx+2,k,k+nx+2,k+nx+1)}};
+  let u=0;for(const[a,b,h]of[...vaos].sort((a,b)=>a[0]-b[0])){trecho(u,a,0,H);trecho(a,b,h,H);u=b}trecho(u,c,0,H);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P3,3));g.setAttribute('normal',new T.Float32BufferAttribute(N3,3));g.setAttribute('uv',new T.Float32BufferAttribute(U2,2));if(o.luz)g.setAttribute('color',new T.Float32BufferAttribute(C3,3));g.setIndex(I);return add(p,g,mat)};
+// vãos das salas laterais (mapa.js). Sem ele, o corredor continua fechado e com as portas de enfeite.
+const portasSala=typeof Mapa==='undefined'?[]:Mapa.PORTAS.filter(p=>p.eixo=='x'),vaoDe=s=>portasSala.filter(p=>Math.sign(p.x)==s).sort((a,b)=>b.z-a.z);
+const VAO_FOLGA=.05,vaoAlt=p=>p.alt+.05;
+for(const s of[-1,1])parede(hall,wallM,s*W/2,s>0?Z1:Z0,s*W/2,s>0?Z0:Z1,vaoDe(s).map(p=>{const u=s>0?p.z-Z1:Z0-p.z,l=p.larg/2+VAO_FOLGA;return[u-l,u+l,vaoAlt(p)]}));
+// peça comprida encostada na parede (rodapé, corrimão), interrompida nas portas
+const aoLongo=(s,f)=>{let a=Z0;for(const p of vaoDe(s)){f(a,p.z+p.larg/2+.13);a=p.z-p.larg/2-.13}f(a,Z1)};
+const ceilM=M(0xffffff,.95,0,{map:ceilT}),ceil=add(hall,new T.PlaneGeometry(W,L),ceilM,0,H,mid,Math.PI/2);ceil.castShadow=false;
 const railM=M(0x6d5038,.5),voidM=M(0x030505,1),creamM=M(0x74766a,.95),redM=M(0x8a2c1c,.38,.25),blackM=M(0x121514,.45,.2),brassM=M(0x9a7a42,.4,.7);
 // parede do início: mesmo reboco e azulejo do corredor, com o elevador interditado
 {const m=wallP.map.clone();m.needsUpdate=true;m.repeat.set(13*W/L,1);m.offset.x=.35;add(hall,new T.PlaneGeometry(W,H),gasta(M(0xffffff,1,0,{...wallP,map:m})),0,H/2,Z0,0,Math.PI,0)}
-for(const s of[-1,1]){add(hall,box(.05,.16,L),dark,s*(W/2-.02),.08,mid);add(hall,box(.07,.1,L),railM,s*(W/2-.05),1.02,mid)}
+for(const s of[-1,1])aoLongo(s,(a,b)=>{add(hall,box(.05,.16,a-b),dark,s*(W/2-.02),.08,(a+b)/2);add(hall,box(.07,.1,a-b),railM,s*(W/2-.05),1.02,(a+b)/2)});
 [[-1.75,.075,0x93583f],[-1.52,.05,0x7d8780],[1.8,.06,0x4f6f69]].forEach(([x,r,c])=>{add(hall,cyl(r,r,L,14),M(c,.5,.5),x,H-.17,mid,Math.PI/2);for(let z=Z0-2;z>Z1;z-=4)add(hall,cyl(r*1.35,r*1.35,.12),steel,x,H-.17,z,Math.PI/2)});
 const names=['RAIO X','SALA 71','ESCUTA','SALA 73','ARQUIVO','SALA 75','ONDAS','SALA 77'];let ni=0;
 // vidro aramado das portas e rótulos pequenos, desenhados uma vez só
@@ -92,7 +106,15 @@ const door=(s,z,ajar)=>{const g=new T.Group();g.position.set(s*(W/2-.03),0,z);g.
   add(g,box(.09,.13,.05),frame,.78,1.72,.02);add(g,sph(.024,10),ni%3?okM:alertM,.78,1.74,.05);
   add(d,box(.86,.24,.06),steel,.51,.19,0);add(d,cyl(.02,.02,.16),steel,.92,1.02,.07,0,0,Math.PI/2);
   add(g,box(.62,.2,.02),M(0xffffff,.6,0,{map:sign(names[ni++%8],'#d9cfa9','#24312d')}),0,2.45,.05)};
-[-3,-10,-17,-25].forEach((z,i)=>{door(-1,z,i==2);door(1,z-3,i==1)});
+const temVao=(s,z)=>vaoDe(s).some(p=>Math.abs(p.z-z)<.6);
+[-3,-10,-17,-25].forEach((z,i)=>{if(temVao(-1,z))ni++;else door(-1,z,i==2);if(temVao(1,z-3))ni++;else door(1,z-3,i==1)});
+// batentes das salas de verdade: aço dos dois lados, soleira gasta e placa com o nome
+const placaSala={enfermaria:'ENFERMARIA',escuta:'ESCUTA',arquivo:'ARQUIVO',maquinas:'MÁQUINAS'};
+const batente=(g,p,f=frame)=>{const l=p.larg/2,h=p.alt;for(const e of[-1,1]){add(g,box(.09,h,.21),f,e*(l+.045),h/2,0);add(g,box(.13,h+.02,.025),f,e*(l+.055),h/2,.108);add(g,box(.13,h+.02,.025),f,e*(l+.055),h/2,-.108)}
+  add(g,box(p.larg+.18,.09,.21),f,0,h+.045,0);for(const e of[-1,1])add(g,box(p.larg+.24,.12,.025),f,0,h+.05,e*.108);add(g,box(p.larg,.012,.23),steel,0,.007,0)};
+for(const p of portasSala){const s=Math.sign(p.x),g=new T.Group();g.position.set(p.x,0,p.z);g.rotation.y=-s*Math.PI/2;hall.add(g);batente(g,p);
+  add(g,box(.66,.2,.02),M(0xffffff,.6,0,{map:sign(placaSala[p.salas[1]],'#d9cfa9','#24312d')}),0,2.61,.1);
+  add(g,box(.12,.17,.05),frame,.84,1.3,.09);add(g,cyl(.02,.02,.02,12),p.aberta?okM:alertM,.84,1.34,.12,Math.PI/2);add(g,cyl(.026,.026,.03,12),blackM,.84,1.26,.12,Math.PI/2)}
 // porta dupla do fim, entreaberta
 const endM=M(0x4d594a,1,0,metalP),end=new T.Group();end.position.z=Z1+.02;hall.add(end);
 add(end,box((W-2.5)/2,H,.2),endM,-(2.5+W)/4,H/2,0);add(end,box((W-2.5)/2,H,.2),endM,(2.5+W)/4,H/2,0);add(end,box(2.5,H-2.4,.2),endM,0,(H+2.4)/2,0);

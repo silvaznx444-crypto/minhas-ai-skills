@@ -16,7 +16,9 @@ const Estado=(()=>{
     const ok=num(s.x)&&num(s.z)&&Math.abs(s.x)<LIM.x&&s.z>LIM.zMin&&s.z<LIM.zMax;
     // lugar sorteado de cada válvula nesta partida; sem sorteio valem os lugares de PISTAS
     const lugares={};for(const p of PISTAS){const l=s.lugares?.[p.id];if(Array.isArray(l)&&l.length===2&&l.every(num)&&Math.abs(l[0])<LIM.x&&l[1]>LIM.zMin&&l[1]<LIM.zMax)lugares[p.id]=[l[0],l[1]]}
-    return{v:1,lugares,itens,aberta,fim:aberta&&s.fim===true,x:ok?s.x:INICIO.x,z:ok?s.z:INICIO.z};
+    const noite=Number.isInteger(s.noite)&&s.noite>0&&s.noite<100?s.noite:1,tempo=num(s.tempo)&&s.tempo>0?Math.min(s.tempo,1e6):0;
+    const fitas=Array.isArray(s.fitas)?[...new Set(s.fitas.filter(f=>typeof f==='string'&&/^f[1-6]$/.test(f)))]:[];
+    return{v:1,noite,tempo,fitas,lugares,itens,aberta,fim:aberta&&s.fim===true,x:ok?s.x:INICIO.x,z:ok?s.z:INICIO.z};
   };
   const lugar=(e,p)=>{const l=e.lugares?.[p.id];return l?{...p,x:l[0],z:l[1]}:p};
   const faltam=e=>PISTAS.filter(p=>!e.itens.includes(p.id)).map(p=>lugar(e,p));

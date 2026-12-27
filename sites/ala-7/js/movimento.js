@@ -5,7 +5,7 @@ const Movimento=(()=>{
   // prioridade: um estado só é interrompido por outro de prioridade maior (ou quando termina)
   const PRIO={chao:0,pouso:1,interagir:2,defesa:2,ataque:3,ar:4,transpor:5,atingido:6,atordoado:7,caido:8,escondido:8,levantar:8,levado:9};
   const LIVRES=new Set(['chao','defesa','pouso','atingido']);   // estados em que ainda dá para andar
-  const VEL={agachado:.95,andar:1.6,trote:2.5,correr:3.6};
+  const VEL={agachado:.85,andar:1.4,trote:2.4,correr:3.6};
   const criar=(x,z,perfil={})=>({x,z,y:0,vx:0,vz:0,vy:0,r:0,giro:0,estado:'chao',te:0,dur:0,agachado:false,folego:1,arfando:false,correndo:0,vida:perfil.vida||2,impacto:0,andado:0,perfil});
   const entra=(c,e,dur=0,forca=false)=>{if(!forca&&c.estado!==e&&PRIO[e]<PRIO[c.estado])return false;c.estado=e;c.te=0;c.dur=dur;return true};
   const sai=c=>{c.estado='chao';c.te=0;c.dur=0};
@@ -27,14 +27,14 @@ const Movimento=(()=>{
     c.correndo=corre?Math.min(1,c.correndo+dt*1.6):Math.max(0,c.correndo-dt*3);
     c.folego=lim(c.folego+(corre?-.13/(p.folego||1):c.estado==='defesa'?-.03:.12)*dt,0,1);if(c.folego<=0)c.arfando=true;if(c.folego>.35)c.arfando=false;
     let v=c.agachado?VEL.agachado:corre?VEL.trote+(VEL.correr-VEL.trote)*c.correndo:VEL.andar;
-    if(q.v)v=q.v;if(c.estado==='defesa')v=1;if(c.estado==='pouso')v*=c.impacto>.6?.25:.8;if(c.vida===1&&(p.vida||2)>1)v*=.93;
+    if(q.v)v=q.v;if(q.mirar)v=Math.min(v,1.05);if(c.estado==='defesa')v=1;if(c.estado==='pouso')v*=c.impacto>.6?.25:.8;if(c.vida===1&&(p.vida||2)>1)v*=.93;
     const anda=LIVRES.has(c.estado);let tx=anda?mx*v*rapidez:0,tz=anda?mz*v*rapidez:0;
     if(c.estado==='ataque'&&c.te>(p.golpeEm||.28)-.14&&c.te<(p.golpeEm||.28)+.06){tx=-Math.sin(c.r)*1.5;tz=-Math.cos(c.r)*1.5}
-    if(c.estado!=='ar'&&c.estado!=='transpor'){const ex=tx-c.vx,ez=tz-c.vz,e=Math.hypot(ex,ez),freia=n<.1||!anda,a=(freia?11:8.5)*(p.agil||1)*dt,k=e>a?a/e:1;c.vx+=ex*k;c.vz+=ez*k}
+    if(c.estado!=='ar'&&c.estado!=='transpor'){const ex=tx-c.vx,ez=tz-c.vz,e=Math.hypot(ex,ez),freia=n<.1||!anda,a=(freia?(anda?7:11):corre?6:5.5)*(p.agil||1)*dt,k=e>a?a/e:1;c.vx+=ex*k;c.vz+=ez*k}
     // corpo gira para onde vai; com mira ou defesa, encara a câmera e anda de lado
     const antes=c.r,vel=Math.hypot(c.vx,c.vz);let quer=c.r;
     if(q.encara!==undefined&&(q.mirar||c.estado==='defesa'))quer=q.encara;else if(anda&&n>.1)quer=Math.atan2(-mx,-mz);
-    const falta=ang(quer-c.r),taxa=(vel>2.6?6.5:8.5)*(p.agil||1);if(anda)c.r+=lim(falta*Math.min(1,dt*10),-taxa*dt,taxa*dt);
+    const falta=ang(quer-c.r),taxa=(vel>2.6?5:6.5)*(p.agil||1);if(anda)c.r+=lim(falta*Math.min(1,dt*10),-taxa*dt,taxa*dt);
     c.giro+=(ang(c.r-antes)/Math.max(dt,1e-4)-c.giro)*Math.min(1,dt*10);
     // deslocamento e colisão
     const px=c.x,pz=c.z;

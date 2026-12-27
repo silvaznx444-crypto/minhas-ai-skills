@@ -1,6 +1,6 @@
 const t=require('node:test'),a=require('node:assert');const M=globalThis.Movimento=require('../js/movimento.js'),IA=require('../js/ia.js');
 const aberto={livre:(x,z)=>Math.abs(x)<2&&z<2.5&&z>-37,barreira:()=>null},roda=(c,q,s,m=aberto)=>{const ev=[];for(let i=0;i<s*60;i++){ev.push(...M.passo(c,typeof q=='function'?q(i/60):q,m,1/60))}return ev};
-t('acelera e freia aos poucos',()=>{const c=M.criar(0,0,{});roda(c,{dz:-1},.05);a.ok(c.vel>0&&c.vel<.6);roda(c,{dz:-1},1);a.ok(Math.abs(c.vel-1.6)<.05);roda(c,{},.05);a.ok(c.vel>.5);roda(c,{},.5);a.equal(c.vel<.01,true)});
+t('acelera e freia aos poucos',()=>{const c=M.criar(0,0,{});roda(c,{dz:-1},.05);a.ok(c.vel>0&&c.vel<.6);roda(c,{dz:-1},1);a.ok(Math.abs(c.vel-1.4)<.05);roda(c,{},.05);a.ok(c.vel>.5);roda(c,{},.5);a.equal(c.vel<.01,true)});
 t('trote vira corrida e gasta fôlego',()=>{const c=M.criar(0,0,{});roda(c,{dz:-1,correr:true},.3);const v=c.vel;roda(c,{dz:-1,correr:true},1.2);a.ok(c.vel>v&&c.vel>3.3);a.ok(c.folego<1)});
 t('agachado é mais lento',()=>{const c=M.criar(0,0,{});roda(c,{dz:-1,agachar:true},1);a.ok(c.vel<1)});
 t('pulo sobe, cai e pousa no chão',()=>{const c=M.criar(0,0,{});let alto=0;M.passo(c,{pular:true},aberto,1/60);const ev=[];for(let i=0;i<90;i++){ev.push(...M.passo(c,{},aberto,1/60));alto=Math.max(alto,c.y)}a.ok(alto>.4&&alto<.7);a.equal(c.y,0);a.equal(c.estado,'chao');a.ok(ev.includes('salto')&&ev.includes('pouso'))});

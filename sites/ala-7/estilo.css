@@ -45,3 +45,4 @@ canvas:focus-visible,input:focus-visible{outline:3px solid #fff}
 @media(max-width:620px){#hud{max-width:none}.toque #turma button{min-width:96px}#k{white-space:normal;right:16px;bottom:80px}#acao{bottom:132px}#m{bottom:186px}}
 @media(max-height:480px){#turma{top:16px;right:112px;grid-template-columns:1fr 1fr}#m,.toque #m{top:auto;bottom:84px;right:auto;left:150px;width:min(300px,40vw);text-align:left}.toque nav{max-width:420px}.toque #acao{bottom:124px}header{right:380px}#hud{max-width:230px}}
 body.fresta::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#050807 0 7vh,#05080700 8vh 15vh,#050807 16vh 17vh)}
+.cred{font-size:13px;opacity:.75;margin:12px 0 0}

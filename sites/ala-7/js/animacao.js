@@ -30,37 +30,47 @@ const anima=(e,c,t,dt)=>{   // e = {rig, perfil, an, olha, alvoMao, luz}
   const vf=k('vf',(-sr*c.vx-cr*c.vz)/esc,14),vl=k('vl',(-cr*c.vx+sr*c.vz)/esc,14),real=k('real',(c.vel||0)/esc,14),v=Math.min(real,Math.hypot(vf,vl)+.01),dirn=Math.hypot(vf,vl)||1,ux=vl/dirn,uz=vf/dirn;
   const w=k('w',suave(.06,.45,v)),cor=k('cor',suave(1.9,3.1,v)),ag=k('ag',(c.agachado||e.mao&&e.mao.y<.6)&&st!=='caido'?1:0,8),ar=k('ar',st==='ar'&&c.fase==='voo'?1:0,16),tr=k('tr',st==='transpor'?1:0,14),ca=k('ca',st==='caido'||st==='levado'?1:0,st==='caido'?5.5:3.2),at=k('at',st==='atordoado'?1:0,12),hit=k('hit',st==='atingido'?1:0,18),df=k('df',st==='defesa'?1:0,12);
   const pre=st==='ar'&&c.fase==='impulso'?1:0,agacha=k('agacha',pre*.55+(st==='pouso'?.25+c.impacto*.75:0),pre?20:13);
-  // 1) ciclo da passada: a fase avança com a distância percorrida, então o pé de apoio fica parado no chão
-  const Lp=g.perna.c,ciclo=Lp*(1.02+.42*v)*(p.passada||1)*mist(1,.78,ag),duty=mist(.62,.37,cor);
-  A.ph=((A.ph||0)+(st==='ar'||st==='transpor'?0:v*dt/ciclo)+(v<.25?Math.min(1.1,Math.abs(c.giro)*.35)*dt:0))%1;
-  const vira=k('vira',v<.25?Math.min(1,Math.abs(c.giro)*.5):0),ph=A.ph,TAU=Math.PI*2,osc=Math.sin(ph*TAU),res=Math.sin(t*1.55*(p.respira||1)),fadiga=1+(1-c.folego)*2.2;
-  const pes={};['L','R'].forEach((s,i)=>{const q=i?-1:1,u=(ph+i*.5)%1,rep=g.o['pe_'+s].p;let z,y=0,arf;const S2=ciclo*duty/2;
-    if(u<duty){const a=u/duty;z=mist(S2,-S2,a);arf=mist(-.28,0,suave(0,.18,a))+suave(.62,1,a)*.62;y=suave(.66,1,a)*mist(.055,.09,cor)}
-    else{const a=(u-duty)/(1-duty),e2=a*a*(3-2*a);z=mist(-S2,S2,e2);y=mist(.075,.24,cor)*Math.sin(Math.PI*Math.min(1,a*1.02))**.8*(1-ag*.3)+(1-a)*mist(.05,.08,cor);arf=mist(.62,-.28,suave(.15,.85,a))}
-    const cruza=mist(q*.055*(p.base||1)+rep.x*.45,rep.x*(p.base||1),Math.abs(ux)*.7+ag*.5);
-    const P=v3(mist(rep.x*(p.base||1)*(1+ag*.35),cruza+ux*z,w),rep.y+y*w,mist(rep.z+(i?-.05:.06)*(p.base||1)+(i?-.18:.16)*ag+(i?-.14:.16)*df,rep.z+uz*z,w));
-    if(vira>.02&&w<.5)P.y+=Math.max(0,Math.sin((ph+i*.5)*TAU))*.07*vira;
-    if(ar>.01){P.y=mist(P.y,rep.y+(i?.10:.26)*(c.vy>0?1:.5),ar);P.z=mist(P.z,rep.z+(i?-.24:.20),ar)}
-    if(tr>.01){const f=Math.min(1,c.te/c.dur),sobe=Math.sin(Math.PI*Math.min(1,f*(i?.95:1.15)));P.y=mist(P.y,rep.y+.42*sobe,tr);P.z=mist(P.z,rep.z+mist(i?-.35:.30,i?.12:.05,f),tr);P.x=mist(P.x,rep.x+(i?-.02:.16)*sobe,tr)}
-    pes[s]={P,arf:arf*w*(uz>=-.2?1:-.5)*(1-ar)+ar*.5}});
-  // 2) quadril e tronco
-  const bate=Math.cos(ph*TAU*2),gg=(p.ginga||1);
-  const peso=Math.sin(t*.43+(p.base||1)*3)*(1-w)*.022*(1-ag);
-  let qy_=g.altura-.018-.022*w-.05*cor-ag*.36-agacha*.20-df*.05-at*.06+bate*mist(.014,.034,cor)*w*gg**.5+res*.0025*fadiga-hit*.06;
-  if(m)qy_-=.10;const qxo=peso-osc*.018*w*gg*(1-cor*.5);
-  const curva=(p.curva||0)+.02+w*.03+cor*.17*Math.max(0,uz)+ag*.42+agacha*.30+df*.12+hit*.34+tr*.45-ar*.05+at*.25*Math.sin(t*9),guina=-c.giro*.022*Math.min(1,v),rola=k('rola',guina+(-ux)*cor*.05,8);
-  const qg=osc*.10*w*(p.quadril||1)*(1-cor*.2),qr=Math.cos(ph*TAU)*.045*w*(p.quadril||1)+peso*2.2;
-  g.quadril(qxo,qy_,-.02*cor-ag*.10-agacha*.04,qy(qg).multiply(qz(qr+rola*.5)).multiply(qx(curva*.35)));
-  const golpe=st==='ataque'?c.te/c.dur:-1,arma=golpe<0?0:golpe<.38?-suave(0,.34,golpe):mist(-1,1,suave(.38,.56,golpe))*(1-suave(.72,1,golpe));A.gol=arma;
-  const tw=-osc*.13*w*(p.braco||1)-(arma*.62)+(m?Math.sin(t*2.3)*.05:0);
-  const dT=qy(tw*.45).multiply(qz(-qr*.5+rola)).multiply(qx(curva*.75+res*.008*fadiga)),dP=qy(tw).multiply(qz(-qr*.7+rola)).multiply(qx(curva*(m?1.45:1)+res*.014*fadiga+arma*.18));
+  // 1) base: passada gravada de gente de verdade, com a fase presa à distância percorrida (o ritmo varia um pouco, como em qualquer pessoa)
+  const Lp=g.perna.c,O=A.O||(A.O=new Float32Array(Marcha.TAM)),TAU=Math.PI*2,gg=p.ginga||1;
+  if(A.ph===undefined||w<.04&&v<.12)A.ph=.5;                      // sai do parado com o pé de trás
+  const ciclo=Marcha.pose(p,A,O,t,{v:v/Lp,ux,uz,w,cor,ag},Lp)*Lp*(1+.035*Math.sin(t*.9+gg)*Math.sin(t*.37));
+  A.ph=((A.ph||0)+(st==='ar'||st==='transpor'||w<.02?0:v*dt/ciclo))%1;
+  const ph=A.ph,osc=Math.sin(ph*TAU),res=Math.sin(t*1.55*(p.respira||1)),fadiga=1+(1-c.folego)*2.2,QM=i=>q4().fromArray(O,i*4),J0=76;
+  // 2) quadril e tronco: gravação + camadas de ação por cima
+  const extra=(m?p.curva:0)-ag*.06+agacha*.30+df*.12+hit*.34+tr*.45-ar*.05+at*.25*Math.sin(t*9)+(m?0:cor*uz*.11),rola=k('rola',-c.giro*.03*Math.min(1.4,v),6),olhaT=0;
+  const mov=qz(rola),golpe=st==='ataque'?c.te/c.dur:-1,arma=golpe<0?0:golpe<.38?-suave(0,.34,golpe):mist(-1,1,suave(.38,.56,golpe))*(1-suave(.72,1,golpe));A.gol=arma;
+  const DQ=mov.clone().multiply(qx(extra*.25)).multiply(QM(0)),tw=-arma*.62+(m?Math.sin(t*2.3)*.05:0);
+  const dT=mov.clone().multiply(qy(tw*.45)).multiply(qx(extra*.65+res*.006*fadiga)).multiply(QM(1)),dP=mov.clone().multiply(qy(tw)).multiply(qx(extra*(m?1.3:1)+res*.012*fadiga+arma*.18)).multiply(QM(2));
+  // pés: alvo da gravação; no apoio a sola fica presa no mundo, e parado o pé só muda de lugar dando um passo
+  const ES=esc,pes={},py0=g.altura+O[J0+1]*Lp-ag*mist(.10,.17,w)-agacha*.20-df*.06-at*.06-hit*.06-(m?.04:0),px0=O[J0]*Lp,pz0=O[J0+2]*Lp-ag*.05-agacha*.04;
+  ['L','R'].forEach((s,i)=>{const q=i?-1:1,rep=g.o['pe_'+s].p,j=J0+3+i*3,P=v3(O[j]*Lp+q*(ag*.05+df*.03),rep.y+O[j+1]*Lp,O[j+2]*Lp+(i?-.14:.16)*df),D=QM(i?18:15);
+    if(ar>.01){P.y=mist(P.y,rep.y+(i?.10:.26)*(c.vy>0?1:.5),ar);P.z=mist(P.z,(i?-.24:.20),ar)}
+    if(tr>.01){const f=Math.min(1,c.te/c.dur),sobe=Math.sin(Math.PI*Math.min(1,f*(i?.95:1.15)));P.y=mist(P.y,rep.y+.42*sobe,tr);P.z=mist(P.z,mist(i?-.35:.30,i?.12:.05,f),tr);P.x=mist(P.x,rep.x+(i?-.02:.16)*sobe,tr)}
+    // trava: compara a ponta do pé com o lugar onde ela pousou
+    const F=A['f'+s]||(A['f'+s]={x:0,z:0,r:0,cx:0,cz:0,cr:0,on:false,passo:0}),bola=v3(0,-rep.y+.02,.13).applyQuaternion(D).add(P),wx=c.x+(-cr*bola.x-sr*bola.z)*ES,wz=c.z+(sr*bola.x-cr*bola.z)*ES;
+    const O2=A['f'+(i?'L':'R')],mexe=w>.35,vale=ar<.1&&tr<.1&&ca<.1;let on=vale&&(mexe?O[J0+9+i]>.5:F.passo<=0);
+    if(!mexe&&vale&&F.on&&F.passo<=0&&!(O2&&O2.passo>0)){const e=Math.hypot(F.x-wx,F.z-wz),g_=Math.abs(Movimento.ang(F.r-c.r));if(e>.13||g_>.45){F.passo=.34;on=false}}
+    if(on&&!F.on){F.x=wx+F.cx;F.z=wz+F.cz;F.r=c.r+F.cr}
+    if(on){F.cx=F.x-wx;F.cz=F.z-wz;F.cr=Movimento.ang(F.r-c.r);const e=Math.hypot(F.cx,F.cz),mx=mexe?.20:.32;if(e>mx||Math.abs(F.cr)>1.1){const f=mx/Math.max(e,mx);F.cx*=f;F.cz*=f;F.cr=Math.max(-1.1,Math.min(1.1,F.cr));F.x=wx+F.cx;F.z=wz+F.cz;F.r=c.r+F.cr}}
+    else{const f=Math.exp(-(F.passo>0?9:11)*dt);F.cx*=f;F.cz*=f;F.cr*=f}
+    P.y+=k('ar_'+s,mexe&&vale&&!on?1:0,14)*(.014+.02*ag);
+    F.on=on;if(F.passo>0){F.passo-=dt;P.y+=Math.sin(Math.PI*Math.min(1,Math.max(0,1-F.passo/.34)))*.075}
+    P.x+=(-cr*F.cx+sr*F.cz)/ES;P.z+=(-sr*F.cx-cr*F.cz)/ES;const DF=qy(F.cr).multiply(D);
+    // perna de trás curta demais para o passo: o calcanhar sobe rolando sobre a ponta do pé
+    if(w>.05&&ar<.1&&tr<.1&&ca<.1){const H=g.o['coxa_'+s].p.clone().sub(g.o.quadril.p).applyQuaternion(DQ).add(v3(px0,py0-.012,pz0)),B0=v3(0,-rep.y+.02,.13).applyQuaternion(DF),mx=Lp*.99;let a=0;if(P.z<H.z)for(;a<.75&&P.distanceTo(H)>mx;a+=.05){const R1=qx(.05),v_=B0.clone();P.add(v_);B0.applyQuaternion(R1);P.sub(B0);DF.premultiply(R1)}}
+    // a sola nunca entra no piso
+    const ponta=v3(0,-rep.y+.02,.13).applyQuaternion(DF).y+P.y,calc=v3(0,-rep.y+.02,-.05).applyQuaternion(DF).y+P.y,fundo=Math.min(ponta,calc);if(ar<.1&&fundo<.016)P.y+=.016-fundo;
+    pes[s]={P,D:DF}});
+  // se a passada pede mais perna do que existe, o quadril desce, em vez de o joelho estalar
+  let baixa_=0;if(ar<.1&&ca<.1)for(const s of'LR'){const H=g.o['coxa_'+s].p.clone().sub(g.o.quadril.p).applyQuaternion(DQ).add(v3(px0,py0,pz0)),P=pes[s].P,h2=(H.x-P.x)**2+(H.z-P.z)**2,mx=Lp*.992,al=Math.sqrt(Math.max(.05,mx*mx-h2));baixa_=Math.max(baixa_,H.y-P.y-al)}
+  baixa_=k('baixa',Math.min(.16,baixa_),22);
+  g.quadril(px0-g.o.quadril.p.x,py0-baixa_,pz0-g.o.quadril.p.z,DQ);
   g.poe('tronco',dT);g.poe('peito',dP);
-  for(const s of'LR'){const q=s==='L'?1:-1;g.poe('ombro_'+s,dP.clone().multiply(qz(q*(res*.012*fadiga+df*.10+(hit+at*.4)*.18))))}
-  // pernas: alvo no espaço do modelo, compensando a altura do corpo no salto
-  const queda=ca>.02;for(const s of'LR'){const H=g.junta('coxa_'+s),q=s==='L'?1:-1,{P,arf}=pes[s];
-    if(queda){P.lerp(v3(H.x+q*.10,H.y-Lp*(s==='L'?.93:.72),H.z+(s==='L'?.02:.12)),ca)}
-    const abre=q*(.10*(p.base||1)+ag*.32);g.ik('coxa_'+s,'canela_'+s,g.perna[s],H,P,v3(abre,0,1),EZ);
-    g.poe('pe_'+s,qy(abre*.8).multiply(qx(arf+ca*.7)))}
+  for(const s of'LR'){const q=s==='L'?1:-1;g.poe('ombro_'+s,dP.clone().slerp(mov.clone().multiply(qx(extra)).multiply(QM(s==='L'?5:9)),.6).multiply(qz(q*(res*.012*fadiga+df*.10+(hit+at*.4)*.18))))}
+  const queda=ca>.02;for(const s of'LR'){const H=g.junta('coxa_'+s),q=s==='L'?1:-1,{P,D}=pes[s];
+    if(queda)P.lerp(v3(H.x+q*.10,H.y-Lp*(s==='L'?.93:.72),H.z+(s==='L'?.02:.12)),ca);
+    const polo=v3(0,0,1).applyQuaternion(QM(s==='L'?13:16));polo.y=0;polo.x+=q*ag*.25;if(polo.z<.2)polo.z=.2;polo.normalize();
+    g.ik('coxa_'+s,'canela_'+s,g.perna[s],H,P,polo,EZ);g.poe('pe_'+s,D.clone().slerp(qx(.7),ca))}
   // 3) braços: cada estado dá ângulos-alvo; os pesos misturam sem saltos
   const luz=e.luz&&!queda&&st!=='transpor'?1:0,pd={};for(const s of'LR'){const q=s==='L'?1:-1,fz=-q*osc*w*(p.braco||1),d=s==='R';
     let th=fz*mist(.40,.78,cor)*Math.max(.25,Math.abs(uz)),co=mist(.20,1.45,cor)+Math.max(0,fz)*.30+ag*.35,ab=(p.abre||.15)+cor*.05+ag*.08;
@@ -74,8 +84,9 @@ const anima=(e,c,t,dt)=>{   // e = {rig, perfil, an, olha, alvoMao, luz}
     pd[s]=[k('th'+s,th,golpe>=0?26:14),k('co'+s,co,golpe>=0?26:14),k('ab'+s,ab,12)]}
   // gestos de quem está parado: cada pessoa tem o seu, de tempos em tempos
   const cg=(t+(p.base||1)*7)%11,ges=k('ges',st==='chao'&&w<.1&&ag<.1&&cg<3.2&&!e.mao?1:0,4.5);
-  for(const s of'LR'){const q=s==='L'?1:-1,[th,co,ab]=pd[s],up=g.braco[s].a,fo=g.braco[s].b,al=(d,x)=>q4().setFromUnitVectors(d.clone().normalize(),x.normalize());
+  for(const s of'LR'){const q=s==='L'?1:-1,[th,co,ab]=pd[s],esp=k('esp'+s,m?.55+.45*Math.max(df,hit,at,golpe>=0?1:0,ca):Math.max(ar,df,hit,at,ca,tr,golpe>=0?1:0,s==='R'&&luz?.88:0),13),up=g.braco[s].a,fo=g.braco[s].b,al=(d,x)=>q4().setFromUnitVectors(d.clone().normalize(),x.normalize());
     const R=dP.clone().slerp(q4(),m?.55:.35).multiply(qx(-th)).multiply(qz(q*ab)),UA=R.clone().multiply(al(up,v3(0,-1,0))),F=R.clone().multiply(qz(-q*Math.min(.5,ab*.8+.08))).multiply(qx(-co)),UF=F.clone().multiply(al(fo,v3(0,-1,0)));
+    {const eixoT=v3(q,0,0),ba=al(up,eixoT.clone()),bb=al(fo,eixoT.clone()),i0=s==='L'?6:10,mv=mov.clone().multiply(qx(extra*.5));UA.copy(mv.clone().multiply(QM(i0)).multiply(ba).slerp(UA,esp));UF.copy(mv.multiply(QM(i0+1)).multiply(bb).slerp(UF,esp))}
     g.poe('braco_'+s,UA);g.poe('antebraco_'+s,UF);let mao=UF.clone(),cu=m?.25+Math.sin(t*3+q)*.15:.32;
     // 4) mão com IK: tocar objeto, alça, cinto, óculos
     let alvo=null,peso_=0;
@@ -90,10 +101,10 @@ const anima=(e,c,t,dt)=>{   // e = {rig, perfil, an, olha, alvoMao, luz}
     if(golpe>=0||df>.3)cu=m?.05:1.35;const eixo=v3(...p.dobra[s==='L'?0:1]).normalize(),cc_=k('cu'+s,cu,10);
     g.poe('mao_'+s,mao);g.segue('polegar_'+s);g.poe('dedos_'+s,mao.clone().multiply(q4().setFromAxisAngle(eixo,cc_)));g.poe('pontas_'+s,mao.clone().multiply(q4().setFromAxisAngle(eixo,cc_*2.1)))}
   // 5) cabeça procura o que interessa, com limite de pescoço
-  let hy=Math.sin(t*.5*(p.cabeca||1)+gg)*.20*(p.cabeca||1)*(1-w*.8),hp=0;
+  let hy=Math.sin(t*.5*(p.cabeca||1)+gg)*.20*(p.cabeca||1)*(1-w*.6),hp=0;
   if(e.olha){const dx=e.olha.x-c.x,dz=e.olha.z-c.z,f=-sr*dx-cr*dz,l=-cr*dx+sr*dz;hy=Math.max(-1.1,Math.min(1.1,Math.atan2(l,f)));hp=-Math.max(-.4,Math.min(.4,Math.atan2((e.olha.y||1.5)-c.y-(g.altura*1.7*esc),Math.hypot(dx,dz)+.3)))}
   hy=k('cy',hy,5);hp=k('cp',hp,5);let tq=0;if(m){tq=Math.sin(t*1.1)>.72?Math.sin(t*37)*.10:0;hy+=tq}
-  g.poe('pescoco',qy(tw*.4+hy*.4).multiply(qz(tq)).multiply(qx(curva*(m?1.1:.5)+hp*.4)));g.poe('cabeca',qy(hy*.95).multiply(qz((m?.12:0)+tq*1.6+rola*-.4+at*.2*Math.sin(t*7))).multiply(qx((m?.10:.02)+hp+ag*.05+hit*.3+ca*.2)));
+  g.poe('pescoco',qy(tw*.4+hy*.4).multiply(qz(tq)).multiply(qx(extra*(m?1.1:.5)+hp*.4)).multiply(q4().slerp(QM(3),.6)));g.poe('cabeca',qy(hy*.95).multiply(q4().slerp(QM(4),.35)).multiply(qz((m?.12:0)+tq*1.6+rola*-.4+at*.2*Math.sin(t*7))).multiply(qx((m?.10:.02)+hp+ag*.05+hit*.3+ca*.2)));
   const ol=g.D.cabeca.clone().multiply(qy(Math.sin(t*.7)*Math.sin(t*.23)*.18+hy*.12));g.poe('olho_L',ol);g.poe('olho_R',ol);
   if(!(t<A.pisca+9))A.pisca=t;if(t>(A.prox||0)){A.pisca=t;A.prox=t+2+Math.random()*3.4/(p.respira||1)}
   const pi=st==='caido'?.85:Math.max(0,1-Math.abs(t-A.pisca-.08)/.08);for(const[x,i]of g.piscam)x.morphTargetInfluences[i]=pi;

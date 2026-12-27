@@ -18,8 +18,8 @@ const Falas=(()=>{
   const sorteia=(s,l,k,r)=>{const u=s.usadas[k]||(s.usadas[k]=[]);let o=l.filter(x=>!u.includes(x));if(!o.length){u.length=0;o=l}const f=o[Math.floor(r()*o.length)];u.push(f);return f};
   // evento urgente fala na hora; conversa só quando há silêncio
   const diz=(s,tipo,quem,t,r=Math.random)=>{const l=F[tipo]?.[quem];if(!l||tipo==='quieto'&&t<s.livre)return null;if(tipo!=='quieto'&&t<s.livre-3)return null;s.livre=t+5;return{quem,texto:sorteia(s,l,tipo+quem,r)}};
-  const quadro=(s,t,{vivos,calmo,distM,ronda},r=Math.random)=>{
-    if(ronda&&t>s.imita&&distM>5&&distM<20&&vivos.length&&t>s.livre){s.imita=t+50+r()*50;s.livre=t+5;return{quem:vivos[Math.floor(r()*vivos.length)],texto:sorteia(s,IMITA,'imita',r),falso:true}}
+  const quadro=(s,t,{vivos,calmo,distM,ronda,ritmo=1},r=Math.random)=>{
+    if(ronda&&t>s.imita&&distM>5&&distM<20&&vivos.length&&t>s.livre){s.imita=t+(50+r()*50)*ritmo;s.livre=t+5;return{quem:vivos[Math.floor(r()*vivos.length)],texto:sorteia(s,IMITA,'imita',r),falso:true}}
     if(calmo&&t>s.prox&&vivos.length){s.prox=t+32+r()*30;return diz(s,'quieto',vivos[Math.floor(r()*vivos.length)],t,r)}
     return null};
   return Object.freeze({F,IMITA,criar,diz,quadro})})();

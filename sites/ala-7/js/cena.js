@@ -41,12 +41,12 @@ const macroT=(()=>{const w=2048,h=160,q=document.createElement('canvas');q.width
 const gasta=m=>{m.onBeforeCompile=q=>{q.uniforms.macro={value:macroT};const troca=n=>T.ShaderChunk[n].replace(/vUv/g,'uvP');
   q.fragmentShader='uniform sampler2D macro;\n'+q.fragmentShader
   // cada trecho desloca os azulejos em número inteiro de peças: a emenda cai no rejunte
-  .replace('#include <map_fragment>',`vec2 uvP=vUv;if(vUv.y<.48)uvP+=vec2(floor(vUv.x)*5./16.,0.);vec2 uvM=vec2(vUv.x/13.,vUv.y);vec3 mk=texture2D(macro,uvM).rgb;float campo=mk.r-smoothstep(.62,.47,vUv.y)*.5;float dy=mk.r-texture2D(macro,uvM+vec2(0.,.006)).r;
+  .replace('#include <map_fragment>',`vec2 uvP=vUv;if(vUv.y<.48)uvP+=vec2(floor(vUv.x)*5./16.,0.);vec2 uvM=vec2(vUv.x/13.,vUv.y);vec3 mk=texture2D(macro,uvM).rgb;float campo=mk.r-(1.-smoothstep(.47,.62,vUv.y))*.5;float dy=mk.r-texture2D(macro,uvM+vec2(0.,.006)).r;
     float nu=smoothstep(.575,.583,campo),tijolo=smoothstep(.655,.665,campo),borda=smoothstep(.555,.575,campo)*(1.-nu);\n`+troca('map_fragment')+`
     float fino=texture2D(roughnessMap,uvP*vec2(3.,2.3)).b;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.155,.135,.1)*(.75+fino*.4),nu);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.07,.045),tijolo*.8);
     diffuseColor.rgb*=1.+borda*.5;diffuseColor.rgb*=1.-smoothstep(.012,.05,dy)*nu*.5;diffuseColor.rgb*=mix(.5,1.12,smoothstep(.25,.7,mk.g));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.03,.014),mk.b*.75);`)
   .replace('#include <roughnessmap_fragment>',troca('roughnessmap_fragment')+'\nroughnessFactor=mix(roughnessFactor,1.,nu);roughnessFactor=mix(roughnessFactor,.45,mk.b*.5);')
-  .replace('#include <normal_fragment_maps>',troca('normal_fragment_maps')+'\nnormal=normalize(normal+(dFdx(campo)*normalize(dFdx(-vViewPosition))+dFdy(campo)*normalize(dFdy(-vViewPosition)))*borda*6.);')};return m};
+  .replace('#include <normal_fragment_maps>',troca('normal_fragment_maps')+'\nnormal=normalize(normal+(dFdx(campo)*(dFdx(-vViewPosition)/max(length(dFdx(vViewPosition)),1e-5))+dFdy(campo)*(dFdy(-vViewPosition)/max(length(dFdy(vViewPosition)),1e-5)))*borda*6.);')};return m};
 // metal pintado: riscos, lascas e ferrugem subindo da base (multiplica a cor do material)
 const metalP=pbr(512,512,(c,b,r,w,h)=>{c.fillStyle='#e2e2dc';c.fillRect(0,0,w,h);b.fillStyle=cinza(180);b.fillRect(0,0,w,h);r.fillStyle=cinza(150);r.fillRect(0,0,w,h);
   for(let i=0;i<2600;i++){b.fillStyle=rnd()>.5?'#ffffff10':'#00000010';b.fillRect(rnd()*w,rnd()*h,3,3)}
@@ -233,7 +233,7 @@ fundir(hall);S.add(hall);
 const mir=hall.clone();mir.scale.y=-1;mir.traverse(o=>{o.castShadow=false});S.add(mir);
 const floorM=M(0xffffff,1,.03,{...floorP,alphaMap:poca,transparent:true});
 floorM.onBeforeCompile=q=>{const uv='vUv*vec2(1.,1./9.)';q.fragmentShader=q.fragmentShader
-  .replace('#include <alphamap_fragment>',`float seco=texture2D(alphaMap,${uv}).g,agua=1.-smoothstep(.42,.86,seco);float rasante=pow(1.-abs(normalize(vViewPosition).y),3.);diffuseColor.a*=mix(seco,seco*(1.-.35*rasante),agua);diffuseColor.rgb*=mix(1.,.5,smoothstep(0.,.25,agua));`)
+  .replace('#include <alphamap_fragment>',`float seco=texture2D(alphaMap,${uv}).g,agua=1.-smoothstep(.42,.86,seco);float rasante=pow(clamp(1.-abs(normalize(vViewPosition).y),1e-4,1.),3.);diffuseColor.a*=mix(seco,seco*(1.-.35*rasante),agua);diffuseColor.rgb*=mix(1.,.5,smoothstep(0.,.25,agua));`)
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.07,agua);')
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,geometryNormal,agua));')};
 const floor=add(S,new T.PlaneGeometry(W,L),floorM,0,0,mid,-Math.PI/2);floor.castShadow=false;

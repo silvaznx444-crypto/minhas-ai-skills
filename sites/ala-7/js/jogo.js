@@ -186,7 +186,7 @@ const frameFn=now=>{requestAnimationFrame(frameFn);const dt=Math.min(.05,(now-la
   if(!calm&&paz<1&&(nTick+=dt)>.09){nTick=0;noise()}
   for(const s of stat){s.m.visible=paz<1;s.m.scale.setScalar(Math.max(.001,1-paz))}
   if(!calm)for(const s of stat){s.m.position.y=s.y+Math.sin(t*.7+s.k)*.13;s.m.rotation.set(t*.13+s.k,t*.2+s.k,0)}
-  say(relogio<avisoAte&&aviso?aviso:est.fim?'':P.z<-12&&!est.itens.length?'Tem alguma coisa chiando no fim do corredor.':'');
+  say(fx?.estado=='preta'?'A placa de vídeo não está mostrando a imagem. Atualize o navegador ou ligue a aceleração de hardware nas configurações dele.':relogio<avisoAte&&aviso?aviso:est.fim?'':P.z<-12&&!est.itens.length?'Tem alguma coisa chiando no fim do corredor.':'');
   fx?fx.render(dt,t,near):R.render(S,cam);if(finalEm&&relogio>finalEm&&!parado()){finalEm=0;abre($('df'))}Rede.depois()};
 C.addEventListener('webglcontextlost',e=>{e.preventDefault();solta();salva();perdeu=setTimeout(()=>falha('O navegador encerrou a imagem 3D. Seu progresso está salvo.'),6000);say('A imagem 3D caiu. Tentando recuperar…')});
 C.addEventListener('webglcontextrestored',()=>{clearTimeout(perdeu);perdeu=0;$('erro').hidden=true;document.body.classList.remove('falhou');if(fx)fx.quality(fx.high);fit()});
@@ -195,11 +195,11 @@ const rotulo=()=>texto('efe','Efeitos: '+(fx.high?'altos':'leves'));
 if(fx&&window.POSTPROCESSING){try{const q=localStorage.getItem('ala7:efeitos');if(q&&(q=='altos')!=fx.high)fx.quality(q=='altos')}catch{}
   rotulo();$('efe').onclick=()=>{fx.quality(!fx.high);rotulo();sujo=true;try{localStorage.setItem('ala7:efeitos',fx.high?'altos':'leves')}catch{}}}else $('efe').hidden=true;
 const tela=S.children.find(o=>o.isMesh&&o.material.map===nt&&!stat.some(s=>s.m===o)),telaCor=tela?.material.color.clone();
-const start=d=>{const{estado,lider,...p}=d||{};est=estado?Estado.criar(estado):Estado.carregar();if(!est.itens.length&&!Object.keys(est.lugares).length)est=sorteia(est);if(!livre(est.x,est.z)){est.x=INI.x;est.z=INI.z}recolhe();for(const k of['yaw','pit','on'])if(p[k]!==undefined)P[k]=p[k];
+let abriu=false;const start=d=>{if(abriu)return;abriu=true;const{estado,lider,...p}=d||{};est=estado?Estado.criar(estado):Estado.carregar();if(!est.itens.length&&!Object.keys(est.lugares).length)est=sorteia(est);if(!livre(est.x,est.z)){est.x=INI.x;est.z=INI.z}recolhe();for(const k of['yaw','pit','on'])if(p[k]!==undefined)P[k]=p[k];
   $('lan').setAttribute('aria-pressed',P.on);$('hud').hidden=$('turma').hidden=false;sincroniza();if(est.itens.length&&!est.fim)MONSTRO.ia.modo='ronda';
   if(est.fim){paz=1;contaFim();if(!d)abre($('df'))}else if(est.itens.length&&!d)avisa('Progresso retomado de onde você parou.',5);
   // quem você controla chega primeiro; os outros entram conforme carregam
   carrega(TURMA[0]).then(async()=>{espelha(TURMA[0]);if(lider)carrega(TURMA[lider]).then(()=>troca(lider));for(const e of[...TURMA.slice(1),MONSTRO])if(!e.rig&&!(lider&&e===TURMA[lider]))await carrega(e);espelha(MONSTRO);window.todos=true}).catch(e=>{console.error('Modelo não carregou:',e);falha('Um personagem não carregou. Verifique a conexão e tente de novo.')});
-  requestAnimationFrame(frameFn)};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+  const vai=()=>{last=performance.now();window.desenhando=true;requestAnimationFrame(frameFn)};if(fx?.prepara)fx.prepara(k=>say(`Preparando a imagem… ${Math.round(k*100)}%`)).then(vai,vai);else vai()};
+if(window.claude?.hot?.ready){window.claude.hot.ready(start);setTimeout(start,4000)}else start(window.claude?.hot?.data);
 window.pronto=true;

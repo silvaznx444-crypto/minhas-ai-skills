@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i), T=THREE, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const say=t=>{if($('m').textContent!==t)$('m').textContent=t};
 let R;try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true})}catch(e){say('Este navegador não conseguiu abrir o 3D (WebGL).');throw e}
-R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.debug.checkShaderErrors=false;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
 const S=new T.Scene();S.background=new T.Color(0x0b1211);S.fog=new T.FogExp2(0x0e1a18,.042);
 const cam=new T.PerspectiveCamera(52,1,.05,80);

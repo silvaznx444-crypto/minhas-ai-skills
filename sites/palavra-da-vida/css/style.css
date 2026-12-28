@@ -609,8 +609,8 @@ p em { line-height: 1.15; -webkit-text-stroke: .012em currentColor; }
 .mc__cta--intense:hover { background: #8ffbe2; }
 .mc__cta--disc { background: #e3c27e; color: #160a1b; }
 .mc__cta--disc:hover { background: #f1d9a3; }
-.mc__cta--h3 { background: #f4f1ec; color: #0a0a0a; }
-.mc__cta--h3:hover { background: #fff; }
+.mc__cta--h3 { background: #e3110f; color: #fff; }
+.mc__cta--h3:hover { background: #ff2b22; }
 .mc__cta--elas { background: #140e0b; color: #e8cc8a; }
 .mc__cta--elas:hover { background: #000; color: #f6e2b0; }
 
@@ -3099,3 +3099,42 @@ html.is-loading .ahero__scene, html.is-loading .ahero__down { animation-play-sta
 .ahero__script em { font-size: 1em; line-height: inherit; color: var(--a-pink-lt); }
 html.is-loading .ahero__inner { animation-play-state: paused; }
 @media (max-width: 560px) { .ahero__kicker { font-size: 11px; } }
+
+/* ---- H3 com a logo nova: preto, prata e o vermelho da luz da logo ----
+   A logo grande é o título da página (o fundo preto dela some sobre o fundo escuro
+   com mix-blend-mode: screen); os detalhes em vermelho seguem os riscos de luz da logo. */
+.page--h3 {
+  --h3-red: #e3110f; --h3-red-lt: #ff3b2f;
+  --p-accent: var(--h3-red); --p-glow: rgba(255, 24, 16, .45); --p-line: rgba(255, 255, 255, .16);
+  background:
+    radial-gradient(ellipse 55% 34% at 50% 4%, rgba(227, 17, 15, .16), transparent 70%),
+    #050505;
+}
+.page--h3 .page__logo.h3-logo {
+  width: min(560px, 92%); height: auto; border-radius: 0; box-shadow: none;
+  mix-blend-mode: screen; margin-block: clamp(4px, 2vw, 18px) clamp(0px, 1vw, 8px);
+}
+.page--h3 .h3-pillars-line { display: flex; align-items: center; justify-content: center; gap: .2em; color: #e9e9ea; }
+.page--h3 .h3-pillars-line i { opacity: 1; color: var(--h3-red-lt); }
+.page--h3 .h3-pillars-line::before, .page--h3 .h3-pillars-line::after {
+  content: ""; width: clamp(28px, 7vw, 80px); height: 2px; margin: 0 .9em; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--h3-red-lt)); box-shadow: 0 0 10px rgba(255, 40, 30, .8);
+}
+.page--h3 .h3-pillars-line::after { background: linear-gradient(270deg, transparent, var(--h3-red-lt)); }
+.page--h3 em { color: var(--h3-red-lt); }
+.page--h3 .pillar h3 {
+  background: linear-gradient(180deg, #ffffff 0%, #c9c9cc 48%, #8d8d92 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.page--h3 .pillar { position: relative; }
+.page--h3 .pillars { border-top-color: rgba(227, 17, 15, .55); }
+.page--h3 .h3-motto { -webkit-text-stroke: 1.5px rgba(255, 59, 47, .45); }
+.page--h3 .pill--p { background: var(--h3-red); color: #fff; }
+.page--h3 .pill--p:hover { background: var(--h3-red-lt); }
+.page--h3 .vbox { box-shadow: 0 0 0 1px rgba(227, 17, 15, .35), 0 30px 80px -40px rgba(255, 24, 16, .55); }
+.page--h3 .page__head > * { max-width: 100%; min-width: 0; }
+.page--h3 .h3-pillars-line { flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .page--h3 .h3-pillars-line { letter-spacing: .16em; font-size: 12px; }
+  .page--h3 .h3-pillars-line::before, .page--h3 .h3-pillars-line::after { display: none; }
+}

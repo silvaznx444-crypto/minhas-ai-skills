@@ -120,8 +120,10 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Filhas do Rei · Micheli. O encontro da Ariadna é o **Encontro Restauração**, com o cartaz
   oficial `img/enc-restauracao.jpg` (o vaso restaurado com ouro), recortado acima dos quadros de
   data e endereço do cartaz, para não mostrar uma data que já passou.
-- `#h3` — Ministério H3: título e vídeo no centro; embaixo, o que é o H3 e os pilares
-  Governo, Provisão e Proteção. Preto e branco.
+- `#h3` — Ministério H3: a **logo nova** (letras prateadas com luz vermelha, `img/logo-h3-grande.jpg`)
+  é o título da página, e a página usa preto, prata e o vermelho da logo; `img/logo-h3.jpg`
+  (quadrada) é o ícone do menu. Vídeo no centro; embaixo, o que é o H3 e os pilares
+  Governo, Provisão e Proteção.
 - `#discipulado` — Circuito Vida de Discipulado em estilo editorial, nas cores da igreja
   (preto, creme, dourado e roxo do logo). Junta os textos dos dois conjuntos de slides, sem
   deixar nada de fora: no topo, a foto da pregação no Circuito Vida (`img/disc-hero.jpg`)

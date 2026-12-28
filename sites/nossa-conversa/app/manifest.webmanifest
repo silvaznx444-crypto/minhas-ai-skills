@@ -1,0 +1,8 @@
+{
+  "name": "Nossa conversa", "short_name": "Nossa conversa", "lang": "pt-BR",
+  "start_url": "./", "display": "standalone", "background_color": "#0b141a", "theme_color": "#202c33",
+  "icons": [
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

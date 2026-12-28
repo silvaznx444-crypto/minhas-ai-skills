@@ -2,3 +2,7 @@ projetos/*/
 !projetos/*/storyboard.json
 __pycache__/
 *.pyc
+
+# Conversa, foto e site gerado: nunca vão para o repositório
+sites/nossa-conversa/privado/
+node_modules/

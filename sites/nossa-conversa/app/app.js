@@ -32,7 +32,7 @@ function cofre(modo, fn) {
 }
 
 /* ---------- dados ---------- */
-let D, N, T, ID, porId, eu, segredo, editadas;
+let D, N, T, ID, porId, eu, segredo, editadas, umAno;
 let favs = [{}, {}];           // por pessoa: id -> { t: quando mudou, n: anotação, x: 1 se removida }
 const achadas = new Map();     // índice -> { quem, frase, duvida }
 
@@ -48,6 +48,7 @@ async function abrirDados(gz) {
     while (porId.has(id)) id = base + '_' + n++;
     ID[i] = id; porId.set(id, i);
   }
+  umAno = dt(0).getUTCFullYear() === dt(N - 1).getUTCFullYear();
   for (const p of [0, 1]) favs[p] = JSON.parse(guarda.le('fav' + p) || '{}');
   // Mensagens que vocês disseram na época que favoritaram; t:1 perde para qualquer mudança feita no app.
   for (const [alvo, quem, frase, duvida] of D.s) {
@@ -62,7 +63,7 @@ const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julh
 const dt = i => new Date(T[i] * 1000);
 const dia = i => Math.floor(T[i] / 86400);
 const hora = i => dt(i).toISOString().slice(11, 16);
-const dataLonga = i => { const d = dt(i); return `${DIAS[d.getUTCDay()]}, ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`; };
+const dataLonga = i => { const d = dt(i); return `${DIAS[d.getUTCDay()]}, ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}${umAno ? '' : ' de ' + d.getUTCFullYear()}`; };
 const dataCurta = i => { const d = dt(i); return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`; };
 const num = n => n.toLocaleString('pt-BR');
 const autor = i => +D.a[i];
@@ -139,11 +140,13 @@ function linha(i) {
   if (D.k[i] === 'p') return h + `<div class="sis" data-i="${i}">${autor(i) === eu ? 'Você' : esc(D.nomes[autor(i)])} fixou uma mensagem.</div>`;
   const meu = autor(i) === eu;
   const primeira = novoDia || sistema(i - 1) || autor(i - 1) !== autor(i);
+  const ultima = i === N - 1 || sistema(i + 1) || dia(i + 1) !== dia(i) || autor(i + 1) !== autor(i);
   const fig = D.k[i] === 's', re = reacao(i), ed = editadas.has(i);
   const temTexto = 'td'.includes(D.k[i]) || D.x[i] && 'fvrgaoO'.includes(D.k[i]);
   const larg = 38 + (meu ? 20 : 0) + (ed ? 46 : 0);
-  return h + `<div class="l${meu ? ' eu' : ''}${primeira ? ' p' : ''}${re ? ' tem' : ''}" data-i="${i}"><div class="b${fig ? ' fig' : ''}">` +
+  return h + `<div class="l${meu ? ' eu' : ''}${primeira ? ' p' : ''}${ultima ? ' u' : ''}${re ? ' tem' : ''}" data-i="${i}"><div class="b${fig ? ' fig' : ''}">` +
     (primeira && !fig ? '<svg class="rabo" aria-hidden="true"><use href="#i-rabo"/></svg>' : '') +
+    (ultima && !fig ? '<svg class="raboi" aria-hidden="true"><use href="#i-raboi"/></svg>' : '') +
     miolo(i) + (!temTexto ? '' : `<span class="esp" style="width:${larg}px"></span>`) +
     `<span class="h">${ed ? 'Editada ' : ''}${hora(i)}${meu ? ic('visto') : ''}</span>${re}</div>` +
     `<button class="fav" data-cor aria-label="${fav(eu, i) ? 'Ver favorita' : 'Favoritar mensagem'}">${ic(fav(eu, i) ? 'cor' : 'corv')}</button></div>`;
@@ -151,7 +154,7 @@ function linha(i) {
 
 /* ---------- janela rolante: só uma parte das mensagens fica na página ---------- */
 const LOTE = 120, MAXIMO = 720, FOLGA = 1800;
-let ini = 0, fim = 0;
+let ini = 0, fim = 0, vendo = 0;
 const rolo = $('rolo'), lista = $('lista');
 const trecho = (a, b) => { let h = ''; for (let i = a; i < b; i++) h += linha(i); return h; };
 const noDe = i => lista.querySelector(`[data-i="${i}"]`);
@@ -209,12 +212,13 @@ function aoRolar() {
     completar();
     $('b-fim').hidden = fim === N && rolo.scrollHeight - rolo.scrollTop - rolo.clientHeight < 400;
     // Data flutuante: a primeira mensagem visível no topo.
-    const topo = rolo.getBoundingClientRect().top + 12, f = lista.children;
+    const topo = $('flut').getBoundingClientRect().top + 2, f = lista.children;
     let a = 0, b = f.length - 1;
     while (a < b) { const m = (a + b) >> 1; if (f[m].getBoundingClientRect().bottom < topo) a = m + 1; else b = m; }
     while (a < f.length && !f[a].dataset.i) a++;
     if (f[a]) {
-      $('flut').textContent = dataLonga(+f[a].dataset.i);
+      vendo = +f[a].dataset.i;
+      $('flut').textContent = dataLonga(vendo);
       $('flut').classList.add('ver');
       clearTimeout(somePill);
       somePill = setTimeout(() => $('flut').classList.remove('ver'), 1400);
@@ -227,36 +231,84 @@ function redesenhar(i, pulsa) {
   const m = document.createElement('div');
   m.innerHTML = linha(i);
   const novo = m.lastElementChild;
-  if (pulsa) novo.classList.add('pulsa');
+  if (pulsa) {
+    novo.classList.add('pulsa');
+    novo.querySelector('.b').insertAdjacentHTML('beforeend', `<span class="estouro">${ic('cor')}</span>`);
+    setTimeout(() => novo.querySelector('.estouro')?.remove(), 900);
+  }
   n.replaceWith(novo);
 }
 
-/* ---------- camadas que o botão voltar do celular fecha ---------- */
+/* ---------- camadas que o botão voltar do Android fecha ---------- */
 const camadas = [];
-let semHistorico = false;
+// No iPhone o gesto de voltar é do próprio app, então o histórico do navegador fica de fora.
+let semHistorico = 'standalone' in navigator, aproveita = false;
 function abrirCamada(fechar) {
   camadas.push(fechar);
+  if (aproveita) { aproveita = false; return; }
+  if (semHistorico) return;
   try { history.pushState({ n: camadas.length }, ''); } catch { semHistorico = true; }
 }
 function fecharCamada() {
   if (!camadas.length) return;
   if (semHistorico) camadas.pop()(); else history.back();
 }
+// Fecha a camada de cima e abre outra no lugar dela, sem passar pelo histórico.
+function trocarCamada(abrir) { camadas.pop()(); aproveita = true; abrir(); aproveita = false; }
 addEventListener('popstate', () => camadas.pop()?.());
 
-/* ---------- folha (janela de favorita e de data) ---------- */
-const folha = $('folha');
-let aoFechar = null;
-function abrirFolha(titulo, html, quandoFechar) {
+/* ---------- aviso rápido com um botão ---------- */
+let someAviso;
+function avisar(texto, botao, fn, ms = 5000) {
+  const a = $('aviso'), b = a.lastElementChild;
+  a.firstElementChild.textContent = texto;
+  b.hidden = !botao; b.textContent = botao || '';
+  b.onclick = () => { a.hidden = true; fn(); };
+  a.hidden = true; void a.offsetWidth; a.hidden = false;
+  clearTimeout(someAviso);
+  someAviso = setTimeout(() => { a.hidden = true; }, ms);
+}
+
+/* ---------- folha (favorita e calendário) ---------- */
+const folha = $('folha'), calmo = matchMedia('(prefers-reduced-motion:reduce)');
+let aoFechar = null, saindo = null, arrasto = 0;
+function abrirFolha(titulo, html, { salvar = false, fechar = null } = {}) {
+  if (saindo) { saindo.cancel(); saindo = null; folha.close(); }
   $('fo-titulo').textContent = titulo;
   $('fo-corpo').innerHTML = html;
-  aoFechar = quandoFechar || null;
+  $('fo-ok').style.visibility = salvar ? '' : 'hidden';
+  aoFechar = fechar;
   if (folha.open) return;
+  folha.classList.remove('sai');
   folha.showModal();
-  abrirCamada(() => { aoFechar?.(); aoFechar = null; folha.close(); });
+  abrirCamada(fecharFolha);
+}
+function fecharFolha() {
+  aoFechar?.(); aoFechar = null;
+  if (largo.matches || calmo.matches) return folha.close();
+  folha.classList.add('sai');
+  saindo = folha.animate([{ transform: `translateY(${arrasto}px)` }, { transform: 'translateY(110%)' }], { duration: 230, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+  folha.style.transform = ''; arrasto = 0;
+  saindo.onfinish = () => { folha.close(); saindo.cancel(); saindo = null; };
 }
 folha.addEventListener('cancel', e => { e.preventDefault(); fecharCamada(); });
 folha.addEventListener('click', e => { if (e.target === folha || e.target.closest('[data-fecha]')) fecharCamada(); });
+// Arrastar o topo da folha para baixo fecha, como no iPhone.
+{
+  const topo = folha.querySelector('header');
+  let y0 = null;
+  topo.addEventListener('pointerdown', e => { if (!largo.matches && !e.target.closest('button')) { y0 = e.clientY; topo.setPointerCapture(e.pointerId); } });
+  topo.addEventListener('pointermove', e => { if (y0 !== null) { arrasto = Math.max(0, e.clientY - y0); folha.style.transform = `translateY(${arrasto}px)`; } });
+  const solta = () => {
+    if (y0 === null) return;
+    y0 = null;
+    if (arrasto > 90) return fecharCamada();
+    folha.animate([{ transform: `translateY(${arrasto}px)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+    folha.style.transform = ''; arrasto = 0;
+  };
+  topo.addEventListener('pointerup', solta);
+  topo.addEventListener('pointercancel', solta);
+}
 if (window.visualViewport) {
   const ajusta = () => document.documentElement.style.setProperty('--teclado', Math.max(0, innerHeight - visualViewport.height - visualViewport.offsetTop) + 'px');
   visualViewport.addEventListener('resize', ajusta);
@@ -281,28 +333,90 @@ function epoca(i) {
 const notaHtml = (p, f) => `<div class="nota">${ic('cor')}<span><b>${p === eu ? 'Você' : esc(D.nomes[p])}</b>${f.n ? ': ' + esc(f.n) : ' favoritou'}</span></div>`;
 
 function folhaFavorita(i) {
-  const meu = autor(i) === eu, minha = fav(eu, i), dela = fav(1 - eu, i);
+  const meu = autor(i) === eu, minha = fav(eu, i), outra = fav(1 - eu, i);
   const pergunta = meu ? 'O que você sentiu quando disse isso?' : `O que você sentiu quando ${D.nomes[1 - eu]} disse isso?`;
   const html = `<p class="de">${meu ? 'Você' : esc(D.nomes[1 - eu])}, ${dataCurta(i)} às ${hora(i)}</p>
     <div class="cita${meu ? ' eu' : ''}">${D.k[i] === 't' ? formatar(D.x[i]) : esc(resumo(i))}</div>
-    ${epoca(i)}${dela ? notaHtml(1 - eu, dela) : ''}
+    ${epoca(i)}${outra ? notaHtml(1 - eu, outra) : ''}
     ${minha ? `<label>${esc(pergunta)}<textarea id="nota" maxlength="4000" placeholder="Escreva sua anotação">${esc(minha.n)}</textarea></label>
-      <div class="acoes"><button class="texto" id="fo-tira">Remover dos favoritos</button><button class="cheio" data-fecha>Salvar</button></div>`
-    : `<div class="acoes"><span></span><button class="cheio" id="fo-poe">Favoritar também</button></div>`}`;
+      <button class="tira" id="fo-tira">Remover dos favoritos</button>`
+    : '<button class="cheio" id="fo-poe">Favoritar também</button>'}`;
   // Fechar de qualquer jeito salva o que foi escrito.
-  abrirFolha('Mensagem favorita', html, () => {
+  abrirFolha('Mensagem favorita', html, { salvar: !!minha, fechar() {
     const n = $('nota')?.value.trim();
     if (n !== undefined && fav(eu, i) && n !== fav(eu, i).n) mudar(i, { n });
-  });
-  $('fo-tira')?.addEventListener('click', () => { aoFechar = null; mudar(i, { x: 1, n: '' }); fecharCamada(); });
+  } });
+  $('fo-tira')?.addEventListener('click', () => { const n = $('nota').value.trim(); aoFechar = null; fecharCamada(); tirar(i, n); });
   $('fo-poe')?.addEventListener('click', () => { mudar(i, {}); folhaFavorita(i); });
 }
 function favoritar(i) {
   if (!fav(eu, i)) mudar(i, {});
   folhaFavorita(i);
 }
+function tirar(i, n = fav(eu, i).n) {
+  mudar(i, { x: 1, n: '' });
+  avisar('Removida dos favoritos', 'Desfazer', () => mudar(i, { n }));
+}
+function favoritarRapido(i) {
+  mudar(i, {});
+  navigator.vibrate?.(12);
+  avisar('Favoritada', 'Escrever anotação', () => folhaFavorita(i));
+}
+async function copiar(i) {
+  try { await navigator.clipboard.writeText(D.x[i]); avisar('Mensagem copiada', '', null, 2000); }
+  catch { avisar('Não deu para copiar neste navegador', '', null, 3000); }
+}
 
-let toque = 0, segurou = false;
+/* ---------- segurar a mensagem: fundo desfocado e menu ---------- */
+const ctx = $('ctx');
+function abrirOpcoes(i) {
+  const b = noDe(i)?.querySelector('.b');
+  if (!b || ctx.open) return;
+  const r = b.getBoundingClientRect(), minha = fav(eu, i), outra = fav(1 - eu, i), meu = autor(i) === eu;
+  const op = [];
+  if (!minha) op.push(['poe', 'corv', 'Favoritar']);
+  op.push(['nota', 'nota', !minha ? 'Favoritar e anotar' : minha.n ? 'Editar anotação' : 'Escrever anotação']);
+  if (outra && !minha) op.push(['ver', 'cor', `Ver favorita de ${D.nomes[1 - eu]}`]);
+  if (D.x[i] && 'tfvrgaoOcm'.includes(D.k[i])) op.push(['copia', 'copia', 'Copiar']);
+  if (minha) op.push(['tira', 'lixo', 'Remover dos favoritos']);
+  const l = document.createElement('div');
+  l.className = 'l u' + (meu ? ' eu' : '');
+  const copia = b.cloneNode(true);
+  copia.querySelectorAll('.reacao,.estouro').forEach(n => n.remove());
+  copia.inert = true;
+  copia.style.cssText = `width:${r.width}px;max-width:none`;
+  l.append(copia);
+  const corpo = $('ctx-corpo');
+  corpo.className = meu ? 'eu' : '';
+  corpo.style.cssText = meu ? `right:${innerWidth - r.right}px` : `left:${r.left}px`;
+  corpo.replaceChildren(l);
+  corpo.insertAdjacentHTML('beforeend', `<div class="opcoes vidro">${op.map(([k, icone, t]) => `<button data-o="${k}"${k === 'tira' ? ' class="perigo"' : ''}>${ic(icone)}${esc(t)}</button>`).join('')}</div>`);
+  corpo.onclick = e => {
+    const k = e.target.closest('[data-o]')?.dataset.o;
+    if (!k) return;
+    e.stopPropagation();
+    if (k === 'nota') return trocarCamada(() => favoritar(i));
+    if (k === 'ver') return trocarCamada(() => folhaFavorita(i));
+    fecharCamada();
+    if (k === 'poe') favoritarRapido(i);
+    if (k === 'copia') copiar(i);
+    if (k === 'tira') tirar(i);
+  };
+  ctx.showModal();
+  abrirCamada(() => ctx.close());
+  // Mantém o balão onde estava, subindo só o necessário para o menu caber.
+  const menuAlt = corpo.lastElementChild.offsetHeight + 12, livre = innerHeight - menuAlt - 110;
+  if (r.height > livre) { copia.style.maxHeight = livre + 'px'; copia.classList.add('longa'); }
+  const alt = Math.min(r.height, livre), y = Math.max(60, Math.min(r.top, innerHeight - alt - menuAlt - 50));
+  corpo.style.top = y + 'px';
+  if (!calmo.matches) l.animate([{ transform: `translateY(${r.top - y}px) scale(.97)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+}
+ctx.addEventListener('cancel', e => { e.preventDefault(); fecharCamada(); });
+let abriuCtx = 0;
+ctx.addEventListener('click', () => { if (performance.now() - abriuCtx > 350) fecharCamada(); });
+
+let espera = 0, segurou = false, px = 0, py = 0, ultimo = { i: -1, t: 0 };
+const soltar = () => { clearTimeout(espera); lista.querySelector('.aperta')?.classList.remove('aperta'); };
 lista.addEventListener('click', e => {
   if (segurou) { segurou = false; e.preventDefault(); return; }
   const l = e.target.closest('.l');
@@ -310,39 +424,50 @@ lista.addEventListener('click', e => {
   const i = +l.dataset.i;
   if (e.target.closest('[data-cor]')) return favoritar(i);
   if (e.target.closest('[data-abre]')) return folhaFavorita(i);
-  if (!getSelection().isCollapsed) return;
-  const era = l.classList.contains('sel');
-  lista.querySelectorAll('.sel').forEach(n => n.classList.remove('sel'));
-  if (!era) l.classList.add('sel');
+  // Dois toques na mensagem: coração.
+  if (!matchMedia('(hover:none)').matches || !e.target.closest('.b')) return;
+  if (ultimo.i === i && e.timeStamp - ultimo.t < 330) {
+    ultimo.i = -1;
+    if (fav(eu, i)) folhaFavorita(i); else favoritarRapido(i);
+  } else ultimo = { i, t: e.timeStamp };
 });
 lista.addEventListener('touchstart', e => {
-  const l = e.target.closest('.b')?.parentElement;
-  segurou = false; clearTimeout(toque);
-  if (l && e.touches.length === 1) toque = setTimeout(() => { segurou = true; favoritar(+l.dataset.i); }, 480);
+  const b = e.target.closest('.b');
+  segurou = false; soltar();
+  if (!b || e.touches.length !== 1 || e.target.closest('.reacao')) return;
+  px = e.touches[0].clientX; py = e.touches[0].clientY;
+  b.classList.add('aperta');
+  espera = setTimeout(() => { segurou = true; soltar(); abriuCtx = performance.now(); abrirOpcoes(+b.parentElement.dataset.i); }, 420);
 }, { passive: true });
-for (const ev of ['touchmove', 'touchend', 'touchcancel']) lista.addEventListener(ev, () => clearTimeout(toque), { passive: true });
-lista.addEventListener('contextmenu', e => { if (matchMedia('(hover:none)').matches && !e.target.closest('a')) e.preventDefault(); });
+lista.addEventListener('touchmove', e => { if (Math.hypot(e.touches[0].clientX - px, e.touches[0].clientY - py) > 9) soltar(); }, { passive: true });
+for (const ev of ['touchend', 'touchcancel']) lista.addEventListener(ev, soltar, { passive: true });
+lista.addEventListener('contextmenu', e => { if (matchMedia('(hover:none)').matches) e.preventDefault(); });
 
 /* ---------- painel: favoritas e pesquisa ---------- */
-let modo = 'fav', filtro = 'todas', achados = [], mostrar = 100, normal;
-function abrirPainel(m) {
-  modo = m;
-  desenharPainel();
-  if (!largo.matches && !$('painel').classList.contains('aberto')) {
-    $('painel').classList.add('aberto');
-    abrirCamada(() => $('painel').classList.remove('aberto'));
+let filtro = 'todas', achados = [], mostrar = 100, normal;
+const app = $('app'), painel = $('painel');
+function abrirPainel(pesquisar) {
+  if (!largo.matches && !app.classList.contains('raiz')) {
+    app.classList.add('raiz');
+    abrirCamada(() => app.classList.remove('raiz'));
   }
-  if (m === 'busca') $('q').focus();
+  if (pesquisar) $('q').focus({ preventScroll: true }); else cancelarBusca();
 }
+function fecharPainel() { if (app.classList.contains('raiz')) fecharCamada(); }
+const pesquisando = () => $('q').value.trim() !== '';
 function desenharPainel() {
-  const busca = modo === 'busca';
-  $('p-titulo').textContent = busca ? 'Pesquisar' : 'Mensagens favoritas';
-  $('p-troca').innerHTML = ic(busca ? 'corv' : 'busca');
-  $('p-troca').setAttribute('aria-label', busca ? 'Ver favoritas' : 'Pesquisar');
-  $('p-busca').hidden = !busca;
-  $('p-filtros').hidden = busca;
-  if (busca) desenharBusca(); else desenharFavoritas();
+  $('p-casa').hidden = pesquisando();
+  if (pesquisando()) desenharBusca(); else desenharFavoritas();
 }
+function cancelarBusca() {
+  $('q').value = ''; $('q').blur();
+  $('q-cancela').hidden = true;
+  desenharPainel();
+}
+$('q').addEventListener('focus', () => { $('q-cancela').hidden = false; });
+$('q').addEventListener('blur', () => { $('q-cancela').hidden = !pesquisando(); });
+$('q-cancela').addEventListener('pointerdown', e => e.preventDefault());
+$('q-cancela').onclick = cancelarBusca;
 function desenharFavoritas() {
   const FILTROS = {
     todas: ['Todas', () => true],
@@ -360,10 +485,10 @@ function desenharFavoritas() {
       ${[0, 1].map(p => fav(p, i) ? notaHtml(p, fav(p, i)) : '').join('')}${epoca(i)}
       <button class="texto v" data-edita="${i}">${fav(eu, i) ? (fav(eu, i).n ? 'Editar anotação' : 'Escrever anotação') : 'Favoritar também'}</button>
     </div>`).join('')
-    : `<div class="vazio">${ic('corv')}${todas.length ? 'Nenhuma favorita com esse filtro.' : 'Toque em uma mensagem e depois no coração para guardar aqui.'}</div>`;
+    : `<div class="vazio">${ic('corv')}${todas.length ? 'Nenhuma favorita com esse filtro.' : 'Favorite uma mensagem na conversa para guardar aqui.'}</div>`;
 }
 let esperaBusca;
-$('q').addEventListener('input', () => { clearTimeout(esperaBusca); esperaBusca = setTimeout(() => { mostrar = 100; buscar(); desenharBusca(); $('p-lista').scrollTop = 0; }, 140); });
+$('q').addEventListener('input', () => { clearTimeout(esperaBusca); esperaBusca = setTimeout(() => { mostrar = 100; buscar(); desenharPainel(); painel.scrollTop = 0; }, 140); });
 function buscar() {
   const q = semAcento($('q').value.trim());
   achados = [];
@@ -373,7 +498,7 @@ function buscar() {
 }
 function desenharBusca() {
   const q = semAcento($('q').value.trim());
-  if (q.length < 2) { $('p-lista').innerHTML = `<div class="vazio">Procure uma palavra ou frase nas ${num(N)} mensagens de vocês.</div>`; return; }
+  if (q.length < 2) { $('p-lista').innerHTML = '<div class="vazio">Escreva pelo menos duas letras.</div>'; return; }
   $('p-lista').innerHTML = `<p class="epoca" style="padding:6px 16px" role="status">${achados.length === 1 ? '1 mensagem' : num(achados.length) + ' mensagens'}</p>` +
     achados.slice(0, mostrar).map(i => {
       const x = D.x[i], p = normal[i].indexOf(q);
@@ -388,41 +513,63 @@ function desenharBusca() {
 $('p-lista').addEventListener('click', e => {
   const ed = e.target.closest('[data-edita]'), ir = e.target.closest('[data-ir]');
   if (ed) return favoritar(+ed.dataset.edita);
-  if (e.target.closest('[data-mais]')) { mostrar += 200; const y = $('p-lista').scrollTop; desenharBusca(); $('p-lista').scrollTop = y; return; }
+  if (e.target.closest('[data-mais]')) { mostrar += 200; const y = painel.scrollTop; desenharBusca(); painel.scrollTop = y; return; }
   if (!ir) return;
-  if ($('painel').classList.contains('aberto')) fecharCamada();
+  $('q').blur();
+  fecharPainel();
   irPara(+ir.dataset.ir);
 });
 $('p-lista').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('div.item')) { e.preventDefault(); e.target.click(); } });
-$('p-filtros').addEventListener('click', e => { const f = e.target.closest('[data-f]'); if (f) { filtro = f.dataset.f; desenharFavoritas(); $('p-lista').scrollTop = 0; } });
-$('p-volta').onclick = fecharCamada;
-$('p-troca').onclick = () => abrirPainel(modo === 'busca' ? 'fav' : 'busca');
-$('b-busca').onclick = () => abrirPainel('busca');
-$('b-fav').onclick = () => abrirPainel('fav');
+$('p-filtros').addEventListener('click', e => { const f = e.target.closest('[data-f]'); if (f) { filtro = f.dataset.f; const x = $('p-filtros').scrollLeft; desenharFavoritas(); $('p-filtros').scrollLeft = x; } });
+$('p-conversa').onclick = () => { fecharPainel(); if (largo.matches) abrirEm(N - 1, true); };
+$('b-volta').onclick = () => abrirPainel();
+$('b-busca').onclick = () => abrirPainel(true);
+$('b-fav').onclick = () => { abrirPainel(); painel.scrollTop = 0; };
+// Arrastar da beirada esquerda volta para as favoritas, acompanhando o dedo.
+{
+  const borda = $('borda'), conv = $('conversa');
+  let x0 = null, dx = 0, t0 = 0;
+  borda.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; t0 = e.timeStamp; borda.setPointerCapture(e.pointerId); app.classList.add('puxa'); });
+  borda.addEventListener('pointermove', e => {
+    if (x0 === null) return;
+    dx = Math.max(0, e.clientX - x0);
+    conv.style.transform = `translateX(${dx}px)`;
+    painel.style.transform = `translateX(${-28 * (1 - dx / innerWidth)}%)`;
+  });
+  const solta = e => {
+    if (x0 === null) return;
+    x0 = null;
+    app.classList.remove('puxa');
+    void conv.offsetWidth;
+    conv.style.transform = painel.style.transform = '';
+    if (dx > innerWidth * .33 || (dx > 40 && dx / (e.timeStamp - t0) > .45)) abrirPainel();
+  };
+  borda.addEventListener('pointerup', solta);
+  borda.addEventListener('pointercancel', solta);
+}
 $('b-fim').onclick = () => abrirEm(N - 1, true);
 rolo.addEventListener('scroll', aoRolar, { passive: true });
 
 /* ---------- datas e menu ---------- */
 $('b-data').onclick = () => {
-  const iso = i => dt(i).toISOString().slice(0, 10);
-  const meses = [];
-  for (let i = 0; i < N; i++) {
-    const d = dt(i), k = d.getUTCFullYear() * 12 + d.getUTCMonth();
-    if (meses.at(-1)?.k !== k) meses.push({ k, i, n: 0, nome: `${MESES[d.getUTCMonth()]} ${d.getUTCFullYear()}` });
-    meses.at(-1).n++;
+  const dias = new Map(), comFav = new Set();
+  for (let i = 0; i < N; i++) { const d = dia(i); if (dias.has(d)) dias.get(d).n++; else dias.set(d, { i, n: 1 }); }
+  for (const p of [0, 1]) for (const id in favs[p]) if (!favs[p][id].x && porId.has(id)) comFav.add(dia(porId.get(id)));
+  const hoje = dia(vendo), fimD = dt(N - 1);
+  let h = '<div class="semana" aria-hidden="true"><i>D</i><i>S</i><i>T</i><i>Q</i><i>Q</i><i>S</i><i>S</i></div>';
+  for (let a = dt(0).getUTCFullYear(), m = dt(0).getUTCMonth(); a * 12 + m <= fimD.getUTCFullYear() * 12 + fimD.getUTCMonth(); m === 11 ? (a++, m = 0) : m++) {
+    const d1 = Date.UTC(a, m, 1) / 864e5, total = new Date(Date.UTC(a, m + 1, 0)).getUTCDate();
+    h += `<h3>${MESES[m]}${umAno ? '' : ' ' + a}</h3><div class="mes">`;
+    for (let k = 0; k < total; k++) {
+      const x = dias.get(d1 + k), col = k ? '' : ` style="grid-column:${new Date(d1 * 864e5).getUTCDay() + 1}"`;
+      h += x ? `<button data-dia="${x.i}"${col}${d1 + k === hoje ? ' class="aqui" aria-current="date"' : ''} aria-label="${k + 1} de ${MESES[m]}, ${num(x.n)} mensagens${comFav.has(d1 + k) ? ', com favorita' : ''}">${k + 1}${comFav.has(d1 + k) ? ic('cor') : ''}</button>` : `<span${col}>${k + 1}</span>`;
+    }
+    h += '</div>';
   }
-  abrirFolha('Ir para uma data', `<label>Dia<input id="dia" type="date" min="${iso(0)}" max="${iso(N - 1)}"></label>
-    <div class="meses">${meses.map(m => `<button data-mes="${m.i}">${m.nome}<small>${num(m.n)} mensagens</small></button>`).join('')}</div>
-    <div class="acoes"><span></span><button class="cheio" id="ir-dia">Ir para o dia</button></div>`);
-  $('ir-dia').onclick = () => {
-    const alvo = Date.parse($('dia').value + 'T00:00:00Z') / 1000;
-    if (Number.isNaN(alvo)) return $('dia').focus();
-    let i = T.findIndex(t => t >= alvo);
-    if (i < 0) i = N - 1;
-    fecharCamada(); irPara(i);
-  };
+  abrirFolha('Ir para uma data', `<div class="cal">${h}</div>`);
+  $('fo-corpo').querySelector('.aqui')?.scrollIntoView({ block: 'center' });
 };
-$('fo-corpo').addEventListener('click', e => { const m = e.target.closest('[data-mes]'); if (m) { fecharCamada(); irPara(+m.dataset.mes); } });
+$('fo-corpo').addEventListener('click', e => { const m = e.target.closest('[data-dia]'); if (m) { fecharCamada(); irPara(+m.dataset.dia); } });
 
 const menu = $('menu');
 const abreMenu = v => { menu.hidden = !v; $('b-menu').setAttribute('aria-expanded', v); if (v) menu.firstElementChild.focus(); };
@@ -430,7 +577,7 @@ $('b-menu').onclick = e => { e.stopPropagation(); abreMenu(menu.hidden); };
 document.addEventListener('click', () => { if (!menu.hidden) abreMenu(false); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !menu.hidden) { abreMenu(false); $('b-menu').focus(); }
-  else if (e.key === 'Escape' && !folha.open && $('painel').classList.contains('aberto')) fecharCamada();
+  else if (e.key === 'Escape' && !folha.open && !ctx.open) { if (pesquisando()) cancelarBusca(); else fecharPainel(); }
   if (!menu.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
     e.preventDefault();
     const b = [...menu.querySelectorAll('button:not([hidden])')], p = b.indexOf(document.activeElement);
@@ -439,7 +586,7 @@ document.addEventListener('keydown', e => {
 });
 menu.addEventListener('click', async e => {
   const m = e.target.dataset.m;
-  if (m === 'fav' || m === 'busca') abrirPainel(m);
+  if (m === 'fav' || m === 'busca') abrirPainel(m === 'busca');
   if (m === 'inicio') abrirEm(0);
   if (m === 'quem') escolherPessoa();
   if (m === 'sair') {
@@ -490,7 +637,7 @@ async function umaVez() {
       if (!w.ok) return false;
     }
   }
-  if (mudou && modo === 'fav') desenharPainel();
+  if (mudou && !pesquisando()) desenharPainel();
   return true;
 }
 
@@ -510,11 +657,18 @@ let relogio;
 function iniciar(p) {
   eu = p;
   $('c-nome').textContent = D.nomes[1 - eu];
-  $('c-sub').textContent = `${num(N)} mensagens desde ${dataCurta(0).replace(/20(..)$/, "$1")}`;
+  $('c-sub').innerHTML = `${num(N)} mensagens<span id="c-desde"> desde ${dataCurta(0)}</span>`;
+  $('p-nome').textContent = D.nomes[1 - eu];
+  $('p-ultima').textContent = resumo(N - 1);
+  $('p-hora').textContent = dataCurta(N - 1).slice(0, 5);
   $('m-sair').hidden = !ONLINE;
   tela('app');
   desenharPainel();
   abrirEm(N - 1, true);
+  if (matchMedia('(hover:none)').matches && !guarda.le('dica')) {
+    guarda.poe('dica', '1');
+    avisar('Toque duas vezes para favoritar', '', null, 7000);
+  }
   if (!ONLINE) return estado('Nesta versão, os favoritos ficam só neste aparelho.');
   sincronizar();
   relogio ??= setInterval(() => { if (!document.hidden) sincronizar(); }, 20000);

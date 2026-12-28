@@ -23,7 +23,7 @@
   <symbol id="i-busca" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.300 15.300 20 20"/></symbol>
   <symbol id="i-data" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" d="M5.500 5.500h13a1.500 1.500 0 0 1 1.500 1.500v11.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18.500V7a1.500 1.500 0 0 1 1.500-1.500zM4 10h16M8 3.500v3.500M16 3.500v3.500"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7.500a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600zm0 6.300a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600zm0 6.300a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600z"/></symbol>
-  <symbol id="i-volta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 12H5m6.500-6.500L5 12l6.500 6.500"/></symbol>
+  <symbol id="i-volta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" d="M14.500 5 7.500 12l7 7"/></symbol>
   <symbol id="i-fecha" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-desce" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9.500 6 6 6-6"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><path fill="currentColor" d="M12 14.500a3 3 0 0 0 3-3v-5a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z"/><path fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" d="M6.500 11.500a5.500 5.500 0 0 0 11 0M12 17v3.500"/></symbol>
@@ -37,6 +37,10 @@
   <symbol id="i-proibido" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.800" d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM6.500 6.500l11 11"/></symbol>
   <symbol id="i-nota" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" d="M5 7h14M5 12h14M5 17h8"/></symbol>
   <symbol id="i-visto" viewBox="0 0 16 11"><path fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round" d="m1 6 3 3 6-7.500M7.300 8.200l.8.800 6-7.500"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" d="m5.500 12.500 4.500 4.500 8.500-10"/></symbol>
+  <symbol id="i-copia" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" d="M10 8.500h7.500A1.500 1.500 0 0 1 19 10v9a1.500 1.500 0 0 1-1.500 1.500H10A1.500 1.500 0 0 1 8.500 19v-9A1.500 1.500 0 0 1 10 8.500zM15.500 8.500V5A1.500 1.500 0 0 0 14 3.500H6.500A1.500 1.500 0 0 0 5 5v9a1.500 1.500 0 0 0 1.500 1.500h2"/></symbol>
+  <symbol id="i-lixo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" d="M4.500 6.500h15M9.500 6.500V4.500h5v2M6.500 6.500l.8 12.500a1.500 1.500 0 0 0 1.500 1.500h6.400a1.500 1.500 0 0 0 1.500-1.500l.8-12.500M10.200 10.500v6M13.800 10.500v6"/></symbol>
+  <symbol id="i-raboi" viewBox="0 0 18 20"><path fill="currentColor" d="M11 0c0 9 1.700 15.300 6.300 18.800.5.400.3 1.200-.4 1.200-5 0-8.900-1.700-11.500-4.500L0 10V0z"/></symbol>
   <symbol id="i-rabo" viewBox="0 0 8 13"><path fill="currentColor" d="M8 0H1.500C.2 0-.4 1.200.5 2.200L8 11z"/></symbol>
 </svg>
 
@@ -60,15 +64,16 @@
 
 <div id="app" hidden>
   <aside id="painel" aria-label="Favoritas e pesquisa">
-    <header class="barra">
-      <button class="ic so-cel" id="p-volta" aria-label="Voltar"><svg><use href="#i-volta"/></svg></button>
-      <h2 id="p-titulo">Mensagens favoritas</h2>
-      <button class="ic" id="p-troca" aria-label="Pesquisar"><svg><use href="#i-busca"/></svg></button>
-    </header>
-    <div id="p-busca" hidden>
-      <label class="campo"><svg><use href="#i-busca"/></svg><input id="q" type="search" placeholder="Pesquisar mensagens" aria-label="Pesquisar mensagens" autocomplete="off"></label>
+    <h2 id="p-titulo">Nossa conversa</h2>
+    <div class="busca">
+      <label class="campo"><svg><use href="#i-busca"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Pesquisar" aria-label="Pesquisar mensagens" autocomplete="off"></label>
+      <button id="q-cancela" hidden>Cancelar</button>
     </div>
-    <div id="p-filtros" class="fichas" role="group" aria-label="Filtrar favoritas"></div>
+    <div id="p-casa">
+      <button id="p-conversa"><span class="avatar"></span><span class="meio"><b id="p-nome"></b><span id="p-ultima"></span></span><span id="p-hora"></span></button>
+      <h3>Favoritas</h3>
+      <div id="p-filtros" class="fichas" role="group" aria-label="Filtrar favoritas"></div>
+    </div>
     <div id="p-lista"></div>
     <p id="p-estado" role="status"></p>
   </aside>
@@ -76,11 +81,13 @@
   <section id="conversa" aria-label="Conversa">
     <div id="papel" aria-hidden="true"></div>
     <header class="barra">
-      <span class="avatar"></span>
-      <div class="nome"><h1 id="c-nome"></h1><p id="c-sub"></p></div>
-      <button class="ic" id="b-data" aria-label="Ir para uma data"><svg><use href="#i-data"/></svg></button>
-      <button class="ic" id="b-menu" aria-label="Mais opções" aria-haspopup="menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
-      <div id="menu" role="menu" hidden>
+      <button class="ic vidro so-cel" id="b-volta" aria-label="Voltar para favoritas"><svg><use href="#i-volta"/></svg></button>
+      <div class="titulo vidro"><span class="avatar"></span><div class="nome"><h1 id="c-nome"></h1><p id="c-sub"></p></div></div>
+      <div class="grupo vidro">
+        <button class="ic" id="b-data" aria-label="Ir para uma data"><svg><use href="#i-data"/></svg></button>
+        <button class="ic" id="b-menu" aria-label="Mais opções" aria-haspopup="menu" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+      </div>
+      <div id="menu" class="vidro" role="menu" hidden>
         <button role="menuitem" data-m="fav">Mensagens favoritas</button>
         <button role="menuitem" data-m="busca">Pesquisar</button>
         <button role="menuitem" data-m="inicio">Ir para o começo</button>
@@ -88,20 +95,28 @@
         <button role="menuitem" data-m="sair" id="m-sair">Sair deste aparelho</button>
       </div>
     </header>
-    <div id="flut" aria-hidden="true"></div>
+    <div id="borda" aria-hidden="true"></div>
+    <div id="flut" class="vidro" aria-hidden="true"></div>
     <div id="rolo" tabindex="0"><div id="lista"></div></div>
-    <button id="b-fim" aria-label="Ir para o fim da conversa" hidden><svg><use href="#i-desce"/></svg></button>
+    <button id="b-fim" class="vidro" aria-label="Ir para o fim da conversa" hidden><svg><use href="#i-desce"/></svg></button>
     <footer>
-      <button id="b-busca"><svg><use href="#i-busca"/></svg>Pesquisar na conversa</button>
+      <button id="b-busca" class="vidro"><svg><use href="#i-busca"/></svg>Pesquisar na conversa</button>
       <button id="b-fav" aria-label="Mensagens favoritas"><svg><use href="#i-cor"/></svg></button>
     </footer>
+    <div id="aviso" class="vidro" role="status" hidden><span></span><button></button></div>
   </section>
 </div>
 
 <dialog id="folha" aria-labelledby="fo-titulo">
-  <header><h2 id="fo-titulo"></h2><button class="ic" data-fecha aria-label="Fechar"><svg><use href="#i-fecha"/></svg></button></header>
+  <header>
+    <button class="redondo" data-fecha aria-label="Fechar"><svg><use href="#i-fecha"/></svg></button>
+    <h2 id="fo-titulo"></h2>
+    <button class="redondo ok" id="fo-ok" data-fecha aria-label="Salvar"><svg><use href="#i-ok"/></svg></button>
+  </header>
   <div id="fo-corpo"></div>
 </dialog>
+
+<dialog id="ctx" aria-label="Opções da mensagem"><div class="ctx-fundo"></div><div id="ctx-corpo"></div></dialog>
 
 <script type="module" src="app.js"></script>
 </body>

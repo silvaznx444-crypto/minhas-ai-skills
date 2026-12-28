@@ -224,11 +224,16 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   (`#anunciar`). Veja a seção "Mural de anúncios" abaixo.
   **Ninguém publica sozinho:** veja "Liberação do MPV Business" abaixo.
 
+## Publicar no Netlify
+O site no ar é **https://palavra-da-vida.netlify.app** (site "palavra-da-vida" no Netlify).
+Dá para arrastar o zip em **Deploys**, ou publicar pela API com um token do Netlify: o
+Netlify só recebe os arquivos que mudaram (fotos e vídeos que já estão lá não sobem de novo).
+
 ## Liberação do MPV Business (Pra. Luciana e Sebastião)
 O cadastro de negócio e o anúncio do mural vão para o banco do **Supabase** (projeto
 "Palavra da vida", `supabase/mpv-business.sql`) e entram como **aguardando**: não aparecem
 no site. A Pra. Luciana e o Sebastião abrem a página particular
-`https://palavra-da-vida.pages.dev/#area-mpv` (sem botão nem link no site), entram com
+`https://palavra-da-vida.netlify.app/#area-mpv` (sem botão nem link no site), entram com
 e-mail e senha e veem três abas:
 - **Aguardando:** cada pedido com os dados da pessoa e os botões **Liberar**, **Recusar**
   (dois toques, para não recusar sem querer) e **Falar no WhatsApp**.

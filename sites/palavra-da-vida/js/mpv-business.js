@@ -20,7 +20,7 @@
 window.MPV_BUSINESS_CFG = {
   url: 'https://eihnnqvsrnywntddsjkm.supabase.co',
   chave: 'sb_publishable_EjZi6-j6qaHOTSVYxC1F2A_ggEOKtkG',
-  site: 'https://palavra-da-vida.pages.dev'
+  site: 'https://palavra-da-vida.netlify.app'
 };
 
 (function () {

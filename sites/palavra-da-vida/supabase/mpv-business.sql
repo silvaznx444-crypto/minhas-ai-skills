@@ -18,8 +18,10 @@
 
 -- 1. quem libera
 create table if not exists public.mpv_admins (
-  email text primary key
+  email text primary key,
+  teste boolean not null default false   -- conta de teste: entra na área, mas não liga o banco no site
 );
+alter table public.mpv_admins add column if not exists teste boolean not null default false;
 -- quem libera: troque pelos e-mails da Pra. Luciana e do Sebastião e rode só estas linhas
 -- insert into public.mpv_admins (email) values (lower('email-da-pastora@exemplo.com')), (lower('email-do-sebastiao@exemplo.com'))
 --   on conflict do nothing;
@@ -44,7 +46,7 @@ returns boolean
 language sql stable security definer
 set search_path = public
 as $$
-  select exists (select 1 from public.mpv_admins);
+  select exists (select 1 from public.mpv_admins where not teste);
 $$;
 revoke all on function public.mpv_pronto() from public;
 grant execute on function public.mpv_pronto() to anon, authenticated;
@@ -63,6 +65,7 @@ create table if not exists public.mpv_negocios (
   whatsapp text not null check (whatsapp ~ '^[0-9]{10,13}$'),
   instagram text check (instagram is null or instagram ~ '^[A-Za-z0-9._]{1,30}$')
 );
+alter table public.mpv_negocios add column if not exists teste boolean not null default false;  -- exemplo: nunca aparece no site
 create index if not exists mpv_negocios_status_idx on public.mpv_negocios (status, criado_em desc);
 
 -- 3. anúncios do mural (30 dias no ar depois de liberado; renovável uma vez)
@@ -82,6 +85,7 @@ create table if not exists public.mpv_anuncios (
   preco text check (preco is null or char_length(preco) <= 20),
   whatsapp text not null check (whatsapp ~ '^[0-9]{10,13}$')
 );
+alter table public.mpv_anuncios add column if not exists teste boolean not null default false;  -- exemplo: nunca aparece no site
 create index if not exists mpv_anuncios_status_idx on public.mpv_anuncios (status, criado_em desc);
 
 -- o anúncio está no ar? (liberado e dentro dos 30 dias, contando da renovação se houver)
@@ -188,7 +192,7 @@ create policy "site envia negocio" on public.mpv_negocios
 drop policy if exists "publico ve liberados" on public.mpv_negocios;
 create policy "publico ve liberados" on public.mpv_negocios
   for select to anon, authenticated
-  using (status = 'liberado' or public.eh_admin_mpv());
+  using ((status = 'liberado' and not teste) or public.eh_admin_mpv());
 
 drop policy if exists "admin decide negocio" on public.mpv_negocios;
 create policy "admin decide negocio" on public.mpv_negocios
@@ -209,7 +213,7 @@ create policy "site envia anuncio" on public.mpv_anuncios
 drop policy if exists "publico ve anuncios no ar" on public.mpv_anuncios;
 create policy "publico ve anuncios no ar" on public.mpv_anuncios
   for select to anon, authenticated
-  using ((status = 'liberado' and coalesce(renovado_em, decidido_em) > now() - interval '30 days') or public.eh_admin_mpv());
+  using ((status = 'liberado' and not teste and coalesce(renovado_em, decidido_em) > now() - interval '30 days') or public.eh_admin_mpv());
 
 drop policy if exists "admin decide anuncio" on public.mpv_anuncios;
 create policy "admin decide anuncio" on public.mpv_anuncios

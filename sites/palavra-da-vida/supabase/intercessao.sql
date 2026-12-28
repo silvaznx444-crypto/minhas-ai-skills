@@ -26,8 +26,10 @@ create index if not exists pedidos_oracao_criado_em_idx on public.pedidos_oracao
 
 -- 2. quem pode ler: os e-mails das líderes
 create table if not exists public.intercessao_lideres (
-  email text primary key
+  email text primary key,
+  teste boolean not null default false   -- conta de teste: entra na área, mas não liga o banco no site
 );
+alter table public.intercessao_lideres add column if not exists teste boolean not null default false;
 insert into public.intercessao_lideres (email) values (lower('LIDER@EXEMPLO.COM'))
   on conflict do nothing;
 
@@ -52,7 +54,7 @@ returns boolean
 language sql stable security definer
 set search_path = public
 as $$
-  select exists (select 1 from public.intercessao_lideres);
+  select exists (select 1 from public.intercessao_lideres where not teste);
 $$;
 revoke all on function public.intercessao_pronta() from public;
 grant execute on function public.intercessao_pronta() to anon, authenticated;

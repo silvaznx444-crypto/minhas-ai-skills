@@ -387,7 +387,9 @@ window.MPV_BUSINESS_CFG = {
     var g = grupo(it);
     var li = el('li', 'oitem aitem' + (g === 'fora' ? ' is-orado' : ''));
     var top = el('div', 'oitem__top');
-    top.appendChild(el('span', 'aitem__kind', neg ? 'Negócio · ' + it.categoria : 'Anúncio · ' + it.tipo + ' · ' + it.codigo));
+    // pedidos de teste (coluna "teste" no banco) nunca aparecem no site, nem liberados
+    top.appendChild(el('span', 'aitem__kind', (it.teste ? 'Teste (não vai para o site) · ' : '') +
+      (neg ? 'Negócio · ' + it.categoria : 'Anúncio · ' + it.tipo + ' · ' + it.codigo)));
     top.appendChild(el('span', 'oitem__when', 'Pedido em ' + new Date(it.criado_em).toLocaleString('pt-BR', fmtData)));
     li.appendChild(top);
     li.appendChild(el('h3', 'aitem__title', neg ? it.negocio : it.titulo));

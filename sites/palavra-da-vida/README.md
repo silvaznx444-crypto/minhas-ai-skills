@@ -60,8 +60,9 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
      à mão. No celular a palavra fica numa linha só por cima, e a cabeça dele passa por trás.
    - **H3** (`img/car-topo-h3.jpg`, o Pr. Rodrigo pregando): **"HOMENS" atrás dele**, na letra de
      cartaz do Ágape (Archivo pesada), com "Ministério H3 de homens" e "Be a man".
-   - **Elas** (`img/car-topo-elas.jpg`, a Pra. Luciana): "elas" em Bodoni Moda na frente dela,
-     como na arte, com "Ministério de mulheres" e "4 encontros com a Pra. Luciana".
+   - **Elas**: a **mesma foto de fundo preto da Pra. Luciana do topo do Elas** (`img/hero-elas.jpg`
+     no computador, `img/hero-elas-m.jpg` no celular), que já tem "elas" atrás dela, com
+     "Ministério de mulheres" e "4 encontros com a Pra. Luciana".
    As pessoas ficam na frente das letras porque cada foto tem uma cópia só com a pessoa
    recortada (`img/car-topo-disc-frente.webp` e `img/car-topo-h3-frente.webp`), que precisa ser
    da mesma foto. Cada foto tem, **no centro, um botão em pílula** na cor do ministério
@@ -102,14 +103,14 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   primeiro a Pra. Luciana (foto de fundo escuro com "elas" atrás: `img/hero-elas.jpg` é a foto
   deitada, 16:9, para o computador, e `img/hero-elas-m.jpg` a foto em pé para o celular; WhatsApp da pastora e Instagram
   @elasonline_), depois os **4 encontros**, nesta ordem: Florescer, Restauração, Elas e Filhas do Rei,
-  cada um com o próprio cartaz preenchendo o topo (`img/enc-*.jpg`), a descrição, a líder e
-  as pílulas de WhatsApp e Instagram dela (o Instagram de cada líder vai em
-  `data-instagram` do slide; vazio, a pílula leva ao @elasonline_). O texto da pastora é
-  "O Ministério Elas é uma família de mulheres onde Deus cura feridas, liberta, restaura vidas
-  e levanta mulheres para viverem o Seu propósito! Somos mulheres cuidando de mulheres! ❤️"
-  (no celular ele começa sempre abaixo do rosto dela). "Ministério Elas" fica
-  todo na mesma letra (sem a letra de assinatura) e o texto de descrição é claro, com sombra,
-  para ler bem até sobre foto de fundo preto. Passa
+  cada um com o próprio cartaz no topo (`img/enc-*.jpg`), a **foto da líder** e as pílulas de
+  WhatsApp e Instagram dela (o Instagram de cada líder vai em `data-instagram` do slide;
+  vazio, a pílula leva ao @elasonline_). **Sem textos de descrição por cima das fotos**: na
+  pastora fica só "Ministério Elas" e os botões; nos encontros, só a líder e os botões (o nome
+  do encontro já está no cartaz e continua no código só para leitores de tela). No celular
+  cada cartaz aparece inteiro na largura da tela, sem cortar os lados. O cartaz do
+  Restauração é quase quadrado: no computador ele aparece inteiro à direita, sobre um fundo
+  creme e pêssego nas cores dele. "Ministério Elas" fica todo na mesma letra. Passa
   sozinho, troca pela barrinha, pelas setas ou arrastando, e recomeça pela pastora sempre
   que a página abre. Depois, o vídeo de depoimentos, a explicação do ministério e os
   encontros com a **foto da líder** no topo de cada um (como no Discipulado), um depoimento
@@ -118,8 +119,8 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   (64) 9325-5704, para saber que dia tem encontro, e ao Instagram do ministério.
   Líderes: Florescer · Cláudia, Restauração · Ariadna, Elas · Adiliane,
   Filhas do Rei · Micheli. O encontro da Ariadna é o **Encontro Restauração**, com o cartaz
-  oficial `img/enc-restauracao.jpg` (o vaso restaurado com ouro), recortado acima dos quadros de
-  data e endereço do cartaz, para não mostrar uma data que já passou.
+  oficial `img/enc-restauracao.jpg` (título, vaso restaurado com ouro e a frase), recortado
+  logo acima dos quadros de data e endereço do cartaz, para não mostrar uma data que já passou.
 - `#h3` — Ministério H3: a **logo nova** (letras prateadas com luz vermelha, `img/logo-h3-grande.jpg`)
   é o título da página, e a página usa preto, prata e o vermelho da logo; `img/logo-h3.jpg`
   (quadrada) é o ícone do menu. Vídeo no centro; embaixo, o que é o H3 e os pilares

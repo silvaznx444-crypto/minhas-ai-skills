@@ -18,6 +18,10 @@ Coloque em `privado/`:
 node gerar.mjs
 ```
 
+Com `privado/trecho.json` (`[[primeira, última], ...]`, posições a partir de 0) sai também `privado/artefato.html`, para o
+Claude: leva só esse trecho, e a conversa inteira a pessoa abre do `.txt` ou `.zip`, que fica no navegador dela. Os favoritos
+usam o banco do artefato (`db`, coleção `favoritos`).
+
 Saem `privado/conversa.html` (arquivo único, sem senha, favoritos só no aparelho) e `privado/site/` (para publicar no
 Netlify). A senha do site fica em `privado/senha.txt`; para escolher outra, use `--senha "uma frase longa"`.
 

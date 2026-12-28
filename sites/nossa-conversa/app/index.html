@@ -71,11 +71,14 @@
     </div>
     <div id="p-casa">
       <button id="p-conversa"><span class="avatar"></span><span class="meio"><b id="p-nome"></b><span id="p-ultima"></span></span><span id="p-hora"></span></button>
+      <div id="p-trecho" hidden><p id="p-explica"></p><button class="cheio" id="b-inteira">Abrir a conversa inteira</button></div>
       <h3>Favoritas</h3>
       <div id="p-filtros" class="fichas" role="group" aria-label="Filtrar favoritas"></div>
     </div>
     <div id="p-lista"></div>
     <p id="p-estado" role="status"></p>
+    <claude-share hidden><button class="texto v">Compartilhar</button></claude-share>
+    <input id="arquivo" type="file" accept=".txt,.zip,text/plain,application/zip" hidden>
   </aside>
 
   <section id="conversa" aria-label="Conversa">
@@ -92,6 +95,7 @@
         <button role="menuitem" data-m="busca">Pesquisar</button>
         <button role="menuitem" data-m="inicio">Ir para o começo</button>
         <button role="menuitem" data-m="quem">Trocar de pessoa</button>
+        <button role="menuitem" data-m="inteira" id="m-inteira" hidden></button>
         <button role="menuitem" data-m="sair" id="m-sair">Sair deste aparelho</button>
       </div>
     </header>

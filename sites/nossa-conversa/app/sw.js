@@ -1,6 +1,6 @@
 // Guarda o app e a conversa (criptografada) para abrir rápido e sem internet.
 const CACHE = 'conversa-VERSAO';
-const ARQ = ['./', 'app.css', 'app.js', 'cripto.js', 'config.json', 'conversa.bin', 'foto.bin', 'icone.svg', 'icone-180.png', 'icone-512.png', 'manifest.webmanifest'];
+const ARQ = ['./', 'app.css', 'app.js', 'cripto.js', 'ler.js', 'config.json', 'conversa.bin', 'foto.bin', 'icone.svg', 'icone-180.png', 'icone-512.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE)
   .then(c => c.addAll(ARQ.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

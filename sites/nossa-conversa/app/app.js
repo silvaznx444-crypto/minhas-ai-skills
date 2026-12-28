@@ -1,4 +1,5 @@
 import { derivar, cifrar, decifrar } from './cripto.js';
+import { interpretar, marcar, textoDoArquivo } from './ler.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -6,6 +7,7 @@ const ic = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const semAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const largo = matchMedia('(min-width:820px)');
 const ONLINE = !$('d-conversa');
+const ARTEFATO = 'artefato' in document.documentElement.dataset;
 
 /* ---------- guardar no aparelho ---------- */
 const mem = {};
@@ -32,13 +34,13 @@ function cofre(modo, fn) {
 }
 
 /* ---------- dados ---------- */
-let D, N, T, ID, porId, eu, segredo, editadas, umAno;
+let D, N, T, ID, porId, eu, segredo, editadas, umAno, normal;
 let favs = [{}, {}];           // por pessoa: id -> { t: quando mudou, n: anotação, x: 1 se removida }
 const achadas = new Map();     // índice -> { quem, frase, duvida }
 
-async function abrirDados(gz) {
-  const txt = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  D = JSON.parse(txt);
+const abrirGz = async gz => JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+function usarDados(dados) {
+  D = dados; normal = undefined; achadas.clear();
   N = D.k.length; T = new Float64Array(N); ID = new Array(N); porId = new Map(); editadas = new Set(D.e);
   let t = 0;
   for (let i = 0; i < N; i++) {
@@ -242,7 +244,7 @@ function redesenhar(i, pulsa) {
 /* ---------- camadas que o botão voltar do Android fecha ---------- */
 const camadas = [];
 // No iPhone o gesto de voltar é do próprio app, então o histórico do navegador fica de fora.
-let semHistorico = 'standalone' in navigator, aproveita = false;
+let semHistorico = ARTEFATO || 'standalone' in navigator, aproveita = false;
 function abrirCamada(fechar) {
   camadas.push(fechar);
   if (aproveita) { aproveita = false; return; }
@@ -285,6 +287,7 @@ function abrirFolha(titulo, html, { salvar = false, fechar = null } = {}) {
 }
 function fecharFolha() {
   aoFechar?.(); aoFechar = null;
+  guarda.poe('rascunho', '');
   if (largo.matches || calmo.matches) return folha.close();
   folha.classList.add('sai');
   saindo = folha.animate([{ transform: `translateY(${arrasto}px)` }, { transform: 'translateY(110%)' }], { duration: 230, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
@@ -346,6 +349,7 @@ function folhaFavorita(i) {
     const n = $('nota')?.value.trim();
     if (n !== undefined && fav(eu, i) && n !== fav(eu, i).n) mudar(i, { n });
   } });
+  $('nota')?.addEventListener('input', () => guarda.poe('rascunho', JSON.stringify({ id: ID[i], v: $('nota').value })));
   $('fo-tira')?.addEventListener('click', () => { const n = $('nota').value.trim(); aoFechar = null; fecharCamada(); tirar(i, n); });
   $('fo-poe')?.addEventListener('click', () => { mudar(i, {}); folhaFavorita(i); });
 }
@@ -444,7 +448,7 @@ for (const ev of ['touchend', 'touchcancel']) lista.addEventListener(ev, soltar,
 lista.addEventListener('contextmenu', e => { if (matchMedia('(hover:none)').matches) e.preventDefault(); });
 
 /* ---------- painel: favoritas e pesquisa ---------- */
-let filtro = 'todas', achados = [], mostrar = 100, normal;
+let filtro = 'todas', achados = [], mostrar = 100;
 const app = $('app'), painel = $('painel');
 function abrirPainel(pesquisar) {
   if (!largo.matches && !app.classList.contains('raiz')) {
@@ -589,6 +593,7 @@ menu.addEventListener('click', async e => {
   if (m === 'fav' || m === 'busca') abrirPainel(m === 'busca');
   if (m === 'inicio') abrirEm(0);
   if (m === 'quem') escolherPessoa();
+  if (m === 'inteira') { if (inteira) fecharInteira(); else $('arquivo').click(); }
   if (m === 'sair') {
     if (!await sincronizar() && !confirm('Sem conexão agora. Se sair, as anotações que ainda não foram enviadas se perdem. Sair mesmo assim?')) return;
     guarda.limpa();
@@ -601,6 +606,7 @@ menu.addEventListener('click', async e => {
 const estado = t => { $('p-estado').textContent = t; };
 let rodando = null, denovo = false;
 function sincronizar() {
+  if (ARTEFATO) return enviarNuvem();
   if (!ONLINE) return Promise.resolve(true);
   if (rodando) { denovo = true; return rodando; }
   rodando = (async () => {
@@ -612,6 +618,19 @@ function sincronizar() {
   })();
   return rodando;
 }
+// Junta o que veio de fora com o que está aqui: para cada mensagem vale a mudança mais recente.
+function juntar(p, la) {
+  let mudou = false;
+  for (const id in la) {
+    if (la[id].t > (favs[p][id]?.t || 0)) {
+      favs[p][id] = la[id]; mudou = true;
+      const i = porId.get(id);
+      if (i !== undefined) redesenhar(i);
+    }
+  }
+  guarda.poe('fav' + p, JSON.stringify(favs[p]));
+  return mudou;
+}
 async function umaVez() {
   const cab = { authorization: 'Bearer ' + segredo.token };
   const r = await fetch('/api/favoritos', { headers: cab, cache: 'no-store' });
@@ -620,14 +639,7 @@ async function umaVez() {
   let mudou = false;
   for (const p of [0, 1]) {
     const la = remoto[p] ? JSON.parse(new TextDecoder().decode(await decifrar(segredo.chave, Uint8Array.from(atob(remoto[p]), c => c.charCodeAt(0))))) : {};
-    for (const id in la) {
-      if (la[id].t > (favs[p][id]?.t || 0)) {
-        favs[p][id] = la[id]; mudou = true;
-        const i = porId.get(id);
-        if (i !== undefined) redesenhar(i);
-      }
-    }
-    guarda.poe('fav' + p, JSON.stringify(favs[p]));
+    mudou = juntar(p, la) || mudou;
     // Envia só o que nasceu aqui e o servidor ainda não tem.
     if (Object.keys(favs[p]).some(id => favs[p][id].t > 1 && favs[p][id].t > (la[id]?.t || 0))) {
       const c = await cifrar(segredo.chave, new TextEncoder().encode(JSON.stringify(favs[p])));
@@ -639,6 +651,72 @@ async function umaVez() {
   }
   if (mudou && !pesquisando()) desenharPainel();
   return true;
+}
+
+/* ---------- no artefato: favoritos guardados na conta do Claude ---------- */
+let nuvem = null, nuvemLida = false, enviando = false;
+const naNuvem = new Map();     // 'pessoa-id' -> t que já está lá
+async function ligarNuvem() {
+  estado('Seus favoritos ficam neste navegador.');
+  try { nuvem = await globalThis.claude?.use?.('db') ?? null; } catch { nuvem = null; }
+  if (!nuvem) return;
+  nuvem.collection('favoritos').onSnapshot(s => {
+    const la = [{}, {}];
+    for (const d of s.docs) {
+      const { p, id, t, n, x } = d.data();
+      if ((p !== 0 && p !== 1) || typeof id !== 'string' || typeof t !== 'number') continue;
+      naNuvem.set(p + '-' + id, t);
+      la[p][id] = { t, n: String(n || ''), ...(x ? { x: 1 } : {}) };
+    }
+    const mudou = [0, 1].map(p => juntar(p, la[p])).some(Boolean);
+    if (mudou && eu !== undefined && !pesquisando()) desenharPainel();
+    if (!s.metadata?.fromCache) { nuvemLida = true; enviarNuvem(); }
+  }, () => estado('Não deu para falar com a sua conta. Os favoritos ficam neste navegador.'));
+}
+async function enviarNuvem() {
+  if (!nuvem || !nuvemLida || enviando) return;
+  enviando = true;
+  try {
+    for (let achou = true; achou;) {
+      achou = false;
+      for (const p of [0, 1]) for (const [id, f] of Object.entries(favs[p])) {
+        const k = p + '-' + id;
+        if (f.t <= 1 || f.t <= (naNuvem.get(k) || 0)) continue;
+        await nuvem.doc('favoritos/' + k).set({ p, id, t: f.t, n: f.n || '', x: f.x ? 1 : 0 });
+        naNuvem.set(k, f.t); achou = true;
+      }
+    }
+    estado('Favoritos salvos na sua conta do Claude.');
+  } catch { estado('Não deu para salvar na sua conta agora. Os favoritos ficam neste navegador.'); }
+  enviando = false;
+}
+
+/* ---------- no artefato: conversa inteira lida do arquivo da pessoa ---------- */
+let inteira = false, trechoDados = null;
+const sementes = () => JSON.parse($('d-sementes').textContent);
+$('b-inteira').onclick = () => $('arquivo').click();
+$('arquivo').onchange = async () => {
+  const f = $('arquivo').files[0];
+  $('arquivo').value = '';
+  if (!f) return;
+  const b = $('b-inteira');
+  b.disabled = true; b.textContent = 'Abrindo…';
+  try {
+    const d = marcar(interpretar(await textoDoArquivo(f)), sementes());
+    usarDados(d); inteira = true;
+    fecharPainel(); iniciar(eu);
+    const ok = await cofre('readwrite', s => s.put(d, 'conversa')).then(() => true, () => false);
+    avisar(ok ? `Conversa inteira aberta: ${num(N)} mensagens` : 'Aberta, mas este navegador não guarda: será preciso escolher o arquivo de novo', '', null, 6000);
+  } catch {
+    $('p-explica').textContent = 'Não reconheci esse arquivo. Escolha o _chat.txt ou o .zip que o WhatsApp do iPhone gera em Exportar conversa.';
+    if (!painel.checkVisibility()) avisar('Não reconheci esse arquivo', '', null, 4000);
+  }
+  b.disabled = false; b.textContent = 'Abrir a conversa inteira';
+};
+async function fecharInteira() {
+  await cofre('readwrite', s => s.delete('conversa')).catch(() => {});
+  inteira = false;
+  usarDados(trechoDados); iniciar(eu);
 }
 
 /* ---------- entrada ---------- */
@@ -653,6 +731,15 @@ function escolherPessoa() {
 }
 $('quem').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { guarda.poe('eu', b.dataset.p); iniciar(+b.dataset.p); } });
 
+// Se a página recarregou no meio de uma anotação, volta com o texto que estava sendo escrito.
+function retomarRascunho() {
+  let r;
+  try { r = JSON.parse(guarda.le('rascunho') || 'null'); } catch { r = null; }
+  const i = r && porId.get(r.id);
+  if (i === undefined || i === null || !fav(eu, i)) return;
+  irPara(i); folhaFavorita(i);
+  $('nota').value = r.v;
+}
 let relogio;
 function iniciar(p) {
   eu = p;
@@ -665,10 +752,20 @@ function iniciar(p) {
   tela('app');
   desenharPainel();
   abrirEm(N - 1, true);
-  if (matchMedia('(hover:none)').matches && !guarda.le('dica')) {
+  if (ARTEFATO) {
+    $('p-trecho').hidden = inteira;
+    $('p-explica').textContent = 'Você está vendo um trecho. Para ler tudo, escolha o arquivo _chat.txt ou o .zip que o WhatsApp exportou. Ele é aberto e guardado só neste navegador.';
+    $('m-inteira').hidden = false;
+    $('m-inteira').textContent = inteira ? 'Tirar conversa inteira daqui' : 'Abrir conversa inteira';
+    if (!inteira) $('c-sub').textContent = `Trecho: ${num(N)} mensagens`;
+  }
+  retomarRascunho();
+  if (ARTEFATO && !inteira) avisar('Este é um trecho', 'Abrir conversa inteira', () => $('arquivo').click(), 9000);
+  else if (matchMedia('(hover:none)').matches && !guarda.le('dica')) {
     guarda.poe('dica', '1');
     avisar('Toque duas vezes para favoritar', '', null, 7000);
   }
+  if (ARTEFATO) return enviarNuvem();
   if (!ONLINE) return estado('Nesta versão, os favoritos ficam só neste aparelho.');
   sincronizar();
   relogio ??= setInterval(() => { if (!document.hidden) sincronizar(); }, 20000);
@@ -676,8 +773,8 @@ function iniciar(p) {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && relogio) sincronizar(); });
 addEventListener('online', () => { if (relogio) sincronizar(); });
 
-async function entrar(gz, foto) {
-  await abrirDados(gz);
+async function entrar(dados, foto) {
+  usarDados(dados);
   document.documentElement.style.setProperty('--foto', `url(${URL.createObjectURL(new Blob([foto], { type: 'image/webp' }))})`);
   const p = guarda.le('eu');
   if (p === '0' || p === '1') iniciar(+p); else escolherPessoa();
@@ -688,13 +785,21 @@ async function comecar() {
   tela('carregando');
   if (!ONLINE) {
     const b64 = id => Uint8Array.from(atob($(id).textContent), c => c.charCodeAt(0));
-    return entrar(b64('d-conversa'), b64('d-foto'));
+    let dados = await abrirGz(b64('d-conversa'));
+    if (ARTEFATO) {
+      trechoDados = dados;
+      const d = await cofre('readonly', s => s.get('conversa')).catch(() => null);
+      if (d) { dados = d; inteira = true; }
+    }
+    await entrar(dados, b64('d-foto'));
+    if (ARTEFATO) ligarNuvem();
+    return;
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const abrir = async () => {
     const [c, f] = await Promise.all([baixar('conversa.bin'), baixar('foto.bin')]);
     const [gz, foto] = await Promise.all([decifrar(segredo.chave, c), decifrar(segredo.chave, f)]);
-    await entrar(gz, foto);
+    await entrar(await abrirGz(gz), foto);
   };
   segredo = await cofre('readonly', s => s.get('segredo')).catch(() => null);
   if (segredo) {

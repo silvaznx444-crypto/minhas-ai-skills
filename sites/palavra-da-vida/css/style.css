@@ -587,12 +587,6 @@ p em { line-height: 1.15; -webkit-text-stroke: .012em currentColor; }
 .dd-script { left: 5.4cqw; bottom: 11cqh; font-size: max(30px, 3.9cqw); --d: 1.2s; }
 .mc__slide--disc .mc__info--r { --d: 1.4s; }
 
-/* H3: HOMENS (letra de cartaz, como o Ágape) atrás do Pr. Rodrigo */
-.mc__slide--h3 { --pos: 50% 28%; }
-.hh-word { left: 50%; top: 13cqh; translate: -50% 0; font-family: var(--poster); font-stretch: 88%; font-weight: 800; font-size: 23cqw; line-height: .78; letter-spacing: -.03em; color: #f1ede6; }
-.mc__slide--h3 .mc__info--l { --d: 1.2s; }
-.mc__slide--h3 .mc__info--r { --d: 1.35s; font-family: var(--poster); font-stretch: 88%; font-weight: 800; font-size: max(13px, 1.5cqw); letter-spacing: .18em; }
-
 /* Elas: "elas" (Bodoni Moda) na frente dela, como na arte */
 .mc__slide--elas { --pos: 50% 36%; }
 .mc__slide--elas .mc__info--l { --d: 1.2s; top: 15cqh; bottom: auto; }
@@ -667,8 +661,6 @@ p em { line-height: 1.15; -webkit-text-stroke: .012em currentColor; }
   .mc__slide--disc .mc__bg { -webkit-mask-image: linear-gradient(transparent, #000 14%); mask-image: linear-gradient(transparent, #000 14%); }
   .dd-word { top: 8cqh; font-size: 31cqh; }
   .dd-script { left: 6cqw; bottom: 22cqh; font-size: 9cqw; }
-  .mc__slide--h3 { --pos: 52% 20%; }
-  .hh-word { top: 19cqh; font-size: 24cqw; }
   .mc__slide--elas { --pos: 50% 30%; }
   /* celular: setinhas menores e o botão no centro, embaixo */
   .mc__arrow { width: 42px; height: 42px; }
@@ -682,7 +674,6 @@ p em { line-height: 1.15; -webkit-text-stroke: .012em currentColor; }
   .ii-bl { bottom: 24cqh; }
   .mc__slide--disc .dd-script { bottom: 31cqh; }
   .mc__slide--disc .mc__info--r { bottom: 23cqh; }
-  .mc__slide--h3 :is(.mc__info--l, .mc__info--r) { bottom: 23cqh; }
   .mc__slide--elas .mc__info--l { bottom: 23.5cqh; }
   .mc__slide--elas .mc__info--r { display: none; }
   .mc__slide--elas .mc__info--l { top: auto; bottom: 12.5cqh; left: 50%; translate: -50% 0; text-align: center; white-space: nowrap; }
@@ -3093,36 +3084,24 @@ html.is-loading .ahero__inner { animation-play-state: paused; }
 /* carrossel da página inicial: a foto de fundo escuro da pastora, com "elas" atrás dela */
 .mc__slide--elas { --pos: 50% 34%; }
 @media (max-width: 760px) { .mc__slide--elas { --pos: 50% 6%; } }
-/* carrossel da página inicial, slide do H3: a arte do Pr. Rodrigo em camadas.
-   As letras "HOMENS" (Anton, vermelho da arte) sobem uma a uma entre a foto sem letras
-   (car-h3-fundo.jpg) e o recorte do pastor (car-h3-frente.webp), como nos outros slides.
-   O fundo escuro da foto foi ampliado em volta do pastor, para as letras aparecerem acima e dos lados
-   da cabeça. No computador as letras seguem a arte (1px dela = 100cqw/1671, a partir de --oy); a foto
-   fica um pouco mais para cima (--pos) para o botão não encostar no rosto. */
-.mc__slide--h3 { --pos: 50% 46%; --ih: 56.313cqw; --oy: calc((100cqh - var(--ih)) * .3); }
-.hm-word {
-  left: 11.233cqw; top: calc(var(--oy) + 9.09cqw); transform: scaleX(1.0346); transform-origin: 0 0;
-  font-family: "Anton", "Archivo", sans-serif; font-weight: 400; font-size: 26.182cqw; letter-spacing: -.0363em; color: #eb0100;
-}
-.hm-info {
-  font-family: "Montserrat", var(--body); font-weight: 600; font-size: 2.137cqw; line-height: 1.12;
-  color: #e8e3da; text-shadow: 0 1px 12px rgba(0, 0, 0, .5);
-}
-.hm-info--l { --d: 1.2s; left: 11.27cqw; top: calc(var(--oy) + 34.48cqw); letter-spacing: .22em; }
-.hm-info--r { --d: 1.35s; left: 80.85cqw; top: calc(var(--oy) + 34.48cqw); letter-spacing: .04em; }
-/* as três barras vermelhas antes de "1 Timóteo", como na arte */
-.hm-info--r::before {
-  content: ""; position: absolute; right: calc(100% + .9em); top: .14em; width: 1.31em; height: 1.93em;
-  background: linear-gradient(90deg, #eb0100 0 .25em, transparent 0 .53em, #eb0100 0 .78em, transparent 0 1.06em, #eb0100 0);
-}
+/* carrossel da página inicial, slide do H3: o Pr. Rodrigo com "homens" atrás, em camadas.
+   As letras (vetor, no index.html) sobem uma a uma entre a foto sem letras (car-h3-fundo.jpg) e o
+   recorte do pastor (car-h3-frente.webp), como nos outros slides. --u é 1px da foto de 1672x941 na
+   tela; a foto fica presa em cima (--pos) para nunca cortar a cabeça dele. */
+.mc__slide--h3 { --pos: 50% 0; --u: max(calc(100cqw / 1672), calc(100cqh / 941)); background: #241b1a; }
+.hm-word { left: calc((100cqw - 1672 * var(--u)) / 2); top: 0; width: calc(1672 * var(--u)); height: calc(941 * var(--u)); color: #f7f2ef; }
+.hm-word span { position: absolute; left: calc(var(--x) / 1672 * 100%); top: calc(var(--y) / 941 * 100%); width: calc(var(--w) / 1672 * 100%); height: calc(var(--h) / 941 * 100%); }
+.hm-word svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
+.mc__slide--h3 .mc__info--l { --d: 1.2s; top: 15cqh; bottom: auto; }
+.mc__slide--h3 .mc__info--r { --d: 1.35s; top: 15cqh; bottom: auto; }
 @media (max-width: 760px) {
-  /* no celular: a foto preenche o slide em pé, com o pastor no centro; "HOMENS" ocupa a largura
-     atrás da cabeça dele e os textos ficam embaixo, um de cada lado */
-  .mc__slide--h3 { --pos: 51% 50%; }
-  .hm-word { left: 50%; top: calc(44cqh - 28.47cqw); transform: translateX(-50%) scaleX(1.0346); transform-origin: 50% 0; font-size: 30.83cqw; }
-  .hm-info { top: auto; bottom: 23cqh; font-size: max(10px, 2.9cqw); }
-  .hm-info--l { left: 5.4cqw; letter-spacing: .16em; }
-  .hm-info--r { left: auto; right: 5.4cqw; text-align: left; }
+  /* no celular: o pastor inteiro na largura, preso embaixo, e "homens" na largura da tela,
+     acima das setas */
+  .mc__slide--h3 { --u: calc(100cqw / 930); --l: calc(100cqw / 1600); background: radial-gradient(95% 75% at 50% 42%, #30251f 0%, #2a201e 45%, #1c1413 100%); }
+  .mc__slide--h3 :is(.mc__bg, .mc__fg) { inset: auto auto 0 calc(50cqw - 800 * var(--u)); width: calc(1672 * var(--u)); height: calc(941 * var(--u)); }
+  .mc__slide--h3 .mc__bg { -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); }
+  .hm-word { left: calc(50cqw - 842.5 * var(--l)); top: calc(100cqh - 715 * var(--u) - 447 * var(--l)); width: calc(1672 * var(--l)); height: calc(941 * var(--l)); }
+  .mc__slide--h3 :is(.mc__info--l, .mc__info--r) { top: 8cqh; bottom: auto; }
 }
 /* carrossel do Instagram com 11 fotos: mais lento, na mesma velocidade de antes */
 .photo-marquee__track { animation-duration: 100s; }

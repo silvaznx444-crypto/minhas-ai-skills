@@ -58,14 +58,13 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    - **Circuito Vida** (`img/car-topo-disc.jpg`): "CIRCUITO VIDA" alto e fino (Bodoni Moda,
      estreitada até ocupar a largura) **atrás do Sebastião**, com "transferência de vida" escrito
      à mão. No celular a palavra fica numa linha só por cima, e a cabeça dele passa por trás.
-   - **H3**: a foto do Pr. Rodrigo de camisa azul, com o microfone, e "HOMENS" em vermelho
-     **em camadas**, para as letras subirem uma a uma por trás dele, como nos outros slides:
-     `img/car-h3-fundo.jpg` (a foto, com o fundo escuro ampliado em volta para as letras
-     aparecerem acima e dos lados da cabeça; no pastor não há retoque nenhum), as letras em
-     **Anton** (`#eb0100`) e `img/car-h3-frente.webp` (só o pastor recortado, na frente).
-     "Ministério H3 de homens" e "1 Timóteo 6:11" (com as três barrinhas vermelhas) ficam em
-     **Montserrat SemiBold**. No celular a foto preenche o slide em pé, "HOMENS" ocupa a
-     largura atrás da cabeça dele e os textos ficam embaixo.
+   - **H3**: o Pr. Rodrigo de preto, com as mãos juntas, e "homens" em branco **em camadas**,
+     no mesmo estilo do Elas: `img/car-h3-fundo.jpg` (a foto sem as letras; no pastor não há
+     retoque nenhum), as letras da própria arte em **vetor** (SVG dentro do `index.html`, uma
+     por letra, para subirem uma a uma por trás dele como nos outros slides) e
+     `img/car-h3-frente.webp` (só o pastor recortado, na frente). "Ministério H3 de homens" e
+     "1 Timóteo 6:11" ficam em cima, um de cada lado, como no Elas. No celular o pastor ocupa a
+     largura e a palavra fica acima das setas.
    - **Elas**: a **mesma foto de fundo preto da Pra. Luciana do topo do Elas** (`img/hero-elas.jpg`
      no computador, `img/hero-elas-m.jpg` no celular), que já tem "elas" atrás dela, com
      "Ministério de mulheres" e "4 encontros com a Pra. Luciana".

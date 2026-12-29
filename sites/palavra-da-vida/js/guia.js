@@ -160,9 +160,12 @@
     return { info: info, nota: nota, extras: extras };
   }
 
-  var dados = [], areas = [], porSlug = {}, carregado = false, carregando = false;
+  var dados = [], areas = [], porSlug = {}, carregado = false, carregando = false, brutas = null;
 
   function preparar(linhas) {
+    brutas = linhas;
+    // telefones mudados, tirados ou incluídos pelo painel dos pastores (js/conteudo.js)
+    if (window.SITE && window.SITE.guia) linhas = window.SITE.guia(linhas).filter(function (x) { return !x._fora; });
     dados = linhas.filter(function (x) { return x.nome && x.telefone && x.grupo; }).map(function (x) {
       var a = AREAS[x.grupo] || {};
       var ar = arrumar(x);
@@ -452,6 +455,11 @@
       corpo.replaceChildren(p, b);
     }).then(function () { carregando = false; });
   }
+  // usado pelo painel dos pastores (js/painel.js)
+  window.GUIA = {
+    lerCSV: lerCSV, areas: AREAS,
+    refazer: function () { if (!carregado) return; porSlug = {}; preparar(brutas); if (campo.value.trim()) buscar(false); else rota(false); }
+  };
   function visivel() { return !page.hidden; }
   if ('MutationObserver' in window) {
     new MutationObserver(function () { if (visivel()) carregar(); }).observe(page, { attributes: true, attributeFilter: ['hidden'] });

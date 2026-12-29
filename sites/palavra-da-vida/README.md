@@ -94,7 +94,8 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    pronta: "Preciso de uma cesta básica" e "Quero doar alimentos". O número também liga direto.
 8. **Visitas em casa** (`#visitas`, Thaty Oliveira): só para quem quer receber uma visita em
    casa. O formulário pede nome, telefone, bairro e endereço e o melhor dia, e abre o WhatsApp
-   da Thaty com tudo pronto. Pedido de oração não é aqui: é na Intercessão, com a Ariadna.
+   da Thaty com tudo pronto (o número é preenchido no painel, em **Contatos**). Pedido de
+   oração não é aqui: é na Intercessão, com a Ariadna.
 9. **Venha como você está** (endereço, cultos e "Como chegar").
 10. **Acompanhe no Instagram** (faixa de fotos que passa sozinha): as 11 fotos do culto
     enviadas pela igreja, `img/mom-7.jpg` a `img/mom-17.jpg` (4:5, 600x750). Para pôr mais, acrescente a
@@ -152,18 +153,9 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   o cartaz da equipe escurecido (`img/int-hero.jpg`, também no celular) com "intercessão" e
   "orai uns pelos outros" no centro. Depois vem a líder **Ariadna** (foto
   `img/lider-ariadna-int.jpg`, (64) 9219-0050, botão de WhatsApp) junto do **formulário de
-  pedido de oração**, no formato da seção Visitas da página inicial (nome e WhatsApp são
-  opcionais), e o versículo de Tiago 5:16. Os pedidos **não aparecem no site para ninguém**:
-  - **Enquanto a Ariadna não tiver acesso ao banco:** o botão "Enviar para a Ariadna" abre o
-    WhatsApp dela com o pedido já escrito (nome e WhatsApp da pessoa, se ela preencher). Só a
-    Ariadna recebe.
-  - **Depois que o e-mail dela entrar no banco** (troca sozinho, sem publicar de novo): o
-    pedido vai para o banco de dados e só a Ariadna lê, na
-    **Área da Ariadna**, uma página particular sem botão nem link no site: o endereço é
-    `.../#area-ariadna`, e só ela recebe. Mesmo quem descobrir o endereço não vê nada sem o
-    e-mail e a senha dela, porque o banco só entrega os pedidos para a conta dela. Lá ela
-    marca "Oração feita", apaga e chama no WhatsApp quem deixou o número; a lista recomeça
-    toda segunda-feira. Veja "Pedidos de oração" abaixo para ligar.
+  pedido de oração**, no formato da seção Visitas da página inicial (o nome é opcional), e o
+  versículo de Tiago 5:16. O botão "Enviar para a Ariadna" abre o **WhatsApp dela** com o
+  pedido já escrito: nada fica guardado no site e só ela recebe.
 - `#telefones` — **Lista telefônica da cidade** (o "Guia da cidade"), para evitar pedidos de
   números no grupo da igreja. Feita para quem tem mais idade: fundo claro, letra grande, botão
   verde **Ligar** em cada contato (e WhatsApp quando existe), os números de emergência (192, 193,
@@ -172,7 +164,8 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   "Voltar" grande (o voltar do celular também funciona). Dá para mandar o link direto de uma
   área, por exemplo `#telefones/saude/farmacias`. Também está no menu ("Telefones"), no rodapé
   e numa chamada na página inicial.
-  - **Para atualizar a lista**: abra `guia/contatos.csv` no Excel ou no Google Planilhas
+  - **Para atualizar a lista**: pelo painel, em **Telefones da cidade** (corrigir, incluir e
+    tirar números). Para mudar muitos de uma vez, abra `guia/contatos.csv` no Excel ou no Google Planilhas
     (separado por ponto e vírgula, em UTF-8), edite e salve no mesmo formato. Cada linha é um
     contato; a coluna `grupo` é a área (copie a grafia de uma que já existe) e `categoria` é o
     tipo. `whatsapp` fica vazio ou com o link `https://wa.me/55DDDNUMERO`.
@@ -233,78 +226,67 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   Se alguma não carregar, o formulário continua funcionando com a validação do navegador.
   Logo abaixo fica o **Mural de anúncios** (`#anuncios`) e o formulário para anunciar
   (`#anunciar`). Veja a seção "Mural de anúncios" abaixo.
-  **Ninguém publica sozinho:** veja "Liberação do MPV Business" abaixo.
+  **Ninguém publica sozinho:** os pastores liberam no painel (veja "Painel dos pastores").
 
 ## Publicar no Netlify
 O site no ar é **https://palavra-da-vida.netlify.app** (site "palavra-da-vida" no Netlify).
 Dá para arrastar o zip em **Deploys**, ou publicar pela API com um token do Netlify: o
 Netlify só recebe os arquivos que mudaram (fotos e vídeos que já estão lá não sobem de novo).
 
-## Liberação do MPV Business (Pra. Luciana e Sebastião)
-O cadastro de negócio e o anúncio do mural vão para o banco do **Supabase** (projeto
-"Palavra da vida", `supabase/mpv-business.sql`) e entram como **aguardando**: não aparecem
-no site. A Pra. Luciana e o Sebastião abrem a página particular
-`https://palavra-da-vida.netlify.app/#area-mpv` (sem botão nem link no site), entram com
-e-mail e senha e veem três abas:
-- **Aguardando:** cada pedido com os dados da pessoa e os botões **Liberar**, **Recusar**
-  (dois toques, para não recusar sem querer) e **Falar no WhatsApp**.
-- **No site:** o que já foi liberado, com **Tirar do site**, **Renovar por mais 30 dias**
-  (anúncios) e **Avisar no WhatsApp** (mensagem pronta dizendo que já está no site).
-- **Recusados e vencidos:** **Liberar mesmo assim** ou **Apagar de vez**.
-Fica gravado quem liberou e quando. O que é liberado aparece no catálogo e no mural na hora,
-junto com o que estiver em `js/negocios.js` e `js/anuncios.js` (os exemplos somem assim que
-entrar o primeiro de verdade). Os anúncios saem sozinhos depois de 30 dias. Todo dia 1 o
-banco apaga os recusados com mais de 30 dias e os anúncios vencidos há mais de 30 dias.
-Proteções do banco: o site só consegue **enviar** pedidos (nunca liberar); o público só lê o
-que foi liberado; só os e-mails da tabela `mpv_admins` veem os pendentes e liberam; cada
-WhatsApp pode ter até 2 cadastros aguardando e até 3 anúncios no ar ou aguardando.
-**Enquanto ninguém tiver acesso** (tabela `mpv_admins` vazia), os formulários continuam
-abrindo o WhatsApp da Pra. Luciana; quando o primeiro e-mail entra, passam a usar o banco
-sozinhos. Se o banco falhar, a pessoa recebe um botão para mandar pelo WhatsApp.
+## Painel dos pastores (`#painel`)
+Endereço: **https://palavra-da-vida.netlify.app/#painel** (sem botão nem link no site). Um
+painel só, para o Sebastião, a Pra. Luciana, o Pr. Rodrigo, o Pr. Carlos e quem mais for
+convidado. Cada um entra com o próprio e-mail e senha, e **todos mexem no site inteiro**:
+- **Editar o site:** escolhe a página, ela abre do jeito que todo mundo vê, e é só tocar no
+  que quer mudar: texto, foto, vídeo (MP4 até 20 MB), para onde o botão leva, WhatsApp,
+  Instagram e a mensagem pronta. Também dá para esconder um texto, um cartão, uma foto do
+  carrossel ou uma parte inteira, e **repetir um cartão** para incluir mais um (líder,
+  encontro, horário). Há uma busca por palavra, que alcança inclusive as perguntas dos
+  formulários em etapas.
+- **Negócios:** libera, recusa, renova e tira do site os cadastros e anúncios do MPV Business.
+- **Contatos:** WhatsApp e Instagram de cada ministério; o número novo vale em todos os
+  botões daquela pessoa. O que falta preencher aparece primeiro.
+- **Fotos do Instagram:** põe, tira e muda a ordem das fotos do carrossel do fim da página.
+- **Telefones da cidade:** corrige, inclui e tira números da lista telefônica.
+- **Últimas mudanças:** quem mudou o quê e quando, com **Desfazer** (guardado por 1 ano).
+- **Quem tem acesso:** convida um pastor pelo nome e manda o link pelo WhatsApp (funciona uma
+  vez e vale 7 dias); a pessoa cria a própria senha. O mesmo lugar gera link de senha nova
+  para quem esqueceu e tira o acesso de alguém na hora.
+
+Tudo o que é salvo **aparece no site na hora**, sem publicar de novo.
+
+**Como funciona:** o `index.html` é o original. O que os pastores mudam fica no banco do
+Supabase (tabela `site_conteudo`; fotos e vídeos no espaço `site` do Storage), e o
+`js/conteudo.js` coloca por cima do original quando a página abre. Se o banco não responder,
+o site abre com a última cópia guardada no aparelho ou com o original.
+**Atenção ao mexer direto no `index.html`:** a chave de cada texto sai do próprio texto
+original. Se você mudar no arquivo um texto que um pastor já tinha mudado no painel, a
+mudança dele deixa de valer. Trocar o arquivo de uma foto com o mesmo nome não tem esse
+problema. Colocar ou tirar blocos com a mesma classe pode deslocar o que foi escondido ou
+repetido naquela página: confira depois.
+
+**Proteções:** ninguém cria conta sem convite; só quem está em `painel_pastores` grava, e o
+banco confere isso em cada pedido (não é só a tela); o site do visitante só lê o que já é
+público; nada do banco entra como HTML, só como texto; a chave que está no site é a pública.
+
+**Montar num projeto novo do Supabase:** no SQL Editor, rode `supabase/painel.sql` e depois
+`supabase/mpv-business.sql`; desligue "Allow new users to sign up" em Authentication; troque
+`url` e `chave` no começo do `index.html` (`window.SITE_BANCO`, e o endereço do
+`preconnect`), sempre com a chave **publishable**, nunca a **secret**; e crie o primeiro
+convite como está explicado no fim do `painel.sql`.
+
+## MPV Business: como o pedido vira anúncio
+O cadastro de negócio e o anúncio do mural vão para o banco e entram como **aguardando**: só
+aparecem no site quando um pastor libera no painel, em **Negócios**. O que é liberado aparece
+no catálogo e no mural na hora, junto com o que estiver em `js/negocios.js` e
+`js/anuncios.js` (os exemplos somem assim que entrar o primeiro de verdade). Os anúncios saem
+sozinhos depois de 30 dias. Todo dia 1 o banco apaga os recusados com mais de 30 dias e os
+anúncios vencidos há mais de 30 dias. Cada WhatsApp pode ter até 2 cadastros aguardando e até
+3 anúncios no ar ou aguardando.
+**Enquanto nenhum pastor tiver criado a conta**, os formulários abrem o WhatsApp da Pra.
+Luciana; quando o primeiro entra, passam a usar o banco sozinhos (contas de teste não contam).
+Se o banco falhar, a pessoa recebe um botão para mandar pelo WhatsApp.
 Anúncios pelo banco ainda não têm foto (aparece o ícone do tipo de anúncio).
-
-## Dar acesso a alguém (Ariadna, Pra. Luciana, Sebastião)
-No painel do Supabase (projeto "Palavra da vida"):
-1. **Table Editor →** tabela `mpv_admins` (Pra. Luciana e Sebastião) ou
-   `intercessao_lideres` (Ariadna) **→ Insert row**, e escreva o e-mail **em letras
-   minúsculas**.
-2. **Authentication → Users → Add user → Create new user**: o mesmo e-mail e uma senha
-   provisória (pelo menos 8 letras ou números), com **Auto Confirm User** marcado.
-   (O "Send invitation" por e-mail só chega para quem é da equipe do Supabase, por isso
-   é melhor criar com senha.)
-3. Passe para a pessoa o link da área dela e a senha provisória. Lá dentro, em
-   **"Trocar minha senha"**, ela escolhe a senha dela.
-Esqueceu a senha: apague o usuário em Authentication → Users e crie de novo (passo 2).
-Tirar o acesso: apague o e-mail da tabela e o usuário.
-O cadastro aberto de contas está desligado: ninguém cria conta pelo site.
-
-## Pedidos de oração (Intercessão)
-Os pedidos ficam num banco de dados gratuito do **Supabase**, nunca no código do site.
-O site só consegue **enviar**; só o e-mail da líder consegue **ler**, marcar "oração feita"
-e apagar. Toda segunda-feira à 0h (Brasília) os pedidos da semana anterior são apagados.
-Enquanto nenhuma líder tiver acesso, o formulário manda o pedido pelo WhatsApp da Ariadna.
-
-**Já está ligado** ao projeto "Palavra da vida" (`url` e `chave` no topo de
-`js/intercessao.js` e `js/mpv-business.js`). Para dar acesso, veja "Dar acesso a alguém".
-O passo a passo abaixo é só para montar tudo num projeto novo:
-1. Crie uma conta e um projeto em supabase.com (plano gratuito).
-2. Abra **SQL Editor → New query**, cole o arquivo `supabase/intercessao.sql`, troque
-   `LIDER@EXEMPLO.COM` pelo e-mail da líder e clique em **Run**.
-3. Em **Authentication → Users → Add user → Create new user**, crie a líder com esse
-   e-mail e uma senha (marque "Auto Confirm User").
-4. Em **Authentication → Sign In / Providers**, desligue "Allow new users to sign up"
-   (mesmo ligado, quem não é líder não vê nada; é só mais uma proteção).
-5. Em **Project Settings → API**, copie a **Project URL** e a chave pública
-   (**anon** ou **publishable**) e cole no topo de `js/intercessao.js` (`url` e `chave`).
-   Nunca use a chave **service_role** / **secret** no site.
-6. Gere o zip de novo e suba no Cloudflare. Mande só para a Ariadna o link
-   `https://SEU-SITE/#area-ariadna` (não existe botão para ele no site). Ela entra com o
-   e-mail e a senha e fica conectada naquele aparelho até tocar em "Sair"; vale salvar o link
-   na tela inicial do celular dela. Em computador de outra pessoa, ela deve tocar em "Sair".
-
-Outra líder: no SQL Editor, rode
-`insert into public.intercessao_lideres (email) values (lower('email@dela.com'));`
-e crie o usuário dela no passo 3.
 
 ## Mural de anúncios
 Espaço para os membros anunciarem produtos e objetos: venda, doação, troca, aluguel ou
@@ -312,17 +294,18 @@ Espaço para os membros anunciarem produtos e objetos: venda, doação, troca, a
 - **Regras (aparecem na página):** a Pra. Luciana ou o Sebastião liberam antes de entrar; cada anúncio fica
   **30 dias** no mural e sai sozinho; pode ser renovado por mais 30 dias uma vez; até 3
   anúncios por pessoa; cada anúncio tem um código (A-001, A-002…).
-- **Como entra:** o membro preenche o formulário em etapas e o anúncio vai para a área de
-  liberação (veja "Liberação do MPV Business"). Anúncio com foto ainda é feito à mão em
+- **Como entra:** o membro preenche o formulário em etapas e o anúncio vai para o
+  painel dos pastores, em **Negócios**. Anúncio com foto ainda é feito à mão em
   `js/anuncios.js` (com a foto em `img/anuncios/`).
 - **Como sai:** sozinho depois de 30 dias (o site compara a data com o dia de hoje), ou
   antes, quando o membro toca em **"Já vendi · tirar do mural"**: isso abre o WhatsApp da
   Pra. Luciana (`data-whatsapp` da seção `#anuncios`) com o código do anúncio, e ela toca em
-  **Tirar do site** na área de liberação (ou apaga o bloco em `js/anuncios.js`, se o anúncio foi feito à mão).
+  **Tirar do site** no painel (ou apaga o bloco em `js/anuncios.js`, se o anúncio foi feito à mão).
 - O prazo fica em `window.MPV_ANUNCIOS_DIAS` no começo de `js/anuncios.js`.
 - Os 5 anúncios de lá são **exemplos** (etiqueta "Exemplo"); apague quando entrarem os reais.
 
 ## Para preencher
+O jeito mais fácil é pelo painel, em **Contatos** (os que faltam aparecem primeiro). No arquivo:
 - **Instagram e WhatsApp**: atributos `data-instagram="usuario"` e
   `data-whatsapp="5564999999999"` no bloco `page__cta` de cada
   página de ministério, na seção `#business` (coordenação) e na `#visitas` (Thaty).
@@ -352,9 +335,12 @@ js/anuncios.js     anúncios do mural (30 dias cada)
 js/agape.js        movimentos da página do Ágape (letras, fita e fotos)
 js/guia.js         lista telefônica (#telefones): áreas, busca, botão Ligar, tamanho da letra
 guia/contatos.csv  os contatos da lista telefônica (abra no Excel ou Google Planilhas)
-js/intercessao.js  pedidos de oração (envio e Área da Ariadna) e a chave pública do Supabase
-js/mpv-business.js cadastros e anúncios pelo banco, área de liberação (#area-mpv) e criar senha
-supabase/          intercessao.sql e mpv-business.sql: tabelas e regras do banco (não vão no zip)
+js/conteudo.js     lê o que os pastores mudaram e coloca por cima do original, antes das animações
+js/painel.js       painel dos pastores (#painel) e a edição em cima do site; só carrega para eles
+css/painel.css     visual do painel
+js/intercessao.js  pedido de oração: abre o WhatsApp da Ariadna com o texto pronto
+js/mpv-business.js envio de cadastros e anúncios para o banco e leitura dos liberados
+supabase/          painel.sql e mpv-business.sql: tabelas e regras do banco (não vão no zip)
 img/               fotos, logos (igreja, Elas, H3, Intense, MPV Kids), favicon
 video/             vídeos do Elas, do H3, do Intense e do MPV Kids (fora do git por serem grandes; ficam no zip)
 ```

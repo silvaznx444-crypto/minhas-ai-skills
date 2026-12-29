@@ -17,6 +17,12 @@
   <!-- Tom Select (caixa de categorias do cadastro do MPV Business) -->
   <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <!-- o que os pastores mudaram pelo painel: começa a buscar já, enquanto a página carrega (js/conteudo.js) -->
+  <link rel="preconnect" href="https://eihnnqvsrnywntddsjkm.supabase.co" crossorigin>
+  <script>
+    window.SITE_BANCO = { url: 'https://eihnnqvsrnywntddsjkm.supabase.co', chave: 'sb_publishable_EjZi6-j6qaHOTSVYxC1F2A_ggEOKtkG' };
+    try { window.SITE_BUSCA = fetch(SITE_BANCO.url + '/rest/v1/rpc/site_publicado', { headers: { apikey: SITE_BANCO.chave } }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }); SITE_BUSCA.catch(function () {}); } catch (e) {}
+  </script>
 </head>
 <body>
 <script>document.documentElement.classList.add('is-loading');</script>
@@ -363,7 +369,7 @@
 
   <!-- Ação social Anjos da Guarda: não tem página própria, só esta seção. Líder: Cida.
        A foto (img/anjos-guarda.jpg) cobre a seção e o texto fica no meio. -->
-  <section class="anjos" id="anjos-da-guarda" aria-labelledby="anjos-t">
+  <section class="anjos" id="anjos-da-guarda" aria-labelledby="anjos-t" data-whatsapp="5564992235084" data-wa-msg="Olá, Cida! Vim pelo site da Palavra da Vida e quero falar sobre o Anjos da Guarda.">
     <img class="anjos__bg" src="img/anjos-guarda.jpg" alt="A equipe do Anjos da Guarda orando pelas cestas básicas, no palco da igreja" loading="lazy" width="1672" height="941">
     <div class="anjos__in">
       <img class="anjos__selo" src="img/logo-anjos.webp" alt="Selo do Projeto Anjos da Guarda" width="512" height="512" loading="lazy">
@@ -371,14 +377,15 @@
       <h2 class="anjos__title" id="anjos-t">Anjos da Guarda</h2>
       <p class="anjos__txt">A fome não é só no Natal. É o ano todo.</p>
       <div class="anjos__btns">
-        <a class="pill pill--gold pill--big-text" href="https://wa.me/5564992235084?text=Ol%C3%A1%2C%20Cida%21%20Vim%20pelo%20site%20da%20Palavra%20da%20Vida%20e%20preciso%20de%20ajuda%20com%20uma%20cesta%20b%C3%A1sica." target="_blank" rel="noopener">Preciso de uma cesta básica</a>
-        <a class="pill pill--line pill--big-text" href="https://wa.me/5564992235084?text=Ol%C3%A1%2C%20Cida%21%20Vim%20pelo%20site%20da%20Palavra%20da%20Vida%20e%20quero%20doar%20alimentos%20para%20o%20Anjos%20da%20Guarda." target="_blank" rel="noopener">Quero doar alimentos</a>
+        <a class="pill pill--gold pill--big-text" data-wa data-wa-texto="Olá, Cida! Vim pelo site da Palavra da Vida e preciso de ajuda com uma cesta básica." target="_blank" rel="noopener">Preciso de uma cesta básica</a>
+        <a class="pill pill--line pill--big-text" data-wa data-wa-texto="Olá, Cida! Vim pelo site da Palavra da Vida e quero doar alimentos para o Anjos da Guarda." target="_blank" rel="noopener">Quero doar alimentos</a>
       </div>
-      <p class="anjos__lider">Fale com a <b>Cida</b>, líder do ministério · <a href="tel:+5564992235084">(64) 99223-5084</a></p>
+      <p class="anjos__lider"><span>Fale com a <b>Cida</b>, líder do ministério</span> · <a data-wa-tel></a></p>
     </div>
   </section>
 
-  <!-- Visitas em casa (só isso: pedido de oração é na Intercessão). Preencha data-whatsapp da Thaty. -->
+  <!-- Visitas em casa (só isso: pedido de oração é na Intercessão). Tudo vai para o WhatsApp da
+       Thaty: preencha data-whatsapp (55 + DDD + número) ou coloque pelo painel, em Contatos. -->
   <section class="visitas" id="visitas" data-instagram="" data-whatsapp="" data-wa-msg="Olá, Thaty! Vim pelo site da Palavra da Vida e quero receber uma visita em casa.">
     <div class="wrap visitas__grid">
       <figure class="frame visitas__photo">
@@ -393,7 +400,7 @@
           <a class="pill pill--gold" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Pedir visita pelo WhatsApp</a>
         </div>
 
-        <form class="form visitas__form" data-endpoint="" data-send-whatsapp data-wa-intro="Olá, Thaty! Vim pelo site da Palavra da Vida e quero receber uma visita em casa." novalidate>
+        <form class="form visitas__form" data-endpoint="" data-send-whatsapp novalidate>
           <label class="field" for="v-nome"><span>Seu nome <b>*</b></span><input id="v-nome" name="nome" type="text" required autocomplete="name"></label>
           <label class="field" for="v-numero"><span>WhatsApp ou telefone <b>*</b></span><input id="v-numero" name="numero" type="tel" inputmode="tel" required autocomplete="tel" placeholder="(64) 9 0000-0000"></label>
           <label class="field" for="v-bairro"><span>Bairro e endereço <b>*</b></span><input id="v-bairro" name="endereco" type="text" required autocomplete="street-address" placeholder="Ex.: Bairro Brasil, Rua ..."></label>
@@ -956,9 +963,8 @@
   <!-- ================= PÁGINA: MINISTÉRIO DE INTERCESSÃO =================
        Mesmos blocos do resto do site: o topo no formato do Discipulado (cartaz escurecido com
        o título no centro) e a líder com o formulário no formato da seção Visitas.
-       Os pedidos NÃO aparecem no site. Enquanto o banco de dados não estiver ligado, o
-       pedido vai direto para o WhatsApp da Ariadna; com o banco ligado, vai para ele e só a
-       Ariadna lê, na página particular #area-ariadna (sem link no site). -->
+       Os pedidos não ficam no site nem em banco nenhum: o formulário abre o WhatsApp da
+       Ariadna (data-whatsapp abaixo) com o pedido pronto, e só ela recebe. -->
   <section class="page page--ore" data-view="intercessao" id="intercessao" hidden aria-labelledby="ore-title">
     <div class="wrap">
       <a class="page__back" href="#inicio"><span aria-hidden="true">←</span> Voltar ao início</a>
@@ -984,24 +990,19 @@
           <p class="kicker kicker--red">Pedido de oração</p>
           <h2 class="title" id="ore-pedido">Pelo que podemos <em>orar</em> por você?</h2>
           <p class="visitas__name">Ariadna <span>Líder do Ministério de Intercessão</span></p>
-          <p class="visitas__bio">Escreva o seu pedido aqui embaixo. Ele não aparece no site para ninguém: só a Ariadna lê e ora por você. Nome e WhatsApp são opcionais.</p>
+          <p class="visitas__bio">Escreva o seu pedido aqui embaixo. Ele vai direto para o WhatsApp da Ariadna: só ela lê e ora por você. Dizer o seu nome é opcional.</p>
           <div class="row-l">
             <a class="pill pill--red" data-wa target="_blank" rel="noopener" aria-label="Falar com a Ariadna pelo WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Falar com a Ariadna</a>
-            <span class="olead__tel">(64) 9219-0050</span>
+            <a class="olead__tel" data-wa-tel></a>
           </div>
 
           <form class="oform visitas__form" data-ore-form novalidate>
             <label class="field" for="ore-nome"><span>Seu nome <small>(opcional)</small></span><input id="ore-nome" name="nome" type="text" maxlength="80" autocomplete="name"></label>
-            <label class="field" for="ore-contato"><span>WhatsApp <small>(opcional, se quiser que a líder fale com você)</small></span><input id="ore-contato" name="contato" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(64) 9 0000-0000"></label>
             <label class="field" for="ore-texto"><span>Seu pedido de oração <b>*</b></span><textarea id="ore-texto" name="pedido" rows="5" maxlength="1500" required placeholder="Escreva pelo que você precisa de oração."></textarea><small class="oform__count" data-ore-count aria-hidden="true">0 / 1500</small></label>
-            <div class="oform__hp" aria-hidden="true"><label>Deixe em branco <input name="site" type="text" tabindex="-1" autocomplete="off"></label></div>
-            <button type="submit" class="pill pill--red pill--big">Enviar pedido</button>
+            <button type="submit" class="pill pill--red pill--big">Enviar para a Ariadna</button>
+            <p class="oform__nota">O WhatsApp abre com o pedido escrito. É só tocar em enviar.</p>
             <p class="form__status" data-ore-msg role="status" aria-live="polite"></p>
           </form>
-          <div class="oform__ok" data-ore-ok hidden tabindex="-1">
-            <p class="oform__ok-title">Recebemos o seu pedido. <span>A equipe vai orar por você nesta semana</span></p>
-            <button class="pill pill--line" type="button" data-ore-again>Enviar outro pedido</button>
-          </div>
         </div>
       </div>
     </section>
@@ -1015,133 +1016,13 @@
 
   </section>
 
-  <!-- ================= ÁREA DA ARIADNA (particular) =================
-       Não tem botão nem link em nenhum lugar do site: só a Ariadna recebe o endereço
-       (site/#area-ariadna). Mesmo com o endereço, a lista só abre com o e-mail e a senha
-       dela, e o banco de dados só entrega os pedidos para a conta dela
-       (veja supabase/intercessao.sql e js/intercessao.js). -->
-  <section class="page page--ore page--lider" data-view="area-ariadna" id="area-ariadna" hidden aria-labelledby="ore-area">
-    <section class="oarea">
-      <div class="wrap">
-        <div class="oarea__intro">
-          <img class="oarea__logo" src="img/logo-intercessao.webp" alt="" width="88" height="88">
-          <p class="kicker kicker--red">Ministério de Intercessão</p>
-          <h1 class="oarea__h" id="ore-area">Área da <em>Ariadna</em></h1>
-          <p class="oarea__hint" data-ore-hint>Aqui ficam os pedidos de oração da semana. Só a Ariadna entra, com o e-mail e a senha dela: esta página não aparece no site para mais ninguém.</p>
-        </div>
-        <form class="oarea__login" data-ore-login novalidate>
-          <label class="field" for="ore-email"><span>E-mail</span><input id="ore-email" name="email" type="email" autocomplete="username" required></label>
-          <label class="field" for="ore-senha"><span>Senha</span><input id="ore-senha" name="senha" type="password" autocomplete="current-password" required></label>
-          <button class="pill pill--red pill--big" type="submit">Entrar</button>
-          <p class="form__status" data-ore-login-msg role="status" aria-live="polite"></p>
-        </form>
-        <div class="oarea__panel" data-ore-panel hidden>
-          <div class="oarea__head">
-            <div>
-              <p class="kicker kicker--red">Área da Ariadna</p>
-              <h2 class="oarea__title">Pedidos desta <em>semana</em></h2>
-              <p class="oarea__meta" data-ore-meta></p>
-            </div>
-            <div class="row-l">
-              <button class="pill pill--line" type="button" data-ore-refresh>Atualizar</button>
-              <button class="pill pill--line" type="button" data-ore-logout>Sair</button>
-            </div>
-          </div>
-          <p class="oarea__status" data-ore-status role="status" aria-live="polite"></p>
-          <ol class="oarea__list" data-ore-list></ol>
-          <details class="oarea__senha">
-            <summary>Trocar minha senha</summary>
-            <form data-ore-senha novalidate>
-              <label class="field" for="ore-nova"><span>Nova senha</span><input id="ore-nova" name="senha" type="password" autocomplete="new-password" minlength="8" required></label>
-              <label class="field" for="ore-nova2"><span>Repita a nova senha</span><input id="ore-nova2" name="senha2" type="password" autocomplete="new-password" minlength="8" required></label>
-              <button class="pill pill--red" type="submit">Salvar nova senha</button>
-              <p class="form__status" data-ore-senha-msg role="status" aria-live="polite"></p>
-            </form>
-          </details>
-        </div>
-      </div>
-    </section>
-  </section>
-
-  <!-- ================= PÁGINA PARTICULAR: LIBERAÇÃO DO MPV BUSINESS =================
-       Sem link no site: a Pra. Luciana e o Sebastião abrem palavra-da-vida.netlify.app/#area-mpv
-       e entram com e-mail e senha. Só os e-mails da tabela mpv_admins veem os pedidos e
-       liberam (supabase/mpv-business.sql e js/mpv-business.js). -->
-  <section class="page page--lider page--mpvadm" data-view="area-mpv" id="area-mpv" hidden aria-labelledby="mpv-area">
-    <section class="oarea">
-      <div class="wrap">
-        <div class="oarea__intro">
-          <img class="oarea__logo oarea__logo--mpv" src="img/logo-cor.png" alt="" width="88" height="88">
-          <p class="kicker">MPV Business</p>
-          <h1 class="oarea__h" id="mpv-area">Área de <em>liberação</em></h1>
-          <p class="oarea__hint" data-adm-hint>Aqui a Pra. Luciana e o Sebastião conferem os cadastros de negócios e os anúncios do mural antes de aparecerem no site. Só eles entram, com o e-mail e a senha de cada um.</p>
-        </div>
-        <form class="oarea__login" data-adm-login novalidate>
-          <label class="field" for="adm-email"><span>E-mail</span><input id="adm-email" name="email" type="email" autocomplete="username" required></label>
-          <label class="field" for="adm-senha"><span>Senha</span><input id="adm-senha" name="senha" type="password" autocomplete="current-password" required></label>
-          <button class="pill pill--gold pill--big" type="submit">Entrar</button>
-          <p class="form__status" data-adm-login-msg role="status" aria-live="polite"></p>
-        </form>
-        <div class="oarea__panel" data-adm-panel hidden>
-          <div class="oarea__head">
-            <div>
-              <p class="kicker">Área de liberação</p>
-              <h2 class="oarea__title">Pedidos do <em>MPV Business</em></h2>
-              <p class="oarea__meta" data-adm-meta></p>
-            </div>
-            <div class="row-l">
-              <button class="pill pill--line" type="button" data-adm-refresh>Atualizar</button>
-              <button class="pill pill--line" type="button" data-adm-logout>Sair</button>
-            </div>
-          </div>
-          <div class="adm-tabs" data-adm-tabs>
-            <button type="button" class="adm-tab" data-adm-tab="pendente" aria-pressed="true">Aguardando <small>0</small></button>
-            <button type="button" class="adm-tab" data-adm-tab="site" aria-pressed="false">No site <small>0</small></button>
-            <button type="button" class="adm-tab" data-adm-tab="fora" aria-pressed="false">Recusados e vencidos <small>0</small></button>
-          </div>
-          <p class="oarea__status" data-adm-status role="status" aria-live="polite"></p>
-          <ol class="oarea__list" data-adm-list></ol>
-          <details class="oarea__senha">
-            <summary>Trocar minha senha</summary>
-            <form data-senha-form novalidate>
-              <label class="field" for="adm-nova"><span>Nova senha</span><input id="adm-nova" name="senha" type="password" autocomplete="new-password" minlength="8" required></label>
-              <label class="field" for="adm-nova2"><span>Repita a nova senha</span><input id="adm-nova2" name="senha2" type="password" autocomplete="new-password" minlength="8" required></label>
-              <button class="pill pill--gold" type="submit">Salvar nova senha</button>
-              <p class="form__status" data-senha-msg role="status" aria-live="polite"></p>
-            </form>
-          </details>
-        </div>
-      </div>
-    </section>
-  </section>
-
-  <!-- ================= PÁGINA PARTICULAR: CRIAR A SENHA =================
-       Só abre pelo link que o Supabase manda por e-mail (convite ou "esqueci a senha").
-       js/mpv-business.js lê o link, mostra este formulário e salva a senha nova. -->
-  <section class="page page--lider page--mpvadm" data-view="definir-senha" id="definir-senha" hidden aria-labelledby="def-senha">
-    <section class="oarea">
-      <div class="wrap">
-        <div class="oarea__intro">
-          <img class="oarea__logo oarea__logo--mpv" src="img/logo-cor.png" alt="" width="88" height="88">
-          <p class="kicker">Palavra da Vida</p>
-          <h1 class="oarea__h" id="def-senha" data-def-h>Crie a sua <em>senha</em></h1>
-          <p class="oarea__hint" data-def-sem>Esta página só funciona pelo link que chega no seu e-mail.</p>
-        </div>
-        <form class="oarea__login" data-def-form novalidate hidden>
-          <p class="oarea__hint">Escolha uma senha com pelo menos 8 letras ou números. É com ela e com o seu e-mail que você entra na sua área.</p>
-          <label class="field" for="def-nova"><span>Nova senha</span><input id="def-nova" name="senha" type="password" autocomplete="new-password" minlength="8" required></label>
-          <label class="field" for="def-nova2"><span>Repita a senha</span><input id="def-nova2" name="senha2" type="password" autocomplete="new-password" minlength="8" required></label>
-          <button class="pill pill--gold pill--big" type="submit">Salvar senha</button>
-          <p class="form__status" data-def-msg role="status" aria-live="polite"></p>
-        </form>
-        <div class="oarea__login" data-def-fim hidden>
-          <p class="oarea__hint">Pronto, a sua senha foi salva! Agora é só entrar com o seu e-mail e a senha nova.</p>
-          <a class="pill pill--gold pill--big" href="#area-mpv" data-def-mpv hidden>Entrar na liberação do MPV Business</a>
-          <a class="pill pill--red pill--big" href="#area-ariadna" data-def-ore hidden>Entrar na área dos pedidos de oração</a>
-          <a class="pill pill--line" href="#inicio">Ir para o início do site</a>
-        </div>
-      </div>
-    </section>
+  <!-- ================= PAINEL DOS PASTORES (particular) =================
+       site/#painel, sem link no site. Os pastores entram com e-mail e senha e mexem no site
+       inteiro: textos, fotos, botões, contatos, telefones e negócios. Tudo é montado por
+       js/painel.js e css/painel.css, que só carregam quando esta página abre (ou quando um
+       pastor está editando o site). Regras do banco: supabase/painel.sql. -->
+  <section class="page page--painel" data-view="painel" id="painel" hidden aria-label="Painel dos pastores">
+    <div data-painel><p class="painel-abrindo">Abrindo o painel…</p></div>
   </section>
 
   <!-- ================= PÁGINA: MINISTÉRIO DE DANÇA ÁGAPE =================
@@ -1337,7 +1218,7 @@
           <a class="pill pill--line" data-ig target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" class="dot"/></svg> @intenseonline_</a>
           <a class="pill pill--p" data-wa target="_blank" rel="noopener" aria-label="Falar com o Brener, líder do Intense, pelo WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg> Falar com o Brener</a>
         </div>
-        <p class="page__cta-lider">Líder do Intense: <b>Brener</b> · <a href="tel:+5564992817974">(64) 99281-7974</a></p>
+        <p class="page__cta-lider"><span>Líder do Intense: <b>Brener</b></span> · <a data-wa-tel></a></p>
       </div>
     </div>
   </section>
@@ -1630,7 +1511,7 @@
         <!-- Formulário em etapas: Just-validate (validação), IMask (máscara do WhatsApp)
              e Tom Select (categorias). Ninguém publica sozinho: o pedido vai para o banco
              (data-tabela, js/mpv-business.js) como "aguardando", e a Pra. Luciana ou o Sebastião
-             liberam na página particular #area-mpv. Se o banco falhar, vai pelo WhatsApp da
+             liberam no painel (#painel). Se o banco falhar, vai pelo WhatsApp da
              Pra. Luciana (data-whatsapp do formulário). -->
         <form class="wizard" data-wizard data-endpoint="" novalidate data-whatsapp="556493360425"
               data-wa-intro="Olá, Pra. Luciana! Vim pelo site e quero cadastrar meu negócio no MPV Business. Seguem os meus dados para a senhora conferir e liberar:"
@@ -2012,12 +1893,7 @@
 <script src="https://cdn.jsdelivr.net/npm/just-validate@4.3.0/dist/just-validate.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/imask@7.6.1/dist/imask.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
-<script src="js/negocios.js"></script>
-<script src="js/anuncios.js"></script>
-<script src="js/intercessao.js"></script>
-<script src="js/mpv-business.js"></script>
-<script src="js/guia.js"></script>
-  <script src="js/agape.js"></script>
-<script src="js/main.js"></script>
+<!-- js/conteudo.js coloca no site o que os pastores mudaram e só então liga o resto, nesta ordem -->
+<script src="js/conteudo.js" data-depois="js/negocios.js js/anuncios.js js/intercessao.js js/mpv-business.js js/guia.js js/agape.js js/main.js"></script>
 </body>
 </html>

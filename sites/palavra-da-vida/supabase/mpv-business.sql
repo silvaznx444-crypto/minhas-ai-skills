@@ -2,52 +2,36 @@
 -- MPV Business · cadastros de negócios e anúncios do mural (Supabase)
 -- ---------------------------------------------------------
 -- Como usar: no painel do Supabase, abra SQL Editor → New query, cole
--- este arquivo inteiro e clique em Run. Pode rodar de novo sem problema.
--- Depois coloque os e-mails de quem libera (procure "quem libera" abaixo).
+-- este arquivo inteiro e clique em Run (depois de supabase/painel.sql).
+-- Pode rodar de novo sem problema.
 --
 -- Regras:
 -- - qualquer pessoa (o site) só consegue ENVIAR um pedido, que entra como
 --   "pendente" e não aparece no site;
 -- - o público só VÊ o que foi liberado (e, no mural, só nos 30 dias do anúncio);
--- - só quem entrar com um e-mail da lista mpv_admins (a Pra. Luciana e o
---   Sebastião) vê os pendentes, libera, recusa, renova e apaga;
+-- - só os pastores que entram no painel (site/#painel) veem os pendentes,
+--   liberam, recusam, renovam e apagam;
 -- - quem liberou e quando fica gravado sozinho;
 -- - limite por WhatsApp: até 2 negócios aguardando e até 3 anúncios no ar ou
 --   aguardando ao mesmo tempo.
 -- =========================================================
 
--- 1. quem libera
-create table if not exists public.mpv_admins (
-  email text primary key,
-  teste boolean not null default false   -- conta de teste: entra na área, mas não liga o banco no site
-);
-alter table public.mpv_admins add column if not exists teste boolean not null default false;
--- quem libera: troque pelos e-mails da Pra. Luciana e do Sebastião e rode só estas linhas
--- insert into public.mpv_admins (email) values (lower('email-da-pastora@exemplo.com')), (lower('email-do-sebastiao@exemplo.com'))
---   on conflict do nothing;
-
+-- 1. quem libera: qualquer pastor do painel (supabase/painel.sql, rode aquele arquivo antes)
 create or replace function public.eh_admin_mpv()
 returns boolean
 language sql stable security definer
-set search_path = public
-as $$
-  select exists (
-    select 1 from public.mpv_admins
-    where email = lower(coalesce(auth.jwt() ->> 'email', ''))
-  );
-$$;
+set search_path = ''
+as $$ select public.eh_pastor(); $$;
 revoke all on function public.eh_admin_mpv() from public;
 grant execute on function public.eh_admin_mpv() to anon, authenticated;
 
--- o site só manda os cadastros para o banco quando já existe alguém que libera;
+-- o site só manda os cadastros para o banco quando já existe um pastor com conta no painel;
 -- antes disso, eles continuam indo para o WhatsApp da Pra. Luciana
 create or replace function public.mpv_pronto()
 returns boolean
 language sql stable security definer
-set search_path = public
-as $$
-  select exists (select 1 from public.mpv_admins where not teste);
-$$;
+set search_path = ''
+as $$ select exists (select 1 from public.painel_pastores where user_id is not null and not teste); $$;
 revoke all on function public.mpv_pronto() from public;
 grant execute on function public.mpv_pronto() to anon, authenticated;
 
@@ -107,7 +91,7 @@ as $$
 begin
   if new.status is distinct from old.status then
     new.decidido_em := now();
-    new.decidido_por := lower(coalesce(auth.jwt() ->> 'email', ''));
+    new.decidido_por := public.painel_nome();
   end if;
   return new;
 end;
@@ -158,11 +142,9 @@ create trigger mpv_anuncios_limite before insert on public.mpv_anuncios
   for each row execute function public.mpv_limite_anuncios();
 
 -- 5. permissões
-alter table public.mpv_admins enable row level security;
 alter table public.mpv_negocios enable row level security;
 alter table public.mpv_anuncios enable row level security;
 
-revoke all on public.mpv_admins from anon, authenticated;
 revoke all on public.mpv_negocios from anon, authenticated;
 revoke all on public.mpv_anuncios from anon, authenticated;
 revoke all on sequence public.mpv_anuncios_codigo_seq from anon, authenticated;

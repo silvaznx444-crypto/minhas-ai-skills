@@ -108,7 +108,7 @@
       '.page__back', '.page__logo', '.page__kicker', '.page--elas .page__title', '.h3-pillars-line', '.page__lead', '.page__media-note',
       '.about__text > *', '.encs__lead', '.enc', '.page__verse p', '.page__verse cite', '.pillars > *',
       '.page__cta p', '.page__cta .row',
-      '.ohero__cta', '.oarea__open',
+      '.ohero__cta',
       '.aabout .alabel', '.aabout__lead', '.aabout__text > p:not(.aabout__lead)', '.aend .row',
       '.dhero__kicker', '.dwhat .dlabel', '.dwhat__small', '.dorigin .dlabel', '.dorigin__lead', '.dorigin__pic figcaption',
       '.dweight__title', '.dweight__list > li', '.dverse__kicker', '.dverse__text', '.dhow .dlabel', '.dside li',
@@ -353,7 +353,14 @@
      Cada bloco tem data-instagram (usuário) e data-whatsapp (55 + DDD + número).
      Enquanto não forem preenchidos: Instagram usa o do bloco de fora (ex.: a líder
      sem Instagram leva ao do ministério) ou o perfil da igreja, e WhatsApp abre uma mensagem
-     no Instagram da igreja (ou o data-wa-fallback do bloco; nas Visitas, o formulário delas). */
+     no Instagram da igreja (ou o data-wa-fallback do bloco; nas Visitas, o formulário delas).
+     data-wa-texto no próprio botão troca a mensagem pronta; data-wa-tel mostra o número do
+     bloco e liga para ele. O painel dos pastores chama tudo de novo quando muda um contato. */
+  function fone(num) {
+    var n = num.replace(/^55(?=\d{10,11}$)/, ''), l = n.slice(2);
+    return n.length >= 10 ? '(' + n.slice(0, 2) + ') ' + l.slice(0, l.length - 4) + '-' + l.slice(-4) : num;
+  }
+  function ligarContatos() {
   $$('[data-ig]').forEach(function (a) {
     var box = a.closest('[data-instagram]'), user = '';
     while (box) {
@@ -367,13 +374,22 @@
     var box = a.closest('[data-whatsapp]');
     var num = box ? digits(box.getAttribute('data-whatsapp')) : '';
     if (num) {
-      a.href = waLink(num, box.getAttribute('data-wa-msg'));
+      a.href = waLink(num, a.getAttribute('data-wa-texto') || box.getAttribute('data-wa-msg'));
+      a.target = '_blank';
     } else {
       var fb = (box && box.getAttribute('data-wa-fallback')) || (box && box.id === 'visitas' ? '#v-nome' : '');
       if (fb) { a.href = fb; a.removeAttribute('target'); }
       else a.href = 'https://ig.me/m/palavradavidaonline'; // sem WhatsApp: mensagem no Instagram da igreja
     }
   });
+  $$('[data-wa-tel]').forEach(function (a) {
+    var box = a.closest('[data-whatsapp]'), num = box ? digits(box.getAttribute('data-whatsapp')) : '';
+    a.hidden = !num;
+    if (num) { a.href = 'tel:+' + num; a.textContent = fone(num); }
+  });
+  }
+  ligarContatos();
+  if (window.SITE) window.SITE.refazerContatos = ligarContatos;
 
   /* ---------- Vídeos das páginas de ministério ---------- */
   $$('[data-vbox]').forEach(function (box) {
@@ -951,7 +967,7 @@
       }).join('');
     }
     montarCats();
-    // negócios liberados pela Pra. Luciana ou pelo Sebastião (js/mpv-business.js): entram no
+    // negócios liberados pelos pastores no painel (js/mpv-business.js): entram no
     // catálogo junto com os de js/negocios.js; havendo negócios de verdade, os exemplos saem
     window.MPV_CATALOGO_JUNTAR = function (novos) {
       if (!novos || !novos.length) return;
@@ -1268,7 +1284,7 @@
       var box = form.closest('[data-whatsapp]');
       var num = box ? digits(box.getAttribute('data-whatsapp')) : '';
       if (!endpoint && form.hasAttribute('data-send-whatsapp') && num) {
-        var lines = [form.getAttribute('data-wa-intro') || 'Olá! Vim pelo site da Palavra da Vida.'];
+        var lines = [form.getAttribute('data-wa-intro') || (box && box.getAttribute('data-wa-msg')) || 'Olá! Vim pelo site da Palavra da Vida.'];
         $$('label', form).forEach(function (l) {
           var f = $('input, select, textarea', l), name = $('span', l);
           if (f && f.value.trim()) lines.push(name.textContent.replace('*', '').trim() + ': ' + f.value.trim());

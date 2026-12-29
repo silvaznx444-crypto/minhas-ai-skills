@@ -1158,6 +1158,10 @@ html.is-loading .dhero__bg { animation-play-state: paused; }
   font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--p-soft);
 }
 .cine__meta span:last-child { font-variant-numeric: tabular-nums; }
+/* legenda que explica o vídeo (Intense): frase normal, fácil de ler, em vez de letrinhas espaçadas */
+.cine__meta--frase { align-items: baseline; font-size: clamp(1rem, 1.5vw, 1.15rem); font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.45; }
+.cine__meta--frase b { font-weight: 700; color: var(--i-cream); }
+.cine__meta--frase span:last-child { flex: none; font-size: 13px; font-weight: 600; letter-spacing: .12em; }
 .cine.is-out .cine__screen { visibility: hidden; }
 @media (max-width: 600px) {
   .cine__screen { border-radius: 12px; }

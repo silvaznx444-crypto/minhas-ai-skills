@@ -245,6 +245,12 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   **sem perda** (só troca se cada pixel ficar idêntico), tira comentários e espaços do CSS, do JS
   e do HTML e gera o zip. Os vídeos vão byte a byte iguais.
 
+## Foto do link no WhatsApp
+`img/link-whatsapp.jpg` (1200 x 630, uns 90 KB, fora do git porque tem gente do culto na foto) e as
+etiquetas `og:` no começo do `index.html`. O endereço da imagem precisa ser completo; se o site mudar
+de endereço, troque também ali. O que importa fica no quadrado do meio, porque o WhatsApp às vezes
+corta a foto em quadrado. Ele guarda a foto antiga de cada link por um tempo.
+
 ## Publicar
 - **Cloudflare Pages: o site no ar é https://palavra-da-vida.pages.dev** (projeto `palavra-da-vida`, já
   liberado no login do painel): no projeto, **Create deployment** → Production → arrastar a **pasta** já descompactada (o zip inteiro passa do limite de 25 MB por arquivo).

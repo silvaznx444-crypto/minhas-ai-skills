@@ -80,6 +80,26 @@
     isReady = true;
   }
   onReady(function () { $$('.topbar, .header').forEach(function (el) { el.classList.remove('is-waiting'); }); });
+  // abertura leve, em fila: 1º o que aparece na tela, 2º os outros slides do carrossel, 3º os logos do menu e
+  // as fotos das outras páginas ([data-depois]). Quem abre o menu ou troca o slide antes disso não espera a fila.
+  function soltaSlides() { root.classList.remove('guarda-slides'); }
+  function soltaResto() {
+    root.classList.remove('guarda-menu');
+    $$('img[data-depois]').forEach(function (i) { i.loading = 'eager'; });
+  }
+  function fila() {
+    soltaSlides();
+    var foi = false, resto = function () { if (!foi) { foi = true; soltaResto(); } };
+    var ims = $$('.mc__scene img').filter(function (i) { return i.offsetParent && !i.complete; }), faltam = ims.length;
+    if (!faltam) { setTimeout(resto, 300); return; }
+    ims.forEach(function (i) { ['load', 'error'].forEach(function (e) { i.addEventListener(e, function () { if (!--faltam) resto(); }, { once: true }); }); });
+    setTimeout(resto, 8000);
+  }
+  if (document.readyState === 'complete') fila(); else window.addEventListener('load', fila);
+  $$('.drop, [data-burger], [data-orb]').forEach(function (el) {
+    ['pointerenter', 'pointerdown', 'focusin', 'click'].forEach(function (e) { el.addEventListener(e, function () { root.classList.remove('guarda-menu'); }, { passive: true }); });
+  });
+  $$('.mc').forEach(function (el) { el.addEventListener('pointerdown', soltaSlides, { passive: true }); el.addEventListener('focusin', soltaSlides); });
 
   /* ---------- Informações entrando com fluidez ----------
      Títulos sobem palavra por palavra, textos e cartões entram em cascata e

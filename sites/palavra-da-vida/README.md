@@ -6,7 +6,7 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 
 ## Visual
 - **Fundo preto**, como as paredes da igreja, texto creme, e o **dourado e o roxo do logo** como acentos.
-- Logo colorido original no cabeçalho e no rodapé (`img/logo-cor.png`).
+- Logo colorido original no cabeçalho e no rodapé (`img/logo-cor.webp`).
 - **Tipografia padronizada** no site inteiro:
   - **Poppins** nos títulos (a mesma do nome da igreja e dos slides do discipulado);
   - **Ms Madi**, uma letra de assinatura minimalista, de traço fino e poucas voltas (sem
@@ -25,7 +25,7 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
   para a direita, **PALAVRA DA VIDA** entra letra por letra (VIDA em dourado) com "Uma
   família para pertencer", e a tela sobe revelando o site. Dura cerca de 4 s (se a internet
   estiver lenta, o site aparece mesmo assim, no máximo uns 5 s). Os traços são os contornos
-  do próprio `img/logo-cor.png`, guardados no `index.html` (no `<svg class="loader__draw">`);
+  do próprio `img/logo-cor.webp`, guardados no `index.html` (no `<svg class="loader__draw">`);
   se o logo mudar, os contornos precisam ser refeitos. Com "reduzir movimento" o logo já
   aparece pronto.
 - Movimento: o cabeçalho some enquanto a página rola e volta quando para (ou ao encostar o
@@ -146,7 +146,7 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   (preto, creme, dourado e roxo do logo). Junta os textos dos dois conjuntos de slides, sem
   deixar nada de fora: no topo, a foto da pregação no Circuito Vida (`img/disc-hero.jpg`)
   de ponta a ponta, escurecida, com o título grande "discipulado" e "transferência de vida" no
-  centro. O logo do Circuito Vida (`img/logo-circuito.png`) fica na chamada final, no menu
+  centro. O logo do Circuito Vida (`img/logo-circuito.webp`) fica na chamada final, no menu
   e no cartão da home; depois "O que é?",
   "Qual a origem do discipulado? Onde tudo começou..." (o Pastor Rodrigo orou quase 4 anos;
   Deus mostrou a ele em oração), "Valorize o peso do discipulado em sua vida" (Pastor
@@ -184,7 +184,7 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   dançarina e o vinho do canto escuro, com o dourado dos figurinos) e com mais movimento.
   No topo, **só a foto do grupo** (`img/agape-hero.jpg`), inteira e sem letras por cima, para
   não cortar a cabeça de ninguém. Ao rolar, uma fita rosa e dourada se desenha em volta
-  da dançarina da logo (`img/agape-danca.png`). Depois vêm o texto "Quem somos" completo, duas
+  da dançarina da logo (`img/agape-danca.webp`). Depois vêm o texto "Quem somos" completo, duas
   fotos que balançam, **o cartaz com a foto dela dançando na igreja** (uma frase só, "Cada passo
   é adoração", em letra de cartaz rosa; os braços dela passam na frente das letras: `img/agape-cartaz.jpg`
   é a foto e `img/agape-cartaz-frente.webp` é só ela recortada; no celular a frase fica acima das mãos), a faixa "Não
@@ -220,7 +220,7 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   **Vídeo:** `video/kids.mp4` (1280x720, ~12 MB) com a capa `img/poster-kids.jpg`.
   **Fotos:** `img/kids-hero.jpg` e `img/kids-1.jpg` a `kids-6.jpg` (tiradas do vídeo), as do
   palco `img/kids-palco-*.jpg` e a da equipe `img/kids-equipe.jpg` (ficam fora do git, como
-  as fotos do culto). Logo: `img/logo-kids.png`.
+  as fotos do culto). Logo: `img/logo-kids.webp`.
   Líder: **Andrea**, (64) 99255-8742 (`data-whatsapp` no topo da seção).
 - `#business` — MPV Business com a identidade da igreja, fundo claro e letras maiores:
   catálogo com busca e categorias e o **cadastro de profissionais em etapas** (uma pergunta
@@ -234,10 +234,23 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   (`#anunciar`). Veja a seção "Mural de anúncios" abaixo.
   **Ninguém publica sozinho:** os pastores liberam no painel (veja "Painel dos pastores").
 
-## Publicar no Netlify
-O site no ar é **https://palavra-da-vida.netlify.app** (site "palavra-da-vida" no Netlify).
-Dá para arrastar o zip em **Deploys**, ou publicar pela API com um token do Netlify: o
-Netlify só recebe os arquivos que mudaram (fotos e vídeos que já estão lá não sobem de novo).
+## Site leve
+- **Abertura em fila** (`js/main.js`): primeiro chega o que aparece na tela; depois os outros
+  slides do carrossel; por último os logos do menu e as fotos das outras páginas, marcadas com
+  `data-depois`. Quem abre o menu ou troca o slide antes disso não espera a fila.
+- **Logos em WebP sem perda** (`img/logo-*.webp`, `img/agape-danca.webp`): os mesmos pixels dos
+  PNG, que continuam no projeto como originais.
+- **Pacote para publicar:** `ferramentas/empacotar.py` junta o site completo (inclusive as fotos
+  e os vídeos que não ficam no git), deixa de fora o que nenhuma página usa, comprime JPG e PNG
+  **sem perda** (só troca se cada pixel ficar idêntico), tira comentários e espaços do CSS, do JS
+  e do HTML e gera o zip. Os vídeos vão byte a byte iguais.
+
+## Publicar
+- **Cloudflare Pages** (projeto `palavra-da-vida`, endereço `palavra-da-vida.pages.dev`, já
+  liberado no login do painel): no projeto, **Create deployment** → Production → arrastar o zip.
+- **Netlify** (site "palavra-da-vida", https://palavra-da-vida.netlify.app): dá para arrastar o
+  zip em **Deploys** ou publicar pela API. No plano grátis cada publicação gasta 15 dos 300
+  créditos do mês, então vale juntar as mudanças antes de publicar.
 
 ## Painel dos pastores (`#painel`)
 Endereço: **https://palavra-da-vida.netlify.app/#painel** (sem botão nem link no site). Um

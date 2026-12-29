@@ -84,7 +84,7 @@
   var PAGINAS = [
     ['home', 'inicio', 'Página inicial', 'img/fachada.jpg'], ['elas', 'elas', 'Ministério Elas', 'img/hero-elas.jpg'], ['h3', 'h3', 'Ministério H3', 'img/logo-h3-grande.jpg'],
     ['discipulado', 'discipulado', 'Circuito Vida', 'img/disc-hero.jpg'], ['intercessao', 'intercessao', 'Intercessão', 'img/int-hero.jpg'], ['agape', 'agape', 'Ágape', 'img/agape-hero.jpg'],
-    ['intense', 'intense', 'Intense', 'img/intense-banner.jpg'], ['kids', 'kids', 'MPV Kids', 'img/kids-hero.jpg'], ['business', 'business', 'MPV Business', 'img/logo-cor.png'], ['telefones', 'telefones', 'Telefones da cidade', 'img/logo-cor.png']
+    ['intense', 'intense', 'Intense', 'img/intense-banner.jpg'], ['kids', 'kids', 'MPV Kids', 'img/kids-hero.jpg'], ['business', 'business', 'MPV Business', 'img/logo-cor.webp'], ['telefones', 'telefones', 'Telefones da cidade', 'img/logo-cor.webp']
   ];
   function nomePagina(p) { if (p === 'geral') return 'Menu e rodapé'; var x = PAGINAS.filter(function (q) { return q[0] === p; })[0]; return x ? x[2] : p || ''; }
 
@@ -200,7 +200,7 @@
     html.classList.remove('pn-dentro');
     raiz.replaceChildren(h('div', { cls: 'pn-entrada' }, [
       h('div', { cls: 'pn-entrada__card' }, [
-        h('img', { src: 'img/logo-cor.png', alt: '', width: 84, height: 77 }),
+        h('img', { src: 'img/logo-cor.webp', alt: '', width: 84, height: 77 }),
         h('h1', { txt: titulo }), sub && h('p', { cls: 'pn-entrada__sub', txt: sub })
       ].concat(conteudo)),
       h('a', { cls: 'pn-entrada__site', href: '#inicio', txt: 'Voltar para o site' })
@@ -305,7 +305,7 @@
       miolo = h('main', { cls: 'pn-miolo', tabindex: -1 });
       raiz.replaceChildren(h('div', { cls: 'pn' }, [
         h('aside', { cls: 'pn-lado' }, [
-          h('a', { cls: 'pn-marca', href: '#painel' }, [h('img', { src: 'img/logo-cor.png', alt: '', width: 44, height: 40 }), h('span', {}, [h('b', { txt: 'Painel' }), h('small', { txt: eu.nome })])]),
+          h('a', { cls: 'pn-marca', href: '#painel' }, [h('img', { src: 'img/logo-cor.webp', alt: '', width: 44, height: 40 }), h('span', {}, [h('b', { txt: 'Painel' }), h('small', { txt: eu.nome })])]),
           h('nav', { 'aria-label': 'Partes do painel' }, MENU.map(function (m) {
             return h('a', { href: '#painel' + (m[0] ? '/' + m[0] : ''), 'data-pn': m[0] }, [ico(m[2]), h('span', { txt: m[1] }), m[0] === 'negocios' && h('i', { cls: 'pn-num', 'data-pend': true, hidden: true })]);
           })),

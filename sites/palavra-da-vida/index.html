@@ -25,12 +25,16 @@
   </script>
 </head>
 <body>
-<script>document.documentElement.classList.add('is-loading');</script>
+<script>
+/* guarda-*: os outros slides do carrossel e os logos do menu esperam a primeira tela chegar (js/main.js solta;
+   se algo falhar, soltam sozinhos em 12 segundos) */
+(function (c) { c.add('is-loading', 'guarda-slides', 'guarda-menu'); setTimeout(function () { c.remove('guarda-slides', 'guarda-menu'); }, 12000); })(document.documentElement.classList);
+</script>
 
 <!-- Tela de abertura: o logo da igreja é desenhado traço por traço, como à mão (os arcos,
      as folhas do trigo de baixo para cima, a cruz, a pomba e o livro); depois as cores
      são "pintadas" por cima, o nome entra letra por letra e a tela sobe. Os traços são
-     os contornos do próprio img/logo-cor.png. -->
+     os contornos do próprio img/logo-cor.webp. -->
 <div class="loader" data-loader aria-hidden="true">
   <div class="loader__in">
     <div class="loader__logo">
@@ -58,7 +62,7 @@
       <path pathLength="1" style="--d:1.86s;--t:0.57s" stroke="#ffb842" d="M 416 383.7 C 414.7 383.7 412.7 384 411.7 384 C 410.3 384 408 384.3 406.7 384.7 C 400.3 385.7 399 386 396 387 C 378.3 391.3 361 401 349.3 413 C 343 419.7 342.7 420.7 349 416.7 C 367.7 404.3 385 398 409.7 394.7 C 414.7 393.7 435.7 393.7 439.7 394.3 C 441 394.7 443 395 444 395 C 444.7 395 446.3 395.3 447.3 395.3 C 448 395.7 449.7 396 450.3 396 C 451.3 396 452.7 396.3 453.3 396.3 C 454 396.7 455 397 455.7 397 C 457.7 397 470 400 477.3 402.3 C 480.7 403.7 485 405 487 405.7 C 493.3 407.7 493 406.3 485 401.3 C 477 396 459.3 388.7 452 387 C 451 387 449.7 386.7 449 386.3 C 444 385.3 438.7 384.3 434.7 384 C 429.7 383.7 418.7 383.3 416 383.7"/>
       <path pathLength="1" style="--d:1.96s;--t:0.57s" stroke="#ffc450" d="M 250.3 404.7 C 249.3 404.7 247 405 245 405 C 242.7 405 240.3 405.3 239 405.3 C 237.7 405.7 236 406 235 406 C 233.7 406 232 406.3 231 406.3 C 230 406.7 228.7 407 227.7 407 C 227 407 225.7 407.3 224.7 407.3 C 224 407.7 222.7 408 222.3 408 C 221.7 408 220.3 408.3 219.7 408.3 C 218.7 408.7 216.7 409.3 215.3 409.3 C 214 409.7 212 410.3 211 410.7 C 209 411 208.3 411.3 204 412.7 C 190 416.3 178.3 422 169.7 428.3 C 165.3 431.7 165.7 432.7 170.3 431 C 173.3 430 181.3 427.7 185.3 426.7 C 186.7 426.3 188 425.7 189 425.3 C 189.7 425.3 191.3 424.7 192.7 424.7 C 194 424.3 196 423.7 197 423.7 C 198 423.3 200 422.7 201.3 422.3 C 202.7 422.3 204.7 421.7 205.3 421.7 C 206 421.3 207.7 421 209 421 C 210 421 211 420.7 211.3 420.7 C 211.7 420.3 213 420 214.3 420 C 215.7 420 217.7 419.7 218.7 419.3 C 225 418.3 226.3 418 228.3 418 C 229.3 418 231 417.7 231.7 417.7 C 233 417.3 237.7 417 251.3 416.3 C 254.3 416.3 258.7 416.3 261 416.3 C 273.7 417 276 417.3 277.3 417.7 C 278 417.7 279.3 418 280.7 418 C 281.7 418 283.3 418.3 284 418.7 C 285 418.7 286.3 419 287.3 419 C 288 419 289 419 289.7 419.3 C 290 419.7 291.3 420 292.3 420 C 293.3 420 295 420.3 296 420.7 C 296.7 421 298.3 421.3 299.3 421.7 C 314.7 425.3 326 430 339.7 438.3 C 343 440.3 342.7 440.3 348.3 436.7 C 357.3 431 371.7 425 382.7 422 C 388 420.7 394.7 419 395.7 419 C 396 419 397 418.7 398.3 418.7 C 402 417.7 407.3 417 410 417 C 411.3 417 413.7 416.7 415.3 416.3 C 419.3 415.7 434.7 415.7 440.3 416.3 C 442.7 416.7 445.7 417 447.3 417 C 449 417 451 417.3 452.3 417.7 C 453.3 417.7 455 418 456 418 C 456.7 418 458.3 418.3 459.3 418.3 C 460.3 418.7 462 419 463 419 C 463.7 419 465.3 419.3 466 419.7 C 467 419.7 468.3 420 469 420 C 470 420 471.3 420.3 472 420.7 C 473 420.7 474.3 421 474.7 421 C 475.3 421 476.7 421.3 477.3 421.3 C 478.3 421.7 480.3 422.3 482 422.7 C 483.3 422.7 485 423.3 486 423.7 C 486.7 423.7 487.7 424 488 424 C 488.3 424 489.7 424.3 490.3 424.3 C 494.3 425.7 499 427 501 427.3 C 502.3 427.7 504 428.3 504.7 428.7 C 505.3 428.7 507.7 429.3 509.7 430 C 511.7 430.7 513.7 431.3 514.7 431.7 C 519.3 433 517.3 431 509.3 426 C 500.7 420.7 486 414.3 475 411.7 C 473.7 411.3 472 410.7 471.3 410.7 C 469.3 410 465 409 458 407.7 C 456.7 407.3 454.7 407 453.7 407 C 452.3 407 450.7 406.7 450.3 406.3 C 449.7 406 448.3 406 447.3 406 C 446.3 406 445 406 444.3 405.7 C 440 404.3 412.7 404.3 406.7 405.7 C 405.7 405.7 403.7 406 402.7 406 C 401.7 406 400.3 406 399.7 406.3 C 399.3 406.7 398 407 396.7 407 C 395.3 407.3 393.7 407.3 393 407.7 C 392.3 408 390.7 408.3 389.7 408.7 C 374 412.3 358.3 419.3 347.3 427.7 C 343 431.3 343 431 340 429 C 329 421 318.3 415.3 307 411.7 C 299.7 409.3 296.3 408.7 287 406.7 C 286 406.3 283.7 406.3 282 406 C 280 406 278.3 405.7 278.3 405.3 C 277.3 404.7 253.7 404 250.3 404.7"/>
     </svg>
-      <img class="loader__fill" src="img/logo-cor.png" alt="" width="616" height="563">
+      <img class="loader__fill" src="img/logo-cor.webp" alt="" width="616" height="563">
     </div>
     <p class="loader__word" data-loader-word>PALAVRA DA <b>VIDA</b></p>
     <p class="loader__tag">Uma família para pertencer</p>
@@ -84,14 +88,14 @@
         <div class="drop" data-drop>
           <button type="button" class="drop__btn" aria-expanded="false" aria-controls="drop-ministerios">Ministérios <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="drop__panel" id="drop-ministerios">
-            <a class="drop__item" href="#elas"><img src="img/logo-elas.png" alt=""><span><b>Ministério Elas</b><small>Mulheres · 4 encontros</small></span></a>
-            <a class="drop__item" href="#h3"><img src="img/logo-h3.jpg" alt=""><span><b>Ministério H3</b><small>Homens · Governo, provisão e proteção</small></span></a>
-            <a class="drop__item" href="#discipulado"><img src="img/logo-circuito.png" alt=""><span><b>Circuito Vida</b><small>Discipulado · Sebastião Neto</small></span></a>
-            <a class="drop__item" href="#intercessao"><img src="img/logo-intercessao.webp" alt=""><span><b>Intercessão</b><small>Pedidos de oração · Ariadna</small></span></a>
-            <a class="drop__item" href="#agape"><img src="img/logo-agape.jpg" alt=""><span><b>Ágape</b><small>Ministério de dança</small></span></a>
-            <a class="drop__item" href="#intense"><img src="img/logo-intense.png" alt=""><span><b>Intense</b><small>Adolescentes e jovens</small></span></a>
-            <a class="drop__item" href="#anjos-da-guarda"><img src="img/logo-anjos.webp" alt=""><span><b>Anjos da Guarda</b><small>Ação social · cestas básicas</small></span></a>
-            <a class="drop__item" href="#kids"><img src="img/logo-kids.png" alt=""><span><b>MPV Kids</b><small>Ministério infantil</small></span></a>
+            <a class="drop__item" href="#elas"><img loading="lazy" data-depois src="img/logo-elas.webp" alt=""><span><b>Ministério Elas</b><small>Mulheres · 4 encontros</small></span></a>
+            <a class="drop__item" href="#h3"><img loading="lazy" data-depois src="img/logo-h3.jpg" alt=""><span><b>Ministério H3</b><small>Homens · Governo, provisão e proteção</small></span></a>
+            <a class="drop__item" href="#discipulado"><img loading="lazy" data-depois src="img/logo-circuito.webp" alt=""><span><b>Circuito Vida</b><small>Discipulado · Sebastião Neto</small></span></a>
+            <a class="drop__item" href="#intercessao"><img loading="lazy" data-depois src="img/logo-intercessao.webp" alt=""><span><b>Intercessão</b><small>Pedidos de oração · Ariadna</small></span></a>
+            <a class="drop__item" href="#agape"><img loading="lazy" data-depois src="img/logo-agape.jpg" alt=""><span><b>Ágape</b><small>Ministério de dança</small></span></a>
+            <a class="drop__item" href="#intense"><img loading="lazy" data-depois src="img/logo-intense.webp" alt=""><span><b>Intense</b><small>Adolescentes e jovens</small></span></a>
+            <a class="drop__item" href="#anjos-da-guarda"><img loading="lazy" data-depois src="img/logo-anjos.webp" alt=""><span><b>Anjos da Guarda</b><small>Ação social · cestas básicas</small></span></a>
+            <a class="drop__item" href="#kids"><img loading="lazy" data-depois src="img/logo-kids.webp" alt=""><span><b>MPV Kids</b><small>Ministério infantil</small></span></a>
           </div>
         </div>
         <a href="#business">MPV Business</a>
@@ -99,7 +103,7 @@
       </nav>
 
       <a href="#inicio" class="brand" aria-label="Palavra da Vida, início">
-        <img src="img/logo-cor.png" alt="" class="brand__mark">
+        <img src="img/logo-cor.webp" alt="" class="brand__mark">
         <span class="brand__word">
           <b>PALAVRA DA <span>VIDA</span></b>
           <small>UMA FAMÍLIA <i>|</i> PARA PERTENCER</small>
@@ -123,7 +127,7 @@
   </div>
 
   <button type="button" class="header__orb" data-orb aria-label="Abrir o menu do site">
-    <img src="img/logo-cor.png" alt="">
+    <img loading="lazy" data-depois src="img/logo-cor.webp" alt="">
   </button>
 
   <nav class="mobile-menu" id="menu-mobile" aria-label="Menu">
@@ -131,14 +135,14 @@
     <a href="#pastores">Pastores</a>
     <p class="mobile-menu__label">Ministérios</p>
     <div class="mobile-menu__sub">
-      <a href="#elas"><img src="img/logo-elas.png" alt="">Ministério Elas</a>
-      <a href="#h3"><img src="img/logo-h3.jpg" alt="">Ministério H3</a>
-      <a href="#discipulado"><img src="img/logo-circuito.png" alt="">Circuito Vida</a>
-      <a href="#intercessao"><img src="img/logo-intercessao.webp" alt="">Intercessão</a>
-      <a href="#agape"><img src="img/logo-agape.jpg" alt="">Ágape</a>
-      <a href="#intense"><img src="img/logo-intense.png" alt="">Intense</a>
-      <a href="#anjos-da-guarda"><img src="img/logo-anjos.webp" alt="">Anjos da Guarda</a>
-      <a href="#kids"><img src="img/logo-kids.png" alt="">MPV Kids</a>
+      <a href="#elas"><img loading="lazy" data-depois src="img/logo-elas.webp" alt="">Ministério Elas</a>
+      <a href="#h3"><img loading="lazy" data-depois src="img/logo-h3.jpg" alt="">Ministério H3</a>
+      <a href="#discipulado"><img loading="lazy" data-depois src="img/logo-circuito.webp" alt="">Circuito Vida</a>
+      <a href="#intercessao"><img loading="lazy" data-depois src="img/logo-intercessao.webp" alt="">Intercessão</a>
+      <a href="#agape"><img loading="lazy" data-depois src="img/logo-agape.jpg" alt="">Ágape</a>
+      <a href="#intense"><img loading="lazy" data-depois src="img/logo-intense.webp" alt="">Intense</a>
+      <a href="#anjos-da-guarda"><img loading="lazy" data-depois src="img/logo-anjos.webp" alt="">Anjos da Guarda</a>
+      <a href="#kids"><img loading="lazy" data-depois src="img/logo-kids.webp" alt="">MPV Kids</a>
     </div>
     <a href="#business">MPV Business</a>
     <a href="#telefones">Telefones da cidade</a>
@@ -313,7 +317,7 @@
       <div class="pc" data-pc aria-roledescription="carrossel" aria-label="Pastores da igreja" tabindex="0">
         <div class="pc-track">
           <article class="pc-slide is-active" aria-roledescription="slide" aria-label="1 de 3">
-            <figure class="pc-photo"><img src="img/pastor-rodrigo.jpg" alt="Pastor Rodrigo"></figure>
+            <figure class="pc-photo"><img loading="lazy" src="img/pastor-rodrigo.jpg" alt="Pastor Rodrigo"></figure>
             <div class="pc-text">
               <p class="pc-role">Pastor presidente</p>
               <h3>Pr. Rodrigo</h3>
@@ -343,9 +347,9 @@
         </div>
 
         <div class="pc-thumbs" role="tablist" aria-label="Escolha um pastor">
-          <button role="tab" class="pc-thumb is-active" aria-selected="true" data-pc-go="0"><img src="img/pastor-rodrigo.jpg" alt=""><span><b>Pr. Rodrigo</b><small>Pastor presidente</small></span></button>
-          <button role="tab" class="pc-thumb" aria-selected="false" data-pc-go="1"><img src="img/pastora-luciana.jpg" alt=""><span><b>Pra. Luciana</b><small>Pastora</small></span></button>
-          <button role="tab" class="pc-thumb" aria-selected="false" data-pc-go="2"><img src="img/pastor-carlos.jpg" alt=""><span><b>Pr. Carlos</b><small>Pastor auxiliar</small></span></button>
+          <button role="tab" class="pc-thumb is-active" aria-selected="true" data-pc-go="0"><img loading="lazy" src="img/pastor-rodrigo.jpg" alt=""><span><b>Pr. Rodrigo</b><small>Pastor presidente</small></span></button>
+          <button role="tab" class="pc-thumb" aria-selected="false" data-pc-go="1"><img loading="lazy" src="img/pastora-luciana.jpg" alt=""><span><b>Pra. Luciana</b><small>Pastora</small></span></button>
+          <button role="tab" class="pc-thumb" aria-selected="false" data-pc-go="2"><img loading="lazy" src="img/pastor-carlos.jpg" alt=""><span><b>Pr. Carlos</b><small>Pastor auxiliar</small></span></button>
         </div>
       </div>
     </div>
@@ -355,7 +359,7 @@
   <section class="biz-teaser">
     <div class="wrap biz-teaser__in">
       <div>
-        <div class="biz-brand biz-brand--sm"><img src="img/logo-cor.png" alt="" class="biz-brand__logo"><p class="biz-brand__word"><b>MPV <span>BUSINESS</span></b><small>NETWORKING CRISTÃO <i>|</i> PALAVRA DA VIDA</small></p></div>
+        <div class="biz-brand biz-brand--sm"><img src="img/logo-cor.webp" alt="" class="biz-brand__logo"><p class="biz-brand__word"><b>MPV <span>BUSINESS</span></b><small>NETWORKING CRISTÃO <i>|</i> PALAVRA DA VIDA</small></p></div>
         <h2 class="biz-title">Profissionais e negócios <em>da nossa igreja</em></h2>
         <p class="biz-teaser__txt">Compre de quem você conhece. Encontre membros da Palavra da Vida que oferecem produtos e serviços, e cadastre o seu negócio.</p>
       </div>
@@ -433,10 +437,10 @@
   <!-- Venha como você está -->
   <section class="visite" id="visite">
     <div class="visite__collage" aria-hidden="true">
-      <img src="img/col-1.jpg" alt="">
-      <img src="img/fachada.jpg" alt="">
-      <img src="img/col-2.jpg" alt="">
-      <img src="img/col-3.jpg" alt="">
+      <img loading="lazy" src="img/col-1.jpg" alt="">
+      <img loading="lazy" src="img/fachada.jpg" alt="">
+      <img loading="lazy" src="img/col-2.jpg" alt="">
+      <img loading="lazy" src="img/col-3.jpg" alt="">
     </div>
     <div class="wrap">
       <div class="visite__card">
@@ -512,15 +516,15 @@
                Deitada, 16:9, no computador; em pé no celular (arquivos com -m) -->
           <div class="el-palco ehc__cena">
             <div class="el-cena">
-              <picture><source media="(max-width: 760px)" srcset="img/car-elas-fundo-m.jpg"><img class="mc__bg" width="1672" height="941" src="img/car-elas-fundo.jpg" alt="Pra. Luciana sorrindo, de vestido preto, com a palavra elas em volta dela"></picture>
+              <picture><source media="(max-width: 760px)" srcset="img/car-elas-fundo-m.jpg"><img loading="lazy" data-depois class="mc__bg" width="1672" height="941" src="img/car-elas-fundo.jpg" alt="Pra. Luciana sorrindo, de vestido preto, com a palavra elas em volta dela"></picture>
               <p class="mc__word el-word" aria-hidden="true">
-                <span class="el-l el-l--e" style="--i:0"><picture><source media="(max-width: 760px)" srcset="img/car-elas-e-m.webp" data-letra><img src="img/car-elas-e.webp" alt="" data-letra></picture></span>
-                <span class="el-l el-l--l" style="--i:1"><picture><source media="(max-width: 760px)" srcset="img/car-elas-l-m.webp" data-letra><img src="img/car-elas-l.webp" alt="" data-letra></picture></span>
+                <span class="el-l el-l--e" style="--i:0"><picture><source media="(max-width: 760px)" srcset="img/car-elas-e-m.webp" data-letra><img loading="lazy" data-depois src="img/car-elas-e.webp" alt="" data-letra></picture></span>
+                <span class="el-l el-l--l" style="--i:1"><picture><source media="(max-width: 760px)" srcset="img/car-elas-l-m.webp" data-letra><img loading="lazy" data-depois src="img/car-elas-l.webp" alt="" data-letra></picture></span>
               </p>
-              <picture><source media="(max-width: 760px)" srcset="img/car-elas-frente-m.webp"><img class="mc__fg" src="img/car-elas-frente.webp" alt=""></picture>
+              <picture><source media="(max-width: 760px)" srcset="img/car-elas-frente-m.webp"><img loading="lazy" data-depois class="mc__fg" src="img/car-elas-frente.webp" alt=""></picture>
               <p class="mc__word el-word el-word--frente" aria-hidden="true">
-                <span class="el-l el-l--a" style="--i:2"><picture><source media="(max-width: 760px)" srcset="img/car-elas-a-m.webp" data-letra><img src="img/car-elas-a.webp" alt="" data-letra></picture></span>
-                <span class="el-l el-l--s" style="--i:3"><picture><source media="(max-width: 760px)" srcset="img/car-elas-s-m.webp" data-letra><img src="img/car-elas-s.webp" alt="" data-letra></picture></span>
+                <span class="el-l el-l--a" style="--i:2"><picture><source media="(max-width: 760px)" srcset="img/car-elas-a-m.webp" data-letra><img loading="lazy" data-depois src="img/car-elas-a.webp" alt="" data-letra></picture></span>
+                <span class="el-l el-l--s" style="--i:3"><picture><source media="(max-width: 760px)" srcset="img/car-elas-s-m.webp" data-letra><img loading="lazy" data-depois src="img/car-elas-s.webp" alt="" data-letra></picture></span>
               </p>
             </div>
           </div>
@@ -714,7 +718,7 @@
       <a class="page__back" href="#inicio"><span aria-hidden="true">←</span> Voltar ao início</a>
       <header class="page__head">
         <h1 class="sr" id="h3-title">H3, Ministério de Homens</h1>
-        <img class="page__logo h3-logo" src="img/logo-h3-grande.jpg" alt="" width="900" height="656">
+        <img loading="lazy" data-depois class="page__logo h3-logo" src="img/logo-h3-grande.jpg" alt="" width="900" height="656">
         <p class="h3-pillars-line">Governo <i>·</i> Provisão <i>·</i> Proteção</p>
         <p class="page__lead">Homens que assumem o seu lugar: governar a casa com a Palavra, prover com trabalho e fé, e proteger quem Deus confiou a eles.</p>
       </header>
@@ -979,7 +983,7 @@
 
     <div class="page__cta" data-instagram="" data-whatsapp="5564992718825" data-wa-msg="Olá, Sebastião! Vim pelo site da Palavra da Vida e quero fazer o Circuito Vida de Discipulado.">
       <div class="wrap">
-        <img class="page__logo dcta__logo" src="img/logo-circuito.png" alt="Logo do Circuito Vida de Discipulado" width="480" height="480" loading="lazy">
+        <img class="page__logo dcta__logo" src="img/logo-circuito.webp" alt="Logo do Circuito Vida de Discipulado" width="480" height="480" loading="lazy">
         <h2 class="page__cta-title">Comece o seu <em>circuito</em></h2>
         <p>Fale com o Sebastião Neto, líder da Base do Discipulado, e descubra quando começa a próxima turma.</p>
         <div class="row">
@@ -1104,7 +1108,7 @@
           <div class="aabout__side">
             <p class="alabel">Quem somos</p>
             <h2 class="aabout__title" id="agape-quem-t">Ágape</h2>
-            <div class="aabout__dancer" aria-hidden="true"><img src="img/agape-danca.png" alt="" loading="lazy"></div>
+            <div class="aabout__dancer" aria-hidden="true"><img src="img/agape-danca.webp" alt="" loading="lazy"></div>
           </div>
           <div class="aabout__text">
             <p class="aabout__lead">Somos mulheres e meninas que encontraram na adoração uma forma de expressar, além das palavras, a grandeza daquele a quem pertencem.</p>
@@ -1147,7 +1151,7 @@
     </section>
 
     <section class="aband" aria-label="O que buscamos">
-      <img class="aband__dancer" src="img/agape-danca.png" alt="" aria-hidden="true" loading="lazy">
+      <img class="aband__dancer" src="img/agape-danca.webp" alt="" aria-hidden="true" loading="lazy">
       <div class="wrap">
         <p class="aband__text"><em>Não buscamos aplausos, reconhecimento ou protagonismo.</em> Nosso desejo é que Cristo seja o centro, que Sua Palavra seja nossa direção e que cada expressão revele a grandeza daquele que nos chamou.</p>
       </div>
@@ -1176,7 +1180,7 @@
       <a class="page__back" href="#inicio"><span aria-hidden="true">←</span> Voltar ao início</a>
       <header class="ihero">
         <h1 class="sr" id="intense-title">Intense</h1>
-        <img class="ihero__banner" src="img/intense-banner.jpg" alt="Intense, Palavra da Vida. Adorar, conectar, pertencer. É uma família pra pertencer!">
+        <img loading="lazy" data-depois class="ihero__banner" src="img/intense-banner.jpg" alt="Intense, Palavra da Vida. Adorar, conectar, pertencer. É uma família pra pertencer!">
       </header>
 
       <div class="page__media">
@@ -1291,14 +1295,14 @@
           <span class="kshape kshape--squig" aria-hidden="true"><svg viewBox="0 0 80 24"><path d="M3 12c6-9 12-9 18 0s12 9 18 0 12-9 18 0 12 9 18 0"/></svg></span>
           <span class="kshape kshape--dot" aria-hidden="true"></span>
           <figure class="kpola kpola--back">
-            <img src="img/kids-palco-turma.jpg" alt="Turma do MPV Kids no palco, batendo palmas ao lado do mascote" width="760" height="1006">
+            <img loading="lazy" data-depois src="img/kids-palco-turma.jpg" alt="Turma do MPV Kids no palco, batendo palmas ao lado do mascote" width="760" height="1006">
             <figcaption>no palco</figcaption>
           </figure>
           <figure class="kpola kpola--hero">
-            <img src="img/kids-hero.jpg" alt="Menina com as mãos no rosto, surpresa, no Dia das Crianças do MPV Kids" width="574" height="718">
+            <img loading="lazy" data-depois src="img/kids-hero.jpg" alt="Menina com as mãos no rosto, surpresa, no Dia das Crianças do MPV Kids" width="574" height="718">
             <figcaption>Dia das Crianças</figcaption>
           </figure>
-          <img class="khero__logo" src="img/logo-kids.png" alt="Logo do Ministério MPV Kids" width="320" height="320">
+          <img loading="lazy" data-depois class="khero__logo" src="img/logo-kids.webp" alt="Logo do Ministério MPV Kids" width="320" height="320">
         </div>
       </header>
     </div>
@@ -1477,7 +1481,7 @@
 
     <div class="page__cta kcta">
       <div class="wrap">
-        <img class="kcta__logo" src="img/logo-kids.png" alt="" width="320" height="320" loading="lazy">
+        <img class="kcta__logo" src="img/logo-kids.webp" alt="" width="320" height="320" loading="lazy">
         <h2 class="page__cta-title">Traga os seus <em>pequenos!</em></h2>
         <p>Tem criança em casa? Ela vai amar o MPV Kids. Fale com a Andrea, líder do Kids, e saiba como participar.</p>
         <div class="row">
@@ -1503,7 +1507,7 @@
 
       <header class="biz-head">
         <div class="biz-brand">
-          <img src="img/logo-cor.png" alt="" class="biz-brand__logo">
+          <img src="img/logo-cor.webp" alt="" class="biz-brand__logo">
           <p class="biz-brand__word"><b>MPV <span>BUSINESS</span></b><small>NETWORKING CRISTÃO <i>|</i> PALAVRA DA VIDA</small></p>
         </div>
         <h1 class="biz-title" id="biz-title">Profissionais e negócios <em>da nossa igreja</em></h1>
@@ -1553,7 +1557,7 @@
               data-done-db="Recebemos o seu cadastro! A Pra. Luciana ou o Sebastião vão conferir e, assim que liberarem, o seu negócio aparece no catálogo."
               data-limite="Este WhatsApp já tem cadastros aguardando liberação. Assim que a Pra. Luciana ou o Sebastião conferirem, eles aparecem no catálogo.">
           <div class="wizard__top">
-            <img src="img/logo-cor.png" alt="" class="wizard__logo">
+            <img src="img/logo-cor.webp" alt="" class="wizard__logo">
             <div class="wizard__meta">
               <b>MPV <span>Business</span></b>
               <small data-wizard-count>Pergunta 1 de 6</small>
@@ -1619,7 +1623,7 @@
           </fieldset>
 
           <div class="wstep wdone" data-wdone hidden>
-            <img src="img/logo-cor.png" alt="" class="wdone__logo">
+            <img src="img/logo-cor.webp" alt="" class="wdone__logo">
             <h3>Cadastro <em>pronto</em></h3>
             <p data-wdone-msg></p>
             <button type="button" class="wlink" data-wizard-restart>Cadastrar outro negócio</button>
@@ -1685,7 +1689,7 @@
               data-done-db="Recebemos o seu anúncio! Assim que a Pra. Luciana ou o Sebastião liberarem, ele fica 30 dias no mural."
               data-limite="Você já tem 3 anúncios no mural ou aguardando liberação. Quando um deles sair, você pode anunciar de novo.">
           <div class="wizard__top">
-            <img src="img/logo-cor.png" alt="" class="wizard__logo">
+            <img src="img/logo-cor.webp" alt="" class="wizard__logo">
             <div class="wizard__meta">
               <b>Mural de <span>anúncios</span></b>
               <small data-wizard-count>Pergunta 1 de 6</small>
@@ -1750,7 +1754,7 @@
           </fieldset>
 
           <div class="wstep wdone" data-wdone hidden>
-            <img src="img/logo-cor.png" alt="" class="wdone__logo">
+            <img src="img/logo-cor.webp" alt="" class="wdone__logo">
             <h3>Anúncio <em>enviado</em></h3>
             <p data-wdone-msg></p>
             <button type="button" class="wlink" data-wizard-restart>Fazer outro anúncio</button>
@@ -1860,7 +1864,7 @@
 <footer class="footer" id="contato">
   <div class="wrap footer__top">
     <div class="footer__brand">
-      <img src="img/logo-cor.png" alt="" width="64">
+      <img loading="lazy" data-depois src="img/logo-cor.webp" alt="" width="64">
       <p class="brand__word brand__word--light"><b>PALAVRA DA <span>VIDA</span></b><small>UMA FAMÍLIA <i>|</i> PARA PERTENCER</small></p>
     </div>
     <div class="footer__col">

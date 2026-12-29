@@ -3138,3 +3138,6 @@ html.is-loading .ehc .el-word [style*="--i"] { animation-play-state: paused; }
 }
 /* carrossel do Instagram com 11 fotos: mais lento, na mesma velocidade de antes */
 .photo-marquee__track { animation-duration: 100s; }
+/* abertura leve: enquanto a primeira tela não chega, o que está escondido não é baixado (ver js/main.js) */
+.guarda-slides .mc__slide:not(.is-active) .mc__scene,
+.guarda-menu :is(.drop__panel, .mobile-menu) img { display: none; }

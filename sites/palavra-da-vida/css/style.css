@@ -3212,5 +3212,5 @@ html.is-loading .ahero__inner { animation-play-state: paused; }
   .hm-info--l { left: 5.4cqw; letter-spacing: .16em; }
   .hm-info--r { left: auto; right: 5.4cqw; text-align: left; }
 }
-/* carrossel do Instagram com 17 fotos: mais lento, na mesma velocidade de antes */
-.photo-marquee__track { animation-duration: 150s; }
+/* carrossel do Instagram com 11 fotos: mais lento, na mesma velocidade de antes */
+.photo-marquee__track { animation-duration: 100s; }

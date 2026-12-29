@@ -96,8 +96,8 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    casa. O formulário pede nome, telefone, bairro e endereço e o melhor dia, e abre o WhatsApp
    da Thaty com tudo pronto. Pedido de oração não é aqui: é na Intercessão, com a Ariadna.
 9. **Venha como você está** (endereço, cultos e "Como chegar").
-10. **Acompanhe no Instagram** (faixa de fotos que passa sozinha): 17 fotos do culto,
-    `img/mom-1.jpg` a `img/mom-17.jpg` (4:5, 600x750 nas novas). Para pôr mais, acrescente a
+10. **Acompanhe no Instagram** (faixa de fotos que passa sozinha): as 11 fotos do culto
+    enviadas pela igreja, `img/mom-7.jpg` a `img/mom-17.jpg` (4:5, 600x750). Para pôr mais, acrescente a
     foto nas duas listas do `photo-marquee__track` (a segunda, com `aria-hidden`, faz o giro sem fim).
 
 Só essas seções ficam na página inicial. Os ministérios ficam no topo (cartazes) e no menu

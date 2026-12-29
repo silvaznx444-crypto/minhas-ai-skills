@@ -58,13 +58,14 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    - **Circuito Vida** (`img/car-topo-disc.jpg`): "CIRCUITO VIDA" alto e fino (Bodoni Moda,
      estreitada até ocupar a largura) **atrás do Sebastião**, com "transferência de vida" escrito
      à mão. No celular a palavra fica numa linha só por cima, e a cabeça dele passa por trás.
-   - **H3**: a arte do Pr. Rodrigo com "HOMENS" em vermelho, **em camadas** para as letras
-     subirem uma a uma por trás dele, como nos outros slides: `img/car-h3-fundo.jpg` (a foto sem
-     as letras e sem os textos), as letras em **Anton** (a fonte da arte, no vermelho dela,
-     `#eb0100`) e `img/car-h3-frente.webp` (só o pastor recortado, na frente). "Ministério H3 de
-     homens" e "1 Timóteo 6:11" (com as três barrinhas vermelhas) ficam em **Montserrat
-     SemiBold**, como na arte. No computador tudo fica no mesmo lugar da arte; no celular a foto
-     preenche o slide em pé, "HOMENS" ocupa a largura atrás da cabeça dele e os textos ficam embaixo.
+   - **H3**: a foto do Pr. Rodrigo de camisa azul, com o microfone, e "HOMENS" em vermelho
+     **em camadas**, para as letras subirem uma a uma por trás dele, como nos outros slides:
+     `img/car-h3-fundo.jpg` (a foto, com o fundo escuro ampliado em volta para as letras
+     aparecerem acima e dos lados da cabeça; no pastor não há retoque nenhum), as letras em
+     **Anton** (`#eb0100`) e `img/car-h3-frente.webp` (só o pastor recortado, na frente).
+     "Ministério H3 de homens" e "1 Timóteo 6:11" (com as três barrinhas vermelhas) ficam em
+     **Montserrat SemiBold**. No celular a foto preenche o slide em pé, "HOMENS" ocupa a
+     largura atrás da cabeça dele e os textos ficam embaixo.
    - **Elas**: a **mesma foto de fundo preto da Pra. Luciana do topo do Elas** (`img/hero-elas.jpg`
      no computador, `img/hero-elas-m.jpg` no celular), que já tem "elas" atrás dela, com
      "Ministério de mulheres" e "4 encontros com a Pra. Luciana".
@@ -94,7 +95,7 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    pronta: "Preciso de uma cesta básica" e "Quero doar alimentos". O número também liga direto.
 8. **Visitas em casa** (`#visitas`, Thaty Oliveira): só para quem quer receber uma visita em
    casa. O formulário pede nome, telefone, bairro e endereço e o melhor dia, e abre o WhatsApp
-   da Thaty com tudo pronto (o número é preenchido no painel, em **Contatos**). Pedido de
+   da Thaty com tudo pronto ((64) 99280-1643; também muda no painel, em **Contatos**). Pedido de
    oração não é aqui: é na Intercessão, com a Ariadna.
 9. **Venha como você está** (endereço, cultos e "Como chegar").
 10. **Acompanhe no Instagram** (faixa de fotos que passa sozinha): as 11 fotos do culto

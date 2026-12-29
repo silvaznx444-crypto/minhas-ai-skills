@@ -3092,9 +3092,10 @@ html.is-loading .ahero__inner { animation-play-state: paused; }
 /* carrossel da página inicial, slide do H3: a arte do Pr. Rodrigo em camadas.
    As letras "HOMENS" (Anton, vermelho da arte) sobem uma a uma entre a foto sem letras
    (car-h3-fundo.jpg) e o recorte do pastor (car-h3-frente.webp), como nos outros slides.
-   No computador as posições seguem a arte (medidas em px da imagem de 1671x941): a foto cobre a
-   largura do slide, então 1px da arte = 100cqw/1671, e o topo da foto fica em --oy (posição 30%). */
-.mc__slide--h3 { --pos: 50% 30%; --ih: 56.313cqw; --oy: calc((100cqh - var(--ih)) * .3); }
+   O fundo escuro da foto foi ampliado em volta do pastor, para as letras aparecerem acima e dos lados
+   da cabeça. No computador as letras seguem a arte (1px dela = 100cqw/1671, a partir de --oy); a foto
+   fica um pouco mais para cima (--pos) para o botão não encostar no rosto. */
+.mc__slide--h3 { --pos: 50% 46%; --ih: 56.313cqw; --oy: calc((100cqh - var(--ih)) * .3); }
 .hm-word {
   left: 11.233cqw; top: calc(var(--oy) + 9.09cqw); transform: scaleX(1.0346); transform-origin: 0 0;
   font-family: "Anton", "Archivo", sans-serif; font-weight: 400; font-size: 26.182cqw; letter-spacing: -.0363em; color: #eb0100;
@@ -3113,7 +3114,7 @@ html.is-loading .ahero__inner { animation-play-state: paused; }
 @media (max-width: 760px) {
   /* no celular: a foto preenche o slide em pé, com o pastor no centro; "HOMENS" ocupa a largura
      atrás da cabeça dele e os textos ficam embaixo, um de cada lado */
-  .mc__slide--h3 { --pos: 55% 50%; }
+  .mc__slide--h3 { --pos: 51% 50%; }
   .hm-word { left: 50%; top: calc(44cqh - 28.47cqw); transform: translateX(-50%) scaleX(1.0346); transform-origin: 50% 0; font-size: 30.83cqw; }
   .hm-info { top: auto; bottom: 23cqh; font-size: max(10px, 2.9cqw); }
   .hm-info--l { left: 5.4cqw; letter-spacing: .16em; }

@@ -246,14 +246,14 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   e do HTML e gera o zip. Os vídeos vão byte a byte iguais.
 
 ## Publicar
-- **Cloudflare Pages** (projeto `palavra-da-vida`, endereço `palavra-da-vida.pages.dev`, já
-  liberado no login do painel): no projeto, **Create deployment** → Production → arrastar o zip.
+- **Cloudflare Pages: o site no ar é https://palavra-da-vida.pages.dev** (projeto `palavra-da-vida`, já
+  liberado no login do painel): no projeto, **Create deployment** → Production → arrastar a **pasta** já descompactada (o zip inteiro passa do limite de 25 MB por arquivo).
 - **Netlify** (site "palavra-da-vida", https://palavra-da-vida.netlify.app): dá para arrastar o
   zip em **Deploys** ou publicar pela API. No plano grátis cada publicação gasta 15 dos 300
   créditos do mês, então vale juntar as mudanças antes de publicar.
 
 ## Painel dos pastores (`#painel`)
-Endereço: **https://palavra-da-vida.netlify.app/#painel** (sem botão nem link no site). Um
+Endereço: **https://palavra-da-vida.pages.dev/#painel** (sem botão nem link no site). Um
 painel só, para o Sebastião, a Pra. Luciana, o Pr. Rodrigo, o Pr. Carlos e quem mais for
 convidado. Cada um entra com o próprio e-mail e senha, e **todos mexem no site inteiro**:
 - **Editar o site:** escolhe a página, ela abre do jeito que todo mundo vê, e é só tocar no

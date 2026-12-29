@@ -3182,3 +3182,15 @@ html.is-loading .ahero__inner { animation-play-state: paused; }
 /* carrossel da página inicial: a foto de fundo escuro da pastora, com "elas" atrás dela */
 .mc__slide--elas { --pos: 50% 34%; }
 @media (max-width: 760px) { .mc__slide--elas { --pos: 50% 6%; } }
+/* carrossel da página inicial, slide do H3: a arte pronta (HOMENS em vermelho atrás do Pr. Rodrigo).
+   No computador ela preenche o slide; no celular aparece inteira na largura (o fundo dela é preto,
+   então o resto do slide continua preto), para "HOMENS" e os textos da arte não serem cortados. */
+.mc__slide--h3 { --pos: 50% 30%; }
+@media (max-width: 760px) {
+  /* a arte fica no alto, logo abaixo do cabeçalho (que cobre os primeiros 36px do carrossel),
+     e as setas do carrossel (no meio do slide) ficam abaixo dos textos dela */
+  .mc__slide--h3 .mc__bg { inset: 40px auto auto 50%; width: 106%; height: auto; translate: -50% 0; object-fit: fill; }
+  .mc__slide--h3 .mc__scene { background: #000; }
+}
+/* carrossel do Instagram com 17 fotos: mais lento, na mesma velocidade de antes */
+.photo-marquee__track { animation-duration: 150s; }

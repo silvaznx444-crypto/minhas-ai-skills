@@ -58,22 +58,24 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    - **Circuito Vida** (`img/car-topo-disc.jpg`): "CIRCUITO VIDA" alto e fino (Bodoni Moda,
      estreitada até ocupar a largura) **atrás do Sebastião**, com "transferência de vida" escrito
      à mão. No celular a palavra fica numa linha só por cima, e a cabeça dele passa por trás.
-   - **H3** (`img/car-topo-h3.jpg`, o Pr. Rodrigo pregando): **"HOMENS" atrás dele**, na letra de
-     cartaz do Ágape (Archivo pesada), com "Ministério H3 de homens" e "Be a man".
+   - **H3** (`img/car-h3-homens.jpg`): a **arte pronta** do Pr. Rodrigo com "HOMENS" em vermelho
+     atrás dele, "Ministério H3 de homens" e "1 Timóteo 6:11" (tudo já vem na própria imagem,
+     nada é escrito por cima). No celular a arte aparece inteira na largura, logo abaixo do
+     cabeçalho, para "HOMENS" e os textos dela não serem cortados.
    - **Elas**: a **mesma foto de fundo preto da Pra. Luciana do topo do Elas** (`img/hero-elas.jpg`
      no computador, `img/hero-elas-m.jpg` no celular), que já tem "elas" atrás dela, com
      "Ministério de mulheres" e "4 encontros com a Pra. Luciana".
-   As pessoas ficam na frente das letras porque cada foto tem uma cópia só com a pessoa
-   recortada (`img/car-topo-disc-frente.webp` e `img/car-topo-h3-frente.webp`), que precisa ser
-   da mesma foto. Cada foto tem, **no centro, um botão em pílula** na cor do ministério
+   No Circuito Vida a pessoa fica na frente das letras porque a foto tem uma cópia só com a
+   pessoa recortada (`img/car-topo-disc-frente.webp`), que precisa ser da mesma foto. Cada foto tem, **no centro, um botão em pílula** na cor do ministério
    ("Conhecer o Intense", "Conhecer o Circuito Vida", "Conhecer o H3", "Conhecer o Elas") que
    leva à página dele, e há **setinhas no meio dos lados** (esquerda e direita) para trocar de
    foto; no celular também dá para arrastar. Tocar no cartaz também abre a página do ministério. O topo tem o formato das fotos
    no computador (largo) e fica em pé (4:5) no celular, com as palavras reorganizadas; ele
    rola junto com a página, sem faixa preta e sem parallax.
 3. Quem somos: "Palavra da Vida não é uma igreja para se frequentar, mas uma família para
-   pertencer." Abaixo, três fotos: Palavra, Presença e **Família** (a igreja toda em oração,
-   de mãos levantadas: `img/cremos-familia.jpg`). No celular as três fotos ficam lado a lado
+   pertencer." Abaixo, três fotos: Palavra (`img/cremos-palavra.jpg`), **Presença** (a mulher
+   dançando de vestido azul: `img/cremos-danca.jpg`) e **Família** (a igreja toda de mãos dadas
+   em oração: `img/cremos-igreja.jpg`). No celular as três fotos ficam lado a lado
    e passam com o dedo, em vez de uma embaixo da outra.
 4. **Nossos pastores** (Pr. Rodrigo, Pra. Luciana e Pr. Carlos), com setas e as fotos
    pequenas embaixo para trocar, e o botão do Instagram de cada um (@rodrigogoveia_,
@@ -90,7 +92,9 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    casa. O formulário pede nome, telefone, bairro e endereço e o melhor dia, e abre o WhatsApp
    da Thaty com tudo pronto. Pedido de oração não é aqui: é na Intercessão, com a Ariadna.
 9. **Venha como você está** (endereço, cultos e "Como chegar").
-10. **Acompanhe no Instagram** (faixa de fotos).
+10. **Acompanhe no Instagram** (faixa de fotos que passa sozinha): 17 fotos do culto,
+    `img/mom-1.jpg` a `img/mom-17.jpg` (4:5, 600x750 nas novas). Para pôr mais, acrescente a
+    foto nas duas listas do `photo-marquee__track` (a segunda, com `aria-hidden`, faz o giro sem fim).
 
 Só essas seções ficam na página inicial. Os ministérios ficam no topo (cartazes) e no menu
 "Ministérios"; cada página de ministério tem "← Voltar ao início". "Contato" (no menu) leva

@@ -189,7 +189,7 @@
 
   function guardaFoto(el, attr, ns) {
     var src = el.getAttribute(attr);
-    if (!src || !/^(img|video)\//.test(src)) return;
+    if (!src || !/^(img|video)\//.test(src) || el.hasAttribute('data-letra')) return; // letra em imagem não é foto
     var k = 'f' + ns + '|' + src;
     var u = SITE.fotos[k] = SITE.fotos[k] || { tipo: 'f', chave: k, orig: src, video: /\.mp4$/.test(src), usos: [], pag: paginaDe(el) };
     u.usos.push({ el: el, attr: attr, pos: el.style.objectPosition, alt: el.getAttribute('alt') });
@@ -301,11 +301,15 @@
   // a foto do fundo mudou mas o recorte da pessoa (que fica na frente das letras) é da foto antiga: some
   function recortes() {
     $$('.mc__fg, .aposter__fg').forEach(function (fg) {
-      var bg = $('.mc__bg, .aposter__bg', fg.parentNode); if (!bg) return;
-      var trocou = function (e) { return (SITE.fotoDe.get(e) || []).some(function (u) { return (SITE.dados[u.chave] || {}).u || u.previa; }); };
+      var bg = $('.mc__bg, .aposter__bg', (fg.closest('picture') || fg).parentNode); if (!bg) return;
+      // foto com versão de celular (<picture>): vale a que está aparecendo nesta tela
+      var vale = function (e) { var s = e.parentNode.tagName === 'PICTURE' && $('source[media]', e.parentNode); return s && window.matchMedia(s.media).matches ? s : e; };
+      var trocou = function (e) { return (SITE.fotoDe.get(vale(e)) || []).some(function (u) { return (SITE.dados[u.chave] || {}).u || u.previa; }); };
       fg.style.display = trocou(bg) && !trocou(fg) ? 'none' : '';
     });
   }
+  var telaMq = window.matchMedia('(max-width: 760px)');
+  if (telaMq.addEventListener) telaMq.addEventListener('change', recortes);
   function galeria() {
     var t = $('.photo-marquee__track'); if (!t) return;
     if (!SITE.galeria) SITE.galeria = { orig: $$('img:not([aria-hidden])', t).map(function (i) { return { u: i.getAttribute('src'), a: i.getAttribute('alt') }; }), atual: null };

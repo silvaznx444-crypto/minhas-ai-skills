@@ -762,10 +762,15 @@
 
   // o recorte da pessoa (que fica na frente das letras) não se troca sozinho: vale a foto do fundo
   var RECORTE = '.mc__fg, .aposter__fg', FUNDO = '.mc__bg, .aposter__bg';
+  // foto com versão de celular é <picture>: procura a partir de fora dela
+  function irma(e, qual) { return (e.closest('picture') || e).parentNode.querySelector(qual); }
+  function ehTipo(e, qual) { return (e.tagName === 'SOURCE' ? e.parentNode.querySelector('img') : e).matches(qual); }
   function semRecorte(l) {
     var r = [];
     l.forEach(function (u) {
-      var e = u.usos[0].el, f = e.matches(RECORTE) && e.parentNode.querySelector(FUNDO), v = f ? (SITE.fotoDe.get(f) || [])[0] : u;
+      var e = u.usos[0].el, f = ehTipo(e, RECORTE) && irma(e, FUNDO);
+      if (f && e.tagName === 'SOURCE') f = f.parentNode.querySelector('source') || f;
+      var v = f ? (SITE.fotoDe.get(f) || [])[0] : u;
       if (v && r.indexOf(v) < 0) r.push(v);
     });
     return r;
@@ -926,7 +931,7 @@
         est.length > 1 && h('div', { cls: 'pn-abas' }, est.map(function (o, i) { return h('button', { type: 'button', 'aria-pressed': String(i === atual), txt: nomeFoto(o.u), onclick: function () { atual = i; desenha(); } }); })),
         h('div', { cls: 'ed-previa' + (corta ? ' is-corta' : '') }, [h('div', {}, [im, ponto])]),
         corta && h('p', { cls: 'ed-dica', txt: 'Toque na foto em cima do que não pode ficar cortado (o rosto, por exemplo).' }),
-        x.el.matches(FUNDO) && x.el.parentNode.querySelector(RECORTE) ? h('p', { cls: 'ed-dica', txt: 'Aqui as letras grandes passam por trás da pessoa. Com uma foto nova, as letras ficam na frente dela.' }) : null,
+        ehTipo(x.el, FUNDO) && irma(x.el, RECORTE) ? h('p', { cls: 'ed-dica', txt: 'Aqui as letras grandes passam por trás da pessoa. Com uma foto nova, as letras ficam na frente dela.' }) : null,
         botao(u.video ? 'Escolher outro vídeo' : 'Escolher outra foto', 'is-forte is-larga', function () {
           escolher(u.video ? 'video/mp4' : ACEITA).then(function (fs) {
             var f = fs[0]; if (!f) return;

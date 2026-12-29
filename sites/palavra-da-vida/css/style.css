@@ -588,7 +588,6 @@ p em { line-height: 1.15; -webkit-text-stroke: .012em currentColor; }
 .mc__slide--disc .mc__info--r { --d: 1.4s; }
 
 /* Elas: "elas" (Bodoni Moda) na frente dela, como na arte */
-.mc__slide--elas { --pos: 50% 36%; }
 .mc__slide--elas .mc__info--l { --d: 1.2s; top: 15cqh; bottom: auto; }
 .mc__slide--elas .mc__info--r { --d: 1.35s; top: 15cqh; bottom: auto; }
 .mc__slide--elas .mc__info { text-shadow: 0 1px 2px rgba(70, 35, 22, .55), 0 0 18px rgba(70, 35, 22, .45); }
@@ -661,7 +660,6 @@ p em { line-height: 1.15; -webkit-text-stroke: .012em currentColor; }
   .mc__slide--disc .mc__bg { -webkit-mask-image: linear-gradient(transparent, #000 14%); mask-image: linear-gradient(transparent, #000 14%); }
   .dd-word { top: 8cqh; font-size: 31cqh; }
   .dd-script { left: 6cqw; bottom: 22cqh; font-size: 9cqw; }
-  .mc__slide--elas { --pos: 50% 30%; }
   /* celular: setinhas menores e o botão no centro, embaixo */
   .mc__arrow { width: 42px; height: 42px; }
   .mc__arrow svg { width: 18px; height: 18px; }
@@ -3081,9 +3079,44 @@ html.is-loading .ahero__inner { animation-play-state: paused; }
   .ehc__slide--enc::after { background: linear-gradient(0deg, #070606 0, #070606 215px, rgba(7, 6, 6, .75) 260px, rgba(7, 6, 6, 0) 330px); }
 }
 @media (prefers-reduced-motion: reduce) { .ehc__poster { transition: none; transform: none; } }
-/* carrossel da página inicial: a foto de fundo escuro da pastora, com "elas" atrás dela */
-.mc__slide--elas { --pos: 50% 34%; }
-@media (max-width: 760px) { .mc__slide--elas { --pos: 50% 6%; } }
+/* a Pra. Luciana com "elas" em camadas, no carrossel da página inicial e no topo da página do Elas:
+   foto sem as letras, "e" e "l" atrás dela, ela recortada, "a" e "s" na frente do vestido. As letras
+   são as da própria arte e sobem uma a uma. --u é 1px da foto na tela (1672x941 no computador,
+   1024x1875 no celular); --px e --py dizem que parte aparece quando a tela corta a foto. */
+.el-palco { position: absolute; inset: 0; container-type: size; }
+.el-cena {
+  --W: 1672; --H: 941; --px: .5; --py: .34; --u: max(calc(100cqw / var(--W)), calc(100cqh / var(--H)));
+  position: absolute; width: calc(var(--W) * var(--u)); height: calc(var(--H) * var(--u));
+  left: calc((100cqw - var(--W) * var(--u)) * var(--px)); top: calc((100cqh - var(--H) * var(--u)) * var(--py));
+}
+.el-word { inset: 0; }
+.el-word--frente { z-index: 3; }
+.el-word .el-l, .el-cena .mc__fg {
+  position: absolute; left: calc(var(--x) / var(--W) * 100%); top: calc(var(--y) / var(--H) * 100%);
+  width: calc(var(--w) / var(--W) * 100%); height: calc(var(--h) / var(--H) * 100%);
+}
+.el-l img { display: block; width: 100%; height: 100%; max-width: none; }
+.el-l--e { --x: 195; --y: 279; --w: 463; --h: 497; }
+.el-l--l { --x: 586; --y: 70; --w: 135; --h: 412; }
+.el-l--a { --x: 846; --y: 338; --w: 401; --h: 440; }
+.el-l--s { --x: 1224; --y: 332; --w: 272; --h: 444; }
+.el-cena .mc__fg { --x: 500; --y: 111; --w: 680; --h: 830; object-fit: fill; }
+@media (max-width: 760px) {
+  .el-cena { --W: 1024; --H: 1875; --py: .06; }
+  .el-l--e { --x: 19; --y: 460; --w: 346; --h: 388; }
+  .el-l--l { --x: 294; --y: 258; --w: 121; --h: 384; }
+  .el-l--a { --x: 526; --y: 580; --w: 297; --h: 350; }
+  .el-l--s { --x: 799; --y: 581; --w: 207; --h: 335; }
+  .el-cena .mc__fg { --x: 27; --y: 306; --w: 909; --h: 1230; }
+}
+/* no topo da página do Elas: a cena inteira chega devagar, e as letras esperam a abertura do site */
+.ehc__cena { z-index: -2; transform: scale(1.06); transition: transform 7s ease-out; }
+.ehc__slide.is-active .ehc__cena { transform: none; }
+.ehc__cena .el-cena { --py: .28; }
+.ehc__slide.is-active .el-word [style*="--i"] { animation: mcRise 1.3s cubic-bezier(.16, .84, .24, 1) both; animation-delay: calc(.3s + var(--i) * .07s); }
+html.is-loading .ehc .el-word [style*="--i"] { animation-play-state: paused; }
+@media (max-width: 760px) { .ehc__cena .el-cena { --px: .52; --py: .22; } }
+@media (prefers-reduced-motion: reduce) { .ehc__cena { transition: none; transform: none; } }
 /* carrossel da página inicial, slide do H3: o Pr. Rodrigo com "homens" atrás, em camadas.
    As letras (vetor, no index.html) sobem uma a uma entre a foto sem letras (car-h3-fundo.jpg) e o
    recorte do pastor (car-h3-frente.webp), como nos outros slides. --u é 1px da foto de 1672x941 na

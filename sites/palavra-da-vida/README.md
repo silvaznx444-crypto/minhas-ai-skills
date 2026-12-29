@@ -65,11 +65,15 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
      `img/car-h3-frente.webp` (só o pastor recortado, na frente). "Ministério H3 de homens" e
      "1 Timóteo 6:11" ficam em cima, um de cada lado, como no Elas. No celular o pastor ocupa a
      largura e a palavra fica acima das setas.
-   - **Elas**: a **mesma foto de fundo preto da Pra. Luciana do topo do Elas** (`img/hero-elas.jpg`
-     no computador, `img/hero-elas-m.jpg` no celular), que já tem "elas" atrás dela, com
-     "Ministério de mulheres" e "4 encontros com a Pra. Luciana".
-   No Circuito Vida e no H3 a pessoa fica na frente das letras porque a foto tem uma cópia só
-   com a pessoa recortada (`img/car-topo-disc-frente.webp` e `img/car-h3-frente.webp`), que
+   - **Elas**: a **mesma foto de fundo escuro da Pra. Luciana do topo do Elas**, também **em
+     camadas**: `img/car-elas-fundo.jpg` (a foto sem as letras; no rosto dela não há retoque
+     nenhum), `car-elas-e` e `car-elas-l` atrás dela, `car-elas-frente` (só ela recortada) e
+     `car-elas-a` e `car-elas-s` na frente do vestido, como na arte. As letras são as da própria
+     arte e sobem uma a uma. Cada arquivo tem o par com `-m`, da foto em pé, para o celular.
+     Com "Ministério de mulheres" e "4 encontros com a Pra. Luciana". As artes originais, com as
+     letras na foto, continuam em `img/hero-elas.jpg` e `img/hero-elas-m.jpg`.
+   No Circuito Vida, no H3 e no Elas a pessoa fica na frente das letras porque a foto tem uma cópia só
+   com a pessoa recortada (`img/car-topo-disc-frente.webp`, `img/car-h3-frente.webp` e `img/car-elas-frente.webp`), que
    precisa ser da mesma foto. Cada foto tem, **no centro, um botão em pílula** na cor do ministério
    ("Conhecer o Intense", "Conhecer o Circuito Vida", "Conhecer o H3", "Conhecer o Elas") que
    leva à página dele, e há **setinhas no meio dos lados** (esquerda e direita) para trocar de
@@ -113,8 +117,8 @@ do MPV Business vão para o Sebastião.
 ## Páginas dentro do site
 Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outros arquivos HTML:
 - `#elas` — Ministério Elas, preto e dourado. O topo é um **carrossel de ponta a ponta**:
-  primeiro a Pra. Luciana (foto de fundo escuro com "elas" atrás: `img/hero-elas.jpg` é a foto
-  deitada, 16:9, para o computador, e `img/hero-elas-m.jpg` a foto em pé para o celular; os botões chamam a secretária do Elas,
+  primeiro a Pra. Luciana (a mesma foto em camadas do carrossel da página inicial, com as letras de
+  "elas" subindo uma a uma: `img/car-elas-*`; os botões chamam a secretária do Elas,
   Aryane, e o Instagram @elasonline_), depois os **4 encontros**, nesta ordem: Florescer, Restauração, Elas e Filhas do Rei,
   cada um com o próprio cartaz no topo (`img/enc-*.jpg`), a **foto da líder** e as pílulas de
   WhatsApp e Instagram dela (o Instagram de cada líder vai em `data-instagram` do slide;

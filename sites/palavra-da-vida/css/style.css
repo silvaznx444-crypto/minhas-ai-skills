@@ -3182,15 +3182,35 @@ html.is-loading .ahero__inner { animation-play-state: paused; }
 /* carrossel da página inicial: a foto de fundo escuro da pastora, com "elas" atrás dela */
 .mc__slide--elas { --pos: 50% 34%; }
 @media (max-width: 760px) { .mc__slide--elas { --pos: 50% 6%; } }
-/* carrossel da página inicial, slide do H3: a arte pronta (HOMENS em vermelho atrás do Pr. Rodrigo).
-   No computador ela preenche o slide; no celular aparece inteira na largura (o fundo dela é preto,
-   então o resto do slide continua preto), para "HOMENS" e os textos da arte não serem cortados. */
-.mc__slide--h3 { --pos: 50% 30%; }
+/* carrossel da página inicial, slide do H3: a arte do Pr. Rodrigo em camadas.
+   As letras "HOMENS" (Anton, vermelho da arte) sobem uma a uma entre a foto sem letras
+   (car-h3-fundo.jpg) e o recorte do pastor (car-h3-frente.webp), como nos outros slides.
+   No computador as posições seguem a arte (medidas em px da imagem de 1671x941): a foto cobre a
+   largura do slide, então 1px da arte = 100cqw/1671, e o topo da foto fica em --oy (posição 30%). */
+.mc__slide--h3 { --pos: 50% 30%; --ih: 56.313cqw; --oy: calc((100cqh - var(--ih)) * .3); }
+.hm-word {
+  left: 11.233cqw; top: calc(var(--oy) + 9.09cqw); transform: scaleX(1.0346); transform-origin: 0 0;
+  font-family: "Anton", "Archivo", sans-serif; font-weight: 400; font-size: 26.182cqw; letter-spacing: -.0363em; color: #eb0100;
+}
+.hm-info {
+  font-family: "Montserrat", var(--body); font-weight: 600; font-size: 2.137cqw; line-height: 1.12;
+  color: #e8e3da; text-shadow: 0 1px 12px rgba(0, 0, 0, .5);
+}
+.hm-info--l { --d: 1.2s; left: 11.27cqw; top: calc(var(--oy) + 34.48cqw); letter-spacing: .22em; }
+.hm-info--r { --d: 1.35s; left: 80.85cqw; top: calc(var(--oy) + 34.48cqw); letter-spacing: .04em; }
+/* as três barras vermelhas antes de "1 Timóteo", como na arte */
+.hm-info--r::before {
+  content: ""; position: absolute; right: calc(100% + .9em); top: .14em; width: 1.31em; height: 1.93em;
+  background: linear-gradient(90deg, #eb0100 0 .25em, transparent 0 .53em, #eb0100 0 .78em, transparent 0 1.06em, #eb0100 0);
+}
 @media (max-width: 760px) {
-  /* a arte fica no alto, logo abaixo do cabeçalho (que cobre os primeiros 36px do carrossel),
-     e as setas do carrossel (no meio do slide) ficam abaixo dos textos dela */
-  .mc__slide--h3 .mc__bg { inset: 40px auto auto 50%; width: 106%; height: auto; translate: -50% 0; object-fit: fill; }
-  .mc__slide--h3 .mc__scene { background: #000; }
+  /* no celular: a foto preenche o slide em pé, com o pastor no centro; "HOMENS" ocupa a largura
+     atrás da cabeça dele e os textos ficam embaixo, um de cada lado */
+  .mc__slide--h3 { --pos: 55% 50%; }
+  .hm-word { left: 50%; top: calc(44cqh - 28.47cqw); transform: translateX(-50%) scaleX(1.0346); transform-origin: 50% 0; font-size: 30.83cqw; }
+  .hm-info { top: auto; bottom: 23cqh; font-size: max(10px, 2.9cqw); }
+  .hm-info--l { left: 5.4cqw; letter-spacing: .16em; }
+  .hm-info--r { left: auto; right: 5.4cqw; text-align: left; }
 }
 /* carrossel do Instagram com 17 fotos: mais lento, na mesma velocidade de antes */
 .photo-marquee__track { animation-duration: 150s; }

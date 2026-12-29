@@ -58,15 +58,19 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    - **Circuito Vida** (`img/car-topo-disc.jpg`): "CIRCUITO VIDA" alto e fino (Bodoni Moda,
      estreitada até ocupar a largura) **atrás do Sebastião**, com "transferência de vida" escrito
      à mão. No celular a palavra fica numa linha só por cima, e a cabeça dele passa por trás.
-   - **H3** (`img/car-h3-homens.jpg`): a **arte pronta** do Pr. Rodrigo com "HOMENS" em vermelho
-     atrás dele, "Ministério H3 de homens" e "1 Timóteo 6:11" (tudo já vem na própria imagem,
-     nada é escrito por cima). No celular a arte aparece inteira na largura, logo abaixo do
-     cabeçalho, para "HOMENS" e os textos dela não serem cortados.
+   - **H3**: a arte do Pr. Rodrigo com "HOMENS" em vermelho, **em camadas** para as letras
+     subirem uma a uma por trás dele, como nos outros slides: `img/car-h3-fundo.jpg` (a foto sem
+     as letras e sem os textos), as letras em **Anton** (a fonte da arte, no vermelho dela,
+     `#eb0100`) e `img/car-h3-frente.webp` (só o pastor recortado, na frente). "Ministério H3 de
+     homens" e "1 Timóteo 6:11" (com as três barrinhas vermelhas) ficam em **Montserrat
+     SemiBold**, como na arte. No computador tudo fica no mesmo lugar da arte; no celular a foto
+     preenche o slide em pé, "HOMENS" ocupa a largura atrás da cabeça dele e os textos ficam embaixo.
    - **Elas**: a **mesma foto de fundo preto da Pra. Luciana do topo do Elas** (`img/hero-elas.jpg`
      no computador, `img/hero-elas-m.jpg` no celular), que já tem "elas" atrás dela, com
      "Ministério de mulheres" e "4 encontros com a Pra. Luciana".
-   No Circuito Vida a pessoa fica na frente das letras porque a foto tem uma cópia só com a
-   pessoa recortada (`img/car-topo-disc-frente.webp`), que precisa ser da mesma foto. Cada foto tem, **no centro, um botão em pílula** na cor do ministério
+   No Circuito Vida e no H3 a pessoa fica na frente das letras porque a foto tem uma cópia só
+   com a pessoa recortada (`img/car-topo-disc-frente.webp` e `img/car-h3-frente.webp`), que
+   precisa ser da mesma foto. Cada foto tem, **no centro, um botão em pílula** na cor do ministério
    ("Conhecer o Intense", "Conhecer o Circuito Vida", "Conhecer o H3", "Conhecer o Elas") que
    leva à página dele, e há **setinhas no meio dos lados** (esquerda e direita) para trocar de
    foto; no celular também dá para arrastar. Tocar no cartaz também abre a página do ministério. O topo tem o formato das fotos

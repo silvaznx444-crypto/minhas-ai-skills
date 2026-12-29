@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wdth,wght@62..125,400..900&family=Ms+Madi&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,700;1,800&family=Bodoni+Moda:opsz,wght@6..96,400..800&family=Montserrat:ital,wght@1,300;1,700;1,900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Archivo:wdth,wght@62..125,400..900&family=Ms+Madi&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,700;1,800&family=Bodoni+Moda:opsz,wght@6..96,400..800&family=Montserrat:ital,wght@0,600;1,300;1,700;1,900&family=Anton&display=swap" rel="stylesheet">
   <!-- Tom Select (caixa de categorias do cadastro do MPV Business) -->
   <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
@@ -189,11 +189,19 @@
         <a class="mc__link" href="#discipulado" tabindex="-1" aria-hidden="true"></a>
         <a class="pill mc__cta mc__cta--disc" href="#discipulado" aria-label="Circuito Vida de Discipulado, com Sebastião Neto: conhecer">Conhecer o Circuito Vida <svg viewBox="0 0 24 24" aria-hidden="true" class="mc__cta-ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </article>
-      <!-- H3: a arte pronta do Pr. Rodrigo com HOMENS atrás dele (img/car-h3-homens.jpg); o texto
-           "Ministério H3 de homens" e "1 Timóteo 6:11" já vem na própria arte -->
+      <!-- H3: a arte do Pr. Rodrigo com HOMENS atrás dele, separada em camadas para as letras
+           subirem uma a uma por trás dele: img/car-h3-fundo.jpg (a foto sem as letras),
+           as letras em Anton (a fonte da arte) e img/car-h3-frente.webp (só o pastor, na frente).
+           "Ministério H3 de homens" e "1 Timóteo 6:11" em Montserrat, como na arte. -->
       <article class="mc__slide mc__slide--h3" aria-roledescription="slide" aria-label="3 de 4">
         <div class="mc__scene">
-          <img class="mc__bg" loading="lazy" src="img/car-h3-homens.jpg" alt="Pr. Rodrigo pregando, com a palavra HOMENS atrás dele: Ministério H3 de homens, 1 Timóteo 6:11" width="1671" height="941">
+          <img class="mc__bg" loading="lazy" src="img/car-h3-fundo.jpg" alt="Pr. Rodrigo pregando" width="1671" height="941">
+          <p class="mc__word hm-word" aria-hidden="true"><span style="--i:0">H</span><span style="--i:1">O</span><span style="--i:2">M</span><span style="--i:3">E</span><span style="--i:4">N</span><span style="--i:5">S</span></p>
+          <img class="mc__fg" loading="lazy" src="img/car-h3-frente.webp" alt="" aria-hidden="true">
+          <div class="mc__art" aria-hidden="true">
+            <p class="mc__info hm-info hm-info--l">Ministério H3<br>de homens</p>
+            <p class="mc__info hm-info hm-info--r">1 Timóteo<br>6:11</p>
+          </div>
         </div>
         <a class="mc__link" href="#h3" tabindex="-1" aria-hidden="true"></a>
         <a class="pill mc__cta mc__cta--h3" href="#h3" aria-label="Ministério de Homens H3: conhecer">Conhecer o H3 <svg viewBox="0 0 24 24" aria-hidden="true" class="mc__cta-ico"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>

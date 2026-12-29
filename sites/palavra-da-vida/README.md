@@ -192,9 +192,9 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   `js/agape.js`; quem pede menos movimento no celular vê tudo parado. Instagram:
   @agapeonline__. Líder: **Cíntia**, (64) 99272-1225 (`data-whatsapp` no começo da página).
 - `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
-  Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo
-  horizontal (16:9) logo abaixo, "O que é?", faixa roxa "a força e a voz do presente",
-  Encontro Intense e Culto Voltz, e "adorar / conectar / pertencer". Instagram: @intenseonline_.
+  Intense (preto, roxo, creme e verde-menta do raio): a arte do slide na abertura, vídeo
+  horizontal (16:9) logo abaixo, "O que é o Intense?", faixa roxa "a força e a voz do presente",
+  os três encontros, o Voltz na Calçada e os cinco pilares. Instagram: @intenseonline_.
   Líder: **Brener**, (64) 99281-7974: o botão "Falar com o Brener" no fim da página abre o
   WhatsApp dele com a mensagem pronta, e o número embaixo liga direto.
   **Modo cinema:** ao tocar em "Assistir", a página escurece, as bordas ganham vinheta e o
@@ -244,6 +244,17 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   e os vídeos que não ficam no git), deixa de fora o que nenhuma página usa, comprime JPG e PNG
   **sem perda** (só troca se cada pixel ficar idêntico), tira comentários e espaços do CSS, do JS
   e do HTML e gera o zip. Os vídeos vão byte a byte iguais.
+
+## Página do Intense (pedidos do Brener, dezembro de 2026)
+- **Lema:** "Jovens ao extremo!", no slide da página inicial e no topo da página. O topo agora é a
+  mesma arte do slide com texto escrito no `index.html` (antes a frase fazia parte da imagem).
+- **Encontros:** três cartões (`.ienc`): Encontro Intense, Ativação e Intense Teens (11 a 14 anos).
+  A capa colorida (`.ienc__capa`) é o lugar do vídeo de cada encontro; no fim do cartão entra a foto
+  dos líderes. O endereço da casa do Luiz é pedido pelo WhatsApp, porque é a casa de uma pessoa.
+- **Voltz na Calçada** (`.ivoltz`): a cada 15 dias, aos sábados, às 18h30, na calçada da igreja.
+- **O que nos move:** adoração, comunhão, evangelismo, serviço e discipulado.
+- **Falta receber:** vídeo de cada encontro (com a mídia), fotos dos líderes, foto do Brener e da
+  Cíntia, fotos da galera, dia e lugar do Ativação e do Teens, e a logo nova.
 
 ## Foto do link no WhatsApp
 `img/link-whatsapp.jpg` (1200 x 630, uns 90 KB, fora do git porque tem gente do culto na foto) e as

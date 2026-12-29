@@ -38,7 +38,7 @@
         el.replaceChild(frag, nd);
       });
     })(lWord);
-    $$('.topbar, .header').forEach(function (el) { el.classList.add('is-waiting'); });
+    $$('.topbar, .header, .ihero__cena').forEach(function (el) { el.classList.add('is-waiting'); });
     // enquanto a abertura está na tela, a página de trás não rola
     ['wheel', 'touchmove'].forEach(function (ev) { loader.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
 
@@ -79,7 +79,7 @@
     if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
     isReady = true;
   }
-  onReady(function () { $$('.topbar, .header').forEach(function (el) { el.classList.remove('is-waiting'); }); });
+  onReady(function () { $$('.topbar, .header, .ihero__cena').forEach(function (el) { el.classList.remove('is-waiting'); }); });
   // abertura leve, em fila: 1º o que aparece na tela, 2º os outros slides do carrossel, 3º os logos do menu e
   // as fotos das outras páginas ([data-depois]). Quem abre o menu ou troca o slide antes disso não espera a fila.
   function soltaSlides() { root.classList.remove('guarda-slides'); }
@@ -110,11 +110,11 @@
       '.cremos .manifesto', '.visite .manifesto', '.title', '.pastores__head h2', '.biz-title', '.about__title',
       '.encs__title', '.page__cta-title', '.page--h3 .page__title',
       '.dhero__title', '.dhero__script', '.dwhat__big', '.dorigin__title', '.dverse__title', '.dsteps__title',
-      '.dstep__name', '.dside h3', '.team__title', '.iwhat__big', '.iband__title', '.iside h3', '.ipillars__list h3',
+      '.dstep__name', '.dside h3', '.team__title', '.iwhat__big', '.iband__title', '.ihow__title', '.ivoltz__title', '.ipillars__list h3',
       '.ktitle', '.kband__quote', '.aabout__title', '.aband__text', '.aend__text'
     ],
     img: [
-      '.trio img', '.visitas__photo', '.dorigin__pic img', '.cine__screen', '.ihero', '.page__media .vbox', '.aphoto'
+      '.trio img', '.visitas__photo', '.dorigin__pic img', '.cine__screen', '.ienc__capa', '.page__media .vbox', '.aphoto'
     ],
     up: [
       '.cremos .note', '.trio > article', '.pastores__head .kicker', '.pastores__lead', '.pc-arrows', '.pc',
@@ -134,7 +134,7 @@
       '.dweight__title', '.dweight__list > li', '.dverse__kicker', '.dverse__text', '.dhow .dlabel', '.dside li',
       '.dsteps .dlabel', '.dstep__n', '.dstep__tag', '.dstep__body > :not(ul)', '.dstep__items > li', '.dstep__gifts > li',
       '.team__sub', '.cover',
-      '.iwhat .ilabel', '.iwhat__small', '.iband__text', '.ihow .ilabel', '.iside__tag', '.iside li', '.ipillars .ilabel', '.ipillars__list p',
+      '.iwhat .ilabel', '.iwhat__small', '.iband__text', '.ihow .ilabel', '.ienc li', '.ienc__link', '.ivoltz__perg', '.ivoltz__agora', '.ivoltz__lead', '.ivoltz__passos > li', '.ipillars .ilabel', '.ipillars__lead', '.ipillars__list p',
       '.khead .klabel', '.ksub', '.ktv__frame', '.kband__cite', '.kcard', '.kpic', '.kverse', '.kcta__logo',
       '.kst', '.kteam__art', '.kteam .klabel', '.kchips > li', '.kage', '.kday',
       '.biz-top', '.biz-head > *', '.biz-search', '.biz-cats', '[data-biz-grid]', '.biz-form__intro > *', '.wizard',

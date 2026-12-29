@@ -84,7 +84,7 @@
   var PAGINAS = [
     ['home', 'inicio', 'Página inicial', 'img/fachada.jpg'], ['elas', 'elas', 'Ministério Elas', 'img/hero-elas.jpg'], ['h3', 'h3', 'Ministério H3', 'img/logo-h3-grande.jpg'],
     ['discipulado', 'discipulado', 'Circuito Vida', 'img/disc-hero.jpg'], ['intercessao', 'intercessao', 'Intercessão', 'img/int-hero.jpg'], ['agape', 'agape', 'Ágape', 'img/agape-hero.jpg'],
-    ['intense', 'intense', 'Intense', 'img/intense-banner.jpg'], ['kids', 'kids', 'MPV Kids', 'img/kids-hero.jpg'], ['business', 'business', 'MPV Business', 'img/logo-cor.webp'], ['telefones', 'telefones', 'Telefones da cidade', 'img/logo-cor.webp']
+    ['intense', 'intense', 'Intense', 'img/car-topo-intense.jpg'], ['kids', 'kids', 'MPV Kids', 'img/kids-hero.jpg'], ['business', 'business', 'MPV Business', 'img/logo-cor.webp'], ['telefones', 'telefones', 'Telefones da cidade', 'img/logo-cor.webp']
   ];
   function nomePagina(p) { if (p === 'geral') return 'Menu e rodapé'; var x = PAGINAS.filter(function (q) { return q[0] === p; })[0]; return x ? x[2] : p || ''; }
 

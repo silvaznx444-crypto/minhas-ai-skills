@@ -11,7 +11,7 @@
    O endereço e a chave do banco ficam no <head> do index.html (SITE_BANCO).
    São públicos: a chave "publishable" só deixa fazer o que as regras do banco
    permitem. NUNCA coloque lá a chave secret / service_role. Sem eles, os
-   formulários mandam os pedidos pelo WhatsApp da Pra. Luciana.
+   formulários mandam os pedidos pelo WhatsApp do Sebastião.
    ========================================================= */
 (function () {
   'use strict';
@@ -67,7 +67,7 @@
       });
   }
   // os formulários só usam o banco quando já existe um pastor com conta no painel;
-  // antes disso, os pedidos continuam indo para o WhatsApp da Pra. Luciana
+  // antes disso, os pedidos continuam indo para o WhatsApp do Sebastião
   window.MPV_BUSINESS = { ligado: LIGADO, pronto: false, enviar: enviar };
   if (LIGADO) {
     req('/rest/v1/rpc/mpv_pronto', { method: 'POST', body: {} })

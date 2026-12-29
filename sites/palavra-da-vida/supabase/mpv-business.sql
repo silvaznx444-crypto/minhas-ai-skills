@@ -26,7 +26,7 @@ revoke all on function public.eh_admin_mpv() from public;
 grant execute on function public.eh_admin_mpv() to anon, authenticated;
 
 -- o site só manda os cadastros para o banco quando já existe um pastor com conta no painel;
--- antes disso, eles continuam indo para o WhatsApp da Pra. Luciana
+-- antes disso, eles continuam indo para o WhatsApp do Sebastião
 create or replace function public.mpv_pronto()
 returns boolean
 language sql stable security definer

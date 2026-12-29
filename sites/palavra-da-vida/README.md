@@ -105,14 +105,18 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
 Só essas seções ficam na página inicial. Os ministérios ficam no topo (cartazes) e no menu
 "Ministérios"; cada página de ministério tem "← Voltar ao início". "Contato" (no menu) leva
 ao rodapé, onde fica "Fale com a gente" (mensagem no Instagram, Instagram e Facebook).
-Os botões de WhatsApp de ministérios ainda sem número abrem uma mensagem no Instagram da igreja.
+Um botão de WhatsApp sem número abre uma mensagem no Instagram da igreja (hoje todos têm).
+**Nenhum pastor tem o WhatsApp no site**; quem atende é a liderança:
+H3, Leandro (vice-líder), (64) 98109-4924; Circuito Vida, Sebastião Neto, (64) 99271-8825;
+Ágape, Cíntia, (64) 99272-1225; MPV Kids, Andrea, (64) 99255-8742. Os cadastros
+do MPV Business vão para o Sebastião.
 
 ## Páginas dentro do site
 Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outros arquivos HTML:
 - `#elas` — Ministério Elas, preto e dourado. O topo é um **carrossel de ponta a ponta**:
   primeiro a Pra. Luciana (foto de fundo escuro com "elas" atrás: `img/hero-elas.jpg` é a foto
-  deitada, 16:9, para o computador, e `img/hero-elas-m.jpg` a foto em pé para o celular; WhatsApp da pastora e Instagram
-  @elasonline_), depois os **4 encontros**, nesta ordem: Florescer, Restauração, Elas e Filhas do Rei,
+  deitada, 16:9, para o computador, e `img/hero-elas-m.jpg` a foto em pé para o celular; os botões chamam a secretária do Elas,
+  Aryane, e o Instagram @elasonline_), depois os **4 encontros**, nesta ordem: Florescer, Restauração, Elas e Filhas do Rei,
   cada um com o próprio cartaz no topo (`img/enc-*.jpg`), a **foto da líder** e as pílulas de
   WhatsApp e Instagram dela (o Instagram de cada líder vai em `data-instagram` do slide;
   vazio, a pílula leva ao @elasonline_). **Sem textos de descrição por cima das fotos**: na
@@ -183,8 +187,7 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   é a foto e `img/agape-cartaz-frente.webp` é só ela recortada; no celular a frase fica acima das mãos), a faixa "Não
   buscamos aplausos…" e o fechamento com a logo (`img/logo-agape.jpg`). Os movimentos ficam em
   `js/agape.js`; quem pede menos movimento no celular vê tudo parado. Instagram:
-  @agapeonline__. Falta o WhatsApp da liderança: preencha `data-whatsapp` no começo da página
-  (até lá, "Fale com a gente" abre uma mensagem no Instagram da igreja).
+  @agapeonline__. Líder: **Cíntia**, (64) 99272-1225 (`data-whatsapp` no começo da página).
 - `#intense` — Intense (adolescentes e jovens), na pegada do Discipulado mas com as cores do
   Intense (preto, roxo, creme e verde-menta do raio): banner do Intense na abertura, vídeo
   horizontal (16:9) logo abaixo, "O que é?", faixa roxa "a força e a voz do presente",
@@ -215,8 +218,7 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
   **Fotos:** `img/kids-hero.jpg` e `img/kids-1.jpg` a `kids-6.jpg` (tiradas do vídeo), as do
   palco `img/kids-palco-*.jpg` e a da equipe `img/kids-equipe.jpg` (ficam fora do git, como
   as fotos do culto). Logo: `img/logo-kids.png`.
-  **Falta:** o WhatsApp da liderança do Kids (`data-whatsapp` no topo da seção; enquanto
-  estiver vazio, o botão abre uma mensagem no Instagram da igreja).
+  Líder: **Andrea**, (64) 99255-8742 (`data-whatsapp` no topo da seção).
 - `#business` — MPV Business com a identidade da igreja, fundo claro e letras maiores:
   catálogo com busca e categorias e o **cadastro de profissionais em etapas** (uma pergunta
   por vez, barra de progresso, revisão antes de enviar). O cadastro usa três bibliotecas
@@ -284,8 +286,8 @@ no catálogo e no mural na hora, junto com o que estiver em `js/negocios.js` e
 sozinhos depois de 30 dias. Todo dia 1 o banco apaga os recusados com mais de 30 dias e os
 anúncios vencidos há mais de 30 dias. Cada WhatsApp pode ter até 2 cadastros aguardando e até
 3 anúncios no ar ou aguardando.
-**Enquanto nenhum pastor tiver criado a conta**, os formulários abrem o WhatsApp da Pra.
-Luciana; quando o primeiro entra, passam a usar o banco sozinhos (contas de teste não contam).
+**Enquanto nenhum pastor tiver criado a conta**, os formulários abrem o WhatsApp do
+Sebastião; quando o primeiro entra, passam a usar o banco sozinhos (contas de teste não contam).
 Se o banco falhar, a pessoa recebe um botão para mandar pelo WhatsApp.
 Anúncios pelo banco ainda não têm foto (aparece o ícone do tipo de anúncio).
 
@@ -299,8 +301,8 @@ Espaço para os membros anunciarem produtos e objetos: venda, doação, troca, a
   painel dos pastores, em **Negócios**. Anúncio com foto ainda é feito à mão em
   `js/anuncios.js` (com a foto em `img/anuncios/`).
 - **Como sai:** sozinho depois de 30 dias (o site compara a data com o dia de hoje), ou
-  antes, quando o membro toca em **"Já vendi · tirar do mural"**: isso abre o WhatsApp da
-  Pra. Luciana (`data-whatsapp` da seção `#anuncios`) com o código do anúncio, e ela toca em
+  antes, quando o membro toca em **"Já vendi · tirar do mural"**: isso abre o WhatsApp do
+  Sebastião (`data-whatsapp` da seção `#business`) com o código do anúncio, e um pastor toca em
   **Tirar do site** no painel (ou apaga o bloco em `js/anuncios.js`, se o anúncio foi feito à mão).
 - O prazo fica em `window.MPV_ANUNCIOS_DIAS` no começo de `js/anuncios.js`.
 - Os 5 anúncios de lá são **exemplos** (etiqueta "Exemplo"); apague quando entrarem os reais.
@@ -311,9 +313,8 @@ O jeito mais fácil é pelo painel, em **Contatos** (os que faltam aparecem prim
   `data-whatsapp="5564999999999"` no bloco `page__cta` de cada
   página de ministério, na seção `#business` (coordenação) e na `#visitas` (Thaty).
   Vazios, o Instagram leva ao perfil da igreja e o WhatsApp leva a um formulário do site.
-- **WhatsApp da coordenação do MPV Business** (`data-whatsapp` da seção `#business`): é o do
-  botão de participar do encontro do MPV Business. Os cadastros, os anúncios e o "Já vendi"
-  vão para a Pra. Luciana (`data-whatsapp` dos dois formulários e da seção `#anuncios`).
+- **WhatsApp do MPV Business** (`data-whatsapp` da seção `#business`): é o do Sebastião, que
+  confere os pedidos, e vale para os cadastros, os anúncios e o "Já vendi".
 - **Negócios do catálogo**: em `js/negocios.js`. Os 8 que estão lá são **exemplos** (aparecem
   com a etiqueta "Exemplo"); troque pelos cadastros reais.
 - **Formulários**: com o WhatsApp preenchido (`data-whatsapp` da seção `#business` e da

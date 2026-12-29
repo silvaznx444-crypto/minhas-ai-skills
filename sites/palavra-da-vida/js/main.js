@@ -1165,7 +1165,7 @@
             .catch(function (err) {
               if (err === 'limite') { wFinish(esc(wiz.getAttribute('data-limite') || 'Você já tem pedidos aguardando liberação.')); return; }
               // o WhatsApp abre pelo toque da pessoa (abrir sozinho depois da espera seria bloqueado)
-              if (num) wFinish('Não deu para enviar pelo site agora, mas você pode mandar pelo WhatsApp da Pra. Luciana: ' +
+              if (num) wFinish('Não deu para enviar pelo site agora, mas você pode mandar pelo WhatsApp do Sebastião: ' +
                 '<a class="pill pill--gold" href="' + esc(waLink(num, lines.join('\n'))) + '" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>');
               else wFinish('Não foi possível enviar agora. Tente de novo em instantes ou fale com a gente no <a href="' + DM + '" target="_blank" rel="noopener">Direct do Instagram</a>.');
             })

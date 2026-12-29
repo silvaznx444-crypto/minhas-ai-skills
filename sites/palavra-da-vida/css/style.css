@@ -2931,6 +2931,10 @@ html.is-loading .ahero__scene, html.is-loading .ahero__down { animation-play-sta
 .contato { padding: clamp(56px, 7vw, 96px) 0; }
 .page__cta-lider { font-size: 15px; }
 .page__cta-lider a { color: var(--p-accent); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.page--h3 .page__cta-lider a { color: #ff6a5e; }
+.page--kids .page__cta-lider a { color: var(--k-navy); font-weight: 700; }
+.cta-sep { font-style: normal; }
+@media (max-width: 480px) { .cta-sep { display: none; } .page__cta-lider a { display: block; width: max-content; margin: 4px auto 0; } }
 
 .oform__nota { margin-top: -6px; font-size: 14px; color: var(--text-2); }
 

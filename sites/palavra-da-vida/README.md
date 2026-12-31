@@ -252,7 +252,7 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
 - **Voltz na Calçada** (`.ivoltz`): a cada 15 dias, aos sábados, às 18h30, na calçada da igreja. Nome gigante atrás e,
   na frente, o varal com nove fotos do culto (`img/lid-varal-1..9.webp`, `.ivaral`).
 - **O que nos move:** adoração, comunhão, evangelismo, serviço e discipulado.
-- **Falta receber:** WhatsApp de Elias, Yamwni, Ricardo e Iane, dia e lugar do Ativação e do Teens, e a logo nova. Não há vídeo dos encontros, só foto.
+- **Falta receber:** WhatsApp do Ricardo (o número veio com um dígito a mais), dia e lugar do Ativação e do Teens, e a logo nova. Não há vídeo dos encontros, só foto.
 
 ### Palco dos encontros (líderes no meio)
 

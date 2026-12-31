@@ -134,7 +134,7 @@
       '.dweight__title', '.dweight__list > li', '.dverse__kicker', '.dverse__text', '.dhow .dlabel', '.dside li',
       '.dsteps .dlabel', '.dstep__n', '.dstep__tag', '.dstep__body > :not(ul)', '.dstep__items > li', '.dstep__gifts > li',
       '.team__sub', '.cover',
-      '.iwhat .ilabel', '.iwhat__small', '.iband__text', '.ihow .ilabel', '.ilid__abas', '.ivoltz__gente', '.ivoltz__perg', '.ivoltz__agora', '.ivoltz__lead', '.ivoltz__passos > li', '.ipillars .ilabel', '.ipillars__lead', '.ipillars__list p',
+      '.iwhat .ilabel', '.iwhat__small', '.iband__text', '.ihow .ilabel', '.ilid__abas', '.ivoltz__perg', '.ivoltz__agora', '.ivoltz__lead', '.ivoltz__passos > li', '.ipillars .ilabel', '.ipillars__lead', '.ipillars__list p',
       '.khead .klabel', '.ksub', '.ktv__frame', '.kband__cite', '.kcard', '.kpic', '.kverse', '.kcta__logo',
       '.kst', '.kteam__art', '.kteam .klabel', '.kchips > li', '.kage', '.kday',
       '.biz-top', '.biz-head > *', '.biz-search', '.biz-cats', '[data-biz-grid]', '.biz-form__intro > *', '.wizard',

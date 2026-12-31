@@ -1362,15 +1362,14 @@ html.is-loading .dhero__bg { animation-play-state: paused; }
 .ilid__slide.is-active .ilid__gente { transform: translateX(-50%); }
 .ilid__gente :is(picture, img) { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
 .ilid__gente--coroa img { translate: 4.5% 0; } /* o risco da coroa passa do ombro: isto centraliza as duas pessoas */
-.ilid__gente--logo { aspect-ratio: 1; height: 55cqh; bottom: 13.5cqh; }
-.ilid__gente--logo svg { width: 100%; height: 100%; overflow: visible; }
-.ilid__gente--logo .b { fill: #0a0a0b; } .ilid__gente--logo .r { fill: #971a9d; }
-/* selo da faixa etária: gira de leve, o texto fica parado */
-.ilid__gente--idade { aspect-ratio: 1; height: 60cqh; bottom: 9cqh; display: grid; place-items: center; }
-.ilid__gente--idade svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: #971a9d; animation: ilidGira 40s linear infinite; }
+/* selo da faixa etária do Teens: gira de leve, o texto fica parado */
+.ilid__selo { position: absolute; z-index: 3; left: 9cqw; bottom: 21cqh; width: 33cqh; aspect-ratio: 1; display: grid; place-items: center; transform: scale(0) rotate(-80deg); transition: transform .35s ease-in; }
+.ilid__slide.is-active .ilid__selo { transform: none; transition: transform .8s .5s var(--curva); }
+.ilid.is-espera .ilid__slide.is-active .ilid__selo { transform: scale(0) rotate(-80deg); }
+.ilid__selo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: #971a9d; animation: ilidGira 40s linear infinite; }
 @keyframes ilidGira { to { transform: rotate(360deg); } }
-.ilid__gente--idade p { position: relative; margin: 0; display: grid; justify-items: center; rotate: -7deg; white-space: nowrap; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 13.5cqh; line-height: .95; letter-spacing: -.055em; color: #fff8ee; }
-.ilid__gente--idade span { font-size: .5em; letter-spacing: -.03em; }
+.ilid__selo p { position: relative; margin: 0; display: grid; justify-items: center; rotate: -7deg; white-space: nowrap; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 7.4cqh; line-height: .95; letter-spacing: -.055em; color: #fff8ee; }
+.ilid__selo span { font-size: .5em; letter-spacing: -.03em; }
 
 /* a faixa passa na frente, na altura da cintura, e corre sem parar */
 .ilid__faixa {
@@ -1427,7 +1426,7 @@ html.is-loading .dhero__bg { animation-play-state: paused; }
   .ilid__slide[data-cor="creme"] .ilid__eco { -webkit-text-stroke-color: #971a9d; }
   .ilid__slide[data-cor="menta"] .ilid__eco { -webkit-text-stroke-color: #0a0a0b; }
   .ilid__gente { height: auto; width: min(114cqw, 92cqh); }
-  .ilid__gente--logo { width: auto; height: 48cqh; bottom: 16cqh; } .ilid__gente--idade { width: auto; height: 50cqh; bottom: 13cqh; } .ilid__gente--idade p { font-size: 11.5cqh; }
+  .ilid__selo { left: 3cqw; bottom: auto; top: 35cqh; width: 25cqw; } .ilid__selo p { font-size: 5.7cqw; }
   .ilid__chip { display: none; }
   .ilid .mc__arrow { top: 76%; }
   .ilid__info.is-active, .ilid__info { grid-template-columns: 1fr; gap: 18px; align-items: start; align-content: start; }
@@ -1439,13 +1438,11 @@ html.is-loading .dhero__bg { animation-play-state: paused; }
 
 /* Voltz na Calçada: o culto dos jovens, na cor do Voltz */
 .ivoltz { margin-top: clamp(88px, 12vw, 150px); background: var(--i-mint); color: #0a0a0b; }
-.ivoltz__palco { position: relative; container-type: inline-size; padding-top: clamp(56px, 7vw, 96px); overflow: clip; }
-.ivoltz__palco .wrap { width: auto; max-width: none; margin: 0; padding: 0 6.8cqw 5cqw; min-height: 42cqw; }
+.ivoltz__palco { container-type: inline-size; padding-top: clamp(56px, 7vw, 96px); overflow: clip; }
+.ivoltz__palco .wrap { width: auto; max-width: none; margin: 0; padding: 0 5.6cqw; }
 .ivoltz__perg { font-family: var(--display); font-weight: 700; font-size: clamp(1.35rem, 2.3vw, 1.9rem); line-height: 1.2; letter-spacing: -.03em; }
 .ivoltz__agora { margin-top: 6px; font-size: clamp(1.05rem, 1.6vw, 1.25rem); }
-.ivoltz__title { max-width: 62cqw; margin-top: 2cqw; font-weight: 800; font-style: italic; font-size: 14.6cqw; line-height: .84; letter-spacing: -.065em; }
-.ivoltz__gente { position: absolute; z-index: 2; right: .5cqw; bottom: 0; width: 43cqw; pointer-events: none; }
-.ivoltz__gente img { display: block; width: 100%; height: auto; }
+.ivoltz__title { margin: 1.6cqw 0 0 -.4cqw; font-weight: 800; font-style: italic; font-size: 11.7cqw; line-height: .9; letter-spacing: -.065em; white-space: nowrap; }
 .ivoltz__chao { position: relative; z-index: 3; padding: clamp(40px, 5vw, 68px) 0 clamp(44px, 5.4vw, 76px); background: #0a0a0b; color: var(--i-cream); }
 .ivoltz__grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 6vw, 96px); align-items: start; }
 .ivoltz__lead { font-family: var(--display); font-weight: 700; font-size: clamp(1.4rem, 2.5vw, 2.1rem); line-height: 1.22; letter-spacing: -.035em; }
@@ -1454,10 +1451,10 @@ html.is-loading .dhero__bg { animation-play-state: paused; }
 .ivoltz__passos li { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--p-line); font-size: 1.05rem; line-height: 1.5; }
 .ivoltz__passos b { font-family: var(--display); font-weight: 700; font-size: 1.2rem; letter-spacing: -.02em; }
 /* varal: cada foto tem o seu pedaço de corda (::before), que cede no pregador (::after) */
-.ivaral { display: flex; margin: 0; padding: clamp(40px, 5vw, 70px) 0 clamp(56px, 6vw, 88px); list-style: none; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; overscroll-behavior-x: contain; }
+.ivaral { position: relative; z-index: 2; display: flex; margin: -1.4cqw 0 0; padding: 16px 0 clamp(56px, 6vw, 88px); list-style: none; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; overscroll-behavior-x: contain; }
 .ivaral::-webkit-scrollbar { display: none; }
 .ivaral.is-drag { cursor: grabbing; user-select: none; -webkit-user-select: none; }
-.ivaral__foto { --giro: -2.4deg; position: relative; flex: 0 0 auto; width: clamp(196px, 21vw, 290px); padding: 30px clamp(13px, 1.4vw, 20px) 0; }
+.ivaral__foto { --giro: -2.4deg; position: relative; flex: 0 0 auto; width: clamp(214px, 23vw, 330px); padding: 30px clamp(13px, 1.4vw, 20px) 0; }
 .ivaral__foto:nth-child(3n + 2) { --giro: 1.8deg; } .ivaral__foto:nth-child(3n) { --giro: -.9deg; } .ivaral__foto:nth-child(4n) { --giro: 3deg; }
 .ivaral__foto::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 36px; border-bottom: 2px solid #0a0a0b; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
 .ivaral__foto::after { content: ""; position: absolute; z-index: 2; left: 50%; top: 9px; width: 11px; height: 36px; margin-left: -5.5px; border-radius: 3px; background: var(--i-purple); }
@@ -1465,9 +1462,9 @@ html.is-loading .dhero__bg { animation-play-state: paused; }
 .ivaral__foto:nth-child(even) img { animation-duration: 5.7s; animation-delay: -2s; } .ivaral__foto:nth-child(3n) img { animation-duration: 6.4s; animation-delay: -3.4s; }
 @keyframes ivaral { from { transform: rotate(-1.3deg); } to { transform: rotate(1.3deg); } }
 @media (max-width: 760px) {
-  .ivoltz__palco .wrap { min-height: 0; padding: 0 16px; }
-  .ivoltz__title { max-width: none; margin-top: 5cqw; font-size: 24.5cqw; }
-  .ivoltz__gente { position: relative; right: auto; width: 104cqw; margin: 2.6cqw 0 0 -2cqw; }
+  .ivoltz__palco .wrap { padding: 0 16px; }
+  .ivoltz__title { margin: 5cqw 0 0; font-size: 24.5cqw; line-height: .84; white-space: normal; }
+  .ivaral { margin-top: 1cqw; }
 }
 @media (prefers-reduced-motion: reduce) { .ivaral__foto img { animation: none; } }
 

@@ -134,7 +134,7 @@
       '.dweight__title', '.dweight__list > li', '.dverse__kicker', '.dverse__text', '.dhow .dlabel', '.dside li',
       '.dsteps .dlabel', '.dstep__n', '.dstep__tag', '.dstep__body > :not(ul)', '.dstep__items > li', '.dstep__gifts > li',
       '.team__sub', '.cover',
-      '.iwhat .ilabel', '.iwhat__small', '.iband__text', '.ihow .ilabel', '.ilid__abas', '.ivoltz__perg', '.ivoltz__agora', '.ivoltz__lead', '.ivoltz__passos > li', '.ipillars .ilabel', '.ipillars__lead', '.ipillars__list p',
+      '.iwhat .ilabel', '.iwhat__small', '.iband__text', '.ihow .ilabel', '.ilid__abas', '.ivoltz__gente', '.ivoltz__perg', '.ivoltz__agora', '.ivoltz__lead', '.ivoltz__passos > li', '.ipillars .ilabel', '.ipillars__lead', '.ipillars__list p',
       '.khead .klabel', '.ksub', '.ktv__frame', '.kband__cite', '.kcard', '.kpic', '.kverse', '.kcta__logo',
       '.kst', '.kteam__art', '.kteam .klabel', '.kchips > li', '.kage', '.kday',
       '.biz-top', '.biz-head > *', '.biz-search', '.biz-cats', '[data-biz-grid]', '.biz-form__intro > *', '.wizard',
@@ -850,6 +850,15 @@
       ilid.classList.add('is-espera');
       new IntersectionObserver(function (en, io) { if (en[0].isIntersecting) { ilid.classList.remove('is-espera'); io.disconnect(); } }, { threshold: 0.35 }).observe(palco);
     }
+  })();
+
+  /* varal de fotos do Voltz: no computador, arrasta com o mouse (no celular é a rolagem do próprio dedo) */
+  var varal = $('[data-ivaral]');
+  if (varal) (function () {
+    var x0 = null, s0 = 0;
+    varal.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button === 0) { x0 = e.clientX; s0 = varal.scrollLeft; } });
+    window.addEventListener('pointermove', function (e) { if (x0 === null) return; varal.classList.add('is-drag'); varal.scrollLeft = s0 - (e.clientX - x0); });
+    ['pointerup', 'pointercancel', 'blur'].forEach(function (n) { window.addEventListener(n, function () { x0 = null; varal.classList.remove('is-drag'); }); });
   })();
 
   var mc = $('[data-mc]');

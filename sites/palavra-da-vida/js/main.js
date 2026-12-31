@@ -114,7 +114,7 @@
       '.ktitle', '.kband__quote', '.aabout__title', '.aband__text', '.aend__text'
     ],
     img: [
-      '.trio img', '.visitas__photo', '.dorigin__pic img', '.cine__screen', '.ienc__capa', '.page__media .vbox', '.aphoto'
+      '.trio img', '.visitas__photo', '.dorigin__pic img', '.cine__screen', '.page__media .vbox', '.aphoto'
     ],
     up: [
       '.cremos .note', '.trio > article', '.pastores__head .kicker', '.pastores__lead', '.pc-arrows', '.pc',
@@ -134,7 +134,7 @@
       '.dweight__title', '.dweight__list > li', '.dverse__kicker', '.dverse__text', '.dhow .dlabel', '.dside li',
       '.dsteps .dlabel', '.dstep__n', '.dstep__tag', '.dstep__body > :not(ul)', '.dstep__items > li', '.dstep__gifts > li',
       '.team__sub', '.cover',
-      '.iwhat .ilabel', '.iwhat__small', '.iband__text', '.ihow .ilabel', '.ienc li', '.ienc__link', '.ivoltz__perg', '.ivoltz__agora', '.ivoltz__lead', '.ivoltz__passos > li', '.ipillars .ilabel', '.ipillars__lead', '.ipillars__list p',
+      '.iwhat .ilabel', '.iwhat__small', '.iband__text', '.ihow .ilabel', '.ilid__abas', '.ivoltz__perg', '.ivoltz__agora', '.ivoltz__lead', '.ivoltz__passos > li', '.ipillars .ilabel', '.ipillars__lead', '.ipillars__list p',
       '.khead .klabel', '.ksub', '.ktv__frame', '.kband__cite', '.kcard', '.kpic', '.kverse', '.kcta__logo',
       '.kst', '.kteam__art', '.kteam .klabel', '.kchips > li', '.kage', '.kday',
       '.biz-top', '.biz-head > *', '.biz-search', '.biz-cats', '[data-biz-grid]', '.biz-form__intro > *', '.wizard',
@@ -794,6 +794,63 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(mcFit);
     window.addEventListener('load', mcFit);
   }
+
+  /* ---------- Encontros do Intense: o palco fica parado e só os elementos mudam ---------- */
+  var ilid = $('[data-ilid]');
+  if (ilid) (function () {
+    var palco = $('[data-ilid-palco]', ilid), sl = $$('.ilid__slide', palco), infos = $$('.ilid__info', ilid), abas = $$('[data-ilid-go]', ilid), atual = 0;
+    // a faixa da frente repete o nome do encontro
+    sl.forEach(function (s) {
+      var f = document.createElement('div'), d = document.createElement('div'), nome = $('h3', s).textContent.trim(), pedaco = '';
+      f.className = 'ilid__faixa'; f.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < 12; i++) pedaco += '<span><b></b><svg viewBox="0 0 120 120"><path d="M82 2 42 58h19L33 116l45-66H59L82 2z"/></svg></span>';
+      d.innerHTML = pedaco; $$('b', d).forEach(function (b) { b.textContent = nome.toLowerCase(); });
+      f.appendChild(d); s.appendChild(f);
+      var n = $('.ilid__nome', s), eco = n.cloneNode(true); eco.classList.add('ilid__eco'); s.insertBefore(eco, n);
+    });
+    function vai(n, lado) {
+      n = (n + sl.length) % sl.length;
+      if (n === atual) return;
+      lado = lado || (n > atual ? 1 : -1);
+      var sai = sl[atual], entra = sl[n], mexe = $$('.ilid__gente, .ilid__faixa', entra);
+      // quem entra espera do lado certo, sem animar até lá
+      mexe.forEach(function (e) { e.style.transition = 'none'; });
+      entra.style.setProperty('--lado', lado); void entra.offsetWidth;
+      mexe.forEach(function (e) { e.style.transition = ''; });
+      sai.style.setProperty('--lado', -lado);
+      atual = n; marca();
+      palco.classList.remove('is-raio'); void palco.offsetWidth; palco.classList.add('is-raio');
+    }
+    function marca() {
+      palco.setAttribute('data-cor', sl[atual].getAttribute('data-cor'));
+      sl.forEach(function (s, i) { s.classList.toggle('is-active', i === atual); s.setAttribute('aria-hidden', i === atual ? 'false' : 'true'); s.setAttribute('aria-label', (i + 1) + ' de ' + sl.length); });
+      infos.forEach(function (s, i) { s.classList.toggle('is-active', i === atual); });
+      abas.forEach(function (b, i) { b.classList.toggle('is-active', i === atual); b.setAttribute('aria-pressed', i === atual ? 'true' : 'false'); });
+    }
+    $('[data-ilid-prev]', ilid).addEventListener('click', function () { vai(atual - 1, -1); });
+    $('[data-ilid-next]', ilid).addEventListener('click', function () { vai(atual + 1, 1); });
+    abas.forEach(function (b, i) { b.addEventListener('click', function () { vai(i); }); });
+    ilid.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') vai(atual + 1, 1); if (e.key === 'ArrowLeft') vai(atual - 1, -1); });
+    // arrastar com o dedo (ou o mouse): os líderes acompanham e o nome vai para o outro lado
+    var x0 = null, y0 = 0;
+    function solta(e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      palco.classList.remove('is-drag'); palco.style.setProperty('--arr', '0px');
+      if (e.type === 'pointerup' && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) vai(atual + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    }
+    palco.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; x0 = e.clientX; y0 = e.clientY; });
+    window.addEventListener('pointermove', function (e) {
+      if (x0 !== null) { palco.classList.add('is-drag'); palco.style.setProperty('--arr', Math.max(-160, Math.min(160, e.clientX - x0)) + 'px'); }
+      else if (e.pointerType === 'mouse' && !reduceMotion && palco.contains(e.target)) palco.style.setProperty('--mx', ((e.clientX / window.innerWidth - .5) * 2).toFixed(3));
+    }, { passive: true });
+    window.addEventListener('pointerup', solta); window.addEventListener('pointercancel', solta);
+    marca();
+    if ('IntersectionObserver' in window && !reduceMotion) {
+      ilid.classList.add('is-espera');
+      new IntersectionObserver(function (en, io) { if (en[0].isIntersecting) { ilid.classList.remove('is-espera'); io.disconnect(); } }, { threshold: 0.35 }).observe(palco);
+    }
+  })();
 
   var mc = $('[data-mc]');
   if (mc) {

@@ -703,7 +703,7 @@
     if (barra && x) barra.querySelector('select').value = x[1];
   }
 
-  function visivel(e) { return !e.closest('[inert]') && !(e.closest('.mc__slide, .ehc__slide, .pc-slide') || e).matches('[aria-hidden="true"].mc__slide, [aria-hidden="true"].ehc__slide, [aria-hidden="true"].pc-slide'); }
+  function visivel(e) { return !e.closest('[inert]') && !(e.closest('.mc__slide, .ehc__slide, .pc-slide, .ilid__slide') || e).matches('[aria-hidden="true"].ilid__slide, [aria-hidden="true"].mc__slide, [aria-hidden="true"].ehc__slide, [aria-hidden="true"].pc-slide'); }
   // tudo o que dá para mudar naquele ponto da tela
   function alvos(x, y) {
     var r = { fotos: [] };

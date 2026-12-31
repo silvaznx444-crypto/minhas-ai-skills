@@ -248,13 +248,23 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
 ## Página do Intense (pedidos do Brener, dezembro de 2026)
 - **Lema:** "Jovens ao extremo!", no slide da página inicial e no topo da página. O topo agora é a
   mesma arte do slide com texto escrito no `index.html` (antes a frase fazia parte da imagem).
-- **Encontros:** três cartões (`.ienc`): Encontro Intense, Ativação e Intense Teens (11 a 14 anos).
-  A capa colorida (`.ienc__capa`) é o lugar do vídeo de cada encontro; no fim do cartão entra a foto
-  dos líderes. O endereço da casa do Luiz é pedido pelo WhatsApp, porque é a casa de uma pessoa.
+- **Encontros:** um palco com Encontro Intense, Ativação e Intense Teens (11 a 14 anos); veja "Palco dos encontros" abaixo.
 - **Voltz na Calçada** (`.ivoltz`): a cada 15 dias, aos sábados, às 18h30, na calçada da igreja.
 - **O que nos move:** adoração, comunhão, evangelismo, serviço e discipulado.
 - **Falta receber:** vídeo de cada encontro (com a mídia), fotos dos líderes, foto do Brener e da
   Cíntia, fotos da galera, dia e lugar do Ativação e do Teens, e a logo nova.
+
+### Palco dos encontros (líderes no meio)
+
+Em "conheça os nossos encontros" há um palco só (`.ilid`, `data-ilid`). O palco não se mexe: ao tocar na seta, na aba ou
+arrastar, mudam a cor, o nome gigante (atrás), os líderes (no meio) e a faixa (na frente).
+
+- Cada encontro é um `article.ilid__slide` com `data-cor` (`roxo`, `creme` ou `menta`) e, embaixo, um `.ilid__info` na mesma ordem.
+- A faixa é escrita sozinha com o nome que está no `h3` do slide.
+- **Colocar a foto dos líderes do Ativação:** recortar o fundo, salvar `img/lid-ativacao.webp` (1235 de largura) e
+  `img/lid-ativacao-m.webp` (820) e trocar o bloco `.ilid__gente--logo` pelo mesmo `<div class="ilid__gente"><picture>…` do Intense.
+- As fotos `img/lid-*` não vão para o repositório, que é público.
+- O rosto das pessoas não foi alterado: só o fundo saiu e o risco da coroa mudou de amarelo para creme.
 
 ## Foto do link no WhatsApp
 `img/link-whatsapp.jpg` (1200 x 630, uns 90 KB, fora do git porque tem gente do culto na foto) e as

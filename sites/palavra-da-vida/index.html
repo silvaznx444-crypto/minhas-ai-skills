@@ -1242,38 +1242,70 @@
       </div>
     </section>
 
-    <!-- ENCONTROS: a capa colorida (ienc__capa) é o lugar do vídeo de cada encontro e, no fim do cartão, entra a foto dos líderes -->
+    <!-- ENCONTROS: um palco só. Ao passar para o lado, o palco fica parado e só os elementos mudam: a cor, o
+         nome gigante (atrás), os líderes (no meio) e a faixa (na frente, escrita pelo js/main.js com o nome) -->
     <section class="ihow">
       <div class="wrap">
         <p class="ilabel">Como funciona</p>
         <h2 class="ihow__title">conheça os nossos <em>encontros</em></h2>
-        <div class="ihow__grid">
-          <article class="ienc ienc--enc">
-            <div class="ienc__capa"><svg class="ienc__raio" viewBox="0 0 120 120" aria-hidden="true"><path d="M82 2 42 58h19L33 116l45-66H59L82 2z"/></svg><p class="ienc__tag">Encontro</p><h3>intense</h3></div>
-            <ul>
-              <li>Para adolescentes e jovens da igreja e de fora dela.</li>
-              <li>Louvor, Palavra e tempo para conversar de verdade.</li>
-              <li>Um lugar onde você é visto e chamado pelo nome.</li>
-              <li><b>Onde:</b> na casa do Luiz.</li>
-            </ul>
-            <a class="ienc__link" data-wa target="_blank" rel="noopener" data-wa-texto="Olá, Brener! Vim pelo site da Palavra da Vida e quero ir ao Encontro Intense. Qual é o endereço da casa do Luiz?">Pedir o endereço <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="ilid" data-ilid aria-roledescription="carrossel" aria-label="Encontros do Intense e seus líderes">
+        <div class="ilid__palco" data-ilid-palco>
+          <svg class="ilid__raio" viewBox="0 0 120 120" aria-hidden="true"><path d="M82 2 42 58h19L33 116l45-66H59L82 2z"/></svg>
+          <article class="ilid__slide is-active" data-cor="roxo" aria-roledescription="slide">
+            <h3 class="sr">Encontro Intense</h3>
+            <p class="ilid__nome ilid__nome--intense" aria-hidden="true"><span style="--i:0">i</span><span style="--i:1">n</span><span style="--i:2">t</span><span style="--i:3">e</span><span style="--i:4">n</span><span style="--i:5">s</span><span style="--i:6">e</span></p>
+            <div class="ilid__gente"><picture><source media="(max-width: 760px)" srcset="img/lid-intense-m.webp"><img loading="lazy" data-depois src="img/lid-intense.webp" alt="Líderes do Encontro Intense, de óculos e camiseta do Intense" width="1235" height="905"></picture></div>
+            <p class="ilid__chip">Adolescentes e jovens</p>
           </article>
-          <article class="ienc ienc--ativ">
-            <div class="ienc__capa"><svg class="ienc__raio" viewBox="0 0 120 120" aria-hidden="true"><path d="M82 2 42 58h19L33 116l45-66H59L82 2z"/></svg><p class="ienc__tag">Encontro</p><h3>ativação</h3></div>
+          <article class="ilid__slide" data-cor="creme" aria-roledescription="slide">
+            <h3 class="sr">Encontro Ativação</h3>
+            <p class="ilid__nome ilid__nome--ativacao" aria-hidden="true"><span style="--i:0">a</span><span style="--i:1">t</span><span style="--i:2">i</span><span style="--i:3">v</span><span style="--i:4">a</span><span style="--i:5">ç</span><span style="--i:6">ã</span><span style="--i:7">o</span></p>
+            <!-- sem foto por enquanto: entra o símbolo do Intense. Quando a foto chegar, troque este bloco por
+                 <div class="ilid__gente"><picture>…img/lid-ativacao.webp…</picture></div>, como no Encontro Intense -->
+            <div class="ilid__gente ilid__gente--logo" aria-hidden="true"><svg viewBox="0 0 120 120"><path class="b" d="M34.5 101.2L49.4 114.8L102.8 114.8L102.8 86.3L46.7 86.3zM16.9 86.3L25.3 93.2L29.6 86.3zM32.7 60.1L40.4 67.2L44.9 60.1zM84.3 48.5L78.7 48.5L57.1 74.6L84.3 74.6zM58.0 34.3L102.8 34.3L102.8 5.7L75.1 5.7zM17.4 5.7L42.6 28.4L45.3 26.6L62.5 5.7z"/><path class="r" d="M69.7 5.0L25.6 57.0L30.5 58.2L49.8 58.2L48.1 64.5L28.2 99.7L72.4 48.1L46.9 48.1z"/></svg></div>
+            <p class="ilid__chip">Com Elias e Amoni</p>
+          </article>
+          <article class="ilid__slide" data-cor="menta" aria-roledescription="slide">
+            <h3 class="sr">Encontro Intense Teens</h3>
+            <p class="ilid__nome ilid__nome--teens" aria-hidden="true"><span style="--i:0">t</span><span style="--i:1">e</span><span style="--i:2">e</span><span style="--i:3">n</span><span style="--i:4">s</span></p>
+            <div class="ilid__gente ilid__gente--idade" aria-hidden="true"><svg viewBox="0 0 120 120"><polygon points="60.0,2.0 68.3,12.7 79.8,5.5 84.0,18.4 97.3,15.6 96.8,29.1 110.2,31.0 105.1,43.6 117.1,49.9 108.0,60.0 117.1,70.1 105.1,76.4 110.2,89.0 96.8,90.9 97.3,104.4 84.0,101.6 79.8,114.5 68.3,107.3 60.0,118.0 51.7,107.3 40.2,114.5 36.0,101.6 22.7,104.4 23.2,90.9 9.8,89.0 14.9,76.4 2.9,70.1 12.0,60.0 2.9,49.9 14.9,43.6 9.8,31.0 23.2,29.1 22.7,15.6 36.0,18.4 40.2,5.5 51.7,12.7"/></svg><p><span>de</span><b>11 a 14</b><span>anos</span></p></div>
+            <p class="ilid__chip">Da igreja e de fora</p>
+          </article>
+          <button type="button" class="mc__arrow mc__arrow--prev" data-ilid-prev aria-label="Encontro anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button type="button" class="mc__arrow mc__arrow--next" data-ilid-next aria-label="Próximo encontro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="wrap">
+          <div class="ilid__abas" role="group" aria-label="Escolher o encontro">
+            <button type="button" class="is-active" data-ilid-go="0" aria-pressed="true">intense</button>
+            <button type="button" data-ilid-go="1" aria-pressed="false">ativação</button>
+            <button type="button" data-ilid-go="2" aria-pressed="false">teens</button>
+          </div>
+          <div class="ilid__infos">
+          <div class="ilid__info is-active">
+              <ul>
+                <li>Para adolescentes e jovens da igreja e de fora dela.</li>
+                <li>Louvor, Palavra e tempo para conversar de verdade.</li>
+                <li>Um lugar onde você é visto e chamado pelo nome.</li>
+                <li><b>Onde:</b> na casa do Luiz.</li>
+              </ul>
+              <a class="ilid__link" data-wa target="_blank" rel="noopener" data-wa-texto="Olá, Brener! Vim pelo site da Palavra da Vida e quero ir ao Encontro Intense. Qual é o endereço da casa do Luiz?">Pedir o endereço <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
+          <div class="ilid__info">
             <ul>
               <li>Mais um encontro da nossa família, para você se conectar e caminhar junto.</li>
               <li><b>Líderes:</b> Elias e Amoni.</li>
             </ul>
-            <a class="ienc__link" data-wa target="_blank" rel="noopener" data-wa-texto="Olá, Brener! Vim pelo site da Palavra da Vida e quero conhecer o Encontro Ativação. Qual é o dia e o lugar?">Perguntar dia e lugar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </article>
-          <article class="ienc ienc--teens">
-            <div class="ienc__capa"><svg class="ienc__raio" viewBox="0 0 120 120" aria-hidden="true"><path d="M82 2 42 58h19L33 116l45-66H59L82 2z"/></svg><p class="ienc__tag">Encontro</p><h3>intense teens</h3></div>
+            <a class="ilid__link" data-wa target="_blank" rel="noopener" data-wa-texto="Olá, Brener! Vim pelo site da Palavra da Vida e quero conhecer o Encontro Ativação. Qual é o dia e o lugar?">Perguntar dia e lugar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+          <div class="ilid__info">
             <ul>
               <li>Onde a gente cuida dos adolescentes de <b>11 a 14 anos</b>.</li>
               <li>Para os da nossa igreja e para os de fora também.</li>
             </ul>
-            <a class="ienc__link" data-wa target="_blank" rel="noopener" data-wa-texto="Olá, Brener! Vim pelo site da Palavra da Vida e quero saber do Encontro Intense Teens, de 11 a 14 anos. Qual é o dia e o lugar?">Perguntar dia e lugar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </article>
+            <a class="ilid__link" data-wa target="_blank" rel="noopener" data-wa-texto="Olá, Brener! Vim pelo site da Palavra da Vida e quero saber do Encontro Intense Teens, de 11 a 14 anos. Qual é o dia e o lugar?">Perguntar dia e lugar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+          </div>
         </div>
       </div>
     </section>

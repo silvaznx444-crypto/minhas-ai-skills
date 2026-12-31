@@ -396,6 +396,10 @@
     if (num) {
       a.href = waLink(num, a.getAttribute('data-wa-texto') || box.getAttribute('data-wa-msg'));
       a.target = '_blank';
+    } else if (box && box.getAttribute('data-wa-sobe') && box.parentElement.closest('[data-whatsapp]')) {
+      // pessoa ainda sem número: vai para o WhatsApp de quem responde pela página, com o recado
+      a.href = waLink(digits(box.parentElement.closest('[data-whatsapp]').getAttribute('data-whatsapp')), box.getAttribute('data-wa-sobe'));
+      a.target = '_blank';
     } else {
       var fb = (box && box.getAttribute('data-wa-fallback')) || (box && box.id === 'visitas' ? '#v-nome' : '');
       if (fb) { a.href = fb; a.removeAttribute('target'); }
@@ -798,7 +802,7 @@
   /* ---------- Encontros do Intense: o palco fica parado e só os elementos mudam ---------- */
   var ilid = $('[data-ilid]');
   if (ilid) (function () {
-    var palco = $('[data-ilid-palco]', ilid), sl = $$('.ilid__slide', palco), infos = $$('.ilid__info', ilid), abas = $$('[data-ilid-go]', ilid), atual = 0;
+    var palco = $('[data-ilid-palco]', ilid), sl = $$('.ilid__slide', palco), infos = $$('.ilid__info', ilid), abas = $$('[data-ilid-go]', ilid), lids = $$('.ilid__lid', ilid), atual = 0;
     // a faixa da frente repete o nome do encontro
     sl.forEach(function (s) {
       var f = document.createElement('div'), d = document.createElement('div'), nome = $('h3', s).textContent.trim(), pedaco = '';
@@ -825,8 +829,16 @@
       palco.setAttribute('data-cor', sl[atual].getAttribute('data-cor'));
       sl.forEach(function (s, i) { s.classList.toggle('is-active', i === atual); s.setAttribute('aria-hidden', i === atual ? 'false' : 'true'); s.setAttribute('aria-label', (i + 1) + ' de ' + sl.length); });
       infos.forEach(function (s, i) { s.classList.toggle('is-active', i === atual); });
+      lids.forEach(function (l, i) { l.classList.toggle('is-active', i === atual); }); abreLider(null);
       abas.forEach(function (b, i) { b.classList.toggle('is-active', i === atual); b.setAttribute('aria-pressed', i === atual ? 'true' : 'false'); });
     }
+    // pílula "Líderes": abre e fecha os contatos do encontro que está na tela
+    function abreLider(l) {
+      lids.forEach(function (x) { var on = x === l; x.classList.toggle('is-aberta', on); $('.ilid__pilula', x).setAttribute('aria-expanded', on ? 'true' : 'false'); });
+    }
+    lids.forEach(function (l) { $('.ilid__pilula', l).addEventListener('click', function () { abreLider(l.classList.contains('is-aberta') ? null : l); }); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.ilid__lid')) abreLider(null); });
+    ilid.addEventListener('keydown', function (e) { var a = $('.ilid__lid.is-aberta', ilid); if (e.key === 'Escape' && a) { abreLider(null); $('.ilid__pilula', a).focus(); } });
     $('[data-ilid-prev]', ilid).addEventListener('click', function () { vai(atual - 1, -1); });
     $('[data-ilid-next]', ilid).addEventListener('click', function () { vai(atual + 1, 1); });
     abas.forEach(function (b, i) { b.addEventListener('click', function () { vai(i); }); });

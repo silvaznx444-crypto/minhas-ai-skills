@@ -1386,11 +1386,30 @@ html.is-loading .dhero__bg { animation-play-state: paused; }
 .ilid__faixa svg { width: .8em; height: .8em; fill: currentColor; }
 @keyframes ilidFaixa { to { transform: translateX(-50%); } }
 
-.ilid__chip {
-  position: absolute; z-index: 4; right: clamp(18px, 5.4cqw, 90px); bottom: calc(5.5cqh + clamp(76px, 8.4cqw, 128px)); margin: 0; padding: 9px 16px; border-radius: 99px; font-weight: 600; font-size: clamp(13px, 1.1cqw, 16px); background: #0a0a0b; color: #efe4d7;
-  opacity: 0; transform: translateY(14px); transition: opacity .25s, transform .3s;
-}
-.ilid__slide.is-active .ilid__chip { opacity: 1; transform: none; transition: opacity .5s .55s, transform .6s .55s var(--curva); }
+/* pílula dos líderes: fica no canto do palco e abre os contatos para cima (no tablet e no celular, embaixo do palco) */
+.ilid__cena { position: relative; }
+.ilid__lids { position: absolute; z-index: 5; right: clamp(18px, 6.8vw, 130px); bottom: calc(5.5% + clamp(74px, 8.2vw, 130px)); display: grid; justify-items: end; pointer-events: none; }
+.ilid__lid { grid-area: 1 / 1; align-self: end; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px; visibility: hidden; }
+.ilid__lid.is-active { visibility: visible; pointer-events: auto; }
+.ilid__pilula { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 8px 18px 8px 9px; border: 0; border-radius: 99px; cursor: pointer; font-family: inherit; font-weight: 500; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.2; white-space: nowrap; background: #0a0a0b; color: #efe4d7; opacity: 0; transform: translateY(16px) scale(.94); transition: background-color .25s, color .25s; }
+.ilid__lid.is-active .ilid__pilula { opacity: 1; transform: none; transition: background-color .25s, color .25s, opacity .45s .5s, transform .7s .5s var(--curva); }
+.ilid.is-espera .ilid__lid.is-active .ilid__pilula { opacity: 0; }
+.ilid__pilula b { font-weight: 700; }
+.ilid :is(.ilid__pilula, .ilid__contatos) .ico { flex: 0 0 auto; width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: #3ef7cd; color: #0a0a0b; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.ilid :is(.ilid__pilula, .ilid__contatos) .ico .dot { fill: currentColor; stroke: none; }
+.ilid__abre { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .35s var(--curva); }
+.ilid__pilula[aria-expanded="true"] .ilid__abre { rotate: 180deg; }
+.ilid__pilula:hover { color: #3ef7cd; }
+.ilid__contatos { min-width: 100%; margin: 0; padding: 6px; list-style: none; border-radius: 26px; background: #fff; color: #0a0a0b; visibility: hidden; opacity: 0; transform: translateY(12px) scale(.96); transform-origin: 100% 100%; transition: opacity .2s, transform .25s, visibility 0s .25s; }
+.ilid__lid.is-aberta .ilid__contatos { visibility: visible; opacity: 1; transform: none; transition: opacity .25s, transform .45s var(--curva), visibility 0s; }
+.ilid__contatos a { display: flex; align-items: center; justify-content: space-between; gap: 26px; min-height: 62px; padding: 9px 12px 9px 18px; border-radius: 20px; transition: background-color .2s; }
+.ilid__contatos a:hover { background: #efe4d7; }
+.ilid__contatos li + li { border-top: 1px solid rgba(10, 10, 11, .12); }
+.ilid__quem { display: grid; gap: 1px; }
+.ilid__quem b { font-family: var(--display); font-weight: 700; font-size: 1.15rem; line-height: 1.2; letter-spacing: -.02em; }
+.ilid__quem :is(span, i) { font-style: normal; font-size: .95rem; color: rgba(10, 10, 11, .72); white-space: nowrap; }
+.ilid__quem [data-wa-tel]:not([hidden]) + i { display: none; }
+@keyframes ilidDesce { from { opacity: 0; transform: translateY(-10px); } }
 .ilid .mc__arrow { background: #0a0a0b; color: #efe4d7; border: 1.5px solid #efe4d7; }
 .ilid .mc__arrow:hover { background: #0a0a0b; color: #3ef7cd; border-color: #3ef7cd; }
 .ilid__palco.is-drag :is(.ilid__nome, .ilid__gente) { transition: none; }
@@ -1400,7 +1419,6 @@ html.is-loading .dhero__bg { animation-play-state: paused; }
 .ilid.is-espera .ilid__slide.is-active .ilid__nome span { opacity: 0; transform: translateY(70%) rotate(9deg); }
 .ilid.is-espera .ilid__slide.is-active .ilid__gente { transform: translate(-50%, 34%) scale(.86); }
 .ilid.is-espera .ilid__slide.is-active .ilid__faixa { transform: rotate(-2.4deg) translateX(116%); }
-.ilid.is-espera .ilid__slide.is-active .ilid__chip { opacity: 0; }
 
 .ilid__abas { display: flex; gap: clamp(20px, 3.4vw, 48px); margin-top: clamp(20px, 2.6vw, 34px); }
 .ilid__abas button { padding: 8px 0; border: 0; background: none; cursor: pointer; font-family: var(--display); font-weight: 800; font-style: italic; font-size: clamp(1.35rem, 2.6vw, 2.1rem); letter-spacing: -.045em; color: rgba(239, 228, 215, .5); border-bottom: 3px solid transparent; transition: color .25s, border-color .25s; }
@@ -1418,6 +1436,17 @@ html.is-loading .dhero__bg { animation-play-state: paused; }
 .ilid__link { display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px 0; font-weight: 600; color: var(--i-mint); }
 .ilid__link svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
 .ilid__link:hover svg { transform: translateX(4px); }
+/* tablet e celular: a pílula fica embaixo do palco, para não cobrir o rosto de ninguém */
+@media (max-width: 1100px) {
+  .ilid__lids { position: relative; right: auto; bottom: auto; justify-items: stretch; max-width: 440px; margin: 16px var(--gutter, 16px) 0; }
+  .ilid__lid { align-self: start; flex-direction: column; align-items: stretch; }
+  .ilid__pilula, .ilid__pilula:hover { min-height: 56px; font-size: 16px; background: #3ef7cd; color: #0a0a0b; }
+  .ilid .ilid__pilula .ico { width: 38px; height: 38px; padding: 8px; background: #0a0a0b; color: #3ef7cd; }
+  .ilid__abre { margin-left: auto; rotate: 180deg; }
+  .ilid__pilula[aria-expanded="true"] .ilid__abre { rotate: 0deg; }
+  .ilid__contatos { display: none; }
+  .ilid__lid.is-aberta .ilid__contatos { display: block; animation: ilidDesce .35s var(--curva); }
+}
 @media (max-width: 760px) {
   .ilid__palco { height: clamp(440px, min(132vw, calc(100svh - 130px)), 760px); }
   .ilid__nome { top: 17cqh; } .ilid__nome--intense { --f: 26cqw; } .ilid__nome--ativacao { --f: 21.6cqw; } .ilid__nome--teens { --f: 34cqw; }
@@ -1427,7 +1456,6 @@ html.is-loading .dhero__bg { animation-play-state: paused; }
   .ilid__slide[data-cor="menta"] .ilid__eco { -webkit-text-stroke-color: #0a0a0b; }
   .ilid__gente { height: auto; width: min(114cqw, 92cqh); }
   .ilid__selo { left: 3cqw; bottom: auto; top: 35cqh; width: 25cqw; } .ilid__selo p { font-size: 5.7cqw; }
-  .ilid__chip { display: none; }
   .ilid .mc__arrow { top: 76%; }
   .ilid__info.is-active, .ilid__info { grid-template-columns: 1fr; gap: 18px; align-items: start; align-content: start; }
   .ilid__turma { padding: 8px 8px 10px; }

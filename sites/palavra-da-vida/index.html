@@ -1250,29 +1250,65 @@
         <h2 class="ihow__title">conheça os nossos <em>encontros</em></h2>
       </div>
       <div class="ilid" data-ilid aria-roledescription="carrossel" aria-label="Encontros do Intense e seus líderes">
+        <div class="ilid__cena">
         <div class="ilid__palco" data-ilid-palco>
           <svg class="ilid__raio" viewBox="0 0 120 120" aria-hidden="true"><path d="M82 2 42 58h19L33 116l45-66H59L82 2z"/></svg>
           <article class="ilid__slide is-active" data-cor="roxo" aria-roledescription="slide">
             <h3 class="sr">Encontro Intense</h3>
             <p class="ilid__nome ilid__nome--intense" aria-hidden="true"><span style="--i:0">i</span><span style="--i:1">n</span><span style="--i:2">t</span><span style="--i:3">e</span><span style="--i:4">n</span><span style="--i:5">s</span><span style="--i:6">e</span></p>
             <div class="ilid__gente ilid__gente--coroa"><picture><source media="(max-width: 760px)" srcset="img/lid-intense-m.webp"><img loading="lazy" data-depois src="img/lid-intense.webp" alt="Líderes do Encontro Intense, de óculos e camiseta do Intense" width="1235" height="905"></picture></div>
-            <p class="ilid__chip">Adolescentes e jovens</p>
           </article>
           <article class="ilid__slide" data-cor="creme" aria-roledescription="slide">
             <h3 class="sr">Encontro Ativação</h3>
             <p class="ilid__nome ilid__nome--ativacao" aria-hidden="true"><span style="--i:0">a</span><span style="--i:1">t</span><span style="--i:2">i</span><span style="--i:3">v</span><span style="--i:4">a</span><span style="--i:5">ç</span><span style="--i:6">ã</span><span style="--i:7">o</span></p>
             <div class="ilid__gente"><picture><source media="(max-width: 760px)" srcset="img/lid-ativacao-m.webp"><img loading="lazy" data-depois src="img/lid-ativacao.webp" alt="Líderes do Encontro Ativação, abraçados, de óculos do Voltz na Calçada" width="1240" height="927"></picture></div>
-            <p class="ilid__chip">Conectar e caminhar junto</p>
           </article>
           <article class="ilid__slide" data-cor="menta" aria-roledescription="slide">
             <h3 class="sr">Encontro Intense Teens</h3>
             <p class="ilid__nome ilid__nome--teens" aria-hidden="true"><span style="--i:0">t</span><span style="--i:1">e</span><span style="--i:2">e</span><span style="--i:3">n</span><span style="--i:4">s</span></p>
             <div class="ilid__gente"><picture><source media="(max-width: 760px)" srcset="img/lid-teens-m.webp"><img loading="lazy" data-depois src="img/lid-teens.webp" alt="Líderes do Encontro Intense Teens, sorrindo, de óculos do Intense" width="925" height="716"></picture></div>
             <div class="ilid__selo" aria-hidden="true"><svg viewBox="0 0 120 120"><polygon points="60.0,2.0 68.3,12.7 79.8,5.5 84.0,18.4 97.3,15.6 96.8,29.1 110.2,31.0 105.1,43.6 117.1,49.9 108.0,60.0 117.1,70.1 105.1,76.4 110.2,89.0 96.8,90.9 97.3,104.4 84.0,101.6 79.8,114.5 68.3,107.3 60.0,118.0 51.7,107.3 40.2,114.5 36.0,101.6 22.7,104.4 23.2,90.9 9.8,89.0 14.9,76.4 2.9,70.1 12.0,60.0 2.9,49.9 14.9,43.6 9.8,31.0 23.2,29.1 22.7,15.6 36.0,18.4 40.2,5.5 51.7,12.7"/></svg><p><span>de</span><b>11 a 14</b><span>anos</span></p></div>
-            <p class="ilid__chip">Da igreja e de fora</p>
           </article>
           <button type="button" class="mc__arrow mc__arrow--prev" data-ilid-prev aria-label="Encontro anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
           <button type="button" class="mc__arrow mc__arrow--next" data-ilid-next aria-label="Próximo encontro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+          <!-- pílula dos líderes: abre os contatos. Sem número (data-whatsapp vazio), o botão vai para o WhatsApp do Brener
+               com o recado do data-wa-sobe; o número também pode ser posto no painel, em Contatos -->
+          <div class="ilid__lids">
+            <div class="ilid__lid is-active">
+              <button type="button" class="ilid__pilula" aria-expanded="false" aria-controls="lideres-0"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg><span>Líderes: <b>Brener e Cíntia</b></span><svg viewBox="0 0 24 24" aria-hidden="true" class="ilid__abre"><path d="M6 15l6-6 6 6"/></svg></button>
+              <ul class="ilid__contatos" id="lideres-0" aria-label="Contatos dos líderes do Encontro Intense">
+                <li id="lider-brener" data-whatsapp="5564992817974" data-wa-msg="Olá, Brener! Vim pelo site da Palavra da Vida e quero conhecer o Encontro Intense.">
+                  <a data-wa target="_blank" rel="noopener"><span class="ilid__quem"><b>Brener</b><span data-wa-tel></span><i>pelo WhatsApp do Brener</i></span><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg></a>
+                </li>
+                <li id="lider-cintia" data-whatsapp="5564992721225" data-wa-msg="Olá, Cíntia! Vim pelo site da Palavra da Vida e quero conhecer o Encontro Intense.">
+                  <a data-wa target="_blank" rel="noopener"><span class="ilid__quem"><b>Cíntia</b><span data-wa-tel></span><i>pelo WhatsApp do Brener</i></span><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg></a>
+                </li>
+              </ul>
+            </div>
+            <div class="ilid__lid">
+              <button type="button" class="ilid__pilula" aria-expanded="false" aria-controls="lideres-1"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg><span>Líderes: <b>Elias e Yamwni</b></span><svg viewBox="0 0 24 24" aria-hidden="true" class="ilid__abre"><path d="M6 15l6-6 6 6"/></svg></button>
+              <ul class="ilid__contatos" id="lideres-1" aria-label="Contatos dos líderes do Encontro Ativação">
+                <li id="lider-elias" data-whatsapp="" data-wa-msg="Olá, Elias! Vim pelo site da Palavra da Vida e quero conhecer o Encontro Ativação." data-wa-sobe="Olá, Brener! Vim pelo site da Palavra da Vida e quero falar com Elias, da liderança do Encontro Ativação.">
+                  <a data-wa target="_blank" rel="noopener"><span class="ilid__quem"><b>Elias</b><span data-wa-tel></span><i>pelo WhatsApp do Brener</i></span><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg></a>
+                </li>
+                <li id="lider-yamwni" data-whatsapp="" data-wa-msg="Olá, Yamwni! Vim pelo site da Palavra da Vida e quero conhecer o Encontro Ativação." data-wa-sobe="Olá, Brener! Vim pelo site da Palavra da Vida e quero falar com Yamwni, da liderança do Encontro Ativação.">
+                  <a data-wa target="_blank" rel="noopener"><span class="ilid__quem"><b>Yamwni</b><span data-wa-tel></span><i>pelo WhatsApp do Brener</i></span><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg></a>
+                </li>
+              </ul>
+            </div>
+            <div class="ilid__lid">
+              <button type="button" class="ilid__pilula" aria-expanded="false" aria-controls="lideres-2"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg><span>Líderes: <b>Ricardo e Iane</b></span><svg viewBox="0 0 24 24" aria-hidden="true" class="ilid__abre"><path d="M6 15l6-6 6 6"/></svg></button>
+              <ul class="ilid__contatos" id="lideres-2" aria-label="Contatos dos líderes do Encontro Intense Teens">
+                <li id="lider-ricardo" data-whatsapp="" data-wa-msg="Olá, Ricardo! Vim pelo site da Palavra da Vida e quero conhecer o Encontro Intense Teens." data-wa-sobe="Olá, Brener! Vim pelo site da Palavra da Vida e quero falar com Ricardo, da liderança do Encontro Intense Teens.">
+                  <a data-wa target="_blank" rel="noopener"><span class="ilid__quem"><b>Ricardo</b><span data-wa-tel></span><i>pelo WhatsApp do Brener</i></span><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg></a>
+                </li>
+                <li id="lider-iane" data-whatsapp="" data-wa-msg="Olá, Iane! Vim pelo site da Palavra da Vida e quero conhecer o Encontro Intense Teens." data-wa-sobe="Olá, Brener! Vim pelo site da Palavra da Vida e quero falar com Iane, da liderança do Encontro Intense Teens.">
+                  <a data-wa target="_blank" rel="noopener"><span class="ilid__quem"><b>Iane</b><span data-wa-tel></span><i>pelo WhatsApp do Brener</i></span><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4.5 19.5l1.1-3.9A8 8 0 1 1 8.6 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .4-.1.6l-.5.6c.6 1.1 1.5 2 2.6 2.6l.6-.5c.2-.1.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.5.8-.6.3-1.6.4-2.9-.2a9 9 0 0 1-4.4-4.4c-.6-1.3-.5-2.3-.2-2.9z" class="dot"/></svg></a>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
         <div class="wrap">
           <div class="ilid__abas" role="group" aria-label="Escolher o encontro">
@@ -1289,6 +1325,7 @@
                 <li>Louvor, Palavra e tempo para conversar de verdade.</li>
                 <li>Um lugar onde você é visto e chamado pelo nome.</li>
                 <li><b>Onde:</b> na casa do Luiz.</li>
+                <li><b>Líderes:</b> Brener e Cíntia.</li>
               </ul>
               <a class="ilid__link" data-wa target="_blank" rel="noopener" data-wa-texto="Olá, Brener! Vim pelo site da Palavra da Vida e quero ir ao Encontro Intense. Qual é o endereço da casa do Luiz?">Pedir o endereço <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
@@ -1298,7 +1335,7 @@
             <div class="ilid__txt">
             <ul>
               <li>Mais um encontro da nossa família, para você se conectar e caminhar junto.</li>
-              <li><b>Líderes:</b> Elias e Amoni.</li>
+              <li><b>Líderes:</b> Elias e Yamwni.</li>
             </ul>
             <a class="ilid__link" data-wa target="_blank" rel="noopener" data-wa-texto="Olá, Brener! Vim pelo site da Palavra da Vida e quero conhecer o Encontro Ativação. Qual é o dia e o lugar?">Perguntar dia e lugar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
@@ -1309,6 +1346,7 @@
             <ul>
               <li>Onde a gente cuida dos adolescentes de <b>11 a 14 anos</b>.</li>
               <li>Para os da nossa igreja e para os de fora também.</li>
+              <li><b>Líderes:</b> Ricardo e Iane.</li>
             </ul>
             <a class="ilid__link" data-wa target="_blank" rel="noopener" data-wa-texto="Olá, Brener! Vim pelo site da Palavra da Vida e quero saber do Encontro Intense Teens, de 11 a 14 anos. Qual é o dia e o lugar?">Perguntar dia e lugar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>

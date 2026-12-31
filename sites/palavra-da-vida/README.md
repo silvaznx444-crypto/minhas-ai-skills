@@ -252,7 +252,7 @@ Funcionam pelo endereço com `#` (ex.: `index.html#elas`), sem precisar de outro
 - **Voltz na Calçada** (`.ivoltz`): a cada 15 dias, aos sábados, às 18h30, na calçada da igreja. Nome gigante atrás e,
   na frente, o varal com nove fotos do culto (`img/lid-varal-1..9.webp`, `.ivaral`).
 - **O que nos move:** adoração, comunhão, evangelismo, serviço e discipulado.
-- **Falta receber:** nomes dos líderes do Intense e do Teens, dia e lugar do Ativação e do Teens, e a logo nova. Não há vídeo dos encontros, só foto.
+- **Falta receber:** WhatsApp de Elias, Yamwni, Ricardo e Iane, dia e lugar do Ativação e do Teens, e a logo nova. Não há vídeo dos encontros, só foto.
 
 ### Palco dos encontros (líderes no meio)
 
@@ -263,6 +263,9 @@ arrastar, mudam a cor, o nome gigante (atrás), os líderes (no meio) e a faixa 
 - A faixa é escrita sozinha com o nome que está no `h3` do slide.
 - **Fotos dos líderes:** `img/lid-intense.webp` (camiseta preta do Intense), `img/lid-ativacao.webp` (camiseta roxa) e
   `img/lid-teens.webp` (camiseta marrom), cada uma com a versão `-m` para celular. O Teens tem também o selo "de 11 a 14 anos".
+- **Pílula "Líderes" (`.ilid__lid`):** abre os contatos de cada encontro. Intense: Brener e Cíntia; Ativação: Elias e
+  Yamwni; Teens: Ricardo e Iane. Quem ainda não tem número (`data-whatsapp` vazio) cai no WhatsApp do Brener com o recado do
+  `data-wa-sobe` e aparece no painel, em Contatos, na lista "Falta o WhatsApp"; é só preencher lá ou no `index.html`.
 - **Turma de cada encontro:** `img/lid-turma-intense|ativacao|teens.webp`, ao lado do texto. Na do Intense, a placa com o
   endereço da casa foi coberta.
 - As fotos `img/lid-*` não vão para o repositório, que é público.

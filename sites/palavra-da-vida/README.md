@@ -28,8 +28,7 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
   do próprio `img/logo-cor.webp`, guardados no `index.html` (no `<svg class="loader__draw">`);
   se o logo mudar, os contornos precisam ser refeitos. Com "reduzir movimento" o logo já
   aparece pronto.
-- Movimento: o cabeçalho some enquanto a página rola e volta quando para (ou ao encostar o
-  mouse no topo). As informações entram ao aparecer na tela: **títulos palavra por
+- Movimento: as informações entram ao aparecer na tela: **títulos palavra por
   palavra** (cada palavra sobe de trás de uma máscara), **fotos abrindo** de dentro para
   fora com um leve zoom, textos e cartões subindo em sequência. Ao trocar de página
   (Elas, H3, Discipulado…) a tela faz uma transição suave e as animações recomeçam. O
@@ -45,8 +44,10 @@ hospedagem estática (GitHub Pages, Netlify, Vercel, Hostinger…).
    Os botões ficam com uma folga larga dos dois lados do logo (o cabeçalho usa uma largura
    maior que o resto da página); em notebooks pequenos (1081 a 1259 px) o centro mostra só
    o símbolo da igreja, para os botões caberem sem apertar.
-   Ao rolar para baixo, ele se recolhe dos lados para o centro; quando a rolagem para, fica
-   só o ícone da igreja. Tocar no ícone abre o cabeçalho de novo.
+   **Na primeira foto de cada página** (o topo), ele não gruda na tela: ao descer, sai junto com
+   a página e a foto fica limpa; ao voltar para cima, entra o cabeçalho inteiro, em vidro escuro
+   no lugar da tarja preta. **Depois do topo**, some enquanto a página rola e, quando para, fica só
+   o ícone da igreja; tocar no ícone abre o cabeçalho de novo.
 2. Carrossel no topo (passa sozinho), em forma de **cartaz**, como o topo do Ágape: as fotos
    são as dos cartazes **sem os textos**, e as palavras de cada arte voltam por cima, escritas
    no site com a **mesma letra da arte original**, mais algumas informações pequenas no meio.

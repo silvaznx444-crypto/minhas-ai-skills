@@ -275,16 +275,19 @@
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMenu(false); setDrop(false); } });
 
-  /* ---------- Cabeçalho: ao rolar para baixo recolhe dos lados para o centro.
-     Enquanto rola, até o ícone se esconde; quando para, fica só o ícone.
-     Tocar no ícone abre o cabeçalho de novo.
-     Em cima do topo da página (o carrossel da página inicial, o topo do Elas, do Ágape...)
-     o cabeçalho fica sempre inteiro: o ícone só aparece depois que o topo passou. ---------- */
+  /* ---------- Cabeçalho
+     No topo de cada página (a primeira foto) ele fica no lugar dele: descendo, sai junto com a
+     página e não cobre a foto; voltando para cima, entra o cabeçalho inteiro, em vidro escuro.
+     Depois do topo: some enquanto a página rola e, quando para, fica só o ícone da igreja.
+     Tocar no ícone abre o cabeçalho de novo. ---------- */
   var header = $('[data-header]');
   var shell = header ? $('.header__shell', header) : null;
   var orb = $('[data-orb]');
   var collapsed = false, lastY = window.scrollY, anchorY = window.scrollY, idle = null, settle = null;
-  var TOPOS = '.mc, .ehc, .dhero, .ahero, .ihero, .khero, .biz-top, .guia__head, .page__head';
+  // solto: no lugar dele, rola com a página | sobre: inteiro por cima da foto | fora: escondido
+  // em cima da tela | aberto: aberto pelo ícone, depois do topo
+  var modo = 'solto';
+  var TOPOS = '.mc, .ehc, .dhero, .ahero, .ihero, .khero, .biz-head, .guia__head, .page__head';
   // até onde vai o topo da página aberta (em pixels da página): o ícone só aparece quando
   // o topo já saiu inteiro da tela
   function fimDoTopo() {
@@ -304,14 +307,34 @@
     orb.tabIndex = c ? 0 : -1;
     orb.setAttribute('aria-hidden', c ? 'false' : 'true');
   }
+  function poe(m) {
+    modo = m;
+    ['solto', 'sobre', 'fora'].forEach(function (k) { header.classList.toggle('is-' + k, k === m); });
+    if (m === 'fora') setDrop(false);
+  }
+  // esconde em cima da tela de uma vez, sem mostrar a barra passando
+  function guarda() {
+    header.classList.add('is-ja'); poe('fora'); if (collapsed) setCollapsed(false);
+    void shell.offsetWidth; header.classList.remove('is-ja');
+  }
+  function entra() { if (modo !== 'fora') guarda(); poe('sobre'); }
+  function noTopo(y) {
+    var lugar = topbar && !topbar.hidden ? topbar.offsetHeight : 0, anda = y - anchorY;
+    header.classList.add('is-topo');
+    if (collapsed) guarda();
+    if (y <= lugar) { if (modo !== 'solto') poe('solto'); }
+    else if (modo === 'aberto') poe('sobre');
+    else if (modo === 'sobre') { if (anda > 8) poe('fora'); }
+    else if (anda < -8 && !(modo === 'solto' && y < lugar + header.offsetHeight)) entra();
+  }
   function onScroll() {
     var y = window.scrollY;
-    if (root.classList.contains('menu-open')) { lastY = y; return; }
-    if (y < fimDoTopo()) { if (collapsed) setCollapsed(false); anchorY = y; lastY = y; return; }
-    if (!collapsed) {
-      if (y > lastY && y - anchorY > 40) setCollapsed(true);
-      else if (y < lastY) anchorY = y;
-    }
+    if (root.classList.contains('menu-open')) { lastY = anchorY = y; return; }
+    if ((y - lastY) * (lastY - anchorY) < 0) anchorY = lastY; // mudou de direção
+    if (y < fimDoTopo()) { noTopo(y); lastY = y; return; }
+    if (header.classList.contains('is-topo')) { // acabou de passar do topo
+      header.classList.remove('is-topo'); poe('fora'); setCollapsed(true);
+    } else if (!collapsed && y - anchorY > 40) setCollapsed(true);
     if (collapsed) {
       header.classList.add('is-tucked');
       clearTimeout(idle);
@@ -320,10 +343,13 @@
     lastY = y;
   }
   if (header && shell && orb) {
-    setCollapsed(window.scrollY >= fimDoTopo());
+    if (window.scrollY >= fimDoTopo()) { poe('fora'); setCollapsed(true); }
+    else { header.classList.add('is-topo'); poe('solto'); setCollapsed(false); }
     window.addEventListener('scroll', onScroll, { passive: true });
+    // pelo teclado (Tab), o cabeçalho escondido aparece
+    shell.addEventListener('focusin', function () { if (modo === 'fora' && !collapsed) poe('sobre'); });
     orb.addEventListener('click', function (e) {
-      anchorY = window.scrollY; setCollapsed(false);
+      anchorY = window.scrollY; poe('aberto'); setCollapsed(false);
       if (e.detail === 0) { var first = $('.header__nav a, .brand', header); if (first) first.focus({ preventScroll: true }); }
     });
   }
@@ -360,7 +386,9 @@
     }
     // troca de página com uma transição suave (navegadores que suportam)
     if (!first && !reduceMotion && document.startViewTransition) {
-      document.startViewTransition(function () { show(name); place('instant'); });
+      root.classList.add('trocando-pagina');
+      var fimTroca = function () { root.classList.remove('trocando-pagina'); };
+      document.startViewTransition(function () { show(name); place('instant'); }).finished.then(fimTroca, fimTroca);
       return;
     }
     show(name);

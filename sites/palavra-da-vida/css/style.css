@@ -68,6 +68,8 @@ h1, h2, h3, h4, p, figure, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
 button { font: inherit; color: inherit; }
 [id] { scroll-margin-top: 24px; }
+/* link para uma página ou para o início: para no topo de verdade, com o cabeçalho no lugar */
+[data-view], #inicio { scroll-margin-top: 300px; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
 
 .skip { position: absolute; left: 16px; top: -60px; z-index: 100; background: var(--paper); color: var(--ink); padding: 10px 16px; border-radius: 8px; }
@@ -181,6 +183,17 @@ p em { line-height: 1.15; -webkit-text-stroke: .012em currentColor; }
 .header.is-collapsed .header__nav { transform: translateX(24px); }
 .header.is-collapsed .header__right { transform: translateX(-24px); }
 .header.is-collapsed .brand { transform: scale(.94); }
+
+/* no topo de cada página (a primeira foto): "solto" rola junto com a página e não cobre a foto;
+   "sobre" é o cabeçalho inteiro de volta, em vidro escuro no lugar da tarja; "fora" é escondido */
+.header.is-solto { position: relative; top: 0; }
+.header.is-fora .header__shell { transform: translateY(-105%); }
+.header.is-topo .header__shell { transition: transform .45s cubic-bezier(.16, 1, .3, 1), background-color .3s, border-color .3s; }
+.header.is-topo :is(.header__nav, .header__right, .brand, .burger) { transition: none; }
+.header.is-sobre .header__shell { background-color: rgba(11, 11, 12, .8); border-color: transparent; -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+.header.is-ja .header__shell { transition: none; }
+.menu-open .header { position: sticky; top: env(safe-area-inset-top, 0px); }
+.menu-open .header .header__shell { background: var(--bg); transform: none; }
 
 /* o ícone que fica quando o cabeçalho está recolhido */
 .header__orb {
@@ -1901,7 +1914,8 @@ html .rv--img:not(.is-in) { clip-path: inset(16% 0 0 0 round var(--rv-r, 0px)); 
 .rv--img:not(.is-in) > img, .rv--img:not(.is-in) > video, img.rv--img:not(.is-in) { transform: scale(1.14); }
 
 /* ---- troca entre páginas (Elas, H3, Discipulado...) ---- */
-.header { view-transition-name: site-header; }
+/* só durante a troca: o nome fixo impediria o vidro desfocado do cabeçalho */
+.trocando-pagina .header { view-transition-name: site-header; }
 ::view-transition-old(root) { animation: vt-out .3s cubic-bezier(.4, 0, 1, 1) both; }
 ::view-transition-new(root) { animation: vt-in .6s var(--ease-out) both; }
 @keyframes vt-out { to { opacity: 0; transform: translateY(-12px); } }
